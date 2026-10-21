@@ -56,6 +56,8 @@ class CoderSemanticTests(unittest.TestCase):
                                         llm_features=True, trial_seconds=100., seconds=1000.)
         engine.task = SimpleNamespace(profile={})
         engine.records = copy.deepcopy(graph.records)
+        engine.research_results = []
+        engine.research_cache = {}
         engine.successes = []
         engine.journal = SimpleNamespace(emit=Mock())
         engine.remaining = Mock(return_value=900.)

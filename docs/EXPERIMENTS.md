@@ -7,7 +7,8 @@
 | Материалы | Расположение | Что подтверждают |
 | --- | --- | --- |
 | Четыре новые задачи, v15 | [Результаты](LOCAL_V15_RESULTS.md), [протокол](V15_LLM_PROTOCOL.md), [артефакты](../experiments/v15_holdout/) | Все 16 runs завершены; LLM к offline: 1 лучше / 2 хуже / 1 равно. Druglib +0.005277 AUC, Cardio −0.017471 AUC, Wine RMSE хуже на 0.000010, ranking равен; v15 ranking хуже v14. Source frozen до fit, ответы раскрыты после общего барьера |
-| Актуальный плоский агент v15 | [`../src/`](../src/), [ZIP](../submissions/frankenml_solution_v15_flat.zip) | Effective defaults и дедупликация, подтверждённые наблюдения, ranking confirmation, LLM для аномалий; root-only загрузчик |
+| Актуальный плоский агент v17 | [Результаты](LOCAL_V17_RESULTS.md), [ZIP](../submissions/frankenml_solution_v17_flat.zip) | Все исходные runs технически PASS; MiniMax при 900/24 ухудшила RMSE на 0,15% и Macro-F1 на 0,014196 к v17 offline. Полный refit, ancestry, выполненный secondary research loop |
+| Исходные задачи и перенос v16 | [Результаты](LOCAL_V16_RESULTS.md), [процедуры](V16_RESEARCH_SKILLS.md) | Ручные исследования WiDS/UNSW; synthetic LLM −8,12% RMSE, Steel LLM API FAIL; сильные независимые контроли сохранены |
 | Живая LLM, восемь новых задач v13 | [Отчёт](LOCAL_V13_RESULTS.md), [артефакты](../experiments/v13_llm/) | 5 улучшений / 1 ухудшение в шести валидных LLM-парах; text gate FAIL; anomaly без LLM |
 | Новая текстовая задача v14 | [Отчёт](LOCAL_V14_RESULTS.md), [артефакты](../experiments/v14_text/) | Отдельная проверка общего исправления после фиксации новой версии |
 | Исследование для v13 | [Статьи и публичные notebooks](V13_REFERENCE_RESEARCH.md) | Источники независимых контрольных решений и границы сравнения с SOTA |

@@ -18,12 +18,17 @@ def experiment_vocabulary() -> dict:
     from frankenml_search import PARAMS
 
     return {
-        "schema_version": 4,
+        "schema_version": 5,
         "task_routes": {
             "classification_regression": "Existing tree/linear families; use text_linear when profile.text_columns is nonempty. Word-only and word+character models can complement trees on structured features.",
             "clustering": "kmeans|minibatch_kmeans|gaussian_mixture. Respect declared n_clusters; compare assignments in the SAME original train-fitted evaluation geometry. Do not average cluster IDs or use a missing target.",
             "anomaly_detection": "LLM can propose isolation_forest|lof|ecod|anomaly_ensemble and new row-wise features after fixed baselines. Use measured score distributions, feature contrasts and noise sensitivity. NO observed ROC AUC/AP or ground-truth false positives exist. Final exploration is capped at 25% weight beside a fixed anchor, subject to nondegeneracy and stability, not synthetic AUC selection.",
             "ranking": "lightgbm_ranker|catboost_ranker. Query groups are transport metadata, never features. Validation holds out whole queries; the exact declared NDCG cutoff/gains govern scoring. Predictions are group-normalized for final blending.",
+        },
+        "research_tools": {
+            "inspect_trial": "Retrieve any existing trial by trial_id, including exact recipe, inherited feature-code SHA and measured outcome; no training.",
+            "validate_recipe_pair": "Supervised classification/regression only. Compare trial_id and baseline_trial_id recipes on up to two trusted secondary splits inside primary training rows. Same fold hashes for both, no outer labels. It consumes fit budget; results are adaptive diagnostics, not OOF or independent confirmation; not added to the ensemble.",
+            "response": "Return research_actions:[{tool,trial_id,baseline_trial_id?,reason,evidence_claims}] instead of candidates for one tool call. Read its research_results in the next turn.",
         },
         "research_principles": [
             "Use effective_config rather than missing keys as evidence of active defaults. Semantic duplicates are rejected before fitting. Inspect effective_parent_diff and recent rejection feedback.",
@@ -147,7 +152,7 @@ def experiment_vocabulary() -> dict:
             "selected_columns": "list[str] OR null, default null=all; applied after generated code and temporal history, so a raw-only list drops new columns",
             "onehot_min_frequency": "int >=1, default 2; linear models only",
             "onehot_max_categories": "int 8..1024, default 256; linear models only",
-            "temporal_history": "null/false OR {time_column:str,keys:list[list[str]],smoothing:number,residual_baseline?:str}; regression only; 1..3 keys, each 2..5 distinct existing columns excluding time; smoothing 0..10000, default 5. Optional residual_baseline='mean'|'last_mean' trains residuals from the first key and adds the past-only baseline back; requires raw rmse/mae and target_transform='none'.",
+            "temporal_history": "null/false OR {time_column:str,keys:list[list[str]],smoothing:number,residual_baseline?:str}; regression only; 1..3 keys, each 2..5 distinct existing columns excluding time; smoothing 0..10000, default 5. Optional residual_baseline='mean'|'last_mean' trains residuals from the first key and adds the past-only baseline back; requires raw rmse/mae and target_transform='none'. Optional lag_columns=list[str]|'auto' adds previous-period numeric value/change/relative-change/missing; auto ranks only fit-training Spearman, lag_max_columns=1..4. include_time_gap and include_target_trend are separate booleans, default false; trend uses the two strictly earlier entity targets. Relative scales fit training only. Cold histories yield missing new numeric values. Compare these options separately and across earlier windows; combinations can worsen transfer.",
             "domain_weighting": "'none'|'conditional', default 'none'; classification only. Conditional weighting uses a bounded feature-only source/target discriminator and unlabeled test features; training-class means are normalized to one before combining with class_weight_power. Validation remains unweighted; weak shift, insufficient data or budget use uniform domain weights.",
             "text_columns": "list[str] for text_linear; defaults to dictionary declarations or train-only detection; [] explicitly disables text",
             "text_char_ngrams": "boolean, default false; add sparse character-within-word 3..5 grams to word 1..2 grams",

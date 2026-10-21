@@ -26,13 +26,20 @@ class _HistoryGroup:
 
 
 class TemporalHistoryEncoder:
-    """Generate mean, std, count, last-period mean and a cold-start flag.
+    """Generate past-only target summaries and optional covariate changes.
 
     The ``keys`` configuration contains at most three entity definitions, each
     formed from two to five input columns.  Missing key components are a stable
     category.  ``smoothing`` shrinks a nonempty entity mean toward the global
     mean of *strictly previous* training periods.  Empty histories stay zero
     and are identified explicitly by their cold-start flag.
+
+    Optional ``lag_columns`` (up to four numeric columns, or ``"auto"``)
+    adds the previous period's covariate mean, change, relative change and
+    previous-value missing flag. Automatic selection uses training labels only.
+    ``include_time_gap`` and ``include_target_trend`` expose the elapsed time
+    and the change/slope between the two most recent historical targets.
+    All options default off; unavailable new numerical features remain NaN.
     """
 
     def __init__(self, config: dict):
@@ -84,6 +91,51 @@ class TemporalHistoryEncoder:
         if not usable.any():
             raise ValueError("Temporal history time column has no usable numeric or datetime values")
 
+        requested_lags = self.config.get("lag_columns", [])
+        self.lag_columns_: list[str] = []
+        self.lag_selection_: list[dict[str, Any]] = []
+        excluded = set(all_key_columns + [self.time_column])
+        if isinstance(requested_lags, str):
+            if requested_lags != "auto":
+                raise ValueError("lag_columns must be a list of numeric columns or 'auto'")
+            limit = self.config.get("lag_max_columns", 1)
+            if isinstance(limit, bool):
+                raise ValueError("lag_max_columns must be an integer")
+            limit = max(1, min(4, int(limit)))
+            options = []
+            for column in frame.select_dtypes(include="number"):
+                if column in excluded:
+                    continue
+                values = pd.to_numeric(frame[column], errors="coerce").replace([np.inf, -np.inf], np.nan)
+                if values.nunique() < 3 or int(values.notna().sum()) < 10:
+                    continue
+                correlation = values.reset_index(drop=True).corr(pd.Series(target), method="spearman")
+                if np.isfinite(correlation):
+                    options.append((abs(float(correlation)), str(column), float(correlation)))
+            options.sort(key=lambda item: (-item[0], item[1]))
+            self.lag_columns_ = [column for _, column, _ in options[:limit]]
+            self.lag_selection_ = [{"column": column, "training_spearman": correlation}
+                                   for _, column, correlation in options[:limit]]
+        elif isinstance(requested_lags, (list, tuple)):
+            self.lag_columns_ = list(dict.fromkeys(str(column) for column in requested_lags))
+            if len(self.lag_columns_) > 4:
+                raise ValueError("Temporal history supports at most four lag columns")
+            for column in self.lag_columns_:
+                if column not in frame or not is_numeric_dtype(frame[column].dtype):
+                    raise ValueError(f"Temporal lag column must exist and be numeric: {column}")
+                if column in excluded:
+                    raise ValueError(f"Temporal lag column cannot be a time or entity-key column: {column}")
+        else:
+            raise ValueError("lag_columns must be a list of numeric columns or 'auto'")
+        self.include_time_gap_ = bool(self.config.get("include_time_gap", False))
+        self.include_target_trend_ = bool(self.config.get("include_target_trend", False))
+        self.lag_scales_ = {}
+        for column in self.lag_columns_:
+            values = pd.to_numeric(frame[column], errors="coerce").to_numpy(dtype=float, na_value=np.nan)
+            finite = np.abs(values[np.isfinite(values)])
+            scale = float(np.median(finite)) if len(finite) else 1.0
+            self.lag_scales_[column] = scale if scale > 0 else 1.0
+
         base = pd.DataFrame({"__time": times[usable], "__sum": target[usable], "__sum_sq": target[usable] * target[usable]})
         global_periods = base.groupby("__time", sort=True, as_index=False).agg(__sum=("__sum", "sum"), __count=("__sum", "size"))
         global_periods[["__sum", "__count"]] = global_periods[["__sum", "__count"]].cumsum()
@@ -94,16 +146,34 @@ class TemporalHistoryEncoder:
         for number, columns in enumerate(self.key_definitions_):
             working = base.copy()
             working["__key"] = self._entity_key(frame, columns).to_numpy()[usable]
-            periods = working.groupby(["__key", "__time"], sort=False, as_index=False).agg(
-                __sum=("__sum", "sum"), __sum_sq=("__sum_sq", "sum"), __count=("__sum", "size")
-            )
+            aggregations = {"__sum": ("__sum", "sum"), "__sum_sq": ("__sum_sq", "sum"),
+                            "__count": ("__sum", "size")}
+            for index, column in enumerate(self.lag_columns_):
+                values = pd.to_numeric(frame[column], errors="coerce").to_numpy(dtype=float, na_value=np.nan, copy=True)
+                values[~np.isfinite(values)] = np.nan
+                working[f"__cov_{index}"] = values[usable]
+                aggregations[f"__cov_{index}"] = (f"__cov_{index}", "mean")
+            periods = working.groupby(["__key", "__time"], sort=False, as_index=False).agg(**aggregations)
             periods = periods.sort_values(["__key", "__time"], kind="stable").reset_index(drop=True)
             periods["__last_mean"] = periods["__sum"] / periods["__count"]
+            if self.include_time_gap_ or self.include_target_trend_:
+                periods["__last_time"] = periods["__time"]
+            if self.include_target_trend_:
+                grouped = periods.groupby("__key", sort=False)
+                periods["__target_delta"] = periods["__last_mean"] - grouped["__last_mean"].shift(1)
+                periods["__target_slope"] = periods["__target_delta"] / (periods["__time"] - grouped["__time"].shift(1))
             aggregates = ["__sum", "__sum_sq", "__count"]
             periods[aggregates] = periods.groupby("__key", sort=False)[aggregates].cumsum()
             periods = periods.sort_values("__time", kind="stable").reset_index(drop=True)
             names = {}
-            for statistic in ["mean", "std", "count", "last_mean", "cold_start"]:
+            statistics = ["mean", "std", "count", "last_mean", "cold_start"]
+            for index, _ in enumerate(self.lag_columns_):
+                statistics.extend(f"lag{index}_{statistic}" for statistic in ["previous", "change", "relative_change", "missing"])
+            if self.include_time_gap_:
+                statistics.append("time_gap")
+            if self.include_target_trend_:
+                statistics.extend(["target_delta", "target_slope"])
+            for statistic in statistics:
                 name = f"__history_{number}_{statistic}"
                 while name in occupied:
                     name += "_"
@@ -162,6 +232,9 @@ class TemporalHistoryEncoder:
         for group in self.groups_:
             arrays = {statistic: np.zeros(len(frame), dtype=np.float64) for statistic in ["mean", "std", "count", "last_mean"]}
             arrays["cold_start"] = np.ones(len(frame), dtype=np.float64)
+            for statistic in group.feature_names:
+                if statistic not in arrays:
+                    arrays[statistic] = np.full(len(frame), 1.0 if statistic.endswith("_missing") else np.nan)
             if len(query):
                 entity_query = query.copy()
                 keys = self._entity_key(frame, group.columns).to_numpy()
@@ -181,8 +254,28 @@ class TemporalHistoryEncoder:
                 arrays["count"][result_rows] = count
                 arrays["last_mean"][result_rows] = previous["__last_mean"].fillna(0).to_numpy(dtype=float)
                 arrays["cold_start"][result_rows] = (~observed).astype(float)
+                for index, column in enumerate(self.lag_columns_):
+                    old = previous[f"__cov_{index}"].to_numpy(dtype=float)
+                    source = frame[column] if column in frame else pd.Series(np.nan, index=frame.index)
+                    now = pd.to_numeric(source, errors="coerce").to_numpy(dtype=float, na_value=np.nan)[result_rows]
+                    now[~np.isfinite(now)] = np.nan
+                    delta = now - old
+                    arrays[f"lag{index}_previous"][result_rows] = old
+                    arrays[f"lag{index}_change"][result_rows] = delta
+                    arrays[f"lag{index}_missing"][result_rows] = (~np.isfinite(old)).astype(float)
+                    with np.errstate(over="ignore", invalid="ignore", divide="ignore"):
+                        arrays[f"lag{index}_relative_change"][result_rows] = delta / (np.abs(old) + .01 * self.lag_scales_[column])
+                if self.include_time_gap_:
+                    arrays["time_gap"][result_rows] = times[result_rows] - previous["__last_time"].to_numpy(dtype=float)
+                if self.include_target_trend_:
+                    for statistic in ["target_delta", "target_slope"]:
+                        arrays[statistic][result_rows] = previous[f"__{statistic}"].to_numpy(dtype=float)
             for statistic, values in arrays.items():
-                frame[group.feature_names[statistic]] = np.nan_to_num(values, nan=0.0, posinf=1.0e35, neginf=-1.0e35)
+                if statistic in {"mean", "std", "count", "last_mean", "cold_start"}:
+                    values = np.nan_to_num(values, nan=0.0, posinf=1.0e35, neginf=-1.0e35)
+                else:
+                    values[~np.isfinite(values)] = np.nan
+                frame[group.feature_names[statistic]] = values
         return frame
 
     def fit_transform(self, X: pd.DataFrame, y: np.ndarray) -> pd.DataFrame:
@@ -212,6 +305,11 @@ class TemporalHistoryEncoder:
             "training_rows": self.n_training_rows_,
             "training_rows_with_time": self.n_usable_training_rows_,
             "n_periods": self.n_periods_,
-            "n_features": 5 * len(self.groups_),
+            "n_features": sum(len(group.feature_names) for group in self.groups_),
+            "lag_columns": list(self.lag_columns_),
+            "lag_selection": list(self.lag_selection_),
+            "lag_scale": dict(self.lag_scales_),
+            "include_time_gap": self.include_time_gap_,
+            "include_target_trend": self.include_target_trend_,
             "strictly_earlier_periods_only": True,
         }

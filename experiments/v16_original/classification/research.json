@@ -1,0 +1,62 @@
+{
+  "dataset_identity": "UNSW-NB15, confirmed by official/classification_task.md and data dictionary",
+  "metric": "10-class macro F1",
+  "provided_train_rows": 87670,
+  "provided_test_rows": 41166,
+  "downloaded_external_training_data": false,
+  "official_test_labels_read": false,
+  "verified_best_solution_found": false,
+  "sources": [
+    {
+      "url": "https://research.unsw.edu.au/projects/unsw-nb15-dataset",
+      "type": "dataset authors",
+      "finding": "Official predefined partitions contain 175341 training and 82332 testing records; supplied hackathon task uses half-sized stratified samples. Nine attack families plus Normal.",
+      "transferable_lesson": "Record task, metric, sampling unit, feature inventory and split provenance before comparing external scores."
+    },
+    {
+      "url": "https://arxiv.org/abs/2101.05067",
+      "type": "primary research paper",
+      "finding": "Visual analysis identifies imbalance and class overlap. Local exact-feature conflict counts independently quantify a stronger empirical ambiguity issue in supplied data.",
+      "transferable_lesson": "Measure observed-label ambiguity before treating every error as model underfitting. A data-dependent empirical bound is not a holdout performance bound."
+    },
+    {
+      "url": "https://www.kaggle.com/khairulislam/unsw-nb15-lightgbm",
+      "accessible_author_mirror": "https://github.com/khairulislam/Anomaly-Detection-on-UNSW-NB15/blob/master/Code/unsw-nb15-lightgbm.ipynb",
+      "github_blob_sha": "a62863798b53b66fae6771f05ff51469be2a9c05",
+      "type": "public Kaggle notebook and author GitHub code",
+      "inspection": "Read all code cells from author mirror; no notebook execution and no external data fetched.",
+      "finding": "Drops attack_cat and predicts binary label. Test_run uses its evaluation labels for early stopping; one cell explicitly invokes test_run(x_test,y_test,x_test,y_test). Other cells evaluate train CV or pooled train+test CV. Reported high binary F1 is not a comparable ten-class MacroF1 benchmark.",
+      "transferable_lesson": "Treat target identity, metric averaging, train/test construction, and test-dependent stopping as explicit source-comparability checks. Do not import dataset-specific feature lists."
+    },
+    {
+      "url": "https://iieta.org/journals/ijsse/paper/10.18280/ijsse.160714",
+      "type": "primary research paper",
+      "finding": "Reports unweighted XGBoost MacroF1 .5916 and inverse-frequency balanced XGBoost .5835. Pools official partitions into stratified 80/20 split, explicitly not a replication of official split.",
+      "transferable_lesson": "Higher minority recall from inverse-frequency weighting need not improve MacroF1. Compare both per-class precision and recall on the same validation protocol."
+    },
+    {
+      "url": "https://github.com/HoussemBouzamoucha/IDS_FINAL",
+      "type": "author repository",
+      "finding": "Headline .9995 ROC-AUC is binary and main pipeline uses raw data, IP features and alternative splits. Readme says SMOTE on both splits without enough evidence for treating headline as a reliable ten-class result.",
+      "transferable_lesson": "A high headline score alone is not a strong reference; require code, target, split and preprocessing scope."
+    },
+    {
+      "url": "https://catboost.ai/docs/en/concepts/loss-functions-multiclassification",
+      "type": "official model documentation",
+      "finding": "MultiClassOneVsAll is a supported objective; TotalF1 must explicitly set average=Macro because its default is Weighted.",
+      "transferable_lesson": "Expose objective choice and metric averaging independently; benchmark observed macro quality rather than trusting library metric names."
+    },
+    {
+      "url": "https://doi.org/10.1371/journal.pone.0338546",
+      "accessed_full_text": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12721505/",
+      "type": "primary research paper",
+      "finding": "TICL headline 97.77% macro-F1 uses a positive/negative graph task, raw source/destination IP and ports for graph construction, and a 7:1:2 partition of a much larger raw subset. These inputs and split differ from the provided 42-feature ten-class task.",
+      "transferable_lesson": "Even the phrase macro-F1 is insufficient for comparability; verify label cardinality, information available at inference, and graph/transductive assumptions."
+    }
+  ],
+  "already_rejected_local_methods": [
+    "v8: additional CatBoost depths, LightGBM OVR, expanded tree sizes, per-class calibration",
+    "v9: native and leaf-space nearest neighbors, confusion hierarchy, binary specialists; none passed held-out development gate",
+    "v9: class-normalized domain weighting improved a fixed model ensemble, but v10 full-agent classification did not improve"
+  ]
+}

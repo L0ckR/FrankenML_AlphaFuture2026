@@ -82,6 +82,21 @@ def _feature_config(candidate, params):
         f.pop("temporal_history", None)
     elif not f.get("temporal_history"):
         f.pop("temporal_history", None)
+    if isinstance(f.get("temporal_history"), dict):
+        history = f["temporal_history"]
+        for toggle in ("include_time_gap", "include_target_trend"):
+            if history.get(toggle):
+                history[toggle] = bool(history[toggle])
+            else:
+                history.pop(toggle, None)
+        if not history.get("lag_columns"):
+            history.pop("lag_columns", None)
+            history.pop("lag_max_columns", None)
+        elif history.get("lag_columns") == "auto":
+            history["lag_max_columns"] = _bounded_int(history.get("lag_max_columns", 1), 1, 4)
+        else:
+            history.pop("lag_max_columns", None)
+            history["lag_columns"] = list(dict.fromkeys(map(str, history["lag_columns"])))
     if family == "text_linear":
         for key in _TABULAR_KEYS:
             f.pop(key, None)

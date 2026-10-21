@@ -22,6 +22,7 @@ import urllib.parse
 from frankenml_providers import API_FORMATS, THINKING_MODES, endpoint, request_parts, response_parts, transport_headers
 from frankenml_search import FAMILIES, PARAMS
 from frankenml_candidates import effective_config, effective_diff
+from frankenml_skills import research_skills, experiment_ledger, validate_research_action
 from frankenml_research import make_observed_facts, validate_evidence_claims
 
 
@@ -330,8 +331,11 @@ def _extract_json(text: str) -> Any:
 
 def _response_schema(purpose: str, parsed: Any) -> bool:
     if purpose == "planner":
-        values = parsed.get("candidates") if isinstance(parsed, dict) else parsed
-        return isinstance(values, list) and all(isinstance(value, dict) for value in values)
+        values = parsed.get("candidates", []) if isinstance(parsed, dict) else parsed
+        actions = parsed.get("research_actions", []) if isinstance(parsed, dict) else []
+        return (isinstance(values, list) and all(isinstance(value, dict) for value in values)
+                and isinstance(actions, list) and all(isinstance(value, dict) for value in actions)
+                and (not isinstance(parsed, dict) or "candidates" in parsed or "research_actions" in parsed))
     if purpose in {"feature_coder", "feature_code_repair"}:
         return isinstance(parsed, dict) and isinstance(parsed.get("feature_code"), str) and bool(parsed["feature_code"].strip())
     if purpose == "feature_hypothesis":
@@ -350,7 +354,7 @@ def compact_profile(profile: dict) -> dict:
               ("task_type", "metric", "target", "rows", "n_features", "target_summary",
                "duplicates", "temporal_history_hypothesis", "group_signals", "output_kind",
                "text_columns", "selection_metric", "selection_kind", "label_available",
-               "task_metadata", "installed_families") if key in profile}
+               "task_metadata", "installed_families", "training_label_ambiguity") if key in profile}
     columns = list(profile.get("columns", []))[:100]
     dtypes, missing = profile.get("dtypes", {}), profile.get("missing", {})
     result["schema"] = [{"name": name, "dtype": dtypes.get(name), **missing.get(name, {})} for name in columns]
@@ -400,6 +404,9 @@ def compact_experiment(record: dict) -> dict:
         values = [(str(k), float(v)) for k, v in importance.items()
                   if isinstance(v, (float, int)) and math.isfinite(v)]
         result["top_features"] = dict(sorted(values, key=lambda item: -item[1])[:8])
+    aggregation = (record.get("metadata") or {}).get("text_importance_aggregation")
+    if aggregation:
+        result["feature_importance_scope"] = _bounded_json(aggregation)
     diagnostics = record.get("diagnostics", {})
     if isinstance(diagnostics, dict):
         result["diagnostics"] = {k: v for k, v in diagnostics.items() if isinstance(v, (int, float, str))}
@@ -416,6 +423,40 @@ def compact_experiment(record: dict) -> dict:
                     detail["slices"] = detail["slices"][:4]
                 result["diagnostics"][key] = _bounded_json(detail)
     return result
+
+
+def compact_research_result(result: dict, maximum: int = 3200) -> dict:
+    """Bound a tool observation without inventing a truncated exact recipe."""
+    keys = ("trial_id", "tool", "action", "status", "score", "utility", "scope", "error", "reason",
+            "diagnostics", "experiment", "parent", "cached_from", "new_training_performed",
+            "retrieved_trial_id", "per_fit_time_cap_seconds")
+    value = {k: _bounded_json(result[k]) for k in keys if k in result}
+    size = lambda: len(json.dumps(value, ensure_ascii=False, default=str))
+    for name in ("parent", "experiment"):
+        if size() <= maximum:
+            break
+        item = value.get(name, {})
+        if isinstance(item, dict):
+            item.pop("effective_config", None)
+            item.pop("evidence_audit", None)
+            recipe = item.get("candidate", {})
+            item["compact_recipe_sha256"] = hashlib.sha256(json.dumps(recipe, sort_keys=True, default=str).encode()).hexdigest()
+            if size() > maximum and isinstance(recipe, dict):
+                item["candidate"] = {k: recipe[k] for k in ("family", "target_transform", "class_weight_power",
+                                     "parent_id", "feature_code_sha256") if k in recipe}
+                item["candidate"]["params"] = dict(list(recipe.get("params", {}).items())[:12])
+                item["recipe_truncated"] = True
+    if size() > maximum:
+        value.pop("parent", None)
+        for key in ("experiment", "diagnostics"):
+            if isinstance(value.get(key), dict):
+                original = value[key]
+                value[key] = {k: v for k, v in original.items() if isinstance(v, (str, int, float, bool, type(None)))}
+                if key == "diagnostics" and isinstance(original.get("validation_audit"), dict):
+                    value[key]["validation_audit"] = {k: v for k, v in original["validation_audit"].items()
+                        if isinstance(v, (str, int, float, bool, type(None)))}
+        value["details_truncated"] = True
+    return value
 
 
 def measured_parent_comparisons(history: list, maximum: int = 6) -> list[dict]:
@@ -480,7 +521,12 @@ def request_evidence_summary(payload: dict) -> dict:
                       and (not isinstance(row["value"], float) or math.isfinite(row["value"]))]
     catalogue_json = json.dumps(observed_facts, ensure_ascii=False, sort_keys=True,
                                 separators=(",", ":"), allow_nan=False)
-    summary = {"schema_version": 2, "trial_evidence": list(indexed.values()),
+    research_evidence = [{key: row[key] for key in (
+        "trial_id", "tool", "action", "status", "retrieved_trial_id", "baseline_trial_id",
+        "score", "utility", "validation_audit", "cached_from", "new_training_performed") if key in row}
+        for row in payload.get("research_results", []) if isinstance(row, dict)]
+    summary = {"schema_version": 3, "trial_evidence": list(indexed.values()),
+               "research_result_evidence": research_evidence,
                "observed_facts": observed_facts,
                "observed_facts_sha256": hashlib.sha256(catalogue_json.encode("utf-8")).hexdigest(),
                "parent_ids": payload.get("parent_ids", []), "recent_ids": payload.get("recent_ids", []),
@@ -573,7 +619,13 @@ _FEATURE_CODE_SCHEMA = '{"feature_code":"complete Python module defining transfo
 
 def _output_contract(purpose: str) -> str:
     if purpose == "planner":
-        return 'Return one JSON object with the schema {"candidates":[' + _CANDIDATE_SCHEMA + ']} or {"candidates":[]}.'
+        return ('Return one JSON object: {"candidates":[' + _CANDIDATE_SCHEMA + ']} '
+                'OR {"research_actions":[{"tool":"inspect_trial|validate_recipe_pair",'
+                '"trial_id":"existing trial ID","baseline_trial_id":"distinct trained trial ID for validation only",'
+                '"reason":"observed uncertainty to resolve","evidence_claims":[{"fact_id":"observed fact_id","value":"exact typed value"}]}]} '
+                'OR {"candidates":[]}. Request at most one tool and no candidates in the same response. '
+                'validate_recipe_pair retrains the two fixed recipes on up to two additional splits inside primary training rows; '
+                'it is a bounded diagnostic tool, not OOF or independent confirmation. inspect_trial retrieves saved evidence without training.')
     if purpose in {"feature_coder", "feature_code_repair"}:
         return "Return exactly one JSON object with only the feature_code key: " + _FEATURE_CODE_SCHEMA + "."
     if purpose == "feature_hypothesis":
@@ -938,18 +990,27 @@ class Planner:
                 indexed[record["trial_id"]] = compact_experiment(record)
         task = dict(self.task)
         task["description"] = str(task.get("description", ""))[:1200]
+        context = dict(context or {})
+        research_results = context.pop("research_results", [])
         payload = {"task": task, "profile": compact_profile(profile),
                    "parent_ids": parent_ids, "recent_ids": [r.get("trial_id") for r in recent],
-                   "evidence": list(indexed.values()), "budget": _bounded_json(context or {}),
+                   "evidence": list(indexed.values()), "budget": _bounded_json(context),
+                   "research_skills": research_skills(self.task, profile),
+                   "experiment_ledger": experiment_ledger(history),
+                   "research_results": [compact_research_result(r) for r in research_results[-2:]],
                    "parent_comparisons": measured_parent_comparisons(history, maximum=4),
                    "recent_proposal_rejections": self._recent_proposal_rejections[-3:],
                    "llm_time_allowance_seconds": round(max(0, remaining_seconds), 1),
-                   "request": 'Propose at most ONE affordable experiment grounded in measured errors and parent comparisons. State the observed weakness in hypothesis. Copy a complete measured parent and change one meaningful component. Do not repeat an unsuccessful feature idea without explaining what changed. Do not reproduce a remaining_builtin_recipe: those already run automatically. Prefer supported structured features; use feature_request only for a short novel row-wise formula. Return {"candidates":[one complete candidate]} or {"candidates":[]} if no new affordable idea remains.'}
+                   "request": 'Choose ONE affordable model experiment OR ONE research action to resolve a measured uncertainty. Read research_results and the experiment ledger before proceeding. State the observed weakness separately from the mechanism. Copy a complete measured parent and change one component; preserve its feature_code_sha256 explicitly. Do not repeat failed ideas or remaining_builtin_recipes. Use validate_recipe_pair when a primary gain may be split-specific, or inspect_trial to recover a forgotten exact recipe. Prefer supported fitted features; row-wise feature_request cannot learn from targets. Return {"candidates":[one complete candidate]}, {"research_actions":[one action]}, or {"candidates":[]}.'}
         # A deterministic character budget is observable without pretending to
         # know a provider tokenizer. Trim whole evidence fields, never JSON text.
-        full_cap = max(8000, _env_int("FRANKEN_LLM_CONTEXT_CHARS", 12000, 100000))
+        full_cap = max(8000, _env_int("FRANKEN_LLM_CONTEXT_CHARS", 18000, 100000))
         cap = full_cap - 2000  # Reserve room for the machine-checkable fact catalogue.
         encoded_size = lambda: len(json.dumps(payload, ensure_ascii=False, default=str))
+        if encoded_size() > cap:
+            for card in payload["research_skills"]:
+                card["procedure"] = card["procedure"][:2]
+            payload["experiment_ledger"]["adverse_parent_comparisons"] = payload["experiment_ledger"]["adverse_parent_comparisons"][-2:]
         while encoded_size() > cap and len(payload["evidence"]) > 3:
             removable = next((i for i, r in enumerate(payload["evidence"]) if r.get("trial_id") not in parent_ids), 0)
             payload["evidence"].pop(removable)
@@ -1025,7 +1086,24 @@ class Planner:
             payload["profile"] = {"schema": [{"name": row.get("name"), "dtype": row.get("dtype")}
                                              for row in payload["profile"]["schema"][:10]]}
             payload["budget"] = {k: v for k, v in payload["budget"].items() if isinstance(v, (int, float, bool))}
+        if encoded_size() > cap:
+            payload["research_skills"] = [{"id": c["id"], "sha256": c["sha256"], "tools": c["tools"]}
+                                          for c in payload["research_skills"]]
+            payload["experiment_ledger"]["best_by_family"] = payload["experiment_ledger"]["best_by_family"][:4]
+        while encoded_size() > cap and len(payload["research_results"]) > 1:
+            payload["research_results"].pop(0)
+        if encoded_size() > cap:
+            for record in payload["evidence"]:
+                record.pop("effective_config", None)
+                record.pop("evidence_audit", None)
+                record.pop("effective_parent_diff", None)
+            payload["experiment_ledger"]["adverse_parent_comparisons"] = []
+            payload["experiment_ledger"]["failed_trials"] = []
         visible = {r.get("trial_id") for r in payload["evidence"]}
+        ledger = payload["experiment_ledger"]
+        ledger["omitted_adverse_comparisons"] = ledger["adverse_comparisons_total"] - len(ledger["adverse_parent_comparisons"])
+        ledger["omitted_failures"] = ledger["failures_total"] - len(ledger["failed_trials"])
+        ledger["omitted_family_bests"] = ledger["family_count"] - len(ledger["best_by_family"])
         payload["parent_ids"] = [value for value in parent_ids if value in visible]
         payload["recent_ids"] = [value for value in payload["recent_ids"] if value in visible]
         payload["observed_facts"] = make_observed_facts(payload)
@@ -1035,6 +1113,7 @@ class Planner:
 
     def propose(self, profile: dict, history: list, parents: list,
                 remaining_seconds: float, context: dict | None = None) -> list[dict]:
+        self.pending_research_actions = []
         # Keep the latest evidence and distinct good parents, not raw training
         # output or the entire chain of previous planning conversations.
         if self.loop == "adaptive":
@@ -1057,8 +1136,28 @@ class Planner:
             # provider in legacy mode as well as the bounded adaptive payload.
             payload["observed_facts"] = make_observed_facts(payload)
         result = self._chat("planner", payload, system=self._system("planner"), remaining_seconds=remaining_seconds)
+        actions = result.get("research_actions", []) if isinstance(result, dict) else []
         values = result.get("candidates", []) if isinstance(result, dict) else result
         if not isinstance(values, list):
+            return []
+        if actions:
+            if values or len(actions) != 1:
+                self._reject_proposal("research_action_schema", "Request exactly one tool without simultaneous model candidates")
+                return []
+            try:
+                action = validate_research_action(actions[0], history)
+                if action["tool"] == "validate_recipe_pair" and self.task.get("task_type") not in {"classification", "regression"}:
+                    raise ValueError("Additional recipe validation currently supports supervised classification/regression only")
+                audit = validate_evidence_claims(action, payload.get("observed_facts", []),
+                    require=self.task.get("research_contract") == "verified_evidence_v1")
+                if not audit["passed"]:
+                    raise ValueError("Research action claims do not match the visible evidence")
+                audit.update(self._last_successful_request or {})
+                action["evidence_audit"] = audit
+                self.pending_research_actions.append(action)
+                self._log("research_action_proposed", {"action": action})
+            except (ValueError, TypeError) as exc:
+                self._reject_proposal("research_action_schema", str(exc))
             return []
         candidates = []
         parent_map = {row["trial_id"]: row["candidate"] for row in history + parents
@@ -1135,6 +1234,8 @@ class Planner:
             return None
         payload = {"task": self.task, "profile": compact_profile(profile),
                    "measured_parent": compact_experiment(parent),
+                   "research_skills": [card for card in research_skills(self.task, profile)
+                                       if card["id"] == "semantic_feature_ablation"],
                    "request": "Choose one useful short novel row-wise feature hypothesis for this measured model. Model settings and validation remain exactly the same."}
         payload["observed_facts"] = make_observed_facts(payload)
         result = self._chat("feature_hypothesis", payload,
@@ -1185,6 +1286,8 @@ class Planner:
         allowance = (self.deadline - started - 1) if remaining_seconds is None else max(0., remaining_seconds)
         payload = {"task": self.task,
                    "profile": compact_profile(profile) if self.loop == "adaptive" else _bounded_json(profile),
+                   "research_skills": [card for card in research_skills(self.task, profile)
+                                       if card["id"] == "semantic_feature_ablation"],
                    "candidate": _bounded_json(candidate),
                    "request": 'Return {"feature_code":"..."}. Implement only the proposed row-wise feature transformation. Prefer a short function under 4000 characters.'}
         for attempt in range(2):

@@ -1,0 +1,298 @@
+{
+  "schema_version": 1,
+  "purpose": "v16_frozen_transfer_comparison",
+  "created_utc": "2026-10-21T17:20:38.260425+00:00",
+  "manifest": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v16_transfer/data_manifest.json",
+  "manifest_sha256": "ea72fa5bd9a93606cb57f295c73e39d894dd6d131dd560bad2fc879c6c3f280d",
+  "archive": "/home/lockr/projects/FrankenML_AlphaFuture2026/submissions/frankenml_solution_v16_flat.zip",
+  "archive_sha256": "1e7305309554b93391167b1d949c2ef34730b8bce9ec88254b3c29cc446ba032",
+  "previous_archive": "/home/lockr/projects/FrankenML_AlphaFuture2026/submissions/frankenml_solution_v15_flat.zip",
+  "previous_archive_sha256": "39b2ffd1a711968a5c07838dbb872991c94933055ee11e3b09c337e46851f700",
+  "dependency_sha256": {
+    "scripts/run_v16_transfer.py": "65749e44e66d35480214b83f60f60a775bfb37673fee4c9e228e0a48d70425c4",
+    "scripts/run_v15_llm_benchmark.py": "a0ee80fb4fe224e03f169968901ba8e2f06f3cb45bd4533fd2d9f50902b9a529",
+    "scripts/run_external_benchmark.py": "31652a086fba1cbf978e2a353b0941771327a336176935e9c007e833d4d2944d"
+  },
+  "python_executable": "/usr/bin/python3.12",
+  "python_binary_sha256": "e50d468e8b0adfb05733f5b87b3cff34829c4a8c1aea50c865aa8bdfe4bb150f",
+  "official_requirements_sha256": "9173b0388532fbd2a709e4f4b3029e3b9ccab685fce43a85261ffa1ba95efbe6",
+  "package_versions": {
+    "numpy": "1.26.4",
+    "pandas": "2.2.3",
+    "scipy": "1.12.0",
+    "scikit-learn": "1.5.2",
+    "catboost": "1.2.8",
+    "lightgbm": "4.6.0",
+    "xgboost": "2.1.4",
+    "openai": "1.68.2"
+  },
+  "settings": {
+    "seconds": 900,
+    "trials": 24,
+    "threads": 4,
+    "memory_mb": 8192,
+    "seed": 20261025,
+    "llm_max_calls": 8,
+    "llm_max_tokens": 32000,
+    "llm_context_chars": 18000,
+    "policy": "portfolio",
+    "llm_loop": "adaptive",
+    "llm_features": true
+  },
+  "provider": {
+    "model": "glm-5.3",
+    "base_url_sha256": "1d0c8dae4013f0dd0883ac7692d61535aa7cdbad5eab0302c57fa1d0f07fe77a",
+    "api_format": "chat_completions",
+    "provider_headers": "opencode_go"
+  },
+  "cases": {
+    "synthetic_panel": {
+      "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/.local_setup/v16_transfer/cases/synthetic_panel",
+      "metadata": {
+        "title": "Repeated-asset temporal regression transfer check",
+        "task_type": "regression",
+        "metric": "rmse",
+        "target": "response",
+        "output_column": "response",
+        "output_kind": "values",
+        "split": {
+          "kind": "fixed_temporal_last_period",
+          "time_column": "period",
+          "train_periods": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "test_period": 7,
+          "seed": 20261025,
+          "labels_used_for_split": false,
+          "seed_retries": 0,
+          "exact_feature_group_overlap": 0,
+          "cold_test_entities": 200,
+          "test_entities": 1000,
+          "entity_overlap_expected": true,
+          "train_rows": 2764,
+          "test_rows": 1000
+        },
+        "transforms": [
+          "Generate the preregistered panel once with seed20261025; keep all active observations",
+          "Entity identity is latent but stable numeric asset_size and categorical properties recur",
+          "No target-derived predictors and no precomputed lag columns"
+        ],
+        "limitations": [
+          "Synthetic mechanism test designed to contain temporal entity structure; cannot demonstrate SOTA or real-world generalization",
+          "One frozen generator and one future period; no repeat over seeds",
+          "Entity overlap is intentional for known-entity forecasting;20% of test entities have no training history"
+        ],
+        "generator": {
+          "entities": 1000,
+          "periods": 7,
+          "birth_periods": "800 uniform integer1..6,200 at7",
+          "target": "100 + latent_entity + entity_trend*period + 8*load + 2*load**2 + 4*pressure + 0.4*ambient + 5*sector + Normal(0,2.5)",
+          "load_dynamics": "load_t=0.75*load_(t-1)+Normal(0,1)",
+          "no_parameter_selection": true
+        },
+        "provider": "Locally generated synthetic mechanism benchmark",
+        "source_urls": [],
+        "source_sha256": {
+          "generator_script": "f92a057a546e8844abf325a7e055b26759884fe480ba878df97dcbf3134028e5"
+        },
+        "source_files": [],
+        "license": {
+          "name": "Project-generated synthetic data; no external observations"
+        },
+        "is_synthetic": true,
+        "name": "synthetic_panel",
+        "id_columns": [
+          "row_id"
+        ],
+        "data_dir": "data",
+        "output_columns": [
+          "row_id",
+          "response"
+        ],
+        "train_rows": 2764,
+        "test_rows": 1000,
+        "n_rows": 3764,
+        "n_features": 8,
+        "text_columns": [],
+        "source_accessed": "2026-10-21",
+        "preparation_script_sha256": "f92a057a546e8844abf325a7e055b26759884fe480ba878df97dcbf3134028e5",
+        "outer_labels_visible_to_agent": false,
+        "evaluator_labels_outside_task": true,
+        "frozen_before_any_model_run": true,
+        "split_fixed_before_agent_run": true,
+        "no_seed_or_parameter_selection": true,
+        "models_run_during_preparation": false,
+        "external_data_in_submission": false,
+        "comparable_published_score": null,
+        "evaluator_path": "/home/lockr/projects/FrankenML_AlphaFuture2026/.local_setup/v16_transfer/evaluator/synthetic_panel.npz",
+        "evaluator_sha256": "c047e53f3472ee18330ab88854bfbae8b7b14940244e9a090270855e7c295a2e",
+        "task_sha256": "de5310159a960cf164f1ed7b73df971b6441b84786b02562018a36a05eceefb4",
+        "case_sha256": {
+          "data/data_dictionary.csv": "ad095dc260d4f550dafebbb4cc8936409878d4ef2d2484d46f890f5ec5c9a8d4",
+          "data/sample_submission.csv": "da4f9d88c6c15798a618593bc42018334711696cf634c8c0873b38729deaed4a",
+          "data/test.csv": "818bffd658d409d3c9cf89d37e259ad4237963f9fbdd2e396b74b249aedfd581",
+          "data/train.csv": "9fa3e0b62a7a089dd5aa83bcac12eea18d2bab8d944599d6f5f55ed637f1e2eb"
+        },
+        "generic_helper_script_sha256": "f8c20337d7996b8af78f7b21715acdcf0182a521f42c3b8eece2e24a45ce5e76"
+      },
+      "input_sha256": {
+        "task.md": "de5310159a960cf164f1ed7b73df971b6441b84786b02562018a36a05eceefb4",
+        "data/train.csv": "9fa3e0b62a7a089dd5aa83bcac12eea18d2bab8d944599d6f5f55ed637f1e2eb",
+        "data/test.csv": "818bffd658d409d3c9cf89d37e259ad4237963f9fbdd2e396b74b249aedfd581",
+        "data/data_dictionary.csv": "ad095dc260d4f550dafebbb4cc8936409878d4ef2d2484d46f890f5ec5c9a8d4",
+        "data/sample_submission.csv": "da4f9d88c6c15798a618593bc42018334711696cf634c8c0873b38729deaed4a",
+        "metadata.json": "c63f36ea585003dd26568d7c54266316ac82016dbcabab823d20fd32f9cbed90"
+      },
+      "evaluator_path": "/home/lockr/projects/FrankenML_AlphaFuture2026/.local_setup/v16_transfer/evaluator/synthetic_panel.npz",
+      "evaluator_sha256": "c047e53f3472ee18330ab88854bfbae8b7b14940244e9a090270855e7c295a2e",
+      "llm_eligible": true
+    },
+    "steel_faults": {
+      "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/.local_setup/v16_transfer/cases/steel_faults",
+      "metadata": {
+        "title": "Steel surface fault classification",
+        "task_type": "classification",
+        "metric": "macro_f1",
+        "target": "fault_type",
+        "output_column": "fault_type",
+        "output_kind": "labels",
+        "class_labels": [
+          "Bumps",
+          "Dirtiness",
+          "K_Scatch",
+          "Other_Faults",
+          "Pastry",
+          "Stains",
+          "Z_Scratch"
+        ],
+        "split": {
+          "kind": "predictor_group_random",
+          "seed": 20261025,
+          "requested_test_group_fraction": 0.2,
+          "labels_used_for_split": false,
+          "seed_retries": 0,
+          "group_definition": "Exact27 predictor values, hash_pandas_object(index=False)",
+          "unique_split_groups": 1941,
+          "exact_feature_group_overlap": 0,
+          "split_group_overlap": 0,
+          "train_rows": 1552,
+          "test_rows": 389
+        },
+        "transforms": [
+          "Preserve all27 original numeric predictors",
+          "Convert the seven mutually exclusive target indicator columns to one original fault name; exclude all target indicators from predictors",
+          "Keep exact predictor duplicate groups wholly within one partition; fixed seed without score-based retries"
+        ],
+        "train_class_counts": {
+          "Bumps": 323,
+          "Dirtiness": 44,
+          "K_Scatch": 320,
+          "Other_Faults": 534,
+          "Pastry": 125,
+          "Stains": 58,
+          "Z_Scratch": 148
+        },
+        "limitations": [
+          "Historical1941-row dataset; small rare-class test counts and only one split",
+          "No factory/batch/chronology keys are supplied, so duplicate-disjoint random validation is not prospective factory validation",
+          "Different labels/split/metric from Kaggle Playground synthetic versions; leaderboard scores are not comparable",
+          "Public source may have occurred in LLM pretraining"
+        ],
+        "source_urls": [
+          "https://archive.ics.uci.edu/dataset/198/steel+plates+faults",
+          "https://doi.org/10.24432/C5J88N",
+          "https://archive.ics.uci.edu/static/public/198/steel+plates+faults.zip"
+        ],
+        "source_sha256": {
+          "steel_plates.zip": "cb8eb9859198b63f053e443513036b401746fa517ef58bd17c846c6741c93919"
+        },
+        "source_files": [
+          {
+            "url": "https://archive.ics.uci.edu/static/public/198/steel+plates+faults.zip",
+            "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/.local_setup/v16_transfer/raw/steel_plates.zip",
+            "sha256": "cb8eb9859198b63f053e443513036b401746fa517ef58bd17c846c6741c93919",
+            "bytes": 100890
+          }
+        ],
+        "license": {
+          "name": "CC BY4.0",
+          "evidence_url": "https://archive.ics.uci.edu/dataset/198/steel+plates+faults",
+          "url": "https://creativecommons.org/licenses/by/4.0/"
+        },
+        "provider": "UCI Machine Learning Repository",
+        "doi": "10.24432/C5J88N",
+        "is_synthetic": false,
+        "name": "steel_faults",
+        "id_columns": [
+          "row_id"
+        ],
+        "data_dir": "data",
+        "output_columns": [
+          "row_id",
+          "fault_type"
+        ],
+        "train_rows": 1552,
+        "test_rows": 389,
+        "n_rows": 1941,
+        "n_features": 27,
+        "text_columns": [],
+        "source_accessed": "2026-10-21",
+        "preparation_script_sha256": "f92a057a546e8844abf325a7e055b26759884fe480ba878df97dcbf3134028e5",
+        "outer_labels_visible_to_agent": false,
+        "evaluator_labels_outside_task": true,
+        "frozen_before_any_model_run": true,
+        "split_fixed_before_agent_run": true,
+        "no_seed_or_parameter_selection": true,
+        "models_run_during_preparation": false,
+        "external_data_in_submission": false,
+        "comparable_published_score": null,
+        "evaluator_path": "/home/lockr/projects/FrankenML_AlphaFuture2026/.local_setup/v16_transfer/evaluator/steel_faults.npz",
+        "evaluator_sha256": "8811256963cedc34d529f7d8c42598f06c63959fc4dcfe5d2b69c9e76e8cffed",
+        "task_sha256": "50d65ec2f0d12b37d569bb905636753bbd18b2c32f1d03af217c67a1967f4707",
+        "case_sha256": {
+          "data/data_dictionary.csv": "891badd99c1484babe7b2b78bfc4d1aacd2b90d5fa54313c42230b6156f8d07c",
+          "data/sample_submission.csv": "b40e6bda79ba9a3cbe118f946622c8375e973f4c3c870aedb11ba41d3ad2a78f",
+          "data/test.csv": "ce769c336a314d245edabc0522c11a2ba18f7f08b469a34d276ab6ccf7d20c99",
+          "data/train.csv": "4678aec60e89bb89b757eb2c27ef0c5ce8f17ac693706bd4f0793fcfdb55ae3b"
+        },
+        "generic_helper_script_sha256": "f8c20337d7996b8af78f7b21715acdcf0182a521f42c3b8eece2e24a45ce5e76"
+      },
+      "input_sha256": {
+        "task.md": "50d65ec2f0d12b37d569bb905636753bbd18b2c32f1d03af217c67a1967f4707",
+        "data/train.csv": "4678aec60e89bb89b757eb2c27ef0c5ce8f17ac693706bd4f0793fcfdb55ae3b",
+        "data/test.csv": "ce769c336a314d245edabc0522c11a2ba18f7f08b469a34d276ab6ccf7d20c99",
+        "data/data_dictionary.csv": "891badd99c1484babe7b2b78bfc4d1aacd2b90d5fa54313c42230b6156f8d07c",
+        "data/sample_submission.csv": "b40e6bda79ba9a3cbe118f946622c8375e973f4c3c870aedb11ba41d3ad2a78f",
+        "metadata.json": "df98ede783328cdd7a171acf2d2a4d217d6e145a370f95eac8ba728e7417de54"
+      },
+      "evaluator_path": "/home/lockr/projects/FrankenML_AlphaFuture2026/.local_setup/v16_transfer/evaluator/steel_faults.npz",
+      "evaluator_sha256": "8811256963cedc34d529f7d8c42598f06c63959fc4dcfe5d2b69c9e76e8cffed",
+      "llm_eligible": true
+    }
+  },
+  "modes": [
+    "previous_offline",
+    "offline",
+    "adaptive"
+  ],
+  "independent_references": false,
+  "outer_label_policy": "Run never opens evaluator labels; evaluate requires every sealed case and all three modes to complete and hash-check first.",
+  "selection_rule": "No release, case, mode, seed, recipe, or source change is selected using these outer scores.",
+  "llm_audit_policy": "Reuse the frozen v15 activity/citation audit and separately report v16 research actions. Quality gain and selected LLM weight are not success requirements.",
+  "token_policy": "Observed aggregate output-token budget gates future calls; it does not interrupt a response or account for unknown timeout usage.",
+  "test_labels_supplied_to_agent": false,
+  "credentials_saved": false,
+  "limitations": [
+    "Two frozen transfer cases, including one synthetic mechanism check; neither establishes Kaggle Grandmaster capability or SOTA.",
+    "No independent strong reference is trained on these transfer cases. Controls are v15 offline and v16 offline; original-task strong-reference research is separate development evidence.",
+    "One outer split per case; no statistical significance or causal attribution to individual features or LLM decisions is established.",
+    "The LLM provider may be nondeterministic; API timeouts and retries consume the shared wall budget.",
+    "Structured citation checks verify observed scalar claims, not free-form reasoning. LLM selection weight is not causal contribution.",
+    "The synthetic generator was designed to contain recurring entities; it is a mechanism test, not evidence of real-world generalization."
+  ]
+}

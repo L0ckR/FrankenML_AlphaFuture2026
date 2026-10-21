@@ -608,6 +608,7 @@ def fit_predict(
     patience = int(params.pop("early_stopping_rounds", 75))
     preprocessor = None
     best_iteration = 0
+    lgb_requested_count = None
     metadata = {
         "family": family,
         "target_transform": transform,
@@ -683,6 +684,7 @@ def fit_predict(
             import lightgbm as lgb
 
             count = _boosting_count(params, family, 1200)
+            lgb_requested_count = count
             defaults = dict(n_estimators=count, learning_rate=0.04, num_leaves=31, min_child_samples=30, colsample_bytree=0.9, subsample=0.85, subsample_freq=1, reg_alpha=0.05, reg_lambda=3.0, max_bin=255)
             defaults.update(params)
             defaults.update(n_jobs=threads, random_state=int(seed), verbosity=-1, deterministic=True, force_col_wise=True, metric="None", device_type="cpu")
@@ -838,6 +840,13 @@ def fit_predict(
         test_pred = _predict_transformed(bundle, test, offset_test)
         importance = _importance(bundle)
     metadata["cooperative_deadline_reached"] = bool(time.monotonic() >= deadline)
+    if family == "lightgbm":
+        # Without an eval set the only callback that can stop fitting is our
+        # deadline. Fewer materialized trees otherwise means LightGBM exhausted
+        # useful splits; it is not evidence of an interrupted full-data refit.
+        metadata["full_fit_natural_convergence"] = bool(
+            lgb_requested_count is not None and not has_eval
+            and best_iteration < lgb_requested_count and not metadata["cooperative_deadline_reached"])
     metadata["total_seconds"] = time.monotonic() - started
     metadata["requested_max_seconds"] = float(max_seconds)
     metadata["threads"] = threads

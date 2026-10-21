@@ -1,0 +1,197 @@
+{
+  "weights": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.31679999999999997,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.4212,
+    0.262,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+  ],
+  "score": 13.658261517823506,
+  "single_best_score": 13.779623692505128,
+  "single_best_trial": "t015_b4043d96",
+  "postprocess": {
+    "kind": "identity",
+    "accepted": false
+  },
+  "selection_guard": {
+    "kind": "final_only_builtin_pool_guard",
+    "chosen_pool": "family_diverse",
+    "all_pool_score": 13.733506453905855,
+    "builtin_pool_score": 13.733506453905855,
+    "family_diverse_pool_score": 13.658261517823506,
+    "incumbent_score": 13.779623692505128,
+    "gain_vs_all_pool": 0.07524493608234906,
+    "all_pool_trial_ids": [
+      "t015_b4043d96",
+      "t018_0b3d8e00",
+      "t020_907c825e",
+      "t016_cc398867",
+      "t019_bc4d8544",
+      "t021_c770e5e2",
+      "t022_b2741c49",
+      "t014_ea976422"
+    ],
+    "builtin_pool_trial_ids": [
+      "t015_b4043d96",
+      "t018_0b3d8e00",
+      "t020_907c825e",
+      "t016_cc398867",
+      "t019_bc4d8544",
+      "t021_c770e5e2",
+      "t022_b2741c49",
+      "t014_ea976422"
+    ],
+    "family_diverse_pool_trial_ids": [
+      "t015_b4043d96",
+      "t018_0b3d8e00",
+      "t020_907c825e",
+      "t016_cc398867",
+      "t019_bc4d8544",
+      "t021_c770e5e2",
+      "t022_b2741c49",
+      "t014_ea976422",
+      "t005_5febbef5",
+      "t012_1de3835b",
+      "t009_d7f9e63b",
+      "t008_5f93e661"
+    ],
+    "builtin_pool_reused_all_pool": true,
+    "scope": "builtin_and_family_diverse_pools_and_materialized_incumbent_at_finalization"
+  },
+  "members": [
+    {
+      "trial_id": "t005_5febbef5",
+      "weight": 0.31679999999999997,
+      "candidate": {
+        "family": "lightgbm",
+        "params": {
+          "n_estimators": 1200,
+          "num_leaves": 31,
+          "learning_rate": 0.05,
+          "min_child_samples": 25,
+          "reg_lambda": 2.0,
+          "max_bin": 127
+        },
+        "features": {
+          "temporal_history": {
+            "time_column": "period",
+            "keys": [
+              [
+                "asset_size",
+                "region",
+                "sector"
+              ]
+            ],
+            "smoothing": 2.0,
+            "residual_baseline": "last_mean"
+          }
+        },
+        "class_weight_power": 0.0,
+        "target_transform": "none",
+        "hypothesis": "Repeated entities span multiple periods: test strictly past-only target history while excluding the query period; learn a residual correction to the latest known entity target",
+        "changed_component": "historical_residual",
+        "parent_id": null,
+        "reference_ids": []
+      },
+      "best_iteration": 88,
+      "trial_seconds": 1.3204689960002725
+    },
+    {
+      "trial_id": "t015_b4043d96",
+      "weight": 0.4212,
+      "candidate": {
+        "family": "catboost",
+        "params": {
+          "iterations": 1200,
+          "depth": 5,
+          "learning_rate": 0.055,
+          "l2_leaf_reg": 10.0,
+          "border_count": 128
+        },
+        "features": {
+          "temporal_history": {
+            "time_column": "period",
+            "keys": [
+              [
+                "asset_size",
+                "region",
+                "sector"
+              ]
+            ],
+            "smoothing": 2.0
+          },
+          "category_interactions": true,
+          "frequency": true
+        },
+        "class_weight_power": 0.0,
+        "target_transform": "none",
+        "hypothesis": "Bounded interactions between categorical variables",
+        "changed_component": "features",
+        "parent_id": "t014_ea976422",
+        "reference_ids": [],
+        "origin": "builtin",
+        "parent_origin": "builtin"
+      },
+      "best_iteration": 857,
+      "trial_seconds": 2.1619485770024767
+    },
+    {
+      "trial_id": "t016_cc398867",
+      "weight": 0.262,
+      "candidate": {
+        "family": "catboost",
+        "params": {
+          "iterations": 1200,
+          "depth": 7,
+          "learning_rate": 0.055,
+          "l2_leaf_reg": 6.0,
+          "border_count": 128
+        },
+        "features": {
+          "temporal_history": {
+            "time_column": "period",
+            "keys": [
+              [
+                "asset_size",
+                "region",
+                "sector"
+              ]
+            ],
+            "smoothing": 2.0
+          },
+          "category_interactions": true,
+          "frequency": true
+        },
+        "class_weight_power": 0.0,
+        "target_transform": "none",
+        "hypothesis": "Test symmetric-tree capacity and regularization",
+        "changed_component": "capacity",
+        "parent_id": "t015_b4043d96",
+        "reference_ids": [],
+        "origin": "builtin",
+        "parent_origin": "builtin"
+      },
+      "best_iteration": 429,
+      "trial_seconds": 1.7878350190003403
+    }
+  ]
+}

@@ -6,9 +6,11 @@ from types import SimpleNamespace
 import unittest
 
 import numpy as np
+import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from frankenml_engine import Engine
+from frankenml_config import Config
 from frankenml_models import _boosting_count, _clean_parameters
 from frankenml_search import sanitize
 
@@ -22,10 +24,14 @@ class RefitIterationTests(unittest.TestCase):
                 member = {"trial_id": "measured", "candidate": candidate,
                           "best_iteration": 60, "weight": 1., "trial_seconds": 5.}
                 engine = Engine.__new__(Engine)
-                engine.config = SimpleNamespace(refit=True)
+                engine.config = Config(seconds=100)
                 engine.directory = Path(directory)
                 engine.refit_records = []
-                engine.successes = [({"trial_id": "measured"}, None, np.ones(2))]
+                engine.task = SimpleNamespace(X=pd.DataFrame({"x": np.arange(10)}), task_type="regression")
+                engine.train_idx = np.arange(8)
+                engine.successes = [({"trial_id": "measured", "utility": 1., "elapsed_seconds": 5.,
+                                     "candidate": candidate}, None, np.ones(2))]
+                engine.best_state = {"members": [member]}
                 engine.select = lambda **kwargs: {"members": [member]}
                 engine.remaining = lambda: 100.
                 observed = []

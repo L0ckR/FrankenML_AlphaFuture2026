@@ -37,6 +37,10 @@ def sanitize(candidate: dict, *, refit: bool = False) -> dict:
     if not isinstance(candidate, dict) or candidate.get("family") not in FAMILIES:
         raise ValueError("Unsupported candidate family")
     c = copy.deepcopy(candidate)
+    # These describe one measured execution, never an inheritable recipe.
+    # The engine recomputes them after each mutation and before every fit.
+    for key in ("effective_config", "semantic_fingerprint", "effective_parent_diff"):
+        c.pop(key, None)
     family = c["family"]
     source = c.get("params", {})
     if not isinstance(source, dict):
@@ -82,6 +86,51 @@ def sanitize(candidate: dict, *, refit: bool = False) -> dict:
         c.pop("feature_code", None)
     c["reference_ids"] = list(c.get("reference_ids", []))[:4]
     return c
+
+
+def recipe_lineage(record: dict, records: list[dict]) -> dict:
+    """Resolve recipe ancestry; a builtin mutation can descend from an LLM.
+
+    This is structural provenance, not independence of the adaptive search.
+    Missing ancestors and cycles are unknown, so cannot enter a pure pool.
+    """
+    indexed = {r.get("trial_id"): r for r in records if r.get("trial_id")}
+    if record.get("trial_id"):
+        indexed[record["trial_id"]] = record
+    visited, active, origins, unresolved = set(), set(), set(), set()
+
+    def visit(row):
+        identifier = row.get("trial_id")
+        if identifier in active:
+            unresolved.add(str(identifier))
+            return
+        if identifier in visited:
+            return
+        if identifier:
+            active.add(identifier)
+        candidate = row.get("candidate") or {}
+        origin = row.get("origin", candidate.get("origin", "unknown"))
+        origins.add(origin if origin in {"builtin", "llm"} else "unknown")
+        links = [candidate.get("parent_id"), *candidate.get("reference_ids", [])]
+        for parent in links:
+            if not parent:
+                continue
+            if not isinstance(parent, str):
+                unresolved.add("invalid_ancestor_reference")
+                continue
+            if parent not in indexed:
+                unresolved.add(str(parent))
+            else:
+                visit(indexed[parent])
+        if identifier:
+            active.remove(identifier)
+            visited.add(identifier)
+
+    visit(record)
+    return {"pure_builtin": origins == {"builtin"} and not unresolved,
+            "contains_llm": "llm" in origins, "origins": sorted(origins),
+            "unresolved_ancestor_ids": sorted(unresolved),
+            "scope": "recipe ancestry only; adaptive search may have observed LLM experiments"}
 
 
 def initial_portfolio(task_type: str, metric: str) -> list[dict]:

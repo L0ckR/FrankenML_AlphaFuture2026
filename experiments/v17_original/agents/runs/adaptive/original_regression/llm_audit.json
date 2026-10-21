@@ -1,0 +1,341 @@
+{
+  "eligible": true,
+  "gates": {
+    "responses_have_request_and_model_evidence": true,
+    "usage_confirms_real_schema_valid_responses": true,
+    "novel_llm_candidate_trained": true,
+    "measured_trial_feedback_observed": true,
+    "verified_observed_fact_citations_trained": true,
+    "trained_fact_citations_match_exact_request": true,
+    "feedback_outcomes_match_trials": true,
+    "prior_execution_failure_feedback_when_applicable": true
+  },
+  "passed": true,
+  "real_responses": 4,
+  "llm_trials": 2,
+  "trained_llm_trials": 2,
+  "novel_relative_to_observed_builtin_trials": 2,
+  "generated_feature_trained_trials": 1,
+  "verified_evidence_claims_trained_trials": 2,
+  "verified_evidence_claims_trial_ids": [
+    "t003_3a8d22f3",
+    "t006_26d0c069"
+  ],
+  "trained_claim_replay": [
+    {
+      "trial_id": "t003_3a8d22f3",
+      "passed": true,
+      "claims_checked": 2,
+      "call": 2,
+      "request_sha256": "53aec2821294fea405a329422ea6689fb51a0c063bc555044ac8af450fafecab",
+      "observed_facts_sha256": "3239aa963a9762ba75fe0b624519a7480f977cf201b5d6d248e5036979399f49"
+    },
+    {
+      "trial_id": "t006_26d0c069",
+      "passed": true,
+      "claims_checked": 4,
+      "call": 4,
+      "request_sha256": "92fcad17a39d601a9a47181f8ab4d0289d5875945b5f07750251a184c27b0090",
+      "observed_facts_sha256": "671de4397e9c58fd7475b9ed4d9345ddbef622457967980ac87031360101091d"
+    }
+  ],
+  "generated_feature_trial_ids": [
+    "t006_26d0c069"
+  ],
+  "changed_generated_feature_trained_trials": 1,
+  "changed_generated_feature_trial_ids": [
+    "t006_26d0c069"
+  ],
+  "feedback_evidence": [
+    {
+      "call": 1,
+      "purpose": "feature_hypothesis",
+      "trial_id": "t000_626acf70"
+    },
+    {
+      "call": 2,
+      "purpose": "planner",
+      "trial_id": "t000_626acf70"
+    },
+    {
+      "call": 3,
+      "purpose": "planner",
+      "trial_id": "t004_0e48f748"
+    },
+    {
+      "call": 4,
+      "purpose": "planner",
+      "trial_id": "t004_0e48f748"
+    }
+  ],
+  "feedback_mismatches": [],
+  "diagnostic_feedback_trial_ids": [
+    "t000_626acf70",
+    "t004_0e48f748"
+  ],
+  "prior_failed_trials_eligible_for_feedback": [],
+  "execution_failure_feedback_trial_ids": [],
+  "repair_error_feedback": [],
+  "lineage": [
+    {
+      "trial_id": "t003_3a8d22f3",
+      "parent_id": "t000_626acf70",
+      "parent_precedes_child": true,
+      "changed_component": null,
+      "feature_code_sha256": null,
+      "feature_delta": null,
+      "semantic_fingerprint": "24fe8ebfca5fd38f",
+      "effective_parent_diff": {
+        "semantic_change": true,
+        "changes": [
+          {
+            "path": "features.max_pairwise_features",
+            "before_present": false,
+            "after": 12
+          },
+          {
+            "path": "features.pairwise",
+            "before": [],
+            "after": [
+              {
+                "left": "october_avg_temp_c",
+                "right": "floor_area",
+                "op": "product"
+              },
+              {
+                "left": "october_avg_temp_c",
+                "right": "year_built",
+                "op": "product"
+              },
+              {
+                "left": "october_avg_temp_c",
+                "right": "energy_star_rating",
+                "op": "product"
+              }
+            ]
+          }
+        ],
+        "candidate_fingerprint": "24fe8ebfca5fd38f",
+        "parent_fingerprint": "9cbf4d7cca52c0a1"
+      },
+      "failure": null,
+      "evidence_audit": {
+        "status": "passed",
+        "passed": true,
+        "checks": [
+          {
+            "claim_index": 0,
+            "passed": true,
+            "fact_id": "t000_626acf70:score",
+            "observed_value": 43.524628557200316,
+            "claimed_value": 43.524628557200316
+          },
+          {
+            "claim_index": 1,
+            "passed": true,
+            "fact_id": "t000_626acf70:status",
+            "observed_value": "ok",
+            "claimed_value": "ok"
+          }
+        ],
+        "errors": [],
+        "claims_checked": 2,
+        "facts_available": 3,
+        "claim_requirement_active": true,
+        "scope": "Structured observed-fact citations only; free-form reasoning and causal claims are not verified.",
+        "call": 2,
+        "request_sha256": "53aec2821294fea405a329422ea6689fb51a0c063bc555044ac8af450fafecab",
+        "observed_facts_sha256": "3239aa963a9762ba75fe0b624519a7480f977cf201b5d6d248e5036979399f49"
+      },
+      "evidence_claims": [
+        {
+          "fact_id": "t000_626acf70:score",
+          "value": 43.524628557200316
+        },
+        {
+          "fact_id": "t000_626acf70:status",
+          "value": "ok"
+        }
+      ],
+      "status": "ok",
+      "utility_delta_from_parent": -1.4002917887726412,
+      "hypothesis": "Observed weakness: the parent LightGBM has inner-validation squared-residual loss 4556.95 in the lowest-october-average-temperature slice versus a 1894.39 baseline, with mean residual -3.51, indicating systematic cold-condition underprediction. Mechanism: if that underprediction depends on building size, age, or energy efficiency, explicit products between October average temperature and floor_area, year_built, and energy_star_rating should give the tree a more direct cold-load interaction while preserving all originals. Refutation: the interaction hypothesis is refuted if the cold slice's mean loss does not fall below 4556.95 or its residual remains at or below -3.51; the candidate should also be rejected if primary RMSE fails to improve on 43.524628557200316.",
+      "reference_ids": []
+    },
+    {
+      "trial_id": "t006_26d0c069",
+      "parent_id": "t004_0e48f748",
+      "parent_precedes_child": true,
+      "changed_component": null,
+      "feature_code_sha256": "79c50a5c935f7590020ffb33b139be09a70fc14fb559d8f66fd6624a926c68db",
+      "feature_delta": {
+        "added_columns": [
+          "cold_min_degree_sum_10",
+          "cold_min_month_fraction_below_10",
+          "heating_degree_days_18",
+          "cooling_degree_days_18",
+          "annual_avg_temp_range"
+        ],
+        "removed_columns": [],
+        "changed_original_columns": [],
+        "dtype_changed_columns": [
+          "State_Factor",
+          "facility_type"
+        ],
+        "changed": true,
+        "rows_checked": 2048,
+        "scope": "training_features_only_first_rows",
+        "numeric_rtol": 1e-12,
+        "numeric_atol": 1e-14,
+        "columns_before": 62,
+        "columns_after": 67
+      },
+      "semantic_fingerprint": "c8a99262d7e6b6bf",
+      "effective_parent_diff": {
+        "semantic_change": true,
+        "changes": [
+          {
+            "path": "feature_code_sha256",
+            "before_present": false,
+            "after": "79c50a5c935f7590020ffb33b139be09a70fc14fb559d8f66fd6624a926c68db"
+          }
+        ],
+        "candidate_fingerprint": "c8a99262d7e6b6bf",
+        "parent_fingerprint": "86b3366e24f264d7"
+      },
+      "failure": null,
+      "evidence_audit": {
+        "status": "passed",
+        "passed": true,
+        "checks": [
+          {
+            "claim_index": 0,
+            "passed": true,
+            "fact_id": "t004_0e48f748:score",
+            "observed_value": 35.144898078973604,
+            "claimed_value": 35.144898078973604
+          },
+          {
+            "claim_index": 1,
+            "passed": true,
+            "fact_id": "t004_0e48f748:status",
+            "observed_value": "ok",
+            "claimed_value": "ok"
+          },
+          {
+            "claim_index": 2,
+            "passed": true,
+            "fact_id": "t003_3a8d22f3:parent_comparison.utility_delta",
+            "observed_value": -1.4002917887726412,
+            "claimed_value": -1.4002917887726412
+          },
+          {
+            "claim_index": 3,
+            "passed": true,
+            "fact_id": "research_000:validation_audit.mean_utility_gain",
+            "observed_value": 2.293918343235706,
+            "claimed_value": 2.293918343235706
+          }
+        ],
+        "errors": [],
+        "claims_checked": 4,
+        "facts_available": 9,
+        "claim_requirement_active": true,
+        "scope": "Structured observed-fact citations only; free-form reasoning and causal claims are not verified.",
+        "call": 4,
+        "request_sha256": "92fcad17a39d601a9a47181f8ab4d0289d5875945b5f07750251a184c27b0090",
+        "observed_facts_sha256": "671de4397e9c58fd7475b9ed4d9345ddbef622457967980ac87031360101091d"
+      },
+      "evidence_claims": [
+        {
+          "fact_id": "t004_0e48f748:score",
+          "value": 35.144898078973604
+        },
+        {
+          "fact_id": "t004_0e48f748:status",
+          "value": "ok"
+        },
+        {
+          "fact_id": "t003_3a8d22f3:parent_comparison.utility_delta",
+          "value": -1.4002917887726412
+        },
+        {
+          "fact_id": "research_000:validation_audit.mean_utility_gain",
+          "value": 2.293918343235706
+        }
+      ],
+      "status": "ok",
+      "utility_delta_from_parent": 0.09784871129178896,
+      "hypothesis": "Observed weakness: the parent has elevated inner-validation squared loss in the cold June-minimum-temperature slice [-inf, 10.556) (loss ratio 1.8319804881601105, mean residual +5.2032) and the April-average-temperature slice [11.657, 12.648) (loss ratio 1.675870309833464, mean residual +15.8892), both indicating overprediction. Mechanism: target-free annual climate summaries may expose nonlinear heating severity and seasonal temperature exposure more compactly than the correlated raw monthly columns while preserving the successful temporal-history recipe. Refutation: reject this mechanism if the child RMSE does not improve on 35.144898078973604, or if neither targeted slice has a lower loss ratio; successful code execution alone is not evidence of improvement.",
+      "reference_ids": []
+    }
+  ],
+  "selected_llm_weight": 0,
+  "trained_llm_trials_with_prior_measured_parent": 2,
+  "selected_llm_trial_ids": [],
+  "usage": {
+    "configured": true,
+    "enabled": true,
+    "available": false,
+    "calls": 5,
+    "api_format": "chat_completions",
+    "loop": "adaptive",
+    "features_enabled": true,
+    "thinking_mode": "default",
+    "thinking_override_applied": false,
+    "sdk": "AsyncOpenAI",
+    "server_output_token_limit_overridden": false,
+    "proxy_enabled": true,
+    "session_id": "frankenml-4a060e064dfe7f4c835de432",
+    "provider_rejected_configuration": false,
+    "calls_attempted": 5,
+    "http_successful_calls": 4,
+    "successful_calls": 4,
+    "calls_by_purpose": {
+      "feature_hypothesis": {
+        "attempted": 1,
+        "http_successful": 0,
+        "parsed": 0
+      },
+      "planner": {
+        "attempted": 3,
+        "http_successful": 3,
+        "parsed": 3
+      },
+      "feature_coder": {
+        "attempted": 1,
+        "http_successful": 1,
+        "parsed": 1
+      }
+    },
+    "proposals_accepted": 2,
+    "feature_codes_accepted": 1,
+    "repairs_accepted": 0,
+    "feature_codes_rejected": 0,
+    "features_disabled_rejections": 0,
+    "candidate_rejections_by_reason": {},
+    "prompt_tokens_observed": 38822,
+    "completion_tokens_observed": 37875,
+    "input_category_tokens_observed": 38822,
+    "cache_read_input_tokens_observed": 443,
+    "cache_creation_input_tokens_observed": 0,
+    "wall_seconds": 593.1063,
+    "json_parsed_calls": 4,
+    "schema_errors": 0,
+    "truncated_responses": 0,
+    "requested_model": "minimax-m3.1-flash-free",
+    "model_requested": "minimax-m3.1-flash-free",
+    "response_model": "minimax-m3.1-flash-free",
+    "response_models_observed": [
+      "minimax-m3.1-flash-free"
+    ],
+    "calls_without_complete_usage": 1,
+    "output_budget_charged": 41075,
+    "output_budget_policy": "Measured usage gates later calls; unknown usage is conservatively charged. The server controls each response's token limit.",
+    "max_calls": 8,
+    "max_output_tokens": 32000,
+    "consecutive_failures": 0
+  },
+  "novelty_limit": "Saved executor-semantic fingerprints compared with observed built-in trials; missing semantic fingerprints never prove novelty. Free-form reasoning remains unverified.",
+  "quality_claim": "Parent differences and selected weights are internal outcomes; paired outer evaluation estimates complete-mode quality"
+}

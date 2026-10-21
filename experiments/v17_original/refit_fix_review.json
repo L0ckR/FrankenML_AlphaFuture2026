@@ -1,0 +1,83 @@
+{
+  "scope": "v17 generic refit scheduling and publication contracts; no outer quality evaluation",
+  "created_utc": "2026-10-21T18:03:02.466427+00:00",
+  "source_methods": [
+    "Engine.reserve",
+    "Engine.finalize",
+    "fit_predict: explicit full LightGBM natural-convergence metadata only"
+  ],
+  "source_sha256": "fe28fdd0204c070117441ae528aab986ceed3260cd3827dbe0d2a852a3616579",
+  "frozen_v16_archive_unchanged": true,
+  "motivating_evidence": {
+    "path": "experiments/v16_original/agents/runs/offline/original_classification_shift/result.json",
+    "archive_sha256": "1e7305309554b93391167b1d949c2ef34730b8bce9ec88254b3c29cc446ba032",
+    "completed": true,
+    "passed_pre_outer": false,
+    "failed_checks": [
+      "full_refit_complete"
+    ],
+    "outer_labels_opened": false,
+    "wall_seconds": 862.593,
+    "finding": "The selected family-diverse ensemble included costly members absent from the top-eight reservation pool. One selected ExtraTrees full refit timed out, leaving its validation-training model at weight 0.28. A CatBoost full-row refit was deadline-truncated to 201 of the intended 372 iterations."
+  },
+  "changes": [
+    "Reserve covers all-origin top eight, pure-builtin top eight via _builtin_finalists(), best member of every family, and incumbent members.",
+    "Measured time scales using each successful fit actual_training_rows to full training rows, with a conservative margin. The former 40 percent reservation cap is removed.",
+    "Finalize records an explicit cost plan. If the original supervised ensemble is unaffordable, choose a feasible original subset or previously observed single using only old inner predictions.",
+    "Fixed requested tree iterations are inherited from the measured best_iteration; stale explicit hints cannot override them.",
+    "Full-row count, zero validation rows, target-row count where applicable, and exact tree-iteration completion are checked independently. Incomplete refits do not enter a published full-refit ensemble.",
+    "Published weights, prediction arrays, selection.json, best_state and CSV refer to the same completed members. Changed subsets reset previously fitted ensemble postprocessing.",
+    "No complete selection preserves the original, honestly marked validation-model fallback. Ranking never publishes an unconfirmed subset; a planned budget fallback can only use its predeclared clean baseline.",
+    "A scoped LightGBM exception accepts explicit full_fit_natural_convergence only without deadline interruption. Actual versus requested tree count remains explicit; iterations_complete may be false while fit_capacity_complete is true."
+  ],
+  "verification": [
+    {
+      "command": ".venv/bin/python -m unittest discover -s tests -p test_refit*.py -v",
+      "passed": true,
+      "tests": 14,
+      "includes_latest_builtin_helper": true,
+      "real_lightgbm_natural_convergence_and_deadline_rejection": true,
+      "real_constant_fallback_cases": [
+        "single_class_classification",
+        "constant_features_regression"
+      ]
+    },
+    {
+      "command": ".venv/bin/python -m unittest discover -s tests -p test_runtime_v8.py -v",
+      "passed": true,
+      "tests": 8
+    },
+    {
+      "command": ".venv/bin/python -m unittest discover -s tests -p test_task_routes_v12.py -v",
+      "passed": true,
+      "tests": 7,
+      "real_engine_worker_refits": [
+        "clustering",
+        "anomaly_detection",
+        "ranking",
+        "text_classification"
+      ]
+    },
+    {
+      "scope": "parent-reported full suite before the last scoped LightGBM natural-convergence fix",
+      "passed": true,
+      "tests": 345,
+      "seconds": 17.319,
+      "log": "/tmp/frankenml-v17-final-tests.log"
+    }
+  ],
+  "independent_review": {
+    "status": "reported_finding_addressed",
+    "completed_claimed": false,
+    "reported_finding": "Full LightGBM can stop creating trees naturally without deadline interruption; do not confuse this with a truncated fit. A real small fit and deadline rejection are now tested. The subsequent guard is tied to the actually executed LightGBM branch; real single-class and constant-feature fallbacks are tested."
+  },
+  "limitations": [
+    "Unit and contract tests do not establish hidden-test quality, 30 Boosters points, SOTA or autonomous LLM quality.",
+    "Runtime estimates are conservative and can reduce the search trial count; successful full refit is not guaranteed if observed costs change.",
+    "Affordable-subset selection is adaptive selection on existing inner predictions, not independent validation.",
+    "A full-row fit below a fixed requested tree count is incomplete unless explicit no-deadline full LightGBM natural convergence is confirmed. This exception does not extend to CatBoost or HistGB."
+  ],
+  "requirements_changed": false,
+  "committed": false,
+  "models_source_sha256": "8f9d06cb87f66d070933f252914ac08cc368e98be1905660d79aefefe2b8aa46"
+}

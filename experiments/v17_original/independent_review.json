@@ -1,0 +1,61 @@
+{
+  "created_utc": "2026-10-21T18:06:49.623802+00:00",
+  "scope": "Independent source review of v17 full-refit scheduling/publication and recipe lineage, plus focused local tests; no outer evaluation",
+  "verdict": "no_remaining_blocking_findings_in_reviewed_paths",
+  "reviewed_source_sha256": {
+    "src/frankenml_engine.py": "fe28fdd0204c070117441ae528aab986ceed3260cd3827dbe0d2a852a3616579",
+    "src/frankenml_search.py": "28171c1271cc3b1b61c1b744e926a42f11bca1b53f4ea214ecea2882beac69c7",
+    "src/frankenml_models.py": "8f9d06cb87f66d070933f252914ac08cc368e98be1905660d79aefefe2b8aa46",
+    "tests/test_refit_budget_v17.py": "0077343b5fd3113c6269e28555b3f4c903acdf86edfd2f81aa8c333c387e101d",
+    "tests/test_lineage_v17.py": "385e24b02ce86a0b2cca67440bd3dec79a82531e0020489feae7f15f9b83be83"
+  },
+  "v16_archive_sha256": "1e7305309554b93391167b1d949c2ef34730b8bce9ec88254b3c29cc446ba032",
+  "resolved_findings": [
+    {
+      "id": "R1",
+      "severity": "P2",
+      "finding": "A naturally converged full LightGBM fit with fewer materialized trees than requested was incorrectly rejected as incomplete.",
+      "reproduction": "80 training rows: x=0..39 repeated twice, targets=x then -x; n_estimators=20, subsample=1, subsample_freq=0, min_child_samples=2. Actual count=1 and deadline=false in a real fit.",
+      "resolution": "The executed LightGBM branch emits full_fit_natural_convergence only without evaluation rows or deadline. Finalize accepts this explicit capacity-completion evidence; a deadline still rejects it.",
+      "verified": true
+    },
+    {
+      "id": "R2",
+      "severity": "P2",
+      "finding": "The first natural-convergence patch accessed an undefined count on single-class LightGBM classification handled by the constant classifier.",
+      "reproduction": "20 numeric feature rows, all classification targets zero, full fit: UnboundLocalError before correction.",
+      "resolution": "lgb_requested_count starts as None and is assigned only in the actual LightGBM fitting branch. Single-class and constant-feature fallbacks make no natural-convergence claim.",
+      "verified": true
+    }
+  ],
+  "checks": [
+    "Reserve includes all-origin, pure-builtin, family-diverse and incumbent possibilities and scales measured fit cost by actual training rows.",
+    "Published full-refit members require full input/target rows, zero validation rows, and completed requested capacity or explicit LightGBM natural convergence.",
+    "Changed member subsets normalize weights and discard stale postprocessing. CSV, selection, saved valid/test predictions and best_state use the same published members.",
+    "Ranking does not publish partial subsets of a confirmed blend; its planned budget fallback is the recorded baseline. Unexpected partial failure retains truthful validation-model provenance.",
+    "Lineage follows parent and transfer references. Missing or cyclic ancestry cannot enter the pure-builtin pool; this is structural ancestry, not an independent offline search.",
+    "Distinct mode/case run paths permit four simultaneous jobs without shared result-file writes; shared provider identity remains immutable."
+  ],
+  "independently_executed_tests": [
+    {
+      "command": ".venv/bin/python -m unittest discover -s tests -p test_refit_budget_v17.py -q",
+      "tests": 13,
+      "passed": true
+    },
+    {
+      "command": ".venv/bin/python -m unittest discover -s tests -p test_lineage_v17.py -q",
+      "tests": 5,
+      "passed": true
+    }
+  ],
+  "outer_labels_opened": false,
+  "model_source_edited_by_reviewer": false,
+  "limitations": [
+    "This review is bounded to the named functions and observed worker contracts; it is not exhaustive verification of all model libraries or runtime states.",
+    "Runtime estimates can be conservative or inaccurate. Complete refit is not guaranteed under a hard wall deadline; truthful fallback remains possible.",
+    "Affordable-subset selection reuses existing inner predictions and is adaptive development selection, not fresh validation.",
+    "Natural-convergence exception is deliberately restricted to ordinary LightGBM with explicit worker evidence; no general exception is granted to other model families.",
+    "Concurrent runs require distinct CPU groups and per-run launch logs. Shared provider quota may still limit two simultaneous adaptive jobs.",
+    "No hidden-test improvement, platform points, SOTA or Grandmaster capability is established by these source checks."
+  ]
+}

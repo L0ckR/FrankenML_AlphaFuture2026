@@ -20,16 +20,18 @@ from frankenml_config import Config
 from frankenml_data import load_task, make_split
 from frankenml_ensemble import convex_ensemble, guarded_postprocess, apply_postprocess, query_rank_normalize
 from frankenml_journal import Journal, atomic_json, fingerprint
-from frankenml_llm import Planner
+from frankenml_llm import Planner, compact_experiment
 from frankenml_metrics import score_predictions, validate_predictions, write_submission, metric_summary, direction
 from frankenml_sandbox import run_worker
-from frankenml_search import ExperimentGraph, sanitize, text_portfolio
+from frankenml_search import ExperimentGraph, sanitize, text_portfolio, recipe_lineage
 from frankenml_hypotheses import temporal_history_hypotheses
 from frankenml_submission_state import new_run_id, run_directory, file_sha256, write_state
 from frankenml_diagnostics import feature_delta, feature_error_slices, query_error_summary
 from frankenml_candidates import effective_config, effective_diff, semantic_fingerprint
 from frankenml_anomaly import anomaly_diagnostics, exploratory_anomaly_selection
 from frankenml_ranking import make_ranking_confirmation_split, paired_query_comparison, ranking_confirmation_decision
+from frankenml_validation import secondary_splits, summarize_paired_folds
+from frankenml_skills import experiment_ledger, validate_research_action
 
 
 class Engine:
@@ -119,6 +121,13 @@ class Engine:
         self.initial_recipe_keys = {self.graph.semantic_fingerprint(r) for r in self.graph.drafts}
         self.task.profile["temporal_history_hypothesis"] = history_evidence
         self.records = []
+        self.research_results = []
+        self.research_cache = {}
+        if self.task.task_type == "classification":
+            from frankenml_ambiguity import classification_ambiguity
+            self.task.profile["training_label_ambiguity"] = classification_ambiguity(
+                self.task.X.iloc[self.train_idx],
+                np.asarray(self.task.classes, dtype=object)[self.task.y[self.train_idx]], seed=self.config.seed)
         self.successes = []
         self.feature_cache = {}
         self.best_state = None
@@ -239,26 +248,34 @@ class Engine:
             prediction = np.full(len(self.task.X_test), point, dtype=float)
         self._write(prediction, "emergency_prior")
 
-    def _frames(self, candidate, full=False):
+    def _frames(self, candidate, full=False, evaluation=None, allowance=None):
+        split_hash = self.split_hash if evaluation is None else evaluation["split_hash"]
         code = candidate.get("feature_code")
-        code_key = hashlib.sha256(code.encode()).hexdigest() + ("full" if full else self.split_hash) if code else None
+        code_key = hashlib.sha256(code.encode()).hexdigest() + ("full" if full else split_hash) if code else None
         if code_key in self.feature_cache:
             # Refresh insertion order for bounded least-recently-used storage.
             result = self.feature_cache.pop(code_key)
             self.feature_cache[code_key] = result
             return result
+        train_idx = self.train_idx if evaluation is None else evaluation["train_idx"]
+        valid_idx = self.valid_idx if evaluation is None else evaluation["valid_idx"]
+        test_frame = self.task.X_test if evaluation is None else self.task.X.iloc[valid_idx].reset_index(drop=True)
         if full:
-            frames = [self.task.X.copy(), self.task.X_test.copy()]
+            frames = [self.task.X.copy(), test_frame.copy()]
         else:
-            frames = [self.task.X.iloc[self.train_idx].reset_index(drop=True),
-                      self.task.X.iloc[self.valid_idx].reset_index(drop=True), self.task.X_test.copy()]
-            if len(getattr(self, "confirmation_idx", ())):
+            frames = [self.task.X.iloc[train_idx].reset_index(drop=True),
+                      self.task.X.iloc[valid_idx].reset_index(drop=True), test_frame.copy()]
+            if evaluation is None and len(getattr(self, "confirmation_idx", ())):
                 frames.insert(-1, self.task.X.iloc[self.confirmation_idx].reset_index(drop=True))
         if not code:
             return frames
         from frankenml_sandbox import transform_features_isolated
+        feature_seconds = min(45., self.remaining() - 10.,
+                              float(allowance) if allowance is not None else float("inf"))
+        if feature_seconds <= .5:
+            raise TimeoutError("Insufficient allocated time for generated feature transform")
         transformed = transform_features_isolated(code=code, frames=frames,
-            timeout_seconds=min(45., max(2., self.remaining() - 10)),
+            timeout_seconds=feature_seconds,
             memory_mb=min(self.config.memory_mb - 256, 6000), threads=self.config.threads,
             work_dir=self.directory)
         if transformed.get("status") != "ok":
@@ -298,16 +315,25 @@ class Engine:
                           isolation=transformed.get("isolation", transformed.get("sandboxed")), columns=len(expected))
         return result
 
-    def run_trial(self, candidate: dict, trial_id: str, allowance: float, full=False):
+    def run_trial(self, candidate: dict, trial_id: str, allowance: float, full=False, evaluation=None):
+        if full and evaluation is not None:
+            raise ValueError("A secondary diagnostic fit cannot be a full refit")
+        train_idx = self.train_idx if evaluation is None else evaluation["train_idx"]
+        valid_idx = self.valid_idx if evaluation is None else evaluation["valid_idx"]
+        split_hash = self.split_hash if evaluation is None else evaluation["split_hash"]
+        y_valid = self.y_valid if evaluation is None else self.task.y[valid_idx]
+        confirmation_idx = self.confirmation_idx if evaluation is None else []
+        test_rows = len(self.task.X_test) if evaluation is None else len(valid_idx)
         started = time.monotonic()
-        directory = self.directory / ("refits" if full else "trials") / trial_id
+        directory = self.directory / ("research_fits" if evaluation is not None else "refits" if full else "trials") / trial_id
         directory.mkdir(parents=True, exist_ok=True)
         record = {"trial_id": trial_id, "candidate": candidate, "fingerprint": fingerprint(candidate),
                   "effective_config": self.graph.effective_config(candidate),
                   "semantic_fingerprint": self.graph.semantic_fingerprint(candidate),
-                  "split_hash": "full_training" if full else self.split_hash,
+                  "split_hash": "full_training" if full else split_hash,
                   "status": "failed", "score": None, "utility": None, "path": str(directory),
                   "origin": "llm" if candidate.get("origin") == "llm" else "builtin",
+                  "purpose": "secondary_validation" if evaluation is not None else "full_refit" if full else "primary_search",
                   "feature_requested": bool(candidate.get("feature_request") or candidate.get("feature_code")
                                              or candidate.get("feature_code_rejected")),
                   "feature_execution_attempted": False, "feature_executed": False,
@@ -335,26 +361,27 @@ class Engine:
                 raise ValueError("Rejected feature code; model training skipped: " + str(candidate["feature_code_rejected"]))
             if code:
                 digest = hashlib.sha256(code.encode()).hexdigest()
-                cache_key = digest + ("full" if full else self.split_hash)
+                cache_key = digest + ("full" if full else split_hash)
                 record["feature_code_sha256"] = digest
                 record["feature_cached"] = cache_key in self.feature_cache
                 record["feature_execution_attempted"] = not record["feature_cached"]
-            frames = self._frames(candidate, full)
+            frames = self._frames(candidate, full, evaluation=evaluation,
+                                  allowance=allowance - (time.monotonic() - started))
             if code:
                 record["feature_executed"] = not record["feature_cached"]
                 record["feature_applied"] = True
-                original = self.task.X if full else self.task.X.iloc[self.train_idx]
+                original = self.task.X if full else self.task.X.iloc[train_idx]
                 record["feature_delta"] = feature_delta(original, frames[0])
             payload = {"X_train": frames[0],
-                       "y_train": (None if self.task.y is None else self.task.y if full else self.task.y[self.train_idx]),
+                       "y_train": (None if self.task.y is None else self.task.y if full else self.task.y[train_idx]),
                        "X_valid": None if full else frames[1],
-                       "y_valid": None if full else self.y_valid,
+                       "y_valid": None if full else y_valid,
                        "X_test": frames[-1]}
-            if not full and len(self.confirmation_idx):
+            if not full and len(confirmation_idx):
                 payload["X_confirmation"] = frames[2]
             if self.task.groups is not None:
-                payload["groups_train"] = self.task.groups if full else self.task.groups[self.train_idx]
-                payload["groups_valid"] = None if full else self.task.groups[self.valid_idx]
+                payload["groups_train"] = self.task.groups if full else self.task.groups[train_idx]
+                payload["groups_valid"] = None if full else self.task.groups[valid_idx]
             input_path = directory / "input.pkl"
             with input_path.open("wb") as out:
                 pickle.dump(payload, out, protocol=pickle.HIGHEST_PROTOCOL)
@@ -384,19 +411,19 @@ class Engine:
                 record["status"] = execution.get("status", "failed")
                 raise RuntimeError(execution.get("stderr_tail") or execution.get("stdout_tail") or str(execution))
             with np.load(directory / "predictions.npz", allow_pickle=False) as outputs:
-                test_pred = validate_predictions(outputs["test_pred"], len(self.task.X_test),
+                test_pred = validate_predictions(outputs["test_pred"], test_rows,
                                                  self.task.task_type, len(self.task.classes))
-                valid_pred = None if full else validate_predictions(outputs["valid_pred"], len(self.valid_idx),
+                valid_pred = None if full else validate_predictions(outputs["valid_pred"], len(valid_idx),
                                                  self.task.task_type, len(self.task.classes))
-                if not full and len(self.confirmation_idx):
-                    confirmation_pred = validate_predictions(outputs["confirmation_pred"], len(self.confirmation_idx),
+                if not full and len(confirmation_idx):
+                    confirmation_pred = validate_predictions(outputs["confirmation_pred"], len(confirmation_idx),
                                                              self.task.task_type, len(self.task.classes))
                     self.confirmation_predictions[trial_id] = query_rank_normalize(
-                        confirmation_pred, self.task.groups[self.confirmation_idx])
+                        confirmation_pred, self.task.groups[confirmation_idx])
             if self.task.task_type == "ranking":
                 test_pred = query_rank_normalize(test_pred, self.task.test_groups)
                 if valid_pred is not None:
-                    valid_pred = query_rank_normalize(valid_pred, self.task.groups[self.valid_idx])
+                    valid_pred = query_rank_normalize(valid_pred, self.task.groups[valid_idx])
                 record["prediction_transform"] = "per_query_average_percentile_rank"
             result = json.loads((directory / "result.json").read_text())
             # A successful worker result confirms training occurred. Failed
@@ -422,28 +449,28 @@ class Engine:
                                       "geometry": self.task.task_metadata["evaluation_transform"],
                                       "scored_rows": len(self.cluster_geometry_indices), "labels_used": False})
                 elif self.task.task_type == "ranking":
-                    score = score_predictions(self.y_valid, valid_pred, self.task.metric, groups=self.task.groups[self.valid_idx])
+                    score = score_predictions(y_valid, valid_pred, self.task.metric, groups=self.task.groups[valid_idx])
                     record.update(score=score, utility=score, diagnostics={"metric": self.task.metric,
-                                  "validation_queries": len(np.unique(self.task.groups[self.valid_idx]))})
+                                  "validation_queries": len(np.unique(self.task.groups[valid_idx]))})
                 else:
-                    score = float(score_predictions(self.y_valid, valid_pred, self.task.metric))
+                    score = float(score_predictions(y_valid, valid_pred, self.task.metric))
                     record.update(score=score, utility=-score if direction(self.task.metric) == "minimize" else score,
-                                  diagnostics=metric_summary(self.y_valid, valid_pred, self.task.task_type,
+                                  diagnostics=metric_summary(y_valid, valid_pred, self.task.task_type,
                                                              self.task.metric, classes=self.task.classes))
                 try:
                     if self.task.task_type in {"classification", "regression"}:
                         record["diagnostics"]["feature_error_slices"] = feature_error_slices(
-                            self.task.X.iloc[self.train_idx], self.task.X.iloc[self.valid_idx],
-                            self.y_valid, valid_pred, task_type=self.task.task_type, metric=self.task.metric,
+                            self.task.X.iloc[train_idx], self.task.X.iloc[valid_idx],
+                            y_valid, valid_pred, task_type=self.task.task_type, metric=self.task.metric,
                             text_columns=self.task.task_metadata.get("text_columns"),
                             feature_importance=record.get("feature_importance"))
                     elif self.task.task_type == "ranking":
                         record["diagnostics"]["query_error_summary"] = query_error_summary(
-                            self.y_valid, valid_pred, self.task.groups[self.valid_idx], self.task.metric)
+                            y_valid, valid_pred, self.task.groups[valid_idx], self.task.metric)
                         prior = next((p for r, p, _ in self.successes if r["trial_id"] == candidate.get("parent_id")), None)
                         if prior is not None:
                             record["diagnostics"]["paired_queries"] = paired_query_comparison(
-                                self.y_valid, valid_pred, prior, self.task.groups[self.valid_idx], self.task.metric)
+                                y_valid, valid_pred, prior, self.task.groups[valid_idx], self.task.metric)
                 except (ValueError, TypeError, KeyError, ArithmeticError) as exc:
                     record["diagnostics"]["feedback_unavailable"] = type(exc).__name__
             record["elapsed_seconds"] = time.monotonic() - started
@@ -521,6 +548,12 @@ class Engine:
                 "score": float(score_predictions(self.y_valid, prediction, self.task.metric,
                     groups=self.task.groups[self.valid_idx] if self.task.task_type == "ranking" else None))}
 
+    def _builtin_finalists(self):
+        records = list(getattr(self, "records", [])) + [r for r, _, _ in self.successes]
+        return sorted((i for i, (record, _, _) in enumerate(self.successes)
+                       if recipe_lineage(record, records)["pure_builtin"]),
+                      key=lambda i: -self.successes[i][0]["utility"])[:8]
+
     def _diverse_finalists(self, indices):
         """Supplement strong individual models with each family's best member."""
         result = list(indices)
@@ -561,9 +594,7 @@ class Engine:
             if self.task.task_type == "ranking":
                 groups = self.task.groups[self.valid_idx]
             all_pool = self._ensemble_selection(indices, counts, groups)
-            builtin_indices = sorted(
-                (i for i, (record, _, _) in enumerate(self.successes) if record.get("origin") == "builtin"),
-                key=lambda i: -self.successes[i][0]["utility"])[:8]
+            builtin_indices = self._builtin_finalists()
             builtin_pool = (all_pool if builtin_indices == indices else
                             self._ensemble_selection(builtin_indices, counts, groups) if builtin_indices else None)
             diverse_indices = self._diverse_finalists(indices)
@@ -590,6 +621,7 @@ class Engine:
                 "builtin_pool_trial_ids": [self.successes[i][0]["trial_id"] for i in builtin_indices],
                 "family_diverse_pool_trial_ids": [self.successes[i][0]["trial_id"] for i in diverse_indices],
                 "builtin_pool_reused_all_pool": builtin_pool is all_pool,
+                "builtin_pool_provenance": "all resolved recipe ancestors are builtin; not an independent offline run",
                 "scope": "builtin_and_family_diverse_pools_and_materialized_incumbent_at_finalization",
             }
         else:
@@ -659,17 +691,46 @@ class Engine:
         if not self.config.refit:
             return min(15., self.config.seconds * .1)
         baseline = min(300., max(20., self.config.seconds * .22))
+        # Use each measured fit's actual row count (ranking, for example, keeps
+        # confirmation rows outside its training subset). Estimates are not a
+        # guarantee, but must not silently assume that inner and full fits cost
+        # the same. The fixed margin also covers worker and prediction overhead.
+        costs = {}
+        for index, (record, _, _) in enumerate(self.successes):
+            rows = record.get("actual_training_rows") or len(self.train_idx)
+            factor = max(1.8, len(self.task.X) / max(1, rows) * 1.25)
+            costs[record.get("trial_id", str(index))] = max(5., record.get("elapsed_seconds", 0.)) * factor
+        self._refit_cost_estimates = costs
         if self.best_state:
-            measured = sum(x["trial_seconds"] for x in self.best_state["members"])
-            if self.config.ensemble and self.successes:
-                # During search best_state contains only a single winner. The
-                # final blend may select up to max_models from the top eight;
-                # reserve for those fits before search spends their allowance.
-                eligible = sorted(self.successes, key=lambda row: -row[0]["utility"])[:8]
-                costs = sorted((row[0]["elapsed_seconds"] for row in eligible), reverse=True)
-                measured = max(measured, sum(costs[:self.config.max_models]))
-            row_ratio = len(self.task.X) / max(1, len(self.train_idx))
-            baseline = max(baseline, min(self.config.seconds * .4, measured * max(1.8, row_ratio * 1.25) + 15))
+            ranking = sorted(range(len(self.successes)), key=lambda i: -self.successes[i][0]["utility"])
+            eligible = set(ranking[:1])
+            if self.config.ensemble:
+                # Match every pool select(final=True) can choose: all-origin,
+                # builtin-only, family-diverse and the materialized incumbent.
+                eligible.update(ranking[:8])
+                eligible.update(self._builtin_finalists())
+                families = set()
+                for i in ranking:
+                    family = self.successes[i][0].get("candidate", {}).get("family", "unknown")
+                    if family not in families:
+                        eligible.add(i)
+                        families.add(family)
+            by_id = {r.get("trial_id"): i for i, (r, _, _) in enumerate(self.successes)}
+            eligible.update(by_id[m["trial_id"]] for m in self.best_state["members"]
+                            if m.get("trial_id") is not None and m["trial_id"] in by_id)
+            estimates = sorted((costs[self.successes[i][0].get("trial_id", str(i))]
+                                for i in eligible), reverse=True)
+            count = self.config.max_models if self.config.ensemble else 1
+            measured = sum(estimates[:count])
+            # Older in-memory callers may provide only the incumbent timing.
+            if not measured:
+                ratio = len(self.task.X) / max(1, len(self.train_idx))
+                measured = sum(m["trial_seconds"] for m in self.best_state["members"]) * max(1.8, ratio * 1.25)
+            self._refit_reservation_pool = [self.successes[i][0].get("trial_id", str(i)) for i in sorted(eligible)]
+            # Capping this at a budget fraction hid an unaffordable final blend.
+            # Stop search when the measured cost requires it; finalize can still
+            # choose an affordable smaller selection if estimates exceed time left.
+            baseline = max(baseline, measured + 15.)
         return baseline
 
     def _llm_allowance(self, candidate=None, maximum=180.):
@@ -693,6 +754,93 @@ class Engine:
         finally:
             self.planner.max_calls = total_limit
 
+    def _research_action(self, proposed):
+        """Execute a bounded trusted tool; its fits never enter the ensemble."""
+        action = validate_research_action(proposed, self.records)
+        identity = {k: v for k, v in action.items() if k not in {"reason", "evidence_claims"}}
+        cache_key = hashlib.sha256(json.dumps(identity, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+        if cache_key in self.research_cache:
+            cached = self.research_cache[cache_key]
+            self.journal.emit("research_action_cached", action=identity,
+                              result_id=cached["trial_id"])
+            if any(r.get("trial_id") == cached["trial_id"] or r.get("cached_from") == cached["trial_id"]
+                   for r in self.research_results[-2:]):
+                return False
+            replay = copy.deepcopy(cached)
+            replay.update(trial_id=f"research_{len(self.research_results):03d}", cached_from=cached["trial_id"],
+                          elapsed_seconds=0., new_training_performed=False)
+            self.research_results.append(replay)
+            atomic_json(self.directory / "research_results.json", self.research_results)
+            return True
+        result = {"trial_id": f"research_{len(self.research_results):03d}",
+                  "tool": action["tool"], "action": identity, "status": "unavailable",
+                  "score": None, "utility": None,
+                  "scope": "adaptive diagnostic on supplied training data; never outer/test labels",
+                  "evidence_audit": proposed.get("evidence_audit")}
+        started = time.monotonic()
+        indexed = {r["trial_id"]: r for r in self.records}
+        try:
+            current = indexed[action["trial_id"]]
+            if action["tool"] == "inspect_trial":
+                result.update(status="ok", experiment=compact_experiment(current),
+                              score=current.get("score"), utility=current.get("utility"),
+                              retrieved_trial_id=current["trial_id"], new_training_performed=False)
+                parent = indexed.get(current["candidate"].get("parent_id"))
+                if parent:
+                    result["parent"] = compact_experiment(parent)
+            else:
+                if self.task.task_type not in {"regression", "classification"}:
+                    raise ValueError("Secondary validation is available for supervised tabular tasks only")
+                baseline = indexed[action["baseline_trial_id"]]
+                folds, metadata = secondary_splits(self.task.X, self.task.y, self.task.task_type,
+                    self.train_idx, self.valid_idx, self.split_info, self.config.seed,
+                    max_folds=2, groups=self.task.groups)
+                result["validation_plan"] = metadata
+                evaluations = {"candidate": [], "baseline": []}
+                budget = min(600., self.config.seconds * .20, self.remaining() - self.reserve() - 10.)
+                estimated_pair = max(10., float(current.get("elapsed_seconds", 0))
+                                     + float(baseline.get("elapsed_seconds", 0)))
+                if not folds:
+                    result["reason"] = "No eligible secondary training-only split"
+                elif budget < max(25., estimated_pair * .75):
+                    result["reason"] = "Insufficient budget for a paired comparison while preserving refit"
+                else:
+                    tool_deadline = time.monotonic() + budget
+                    per_fit_cap = min(self.config.trial_seconds, budget / (2 * len(folds)))
+                    result["per_fit_time_cap_seconds"] = per_fit_cap
+                    fit_records = []
+                    for fold_index, fold in enumerate(folds):
+                        if tool_deadline - time.monotonic() < 2 * per_fit_cap - .5:
+                            result["budget_stopped_before_fold"] = fold["fold_id"]
+                            break
+                        for side, record in (("baseline", baseline), ("candidate", current)):
+                            available = min(tool_deadline - time.monotonic(),
+                                            self.remaining() - self.reserve() - 5.)
+                            fit_id = f"{result['trial_id']}_f{fold_index}_{side}"
+                            if available < per_fit_cap - .5:
+                                item = {"status": "unavailable", "score": None}
+                            else:
+                                item, _, _ = self.run_trial(copy.deepcopy(record["candidate"]),
+                                    fit_id, per_fit_cap, evaluation=fold)
+                                fit_records.append(item)
+                            evaluations[side].append({"fold_id": fold["fold_id"], "fit_trial_id": fit_id,
+                                "split_hash": fold["split_hash"], "status": item["status"],
+                                "metric": self.task.metric, "score": item.get("score"),
+                                "time_cap_seconds": per_fit_cap})
+                    result["evaluations"] = evaluations
+                    summary = summarize_paired_folds(evaluations["candidate"], evaluations["baseline"])
+                    result["diagnostics"] = {"validation_audit": summary}
+                    result["status"] = "ok" if summary.get("paired_folds", 0) else "unavailable"
+                    atomic_json(self.directory / "research_fits" / (result["trial_id"] + ".json"), fit_records)
+        except Exception as exc:
+            result.update(status="error", error=f"{type(exc).__name__}: {exc}"[:1000])
+        result["elapsed_seconds"] = time.monotonic() - started
+        self.research_results.append(result)
+        self.research_cache[cache_key] = result
+        atomic_json(self.directory / "research_results.json", self.research_results)
+        self.journal.emit("research_action_complete", result=result)
+        return True
+
     def _ask(self, *, idle=False):
         if not self.planner.available:
             return False
@@ -713,7 +861,9 @@ class Engine:
             # Once executable recipes are exhausted, a single new result still
             # deserves feedback. Never request again on the same evidence:
             # rejected/empty proposals cannot create an unbounded idle loop.
-            if len(self.records) - self._last_plan_record_count < (1 if idle else 2):
+            evidence_count = len(self.records) + len(getattr(self, "research_results", []))
+            new_tool_result = bool(getattr(self, "research_results", [])) and evidence_count > self._last_plan_record_count
+            if evidence_count - self._last_plan_record_count < (1 if idle or new_tool_result else 2):
                 return False
             if (not idle and self.config.policy == "portfolio" and self.graph.external_streak >= 2
                     and self.graph.has_unseen_drafts):
@@ -723,7 +873,7 @@ class Engine:
             return False
         parents = self.graph.ranked()[:3]
         try:
-            self._last_plan_record_count = len(self.records)
+            self._last_plan_record_count = len(self.records) + len(getattr(self, "research_results", []))
             self._planning_rounds += 1
             reserved = 2 if self.config.llm_features and not self._coding_phase_attempted else 0
             with self._preserve_llm_calls(reserved):
@@ -733,7 +883,11 @@ class Engine:
                              "trial_slots_remaining": slots, "max_new_candidates": min(slots, 1 if self.config.llm_loop == "adaptive" else 3),
                              "pending_candidates": self.graph.pending_count,
                              "recent_proposal_rejections": self.graph.last_enqueue_rejections[-3:],
+                             "research_results": getattr(self, "research_results", [])[-2:],
                              "remaining_builtin_recipes": self.graph.remaining_builtin_recipes()})
+            action_completed = False
+            for action in getattr(self.planner, "pending_research_actions", [])[:1]:
+                action_completed = self._research_action(action) or action_completed
             queued = self.graph.enqueue(proposed[:slots])
             self._proposals_enqueued += queued
             self.journal.emit("llm_proposals", count=len(proposed), accepted_count=len(proposed),
@@ -741,7 +895,7 @@ class Engine:
                               loop=self.config.llm_loop, time_allowance_seconds=round(allowance, 3))
             if self.graph.last_enqueue_rejections:
                 self.journal.emit("llm_proposals_rejected", reasons=self.graph.last_enqueue_rejections)
-            return queued > 0
+            return queued > 0 or action_completed
         except Exception as exc:
             self.journal.emit("llm_degraded", error=type(exc).__name__)
             return False
@@ -796,16 +950,118 @@ class Engine:
         state = self.select(final=True)
         if state is None or not self.config.refit:
             return
-        current_predictions = {r["trial_id"]: p for r, _, p in self.successes}
+        self.reserve()
+        original = copy.deepcopy(state)
+        indexed = {r["trial_id"]: (r, valid, pred) for r, valid, pred in self.successes}
+        costs = self._refit_cost_estimates
         refits = self.refit_records
-        # Stronger / higher-weight members first so partial completion has value.
-        members = sorted(state["members"], key=lambda m: -m["weight"])
+        available = max(0., self.remaining() - 10.)
+        ordered = sorted(state["members"], key=lambda m: (-m["weight"], costs[m["trial_id"]]))
+        ranking = self.task.task_type == "ranking"
+        plan = {"scope": "full_training_refit_without_outer_labels", "available_seconds": available,
+                "requested_trial_ids": [m["trial_id"] for m in ordered],
+                "estimated_seconds": {m["trial_id"]: costs[m["trial_id"]] for m in ordered},
+                "budget_excluded": [], "completed_trial_ids": [], "incomplete_trial_ids": [],
+                "published_trial_ids": [], "status": "planned"}
+
+        def as_member(record):
+            return {"trial_id": record["trial_id"], "weight": 1., "candidate": record["candidate"],
+                    "best_iteration": record.get("best_iteration"), "trial_seconds": record["elapsed_seconds"]}
+
+        members = []
+        if ranking:
+            # Never create a new unconfirmed ranking blend by dropping members.
+            if sum(costs[m["trial_id"]] for m in ordered) <= available:
+                members = ordered
+            else:
+                baseline_id = state.get("selection_guard", {}).get("baseline_trial_id")
+                if baseline_id in indexed and costs[baseline_id] <= available:
+                    members = [as_member(indexed[baseline_id][0])]
+                    plan["ranking_fallback"] = "predeclared_clean_baseline"
+        else:
+            if sum(costs[m["trial_id"]] for m in ordered) <= available:
+                members = ordered
+            elif self.task.task_type in {"classification", "regression"}:
+                # At most max_models (<=5) original members: enumerate affordable
+                # subsets on the same already-used inner predictions. Weight alone
+                # is not an individual quality ranking. Also allow a better cheap
+                # single recipe already observed during search.
+                alternatives = []
+                for mask in range(1, 1 << len(ordered)):
+                    subset = [m for i, m in enumerate(ordered) if mask & (1 << i)]
+                    if sum(costs[m["trial_id"]] for m in subset) <= available:
+                        alternatives.append(subset)
+                alternatives.extend([as_member(r)] for r, _, _ in self.successes
+                                    if costs[r["trial_id"]] <= available)
+                sign = -1. if direction(self.task.metric) == "minimize" else 1.
+                best_utility = -np.inf
+                for subset in alternatives:
+                    total = sum(m["weight"] for m in subset)
+                    valid = sum(m["weight"] * indexed[m["trial_id"]][1] for m in subset) / total
+                    utility = sign * float(score_predictions(self.y_valid, valid, self.task.metric))
+                    if utility > best_utility:
+                        best_utility, members = utility, subset
+                plan["budget_selection"] = "best_affordable_inner_subset_or_observed_single"
+            if not members and self.task.task_type not in {"classification", "regression"}:
+                affordable = [r for r, _, _ in self.successes if costs[r["trial_id"]] <= available]
+                if affordable:
+                    members = [as_member(max(affordable, key=lambda r: r["utility"]))]
+                    plan["affordable_alternative"] = True
+        planned_ids = {m["trial_id"] for m in members}
+        plan["planned_trial_ids"] = [m["trial_id"] for m in members]
+        plan["budget_excluded"] = [m["trial_id"] for m in ordered if m["trial_id"] not in planned_ids]
+        plan["estimated_seconds"].update({m["trial_id"]: costs[m["trial_id"]] for m in members})
+        atomic_json(self.directory / "refit_plan.json", plan)
+        completed, predictions = [], {}
+
+        def publish():
+            # Only full-row, complete-iteration fits enter this artifact. A failed
+            # participant cannot remain disguised as a fully refitted ensemble.
+            total = sum(m["weight"] for m in completed)
+            selected = [{**m, "weight": m["weight"] / total} for m in completed]
+            changed = {m["trial_id"] for m in selected} != {m["trial_id"] for m in original["members"]}
+            postprocess = ({"kind": "identity", "reason": "refit_members_changed"} if changed
+                           else copy.deepcopy(original.get("postprocess", {"kind": "identity"})))
+            updated = copy.deepcopy(original)
+            weights = np.zeros(len(self.successes))
+            positions = {r["trial_id"]: i for i, (r, _, _) in enumerate(self.successes)}
+            for member in selected:
+                weights[positions[member["trial_id"]]] = member["weight"]
+            valid = sum(m["weight"] * indexed[m["trial_id"]][1] for m in selected)
+            valid = apply_postprocess(valid, postprocess)
+            # This is the unchanged inner prediction of each recipe, never a
+            # full-trained model scored on rows it has now learned from.
+            if self.task.task_type in {"classification", "regression", "ranking"}:
+                score = float(score_predictions(self.y_valid, valid, self.task.metric,
+                    groups=self.task.groups[self.valid_idx] if ranking else None))
+            else:
+                score = original.get("score")
+            updated.update(weights=weights, members=selected, postprocess=postprocess, score=score,
+                           pre_refit_score=original.get("score"),
+                           score_scope="inner_predictions_of_original_fits_not_full_refit_quality",
+                           refit_selection={"complete": True, "members_changed": changed,
+                                            "original_trial_ids": plan["requested_trial_ids"]})
+            if plan.get("ranking_fallback"):
+                updated["refit_selection"]["ranking_fallback"] = plan["ranking_fallback"]
+            blended = sum(m["weight"] * predictions[m["trial_id"]] for m in selected)
+            blended = apply_postprocess(blended, postprocess)
+            self._write(blended, "full_data_refit", score, members=selected)
+            self.best_state = updated
+            atomic_json(self.directory / "selection.json", updated)
+            np.savez_compressed(self.directory / "selected_predictions.npz", valid_pred=valid, test_pred=blended,
+                                valid_idx=self.valid_idx)
+            np.savez_compressed(self.directory / "final_test_predictions.npz", test_pred=blended)
+            plan["published_trial_ids"] = [m["trial_id"] for m in selected]
+
         for number, member in enumerate(members):
             available = self.remaining() - 5.
-            if available < 5:
-                break
+            cost = costs[member["trial_id"]]
+            if available < cost:
+                plan["incomplete_trial_ids"].append(member["trial_id"])
+                continue
             candidate = copy.deepcopy(member["candidate"])
             best_iteration = member.get("best_iteration")
+            key = None
             if best_iteration and int(best_iteration) > 0:
                 # An explicit proposal may contain its own best_iteration. The
                 # worker gives that alias priority, so discard it in favor of
@@ -818,29 +1074,64 @@ class Engine:
                        "lightgbm_ranker": "n_estimators", "catboost_ranker": "iterations"}.get(candidate["family"])
                 if key:
                     candidate["params"][key] = int(best_iteration)
-            # Reserve a share for other selected models, based on measured cost.
-            future = members[number:]
-            relative = max(5., member["trial_seconds"]) / sum(max(5., m["trial_seconds"]) for m in future)
-            allowance = min(available, max(15., available * relative))
+            future_cost = sum(costs[m["trial_id"]] for m in members[number + 1:])
+            allowance = min(available, max(cost, available - future_cost))
             r, _, p = self.run_trial(sanitize(candidate, refit=True), "refit_" + member["trial_id"], allowance, full=True)
+            if r["status"] == "ok":
+                metadata = r.get("metadata") or {}
+                full_rows = (r.get("actual_training_rows") == len(self.task.X)
+                             and r.get("actual_validation_rows") == 0)
+                if self.task.task_type in {"classification", "regression", "ranking"}:
+                    full_rows = full_rows and r.get("actual_training_target_rows") == len(self.task.X)
+                exact_count = candidate["family"] in {"catboost", "lightgbm", "xgboost", "extra_trees",
+                                                      "histgb", "catboost_ranker", "lightgbm_ranker"}
+                requested = int(best_iteration) if key and best_iteration else None
+                actual = r.get("best_iteration")
+                iterations_complete = (isinstance(actual, (int, np.integer)) and actual >= requested
+                                       if exact_count and requested else not metadata.get("cooperative_deadline_reached", False))
+                naturally_converged = (candidate["family"] == "lightgbm"
+                    and metadata.get("full_fit_natural_convergence") is True
+                    and not metadata.get("cooperative_deadline_reached", False)
+                    and isinstance(actual, (int, np.integer)) and actual > 0)
+                complete = bool(full_rows and (iterations_complete or naturally_converged) and p is not None)
+                r["refit_completion"] = {"full_training_rows": bool(full_rows),
+                    "requested_iterations": requested, "actual_iterations": actual,
+                    "iteration_contract": "fixed_count" if exact_count and requested else "converged_fit",
+                    "iterations_complete": bool(iterations_complete), "complete": complete,
+                    "full_fit_natural_convergence": naturally_converged,
+                    "fit_capacity_complete": bool(iterations_complete or naturally_converged),
+                    "cooperative_deadline_reached": bool(metadata.get("cooperative_deadline_reached", False))}
+                if not complete:
+                    r.update(status="incomplete_refit", failure={"category": "incomplete_full_refit",
+                             "quality_measured": False, "message": "Full rows and requested fit capacity were not both confirmed"})
+                if r.get("path"):
+                    atomic_json(Path(r["path"]) / "evidence.json", r)
             refits.append(r)
             atomic_json(self.directory / "refits.json", refits)
             if r["status"] != "ok":
+                plan["incomplete_trial_ids"].append(member["trial_id"])
                 continue
-            current_predictions[member["trial_id"]] = p
+            predictions[member["trial_id"]] = p
             self.refitted_models[member["trial_id"]] = r
-            # Keep all selected members and replace each one atomically as its
-            # full-data refit succeeds. A timeout never discards the other models.
-            blended = sum(m["weight"] * current_predictions[m["trial_id"]] for m in state["members"])
-            blended = apply_postprocess(blended, state["postprocess"])
-            self._write(blended, "full_data_refit", state["score"], members=state["members"])
-            np.savez_compressed(self.directory / "final_test_predictions.npz", test_pred=blended)
+            completed.append(member)
+            plan["completed_trial_ids"].append(member["trial_id"])
+            if not ranking or len(completed) == len(members):
+                publish()
+            atomic_json(self.directory / "refit_plan.json", plan)
+        plan["status"] = ("complete_selection_published" if plan["published_trial_ids"]
+                          else "validation_models_fallback_no_complete_selection")
+        if not plan["published_trial_ids"]:
+            original["refit_selection"] = {"complete": False, "reason": plan["status"]}
+            self.best_state = original
+            atomic_json(self.directory / "selection.json", original)
+        atomic_json(self.directory / "refit_plan.json", plan)
         atomic_json(self.directory / "refits.json", refits)
 
     def run(self):
         if self.config.llm_loop == "legacy":
             self._ask()
         for index in range(self.config.max_trials):
+            research_before = len(self.research_results)
             coding_candidate = self._coding_candidate()
             if coding_candidate is None and self.config.llm_loop == "adaptive":
                 self._ask()
@@ -856,6 +1147,10 @@ class Engine:
                     allowance = min(self.config.trial_seconds, max(5., remaining - self.reserve()))
                     candidate = self.graph.next(1 - remaining / self.config.seconds, allowance)
             if candidate is None:
+                if len(self.research_results) > research_before and self.planner.available:
+                    # Feed the tool result back even when the built-in queue is
+                    # exhausted. The finite trial/API/deadline budgets still apply.
+                    continue
                 self.journal.emit("search_exhausted")
                 break
             if (candidate.get("feature_request") and not candidate.get("feature_code")
@@ -912,6 +1207,7 @@ class Engine:
                 except Exception as exc:
                     self.journal.emit("repair_degraded", error=type(exc).__name__)
             atomic_json(self.directory / "trials.json", self.records)
+            atomic_json(self.directory / "experiment_ledger.json", experiment_ledger(self.records))
             if self.config.llm_loop == "legacy" and self.planner.available and (index + 1) % 3 == 0:
                 self._ask()
         self.finalize()
@@ -955,6 +1251,9 @@ class Engine:
             "llm_available": self.llm_initially_available, "llm_enabled": self.config.llm,
             "llm_usage": usage,
             "llm_activity": activity,
+            "research_tools": {"actions_completed": len(self.research_results),
+                               "results": self.research_results,
+                               "secondary_fits_enter_ensemble": False},
             "llm_response_observed": usage.get("successful_calls", 0) > 0,
             "evaluation_kind": "internal_validation_only", "split": self.split_info,
             "selection_metric": self.selection_metric,

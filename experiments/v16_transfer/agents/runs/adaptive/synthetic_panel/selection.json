@@ -1,0 +1,477 @@
+{
+  "weights": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.14264999999999997,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.47385,
+    0.0,
+    0.0,
+    0.38349999999999995,
+    0.0
+  ],
+  "score": 12.151546625094724,
+  "single_best_score": 12.24576775991915,
+  "single_best_trial": "t019_c1318d0b",
+  "postprocess": {
+    "kind": "identity",
+    "accepted": false
+  },
+  "selection_guard": {
+    "kind": "final_only_builtin_pool_guard",
+    "chosen_pool": "builtin_only",
+    "all_pool_score": 12.194896544945777,
+    "builtin_pool_score": 12.151546625094724,
+    "family_diverse_pool_score": 12.151546625094724,
+    "incumbent_score": 12.24576775991915,
+    "gain_vs_all_pool": 0.04334991985105319,
+    "all_pool_trial_ids": [
+      "t019_c1318d0b",
+      "t020_540f5b4c",
+      "t006_8607f257",
+      "t022_8811e12c",
+      "t010_3c4dce1b",
+      "t021_346639f5",
+      "t008_f52a14e8",
+      "t023_599ccbde"
+    ],
+    "builtin_pool_trial_ids": [
+      "t019_c1318d0b",
+      "t020_540f5b4c",
+      "t022_8811e12c",
+      "t021_346639f5",
+      "t023_599ccbde",
+      "t007_05c0bfd0",
+      "t009_5febbef5",
+      "t012_8395baa2"
+    ],
+    "family_diverse_pool_trial_ids": [
+      "t019_c1318d0b",
+      "t020_540f5b4c",
+      "t006_8607f257",
+      "t022_8811e12c",
+      "t010_3c4dce1b",
+      "t021_346639f5",
+      "t008_f52a14e8",
+      "t023_599ccbde",
+      "t009_5febbef5",
+      "t017_1de3835b",
+      "t014_d7f9e63b",
+      "t013_5f93e661"
+    ],
+    "builtin_pool_reused_all_pool": false,
+    "scope": "builtin_and_family_diverse_pools_and_materialized_incumbent_at_finalization"
+  },
+  "members": [
+    {
+      "trial_id": "t009_5febbef5",
+      "weight": 0.14264999999999997,
+      "candidate": {
+        "family": "lightgbm",
+        "params": {
+          "n_estimators": 1200,
+          "num_leaves": 31,
+          "learning_rate": 0.05,
+          "min_child_samples": 25,
+          "reg_lambda": 2.0,
+          "max_bin": 127
+        },
+        "features": {
+          "temporal_history": {
+            "time_column": "period",
+            "keys": [
+              [
+                "asset_size",
+                "region",
+                "sector"
+              ]
+            ],
+            "smoothing": 2.0,
+            "residual_baseline": "last_mean"
+          }
+        },
+        "class_weight_power": 0.0,
+        "target_transform": "none",
+        "hypothesis": "Repeated entities span multiple periods: test strictly past-only target history while excluding the query period; learn a residual correction to the latest known entity target",
+        "changed_component": "historical_residual",
+        "parent_id": null,
+        "reference_ids": []
+      },
+      "best_iteration": 88,
+      "trial_seconds": 1.428344666997873
+    },
+    {
+      "trial_id": "t019_c1318d0b",
+      "weight": 0.47385,
+      "candidate": {
+        "family": "catboost",
+        "params": {
+          "iterations": 1200,
+          "depth": 5,
+          "learning_rate": 0.055,
+          "l2_leaf_reg": 10.0,
+          "random_strength": 0.5,
+          "border_count": 128,
+          "early_stopping_rounds": 75
+        },
+        "features": {
+          "domain_weighting": "none",
+          "frequency_encoding": false,
+          "row_aggregates": false,
+          "drop_constant": true,
+          "numeric_coercion": true,
+          "parse_datetimes": false,
+          "missing_count": false,
+          "missing_indicators": false,
+          "numeric_coercion_threshold": 0.98,
+          "max_categories": 4096,
+          "min_category_count": 1,
+          "log_skew": false,
+          "category_interactions": false,
+          "pairwise": [
+            {
+              "left": "auxiliary_sensor",
+              "right": "load_index",
+              "op": "ratio"
+            },
+            {
+              "left": "auxiliary_sensor",
+              "right": "load_index",
+              "op": "product"
+            },
+            {
+              "left": "load_index",
+              "right": "asset_size",
+              "op": "ratio"
+            }
+          ],
+          "temporal_history": {
+            "time_column": "period",
+            "keys": [
+              [
+                "asset_size",
+                "sector",
+                "region"
+              ]
+            ],
+            "smoothing": 5.0,
+            "lag_columns": "auto",
+            "lag_max_columns": 1
+          }
+        },
+        "target_transform": "none",
+        "class_weight_power": 0.0,
+        "hypothesis": "Test symmetric-tree capacity and regularization",
+        "parent_id": "t010_3c4dce1b",
+        "reference_ids": [],
+        "origin": "builtin",
+        "evidence_claims": [
+          {
+            "fact_id": "t006_8607f257:score",
+            "value": 12.291082025930807
+          },
+          {
+            "fact_id": "t006_8607f257:status",
+            "value": "ok"
+          },
+          {
+            "fact_id": "t008_f52a14e8:parent_comparison.utility_delta",
+            "value": -0.12593003365451771
+          }
+        ],
+        "evidence_audit": {
+          "status": "passed",
+          "passed": true,
+          "checks": [
+            {
+              "claim_index": 0,
+              "passed": true,
+              "fact_id": "t006_8607f257:score",
+              "observed_value": 12.291082025930807,
+              "claimed_value": 12.291082025930807
+            },
+            {
+              "claim_index": 1,
+              "passed": true,
+              "fact_id": "t006_8607f257:status",
+              "observed_value": "ok",
+              "claimed_value": "ok"
+            },
+            {
+              "claim_index": 2,
+              "passed": true,
+              "fact_id": "t008_f52a14e8:parent_comparison.utility_delta",
+              "observed_value": -0.12593003365451771,
+              "claimed_value": -0.12593003365451771
+            }
+          ],
+          "errors": [],
+          "claims_checked": 3,
+          "facts_available": 8,
+          "claim_requirement_active": true,
+          "scope": "Structured observed-fact citations only; free-form reasoning and causal claims are not verified.",
+          "call": 6,
+          "request_sha256": "9e0b37f349cb9120673e8d7535ab5b7d9c4667529559def0af91c996ab7dfb37",
+          "observed_facts_sha256": "66412de5649e3f9dea5cdcc4b89055557d87708aa99561d159aa24f9d0ddb9da"
+        },
+        "effective_config": {
+          "family": "catboost",
+          "params": {
+            "iterations": 1200,
+            "depth": 6,
+            "learning_rate": 0.055,
+            "l2_leaf_reg": 5.0,
+            "random_strength": 0.5,
+            "border_count": 128,
+            "early_stopping_rounds": 75
+          },
+          "features": {
+            "domain_weighting": "none",
+            "frequency_encoding": false,
+            "row_aggregates": false,
+            "drop_constant": true,
+            "numeric_coercion": true,
+            "parse_datetimes": false,
+            "missing_count": false,
+            "missing_indicators": false,
+            "numeric_coercion_threshold": 0.98,
+            "max_categories": 4096,
+            "min_category_count": 1,
+            "log_skew": false,
+            "category_interactions": false,
+            "pairwise": [
+              {
+                "left": "auxiliary_sensor",
+                "right": "load_index",
+                "op": "ratio"
+              },
+              {
+                "left": "auxiliary_sensor",
+                "right": "load_index",
+                "op": "product"
+              },
+              {
+                "left": "load_index",
+                "right": "asset_size",
+                "op": "ratio"
+              }
+            ],
+            "temporal_history": {
+              "time_column": "period",
+              "keys": [
+                [
+                  "asset_size",
+                  "sector",
+                  "region"
+                ]
+              ],
+              "smoothing": 5.0,
+              "lag_columns": "auto",
+              "lag_max_columns": 1
+            },
+            "max_pairwise_features": 12
+          },
+          "target_transform": "none"
+        },
+        "changed_component": "capacity",
+        "parent_origin": "llm"
+      },
+      "best_iteration": 481,
+      "trial_seconds": 2.359941644997889
+    },
+    {
+      "trial_id": "t022_8811e12c",
+      "weight": 0.38349999999999995,
+      "candidate": {
+        "family": "catboost",
+        "params": {
+          "iterations": 1200,
+          "depth": 5,
+          "learning_rate": 0.055,
+          "l2_leaf_reg": 10.0,
+          "random_strength": 0.5,
+          "border_count": 128,
+          "early_stopping_rounds": 75
+        },
+        "features": {
+          "domain_weighting": "none",
+          "frequency_encoding": false,
+          "row_aggregates": false,
+          "drop_constant": true,
+          "numeric_coercion": true,
+          "parse_datetimes": false,
+          "missing_count": false,
+          "missing_indicators": false,
+          "numeric_coercion_threshold": 0.98,
+          "max_categories": 4096,
+          "min_category_count": 1,
+          "log_skew": false,
+          "category_interactions": false,
+          "pairwise": [
+            {
+              "left": "auxiliary_sensor",
+              "right": "load_index",
+              "op": "ratio"
+            },
+            {
+              "left": "auxiliary_sensor",
+              "right": "load_index",
+              "op": "product"
+            },
+            {
+              "left": "load_index",
+              "right": "asset_size",
+              "op": "ratio"
+            }
+          ],
+          "temporal_history": {
+            "time_column": "period",
+            "keys": [
+              [
+                "asset_size",
+                "sector",
+                "region"
+              ]
+            ],
+            "smoothing": 5.0,
+            "lag_columns": "auto",
+            "lag_max_columns": 1
+          }
+        },
+        "target_transform": "log1p",
+        "class_weight_power": 0.0,
+        "hypothesis": "Compare original and log target while scoring in original units",
+        "parent_id": "t019_c1318d0b",
+        "reference_ids": [],
+        "origin": "builtin",
+        "evidence_claims": [
+          {
+            "fact_id": "t006_8607f257:score",
+            "value": 12.291082025930807
+          },
+          {
+            "fact_id": "t006_8607f257:status",
+            "value": "ok"
+          },
+          {
+            "fact_id": "t008_f52a14e8:parent_comparison.utility_delta",
+            "value": -0.12593003365451771
+          }
+        ],
+        "evidence_audit": {
+          "status": "passed",
+          "passed": true,
+          "checks": [
+            {
+              "claim_index": 0,
+              "passed": true,
+              "fact_id": "t006_8607f257:score",
+              "observed_value": 12.291082025930807,
+              "claimed_value": 12.291082025930807
+            },
+            {
+              "claim_index": 1,
+              "passed": true,
+              "fact_id": "t006_8607f257:status",
+              "observed_value": "ok",
+              "claimed_value": "ok"
+            },
+            {
+              "claim_index": 2,
+              "passed": true,
+              "fact_id": "t008_f52a14e8:parent_comparison.utility_delta",
+              "observed_value": -0.12593003365451771,
+              "claimed_value": -0.12593003365451771
+            }
+          ],
+          "errors": [],
+          "claims_checked": 3,
+          "facts_available": 8,
+          "claim_requirement_active": true,
+          "scope": "Structured observed-fact citations only; free-form reasoning and causal claims are not verified.",
+          "call": 6,
+          "request_sha256": "9e0b37f349cb9120673e8d7535ab5b7d9c4667529559def0af91c996ab7dfb37",
+          "observed_facts_sha256": "66412de5649e3f9dea5cdcc4b89055557d87708aa99561d159aa24f9d0ddb9da"
+        },
+        "effective_config": {
+          "family": "catboost",
+          "params": {
+            "iterations": 1200,
+            "depth": 6,
+            "learning_rate": 0.055,
+            "l2_leaf_reg": 5.0,
+            "random_strength": 0.5,
+            "border_count": 128,
+            "early_stopping_rounds": 75
+          },
+          "features": {
+            "domain_weighting": "none",
+            "frequency_encoding": false,
+            "row_aggregates": false,
+            "drop_constant": true,
+            "numeric_coercion": true,
+            "parse_datetimes": false,
+            "missing_count": false,
+            "missing_indicators": false,
+            "numeric_coercion_threshold": 0.98,
+            "max_categories": 4096,
+            "min_category_count": 1,
+            "log_skew": false,
+            "category_interactions": false,
+            "pairwise": [
+              {
+                "left": "auxiliary_sensor",
+                "right": "load_index",
+                "op": "ratio"
+              },
+              {
+                "left": "auxiliary_sensor",
+                "right": "load_index",
+                "op": "product"
+              },
+              {
+                "left": "load_index",
+                "right": "asset_size",
+                "op": "ratio"
+              }
+            ],
+            "temporal_history": {
+              "time_column": "period",
+              "keys": [
+                [
+                  "asset_size",
+                  "sector",
+                  "region"
+                ]
+              ],
+              "smoothing": 5.0,
+              "lag_columns": "auto",
+              "lag_max_columns": 1
+            },
+            "max_pairwise_features": 12
+          },
+          "target_transform": "none"
+        },
+        "changed_component": "target",
+        "parent_origin": "builtin"
+      },
+      "best_iteration": 574,
+      "trial_seconds": 2.7609869409970997
+    }
+  ]
+}

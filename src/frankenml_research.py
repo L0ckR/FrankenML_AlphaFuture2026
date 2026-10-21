@@ -30,6 +30,9 @@ _RECORD_FIELDS = (
     ("paired_queries.worsened_queries", ("diagnostics", "paired_queries", "worsened_queries")),
     ("query_error_summary.mean_ndcg", ("diagnostics", "query_error_summary", "mean_ndcg")),
     ("query_error_summary.queries", ("diagnostics", "query_error_summary", "queries")),
+    ("validation_audit.mean_utility_gain", ("diagnostics", "validation_audit", "mean_utility_gain")),
+    ("validation_audit.min_utility_gain", ("diagnostics", "validation_audit", "min_utility_gain")),
+    ("validation_audit.paired_folds", ("diagnostics", "validation_audit", "paired_folds")),
 )
 _MISSING = object()
 _BOOL_FIELDS = {"effective_parent_diff.semantic_change", "anomaly.nondegenerate", "anomaly.labels_used",
@@ -82,7 +85,7 @@ def make_observed_facts(compact_payload: dict) -> list[dict]:
     if not isinstance(compact_payload, dict):
         return []
     records = []
-    for key in ("evidence", "recent_experiments", "parents"):
+    for key in ("evidence", "recent_experiments", "parents", "research_results"):
         values = compact_payload.get(key)
         if isinstance(values, list):
             records.extend(item for item in values if isinstance(item, dict))
