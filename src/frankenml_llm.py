@@ -497,6 +497,8 @@ def request_evidence_summary(payload: dict) -> dict:
             records.extend(row for row in payload[key] if isinstance(row, dict))
     if isinstance(payload.get("measured_parent"), dict):
         records.append(payload["measured_parent"])
+    if isinstance(payload.get("latest_execution_failure"), dict):
+        records.append(payload["latest_execution_failure"])
     indexed = {}
     for row in records:
         if not row.get("trial_id"):
@@ -533,7 +535,7 @@ def request_evidence_summary(payload: dict) -> dict:
                "parent_ids": payload.get("parent_ids", []), "recent_ids": payload.get("recent_ids", []),
                "profile_keys": sorted(profile) if isinstance(profile, dict) else [],
                "has_feature_error_slices": any("feature_error_slices" in item["diagnostic_keys"] for item in indexed.values()),
-               "has_execution_error": bool(error),
+               "has_execution_error": bool(error) or any(r.get("error") or r.get("failure") for r in records),
                "parent_comparisons": payload.get("parent_comparisons", [])}
     if error:
         summary["error_sha256"] = hashlib.sha256(str(error).encode()).hexdigest()
@@ -541,6 +543,56 @@ def request_evidence_summary(payload: dict) -> dict:
     if isinstance(candidate, dict) and candidate.get("parent_id"):
         summary["candidate_parent_id"] = candidate["parent_id"]
     return summary
+
+
+def _delivered_review_ids(payload: dict) -> tuple[set[str], set[str]]:
+    """Review namespaces from delivered schema fields, never hidden history.
+
+    A comparison, ledger entry or tool action can expose a trial without its
+    full recipe. Listing that ID does not authorize new scalar facts: claims
+    must still match the exact delivered observed_facts catalogue.
+    """
+    trials, research = set(), set()
+
+    def add(target, value):
+        if isinstance(value, str) and value:
+            target.add(value)
+
+    def rows(value):
+        return [r for r in value if isinstance(r, dict)] if isinstance(value, list) else []
+
+    for key in ("evidence", "recent_experiments", "parents"):
+        for row in rows(payload.get(key)):
+            add(trials, row.get("trial_id"))
+    for key in ("measured_parent", "latest_execution_failure"):
+        row = payload.get(key)
+        if isinstance(row, dict):
+            add(trials, row.get("trial_id"))
+            if key == "latest_execution_failure":
+                add(trials, row.get("successful_parent_id"))
+    for row in rows(payload.get("parent_comparisons")):
+        add(trials, row.get("parent_id"))
+        add(trials, row.get("child_id"))
+    ledger = payload.get("experiment_ledger")
+    if isinstance(ledger, dict):
+        for key in ("best_by_family", "adverse_parent_comparisons", "failed_trials"):
+            for row in rows(ledger.get(key)):
+                add(trials, row.get("trial_id"))
+                if key == "adverse_parent_comparisons":
+                    add(trials, row.get("parent_id"))
+    for row in rows(payload.get("research_results")):
+        add(research, row.get("trial_id"))
+        for key in ("retrieved_trial_id", "baseline_trial_id"):
+            add(trials, row.get(key))
+        action = row.get("action")
+        if isinstance(action, dict):
+            for key in ("trial_id", "baseline_trial_id"):
+                add(trials, action.get(key))
+        for key in ("experiment", "parent"):
+            record = row.get(key)
+            if isinstance(record, dict):
+                add(trials, record.get("trial_id"))
+    return trials, research
 
 
 def _env_int(name: str, default: int, maximum: int) -> int:
@@ -1064,7 +1116,10 @@ class Planner:
                    "recent_proposal_rejections": self._recent_proposal_rejections[-3:],
                    "llm_time_allowance_seconds": round(max(0, remaining_seconds), 1),
                    "request": 'Choose ONE affordable model experiment OR ONE research action to resolve a measured uncertainty. Read research_results and the experiment ledger before proceeding. State the observed weakness separately from the mechanism. Copy a complete measured parent and change one component; preserve its feature_code_sha256 explicitly. Do not repeat failed ideas or remaining_builtin_recipes. Use validate_recipe_pair when a primary gain may be split-specific, or inspect_trial to recover a forgotten exact recipe. Prefer supported fitted features; row-wise feature_request cannot learn from targets. Return {"candidates":[one complete candidate]}, {"research_actions":[one action]}, or {"candidates":[]}.'}
-        from frankenml_context import bound_payload
+        from frankenml_context import bound_payload, latest_execution_failure
+        failure = latest_execution_failure(history)
+        if failure is not None:
+            payload["latest_execution_failure"] = failure
         full_cap = max(8000, _env_int("FRANKEN_LLM_CONTEXT_CHARS", 18000, 100000))
         return bound_payload(payload, full_cap, make_observed_facts)
 
@@ -1268,8 +1323,7 @@ class Planner:
                               "Explain negative results and unresolved hypotheses using exact observed_facts. "
                               "No new experiments or tools may be requested in this final review.")
         recent_llm = next((r for r in reversed(history) if r.get("origin") == "llm"), None)
-        visible_trials = {r.get("trial_id") for r in payload.get("evidence", [])}
-        visible_tools = {r.get("trial_id") for r in payload.get("research_results", [])}
+        visible_trials, visible_tools = _delivered_review_ids(payload)
         required_trials = ([recent_llm["trial_id"]] if recent_llm and recent_llm.get("trial_id") in visible_trials else [])
         required_tools = ([payload["research_results"][-1]["trial_id"]] if visible_tools else [])
         requirements = {"reviewed_trial_ids": required_trials, "reviewed_research_ids": required_tools,
@@ -1291,10 +1345,9 @@ class Planner:
                 # Provider JSON is untrusted: only validated string identifiers
                 # may enter sets. Malformed reviews must produce a receipt,
                 # never consume the held call and then fail during its audit.
-                cited_ids = {r["fact_id"] for r in result.get("evidence_claims", [])
-                             if isinstance(r, dict) and isinstance(r.get("fact_id"), str)}
-                coverage = (valid_ids
-                            and set(required_trials).issubset(result.get("reviewed_trial_ids", []))
+                cited_ids = {r["fact_id"] for r in audit.get("checks", [])
+                             if r.get("passed") is True and isinstance(r.get("fact_id"), str)}
+                coverage = (set(required_trials).issubset(result.get("reviewed_trial_ids", []))
                             and set(required_tools).issubset(result.get("reviewed_research_ids", [])))
                 for trial_id in required_trials + required_tools:
                     available = {f for f in fact_ids if f.startswith(trial_id + ":")}

@@ -18,7 +18,7 @@ def experiment_vocabulary() -> dict:
     from frankenml_search import PARAMS
 
     return {
-        "schema_version": 5,
+        "schema_version": 6,
         "task_routes": {
             "classification_regression": "Existing tree/linear families; use text_linear when profile.text_columns is nonempty. Word-only and word+character models can complement trees on structured features.",
             "clustering": "kmeans|minibatch_kmeans|gaussian_mixture. Respect declared n_clusters; compare assignments in the SAME original train-fitted evaluation geometry. Do not average cluster IDs or use a missing target.",
@@ -66,8 +66,8 @@ def experiment_vocabulary() -> dict:
                 "min_child_samples": "int 1..10000",
                 "min_data_in_leaf": "int 1..10000",
                 "min_child_weight": "number 0..1000",
-                "min_samples_leaf": "int 1..10000; ExtraTrees also accepts fraction 0.00001..0.5",
-                "min_samples_split": "int 2..10000 or fraction 0.00001..0.5",
+                "min_samples_leaf": "integer count 1..10000; ExtraTrees also accepts float fractions in (0,1), clamped to 0.00001..0.5. Float 1.0 is invalid. HistGB accepts integer counts only.",
+                "min_samples_split": "ExtraTrees: integer count 2..10000 or float fraction 0.00001..1.0; float 1.0 requires all training rows for a split, integer 2 requires two rows.",
                 "l2_leaf_reg": "number 0..1000",
                 "reg_alpha": "number 0..1000",
                 "reg_lambda": "number 0..1000",
@@ -95,8 +95,8 @@ def experiment_vocabulary() -> dict:
                 "subsample_freq": "int 0..20; LightGBM subsampling needs a positive frequency",
                 "colsample_bytree": "number 0.1..1",
                 "colsample_bylevel": "number 0.1..1; XGBoost",
-                "max_features": "ExtraTrees: fraction 0.05..1, int 2..10000, 'sqrt', 'log2', or null. HistGB/IsolationForest/anomaly_ensemble: fraction 0.05..1 only, converted to float; 1 or 1.0 means ALL features, never one feature.",
-                "max_samples": "ExtraTrees: fraction 0.05..1, int 2..10000000, or null, only with bootstrap=true. IsolationForest/anomaly_ensemble: 'auto' or integer 2..100000 independently of bootstrap; capped to training rows; 'auto' is min(256, n_train).",
+                "max_features": "ExtraTrees: float fraction 0.05..1.0, integer count 1..10000, 'sqrt', 'log2', or null; integer 1 means one feature, float 1.0 means ALL features. HistGB/IsolationForest/anomaly_ensemble: fraction 0.05..1 only, converted to float; either 1 or 1.0 means ALL features.",
+                "max_samples": "ExtraTrees: float fraction 0.05..1.0, integer count 1..10000000, or null, only with bootstrap=true; integer 1 means one sampled row, float 1.0 means the full training-row count. IsolationForest/anomaly_ensemble: 'auto' or integer 2..100000 independently of bootstrap; capped to training rows; 'auto' is min(256, n_train).",
                 "bootstrap": "boolean",
                 "extra_trees": "boolean; LightGBM mode",
                 "linear_tree": "boolean; advanced LightGBM option, can substantially increase memory and fit time",

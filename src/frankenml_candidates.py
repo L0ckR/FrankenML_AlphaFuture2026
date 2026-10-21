@@ -15,6 +15,7 @@ import re
 
 _SUPERVISED = {"catboost", "lightgbm", "xgboost", "extra_trees", "histgb", "linear", "text_linear"}
 _DISTANCE = {"kmeans", "minibatch_kmeans", "gaussian_mixture", "isolation_forest", "anomaly_ensemble", "ecod", "lof"}
+_COUNT_OR_FRACTION = {"max_features", "max_samples", "min_samples_leaf", "min_samples_split"}
 _TREE_DEFAULTS = {
     "catboost": dict(iterations=600, depth=6, learning_rate=.06, l2_leaf_reg=5., random_strength=.5),
     "lightgbm": dict(n_estimators=1200, learning_rate=.04, num_leaves=31, min_child_samples=30,
@@ -43,9 +44,8 @@ _TABULAR_KEYS = {"drop_constant", "numeric_coercion", "numeric_coercion_threshol
 
 
 def _number(value, *, normalize_floats=True):
-    # JSON's 2 versus 2.0 is not a model change after executor numeric coercion.
-    # Normalize only hash payloads: display must preserve the actual float type
-    # for parameters whose library interpretation distinguishes counts/fractions.
+    # Numeric equivalence is safe only after executor coercion. The fingerprint
+    # restores count/fraction union types below; display always retains types.
     if normalize_floats and isinstance(value, float) and value.is_integer():
         return int(value)
     if isinstance(value, dict):
@@ -354,7 +354,13 @@ def effective_config(candidate: dict, *, task_type: str | None = None,
 
 
 def semantic_fingerprint(candidate: dict, **context) -> str:
-    payload = _number(effective_config(candidate, **context))
+    execution = effective_config(candidate, **context)
+    payload = _number(execution)
+    if execution["family"] == "extra_trees":
+        # The executor preserves these types: integer 1 is one item, whereas
+        # float 1.0 is all items. Numeric canonicalization must not merge them.
+        for key in _COUNT_OR_FRACTION & execution["params"].keys():
+            payload["params"][key] = execution["params"][key]
     text = json.dumps(payload, sort_keys=True, ensure_ascii=False, separators=(",", ":"), allow_nan=False)
     return hashlib.sha256(text.encode()).hexdigest()[:16]
 
@@ -364,6 +370,8 @@ def effective_diff(candidate: dict, parent: dict | None, **context) -> dict:
     current = effective_config(candidate, **context)
     previous = effective_config(parent, **context) if parent is not None else {}
     changes = []
+    typed_paths = ({"params." + key for key in _COUNT_OR_FRACTION}
+                   if current.get("family") == previous.get("family") == "extra_trees" else set())
     def visit(before, after, path):
         if isinstance(before, dict) and isinstance(after, dict):
             for key in sorted(set(before) | set(after)):
@@ -374,8 +382,15 @@ def effective_diff(candidate: dict, parent: dict | None, **context) -> dict:
                     changes.append({"path": child, "before": before[key], "after_present": False})
                 else:
                     visit(before[key], after[key], child)
-        elif before != after:
-            changes.append({"path": path, "before": before, "after": after})
+        else:
+            type_change = (path in typed_paths and isinstance(before, (int, float))
+                           and isinstance(after, (int, float)) and type(before) is not type(after))
+            if before != after or type_change:
+                change = {"path": path, "before": before, "after": after}
+                if type_change:
+                    change.update(before_kind="count" if isinstance(before, int) else "fraction",
+                                  after_kind="count" if isinstance(after, int) else "fraction")
+                changes.append(change)
     visit(previous, current, "")
     return {"semantic_change": bool(changes), "changes": changes,
             "candidate_fingerprint": semantic_fingerprint(candidate, **context),

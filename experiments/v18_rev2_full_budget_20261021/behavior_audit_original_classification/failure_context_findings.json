@@ -1,0 +1,130 @@
+{
+  "created_utc": "2026-10-21T21:59:39.534131+00:00",
+  "scope": "Saved inner JSON/code only; no fits/API/tests/outer arrays; frozen run unchanged",
+  "status": "confirmed_live_failure",
+  "source_files": [
+    {
+      "path": "experiments/v18_rev2_full_budget_20261021/runs/adaptive/original_classification_shift/task/frankenml_context.py",
+      "sha256": "f4b2a013a008715d78bdc5973ffc5b4f7d4954755b82a66e7662626a33137ef4"
+    },
+    {
+      "path": "experiments/v18_rev2_full_budget_20261021/runs/adaptive/original_classification_shift/task/frankenml_llm.py",
+      "sha256": "19a64cd10ce1091125a88cb6d83303a85bcdcb6f6b1dccd1c89b93169e882bca"
+    },
+    {
+      "path": "experiments/v18_rev2_full_budget_20261021/runs/adaptive/original_classification_shift/task/frankenml_runs/20261021T212929_f776da3a281f47759e792946c2e20fe1/trials.json",
+      "sha256": "e8e7e58b181dda5be893e5b54f3022e161c4fa66fa03472ccfe4a4409c1e3e6e"
+    },
+    {
+      "path": "experiments/v18_rev2_full_budget_20261021/runs/adaptive/original_classification_shift/task/frankenml_runs/20261021T212929_f776da3a281f47759e792946c2e20fe1/llm_events.jsonl",
+      "sha256": "36b35e7c8da0272e24511c9abbc8db3f934c7337eb784f0c1dcd12bd4a8abf19"
+    }
+  ],
+  "live_files_still_growing": [
+    "trials.json",
+    "llm_events.jsonl"
+  ],
+  "request_context": {
+    "call": 8,
+    "payload_sha256": "adfef7f61f4612f0d479044068e4709d607e943d7e5c612ceccb24e3121c939b",
+    "actionable_execution_error_present": false,
+    "ledger_failed_trials": [
+      {
+        "trial_id": "t013_71ac06fd",
+        "family": "histgb",
+        "failure": "worker_execution"
+      }
+    ],
+    "evidence_ids": [
+      "t012_ca73f91a",
+      "t005_fea5f84d"
+    ],
+    "can_start_research": false
+  },
+  "failed_trials": [
+    {
+      "trial_id": "t013_71ac06fd",
+      "parent_id": "t008_b26d343c",
+      "status": "error",
+      "training_completed": false,
+      "requested_max_features": {
+        "value": 1.0,
+        "python_type": "float"
+      },
+      "effective_max_features": {
+        "value": 1,
+        "python_type": "int"
+      },
+      "error_type": "sklearn.utils._param_validation.InvalidParameterError",
+      "error_summary": "HistGradientBoostingClassifier.max_features must be float in (0,1]; effective int 1 rejected.",
+      "effective_parent_diff": {
+        "semantic_change": true,
+        "changes": [
+          {
+            "path": "features.log_skew",
+            "before": false,
+            "after": true
+          },
+          {
+            "path": "features.log_skew_threshold",
+            "before_present": false,
+            "after": 1.0
+          },
+          {
+            "path": "features.max_log_features",
+            "before_present": false,
+            "after": 24
+          }
+        ],
+        "candidate_fingerprint": "fa3d31becf91b360",
+        "parent_fingerprint": "35bec14c3702487c"
+      }
+    },
+    {
+      "trial_id": "t014_bd9af6ee",
+      "parent_id": "t012_ca73f91a",
+      "status": "error",
+      "training_completed": false,
+      "requested_max_features": {
+        "value": 1.0,
+        "python_type": "float"
+      },
+      "effective_max_features": {
+        "value": 1,
+        "python_type": "int"
+      },
+      "error_type": "sklearn.utils._param_validation.InvalidParameterError",
+      "error_summary": "HistGradientBoostingClassifier.max_features must be float in (0,1]; effective int 1 rejected.",
+      "effective_parent_diff": {
+        "semantic_change": true,
+        "changes": [
+          {
+            "path": "class_weight_power",
+            "before": 0.65,
+            "after": 0.6
+          }
+        ],
+        "candidate_fingerprint": "8ff1b021fe219c44",
+        "parent_fingerprint": "cd2bc384ea2a5f3e"
+      }
+    }
+  ],
+  "compaction_root_cause": {
+    "function": "frankenml_context.bound_payload",
+    "lines": [
+      293,
+      294,
+      295,
+      296
+    ],
+    "behavior": "First evidence record outside the two successful parent_ids is removed until at most two remain, before recipe omission. Latest failed recent trial has no protected priority. compact_experiment includes an error tail; decision_record keeps 240 characters; removing the record loses the actionable error."
+  },
+  "generic_proposed_contract": [
+    "Protect bounded latest_execution_failure independently of successful parent selection.",
+    "Preserve trial_id, successful parent_id, family/status, error class plus final message, type-aware requested/effective changes and recipe hashes.",
+    "Exact failed recipe if it fits, otherwise explicit omission and a usable successful-parent override; never pretend a failed trial is a successful override parent.",
+    "Keep actionable error even when inspect_trial is unaffordable.",
+    "Pressure tests at 8000/18000 characters with large parents, two research results, repeated failures, review and zero research budget. Assert bounds, error identity/message/hash and exact-or-explicit recipe state.",
+    "No claim that fixing the bug improves outer quality."
+  ]
+}

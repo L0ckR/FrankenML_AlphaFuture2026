@@ -5,6 +5,7 @@ import copy
 import hashlib
 import json
 import math
+import re
 
 
 RECIPE_KEYS = {"family", "params", "features", "target_transform", "class_weight_power",
@@ -79,6 +80,119 @@ def measured_recipe(record):
     if candidate.get("parent_id"):
         recipe["parent_id"] = candidate["parent_id"]
     return recipe
+
+
+def _recipe_digest(value):
+    return hashlib.sha256(json.dumps(value, sort_keys=True, ensure_ascii=False,
+                                    default=str).encode()).hexdigest()
+
+
+def _normalization_changes(requested, effective):
+    """Bounded, type-aware differences on paths present in both recipes."""
+    changes, visited, truncated = [], 0, False
+
+    def visit(left, right, path, depth=0):
+        nonlocal visited, truncated
+        visited += 1
+        if visited > 2048 or depth > 12:
+            truncated = True
+            return
+        if isinstance(left, dict) and isinstance(right, dict):
+            # Inspect executable scalar settings before large feature lists.
+            keys = sorted(left.keys() & right.keys(), key=lambda key: (key != "params", str(key)))
+            for key in keys:
+                visit(left[key], right[key], f"{path}.{key}" if path else str(key), depth + 1)
+                if visited > 2048:
+                    break
+        elif isinstance(left, list) and isinstance(right, list) and len(left) == len(right):
+            for index, (a, b) in enumerate(zip(left, right)):
+                visit(a, b, f"{path}[{index}]", depth + 1)
+                if visited > 2048:
+                    break
+        elif type(left) is not type(right) or left != right:
+            def scalar(value):
+                if value is None or isinstance(value, (bool, int, float)):
+                    return value if not isinstance(value, float) or math.isfinite(value) else str(value)
+                return value[:120] if isinstance(value, str) else {"sha256": _recipe_digest(value)}
+            changes.append({"path": path[:180], "requested": scalar(left), "effective": scalar(right),
+                            "requested_type": type(left).__name__, "effective_type": type(right).__name__})
+
+    visit(requested, effective, "")
+    changes.sort(key=lambda row: (row["requested_type"] == row["effective_type"], row["path"]))
+    return {"scope": "common_requested_effective_paths; added defaults excluded",
+            "changes": changes[:4], "changes_found": len(changes),
+            "scan_truncated": truncated, "changes_omitted": max(0, len(changes) - 4)}
+
+
+def _bound_execution_failure(value, maximum=2600):
+    """Keep an actionable error even when its exact recipe cannot fit."""
+    result = copy.deepcopy(value)
+    if size(result) > maximum:
+        omit_recipe(result, "failed_requested_recipe_exceeds_context_budget")
+    if size(result) > maximum:
+        result["error"] = result.get("error", "")[-240:]
+        diff = result.get("requested_effective_diff", {})
+        changes = diff.get("changes", [])
+        diff["changes"] = changes[:1]
+        diff["changes_omitted"] = diff.get("changes_omitted", 0) + max(0, len(changes) - 1)
+    if size(result) > maximum:
+        # The error and type difference have priority over a redundant recovery
+        # instruction. A failed trial is never an eligible override parent.
+        result.pop("parent_recovery", None)
+        if "recipe_missing" in result:
+            result["recipe_missing"].pop("instruction", None)
+        result["error"] = result.get("error", "")[-160:]
+    return result
+
+
+def latest_execution_failure(history):
+    """Return the last actionable failed trial, using raw requested/effective recipes.
+
+    No data rows are inspected. The result is independent of parent ranking and
+    remains useful when there is no budget for inspect_trial or feature coding.
+    ``parent_recovery`` restores only a verified successful parent, never the
+    failed experiment itself. A missing recipe is explicitly marked as such.
+    """
+    failed = next((row for row in reversed(history) if isinstance(row, dict)
+                   and row.get("status") not in (None, "ok", "pending", "running")
+                   and (row.get("error") or row.get("failure"))), None)
+    if failed is None:
+        return None
+    candidate = failed.get("candidate") or {}
+    requested = measured_recipe({"candidate": candidate})
+    effective = measured_recipe(failed)
+    failure = failed.get("failure") or {}
+    failure = failure if isinstance(failure, dict) else {"category": str(failure)}
+    error = str(failed.get("error") or failure.get("message") or failure.get("category", ""))
+    # Prefer the final inner exception over a generic worker RuntimeError.
+    errors = re.findall(r"(?:^|\n)([\w.]+(?:Error|Exception)):\s*([^\n]*)", error[-4096:])
+    exception = errors[-1][0] if errors else str(failure.get("exception_type", "unknown"))
+    parent_id = candidate.get("parent_id")
+    parent = next((row for row in reversed(history) if isinstance(row, dict)
+                   and isinstance(parent_id, str) and bool(parent_id)
+                   and row.get("trial_id") == parent_id and row.get("status") == "ok"), None)
+    result = {"trial_id": str(failed.get("trial_id", ""))[:160],
+              "status": str(failed.get("status", "failed"))[:40],
+              "family": str(candidate.get("family", "unknown"))[:80],
+              "origin": str(failed.get("origin", candidate.get("origin", "unknown")))[:40],
+              "quality_measured": False,
+              "failure": {"category": str(failure.get("category", "execution"))[:80],
+                          "quality_measured": False},
+              "exception_type": exception[-160:], "error": error[-480:],
+              "error_sha256": hashlib.sha256(error.encode()).hexdigest(),
+              "requested_recipe_sha256": _recipe_digest(requested),
+              "effective_recipe_sha256": _recipe_digest(effective),
+              "requested_effective_diff": _normalization_changes(requested, effective),
+              "candidate": requested, "recipe_complete": bool(requested.get("family")),
+              "recipe_basis": "requested_candidate", "parent_id": parent_id,
+              "successful_parent_id": parent_id if parent is not None else None,
+              "successful_parent_verified": parent is not None}
+    if parent is not None:
+        result["parent_recipe_sha256"] = _recipe_digest(measured_recipe(parent))
+        result["parent_recovery"] = {
+            "use_exact_parent_override": {"parent_id": parent_id, "overrides": {}},
+            "scope": "Restores successful parent only; does not recreate the failed change."}
+    return _bound_execution_failure(result)
 
 
 def _small(value, depth=0):
@@ -262,6 +376,8 @@ def bound_payload(payload, maximum, make_facts):
     """Trim context by usefulness; recipes are exact or explicitly unavailable."""
     cap = maximum - 1200
     over = lambda: size(payload) > cap
+    if isinstance(payload.get("latest_execution_failure"), dict):
+        payload["latest_execution_failure"] = _bound_execution_failure(payload["latest_execution_failure"])
     if over():
         payload["context_truncated"] = True
         for key in ("dictionary", "feature_sample_records"):
@@ -306,6 +422,9 @@ def bound_payload(payload, maximum, make_facts):
         payload["profile"] = {"schema": []}
         payload["parent_comparisons"] = [{k: c[k] for k in ("parent_id", "child_id", "parent_score", "child_score", "utility_delta", "changed_components", "outcome") if k in c}
                                          for c in payload["parent_comparisons"]]
+        if isinstance(payload.get("latest_execution_failure"), dict):
+            payload["latest_execution_failure"] = _bound_execution_failure(
+                payload["latest_execution_failure"], maximum=1700)
     if over():
         for r in payload["evidence"]:
             omit_recipe(r)

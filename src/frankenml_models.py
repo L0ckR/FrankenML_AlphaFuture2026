@@ -65,7 +65,25 @@ def _bounded_number(value: Any, lower: float, upper: float, integer: bool = Fals
     if not np.isfinite(result):
         raise ValueError("Model parameters must be finite")
     result = min(upper, max(lower, result))
-    return int(result) if integer else result
+    # min/max return an input object, so an integer endpoint can otherwise turn
+    # a valid float fraction (1.0) into a count (1), or fail strict validation.
+    return int(result) if integer else float(result)
+
+
+def _count_or_fraction(value: Any, name: str, count_lower: int, count_upper: int,
+                       fraction_lower: float, fraction_upper: float = 1.,
+                       allow_one: bool = True) -> int | float:
+    """Keep sklearn's count/fraction union semantics through normalization."""
+    if isinstance(value, (bool, np.bool_)):
+        raise ValueError(f"{name} must be an integer count or a float fraction")
+    if isinstance(value, (int, np.integer)):
+        return _bounded_number(value, count_lower, count_upper, integer=True)
+    if not isinstance(value, (float, np.floating)):
+        raise ValueError(f"{name} must be an integer count or a float fraction")
+    number = float(value)
+    if not np.isfinite(number) or not 0 < number <= 1 or (not allow_one and number == 1):
+        raise ValueError(f"{name} float fractions must be in (0, {'1]' if allow_one else '1)'}")
+    return _bounded_number(number, fraction_lower, fraction_upper)
 
 
 def _clean_parameters(family: str, provided: dict) -> tuple[dict, list[str]]:
@@ -104,22 +122,30 @@ def _clean_parameters(family: str, provided: dict) -> tuple[dict, list[str]]:
             else:
                 result[key] = _bounded_number(value, 2, 32 if family == "extra_trees" else 12, integer=True)
         elif key in {"min_samples_leaf", "min_samples_split"}:
-            number = float(value)
-            if 0 < number < 1:
-                result[key] = _bounded_number(number, 1.0e-5, 0.5)
+            if family == "histgb":
+                number = float(value)
+                if isinstance(value, (bool, np.bool_)) or not np.isfinite(number) or not number.is_integer():
+                    raise ValueError("HistGB min_samples_leaf must be an integer count")
+                result[key] = _bounded_number(number, 1, 10000, integer=True)
             else:
-                result[key] = _bounded_number(number, 1 if key == "min_samples_leaf" else 2, 10000, integer=True)
+                leaf = key == "min_samples_leaf"
+                result[key] = _count_or_fraction(value, key, 1 if leaf else 2, 10000,
+                                                1.0e-5, .5 if leaf else 1., allow_one=not leaf)
         elif key == "max_features":
-            if isinstance(value, str):
-                if value not in {"sqrt", "log2"} or family == "histgb":
+            if family == "histgb":
+                if (isinstance(value, (bool, np.bool_))
+                        or not isinstance(value, (int, float, np.integer, np.floating))
+                        or not np.isfinite(value) or not 0 < value <= 1):
+                    raise ValueError("HistGB max_features must be a fraction in (0, 1]")
+                result[key] = _bounded_number(value, .05, 1.)
+            elif isinstance(value, str):
+                if value not in {"sqrt", "log2"}:
                     raise ValueError("Unsupported max_features")
             elif value is not None:
-                number = float(value)
-                result[key] = _bounded_number(number, 0.05, 1) if number <= 1 else _bounded_number(number, 1, 10000, integer=True)
+                result[key] = _count_or_fraction(value, key, 1, 10000, .05)
         elif key == "max_samples":
             if value is not None:
-                number = float(value)
-                result[key] = _bounded_number(number, 0.05, 1) if number <= 1 else _bounded_number(number, 1, 10000000, integer=True)
+                result[key] = _count_or_fraction(value, key, 1, 10000000, .05)
         elif key in {"bootstrap", "extra_trees", "linear_tree"}:
             if not isinstance(value, (bool, np.bool_)):
                 raise ValueError(f"{key} must be Boolean")

@@ -1,8 +1,10 @@
 # v18: расширение поиска, диагностика и резерв анализа
 
-Редакция **v18 rev2** зафиксирована до запуска новых transfer-задач: [ZIP](../submissions/frankenml_solution_v18_rev2_flat.zip), SHA256 `f4ea8858db0d60a94fe17d69005a64328882e32e59aaac82223dca319822d2a7`, 32 корневых файла, 188478 байт. Исходный requirements не изменён. До фиксации прошли **462 теста**; [машинная проверка](../experiments/v18_rev2_full_budget_20261021/preflight_verification.json). Платформенный результат v18 неизвестен.
+Редакция **v18 rev3** зафиксирована до запуска новых transfer-задач: [ZIP](../submissions/frankenml_solution_v18_rev3_flat.zip), SHA256 `9d84250104f060de0f0ee6aa362a43840dbfd1b06cdca885449ecfba8bfa8765`, 32 корневых файла, 191517 байт. Исходный requirements не изменён. До фиксации прошли **491 тест**; [машинная проверка](../experiments/v18_rev3_full_budget_20261022/preflight_verification.json). Платформенный результат v18 неизвестен.
 
 Первая сборка v18 и её план сохранены неизменными, но [заменены до любого запуска](../experiments/v18_full_budget_20261021/superseded_before_run.json). Независимая проверка до эксперимента выявила дополнительные крайние случаи резерва времени, ID в review и ограничения контекста; они исправлены в rev2. [Воспроизведения и решения](V18_REV2_REVIEW.md).
+
+Серия rev2 остановлена до четырёх новых задач и до внешней оценки: выявлены потеря типа параметров, потеря последнего execution error и несогласованный review scope. Исправления общие, подтверждены тестами и независимым review. Старые артефакты сохранены. [Причины новой серии](V18_REV3_REVIEW.md).
 
 ## Общие изменения
 
@@ -15,7 +17,7 @@
 
 ## Зафиксированное сравнение
 
-[План](../experiments/v18_rev2_full_budget_20261021/comparison_plan.json) задаёт ровно **12 запусков**: шесть задач, каждая без LLM и с `minimax-m3.1-flash-free` через OpenCode Go. Старые результаты не переиспользуются как новые запуски. В обеих ветвях один ZIP, одинаковые данные, seed 20261025, максимум 10620 секунд, 72 итерации, 8 CPU и 26000 MiB. API-ветвь имеет максимум 12 попыток, мягкие 64000 output tokens и 18000 символов контекста. Ожидание API, secondary fits и final review входят во время.
+[План](../experiments/v18_rev3_full_budget_20261022/comparison_plan.json) задаёт ровно **12 запусков**: шесть задач, каждая без LLM и с `minimax-m3.1-flash-free` через OpenCode Go. Старые результаты не переиспользуются как новые запуски. В обеих ветвях один ZIP, одинаковые данные, seed 20261025, максимум 10620 секунд, 72 итерации, 8 CPU и 26000 MiB. API-ветвь имеет максимум 12 попыток, мягкие 64000 output tokens и 18000 символов контекста. Ожидание API, secondary fits и final review входят во время.
 
 Пары выполняются последовательно в порядке manifest; внутри пары CPU 0–7 и 8–15 разделены между режимами. Лимиты являются потолками: фактическое время и причины раннего завершения сохраняются. После freeze исходники, оценщик и входы не изменяются.
 
@@ -39,9 +41,9 @@
 После настройки окружения с запрошенным MiniMax:
 
 ```bash
-.venv/bin/python scripts/run_v18_full_budget.py validate --protocol experiments/v18_rev2_full_budget_20261021/comparison_plan.json
-.venv/bin/python scripts/run_v18_full_budget.py suite --protocol experiments/v18_rev2_full_budget_20261021/comparison_plan.json
-.venv/bin/python scripts/run_v18_full_budget.py evaluate --protocol experiments/v18_rev2_full_budget_20261021/comparison_plan.json
+.venv/bin/python scripts/run_v18_full_budget.py validate --protocol experiments/v18_rev3_full_budget_20261022/comparison_plan.json
+.venv/bin/python scripts/run_v18_full_budget.py suite --protocol experiments/v18_rev3_full_budget_20261022/comparison_plan.json
+.venv/bin/python scripts/run_v18_full_budget.py evaluate --protocol experiments/v18_rev3_full_budget_20261022/comparison_plan.json
 ```
 
-Отдельная стадия evaluate допускается только после всех завершений. Повторная оценка и незаметная перезапись попыток запрещены исполнителем. Серия запущена 21 октября 2026 в 21:10:38 UTC после завершения контролей v7/v17 и проверки всех шести входов. Пока серия не завершена, внешние результаты не заявляются; [квитанция запуска](../experiments/v18_rev2_full_budget_20261021/suite_started.json).
+Отдельная стадия evaluate допускается только после всех завершений. Повторная оценка и незаметная перезапись попыток запрещены исполнителем. Протокол rev3 зафиксирован после исправлений и независимого review. До завершения всех 12 запусков внешние результаты не вычисляются.

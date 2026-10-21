@@ -91,6 +91,8 @@ def make_observed_facts(compact_payload: dict) -> list[dict]:
             records.extend(item for item in values if isinstance(item, dict))
     if isinstance(compact_payload.get("measured_parent"), dict):
         records.append(compact_payload["measured_parent"])
+    if isinstance(compact_payload.get("latest_execution_failure"), dict):
+        records.append(compact_payload["latest_execution_failure"])
     facts, conflicts = {}, set()
 
     def add(fact_id, value, name):
