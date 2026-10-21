@@ -1,0 +1,211 @@
+{
+  "weights": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.18,
+    0.0,
+    0.0,
+    0.09999999999999998,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.72,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+  ],
+  "score": 35.09377023323068,
+  "single_best_score": 35.735432489210595,
+  "single_best_trial": "t033_78ad2610",
+  "postprocess": {
+    "kind": "identity",
+    "accepted": false
+  },
+  "selection_guard": {
+    "kind": "final_only_builtin_pool_guard",
+    "chosen_pool": "family_diverse",
+    "all_pool_score": 35.627728605611225,
+    "builtin_pool_score": 35.627728605611225,
+    "family_diverse_pool_score": 35.09377023323068,
+    "incumbent_score": 35.735432489210595,
+    "gain_vs_all_pool": 0.5339583723805461,
+    "all_pool_trial_ids": [
+      "t033_78ad2610",
+      "t029_95155813",
+      "t031_5686bbce",
+      "t037_d05eb7df",
+      "t023_a00b69c3",
+      "t040_13005434",
+      "t032_5b9b0c6c",
+      "t020_619cde9f"
+    ],
+    "builtin_pool_trial_ids": [
+      "t033_78ad2610",
+      "t029_95155813",
+      "t031_5686bbce",
+      "t037_d05eb7df",
+      "t023_a00b69c3",
+      "t040_13005434",
+      "t032_5b9b0c6c",
+      "t020_619cde9f"
+    ],
+    "family_diverse_pool_trial_ids": [
+      "t033_78ad2610",
+      "t029_95155813",
+      "t031_5686bbce",
+      "t037_d05eb7df",
+      "t023_a00b69c3",
+      "t040_13005434",
+      "t032_5b9b0c6c",
+      "t020_619cde9f",
+      "t008_195b92af",
+      "t011_d7f9e63b",
+      "t010_5f93e661",
+      "t014_1de3835b"
+    ],
+    "builtin_pool_reused_all_pool": true,
+    "scope": "builtin_and_family_diverse_pools_and_materialized_incumbent_at_finalization"
+  },
+  "members": [
+    {
+      "trial_id": "t008_195b92af",
+      "weight": 0.18,
+      "candidate": {
+        "family": "catboost",
+        "params": {
+          "iterations": 1200,
+          "depth": 6,
+          "learning_rate": 0.055,
+          "l2_leaf_reg": 5.0,
+          "border_count": 128
+        },
+        "features": {
+          "temporal_history": {
+            "time_column": "Year_Factor",
+            "keys": [
+              [
+                "floor_area",
+                "building_class",
+                "State_Factor",
+                "facility_type",
+                "year_built"
+              ]
+            ],
+            "smoothing": 2.0,
+            "residual_baseline": "last_mean"
+          }
+        },
+        "class_weight_power": 0.0,
+        "target_transform": "none",
+        "hypothesis": "Repeated entities span multiple periods: test strictly past-only target history while excluding the query period; learn a residual correction to the latest known entity target",
+        "changed_component": "historical_residual",
+        "parent_id": null,
+        "reference_ids": []
+      },
+      "best_iteration": 110,
+      "trial_seconds": 3.4976139199998215
+    },
+    {
+      "trial_id": "t011_d7f9e63b",
+      "weight": 0.09999999999999998,
+      "candidate": {
+        "family": "xgboost",
+        "params": {
+          "n_estimators": 1200,
+          "max_depth": 6,
+          "learning_rate": 0.06,
+          "min_child_weight": 3.0,
+          "reg_lambda": 5.0,
+          "subsample": 0.85,
+          "colsample_bytree": 0.9,
+          "max_bin": 128
+        },
+        "features": {},
+        "class_weight_power": 0.0,
+        "target_transform": "none",
+        "hypothesis": "Diverse initial xgboost model; native categorical and missing-value handling where supported",
+        "changed_component": "draft",
+        "parent_id": null,
+        "reference_ids": []
+      },
+      "best_iteration": 28,
+      "trial_seconds": 3.5194878279999102
+    },
+    {
+      "trial_id": "t033_78ad2610",
+      "weight": 0.72,
+      "candidate": {
+        "family": "lightgbm",
+        "params": {
+          "n_estimators": 1200,
+          "num_leaves": 31,
+          "learning_rate": 0.05,
+          "min_child_samples": 8,
+          "reg_lambda": 1.0,
+          "max_bin": 127,
+          "extra_trees": true
+        },
+        "features": {
+          "temporal_history": {
+            "time_column": "Year_Factor",
+            "keys": [
+              [
+                "floor_area",
+                "building_class",
+                "State_Factor",
+                "facility_type",
+                "year_built"
+              ]
+            ],
+            "smoothing": 2.0
+          },
+          "frequency": true,
+          "missing_count": true
+        },
+        "class_weight_power": 0.0,
+        "target_transform": "log1p",
+        "hypothesis": "Test capacity/regularization tradeoff at a fixed split",
+        "changed_component": "capacity",
+        "parent_id": "t031_5686bbce",
+        "reference_ids": [],
+        "origin": "builtin",
+        "parent_origin": "builtin"
+      },
+      "best_iteration": 357,
+      "trial_seconds": 4.997618187000626
+    }
+  ]
+}

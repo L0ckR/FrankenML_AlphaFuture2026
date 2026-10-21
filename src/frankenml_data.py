@@ -232,7 +232,12 @@ def _output_contract(
         source = "dictionary"
     if explicit:
         if explicit not in class_names:
-            raise ValueError(f"Declared positive class {explicit!r} is absent from the training class vocabulary.")
+            # Prose may end the declaration with sentence punctuation. Preserve
+            # exact dotted labels and keep dictionary declarations strict.
+            if source == "task_prose" and explicit.endswith(".") and explicit[:-1] in class_names:
+                explicit = explicit[:-1]
+            else:
+                raise ValueError(f"Declared positive class {explicit!r} is absent from the training class vocabulary.")
         positive = classes[class_names.index(explicit)]
     if len(classes) >= 2 and len(outputs) == len(classes) and set(outputs) == set(class_names):
         return "class_probabilities", positive, source
