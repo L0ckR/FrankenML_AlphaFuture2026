@@ -4,8 +4,9 @@
 Usage: python scripts/audit_v18_full_budget.py --root experiments/v18_full_budget_20261021 \
            --output-dir /tmp/v18_behavior_audit
 Or --run-dir PATH for one executor run or raw frankenml_runs/<run_id> directory.
-Only named JSON/JSONL evidence artifacts are opened. No production modules,
-runner, manifests, evaluator files, CSVs or NPZ files are imported/read. Output
+Only named JSON/JSONL evidence artifacts and public comparison schedules are
+opened. No production modules, runner, input manifests, evaluator files, CSVs
+or NPZ files are imported/read. Output
 contains counts, IDs, hashes and measured inner gains, never raw LLM responses.
 Missing/unused instrumentation is not a passing live demonstration. Numeric
 citation acceptance is not verification of free-form reasoning or outer quality.
@@ -20,6 +21,7 @@ import hashlib
 import json
 import math
 from pathlib import Path
+import re
 
 
 RECIPE_KEYS = {"family", "params", "features", "target_transform", "class_weight_power",
@@ -29,6 +31,12 @@ RECIPE_KEYS = {"family", "params", "features", "target_transform", "class_weight
 def digest(value):
     return hashlib.sha256(json.dumps(value, ensure_ascii=False, sort_keys=True,
                                     separators=(",", ":"), default=str).encode()).hexdigest()
+
+
+def recipe_digest(value):
+    """The logged recipe hash uses spaced JSON, unlike this audit's digest."""
+    return hashlib.sha256(json.dumps(value, ensure_ascii=False, sort_keys=True,
+                                    default=str).encode()).hexdigest()
 
 
 def numeric(value):
@@ -154,6 +162,176 @@ def visible_records(payload):
     return rows
 
 
+def delivered_ids(payload):
+    """IDs in delivered schema fields, without inferring IDs from prose/history."""
+    trials, research = set(), set()
+
+    def add(target, value):
+        if isinstance(value, str) and value:
+            target.add(value)
+
+    for row in visible_records(payload):
+        add(trials, row.get("trial_id"))
+    failure = mapping(payload.get("latest_execution_failure"))
+    add(trials, failure.get("trial_id"))
+    add(trials, failure.get("successful_parent_id"))
+    for row in objects(payload.get("parent_comparisons")):
+        for key in ("parent_id", "child_id"):
+            add(trials, row.get(key))
+    ledger = mapping(payload.get("experiment_ledger"))
+    for key in ("best_by_family", "adverse_parent_comparisons", "failed_trials"):
+        for row in objects(ledger.get(key)):
+            add(trials, row.get("trial_id"))
+            if key == "adverse_parent_comparisons":
+                add(trials, row.get("parent_id"))
+    for row in objects(payload.get("research_results")):
+        add(research, row.get("trial_id"))
+        for key in ("retrieved_trial_id", "baseline_trial_id"):
+            add(trials, row.get(key))
+        for key in ("trial_id", "baseline_trial_id"):
+            add(trials, mapping(row.get("action")).get(key))
+    return trials, research
+
+
+def normalization_changes(requested, effective):
+    """Reconstruct the documented bounded comparison from saved raw recipes.
+
+    Type equality is deliberate: Python's 1 == 1.0 is insufficient for a
+    count-or-fraction estimator setting. Added defaults are outside this scope.
+    """
+    changes, visited, truncated = [], 0, False
+
+    def scalar(value):
+        if value is None or isinstance(value, (bool, int, float)):
+            return value if not isinstance(value, float) or math.isfinite(value) else str(value)
+        return value[:120] if isinstance(value, str) else {"sha256": recipe_digest(value)}
+
+    def visit(left, right, path, depth=0):
+        nonlocal visited, truncated
+        visited += 1
+        if visited > 2048 or depth > 12:
+            truncated = True
+            return
+        if isinstance(left, dict) and isinstance(right, dict):
+            for key in sorted(left.keys() & right.keys(), key=lambda k: (k != "params", str(k))):
+                visit(left[key], right[key], f"{path}.{key}" if path else str(key), depth + 1)
+                if visited > 2048:
+                    break
+        elif isinstance(left, list) and isinstance(right, list) and len(left) == len(right):
+            for index, (a, b) in enumerate(zip(left, right)):
+                visit(a, b, f"{path}[{index}]", depth + 1)
+                if visited > 2048:
+                    break
+        elif type(left) is not type(right) or left != right:
+            changes.append({"path": path[:180], "requested": scalar(left), "effective": scalar(right),
+                            "requested_type": type(left).__name__, "effective_type": type(right).__name__})
+
+    visit(requested, effective, "")
+    changes.sort(key=lambda row: (row["requested_type"] == row["effective_type"], row["path"]))
+    return {"scope": "common_requested_effective_paths; added defaults excluded",
+            "changes": changes[:4], "changes_found": len(changes), "scan_truncated": truncated}
+
+
+def failed_execution(row):
+    return (row.get("status") not in (None, "ok", "pending", "running")
+            and bool(row.get("error") or row.get("failure")))
+
+
+def audit_failures(contexts, indexed):
+    """Verify the rev3 failure block. Its absence in rev2 is not a false pass."""
+    observations, visibility = [], []
+    history = list(indexed.values())
+    instrumented = any(isinstance(mapping(e.get("payload")).get("latest_execution_failure"), dict)
+                       for e in contexts)
+    for event in contexts:
+        payload = mapping(event.get("payload"))
+        block = payload.get("latest_execution_failure")
+        count = mapping(payload.get("experiment_ledger")).get("total_trials")
+        prefix = history[:count] if type(count) is int and 0 <= count <= len(history) else None
+        latest = next((r for r in reversed(prefix or []) if failed_execution(r)), None)
+        if latest is not None:
+            present = isinstance(block, dict) and block.get("trial_id") == latest.get("trial_id")
+            visibility.append({"call": event.get("call"), "expected_trial_id": latest.get("trial_id"),
+                "matches_latest": present, "history_length": count,
+                "basis": "declared ledger history length matched against ordered saved primary trials"})
+        if not isinstance(block, dict):
+            continue
+        identifier = block.get("trial_id")
+        source = indexed.get(identifier) if isinstance(identifier, str) else None
+        checks = {"source_is_failed_execution": bool(source and failed_execution(source))}
+        detail = {"call": event.get("call"), "trial_id": identifier, "checks": checks,
+                  "chronology_available": prefix is not None,
+                  "latest_in_declared_history": (latest is not None and latest.get("trial_id") == identifier)
+                                                  if prefix is not None else None}
+        if source:
+            requested = measured_recipe({"candidate": source.get("candidate")})
+            effective = measured_recipe(source)
+            failure = source.get("failure") or {}
+            failure = failure if isinstance(failure, dict) else {"category": str(failure)}
+            error = str(source.get("error") or failure.get("message") or failure.get("category", ""))
+            exceptions = re.findall(r"(?:^|\n)([\w.]+(?:Error|Exception)):\s*([^\n]*)", error[-4096:])
+            exception = exceptions[-1][0] if exceptions else str(failure.get("exception_type", "unknown"))
+            missing = mapping(block.get("recipe_missing"))
+            exact = block.get("recipe_complete") is True and digest(block.get("candidate")) == digest(requested)
+            omitted = (block.get("candidate") is None and block.get("recipe_complete") is False
+                       and missing.get("sha256") == recipe_digest(requested)
+                       and missing.get("trial_id") == identifier and bool(missing.get("reason"))
+                       and "use_exact_parent_override" not in missing)
+            checks.update({
+                "requested_recipe_hash": block.get("requested_recipe_sha256") == recipe_digest(requested),
+                "effective_recipe_hash": block.get("effective_recipe_sha256") == recipe_digest(effective),
+                "requested_recipe_exact_or_missing": (exact or omitted) and block.get("recipe_basis") == "requested_candidate",
+                "error_hash": block.get("error_sha256") == hashlib.sha256(error.encode()).hexdigest(),
+                "error_tail": isinstance(block.get("error"), str) and bool(block["error"]) and error.endswith(block["error"]),
+                "exception_type": block.get("exception_type") == exception[-160:],
+                "status": block.get("status") == str(source.get("status", "failed"))[:40],
+                "failure_category": mapping(block.get("failure")).get("category") == str(failure.get("category", "execution"))[:80],
+                "no_quality_claim": (block.get("quality_measured") is False
+                    and mapping(block.get("failure")).get("quality_measured") is False
+                    and not any(block.get(k) is not None for k in ("score", "utility"))),
+            })
+            actual_diff = mapping(block.get("requested_effective_diff"))
+            expected_diff = normalization_changes(requested, effective)
+            changes = actual_diff.get("changes")
+            valid_changes = isinstance(changes, list) and all(isinstance(c, dict) for c in changes)
+            number = len(changes) if valid_changes else -1
+            checks["typed_normalization_diff"] = (valid_changes
+                and 0 <= number <= len(expected_diff["changes"])
+                and (number > 0 or not expected_diff["changes"])
+                and digest(changes) == digest(expected_diff["changes"][:number])
+                and all(actual_diff.get(k) == expected_diff[k] for k in ("scope", "changes_found", "scan_truncated"))
+                and actual_diff.get("changes_omitted") == expected_diff["changes_found"] - number)
+            parent_id = mapping(source.get("candidate")).get("parent_id")
+            parent_history = {r.get("trial_id"): r for r in prefix} if prefix is not None else indexed
+            parent = parent_history.get(parent_id) if isinstance(parent_id, str) else None
+            parent_ok = bool(parent and parent.get("status") == "ok")
+            recovery = mapping(block.get("parent_recovery"))
+            checks["successful_parent_provenance"] = (block.get("parent_id") == parent_id
+                and block.get("successful_parent_verified") is parent_ok
+                and block.get("successful_parent_id") == (parent_id if parent_ok else None)
+                and (block.get("parent_recipe_sha256") == recipe_digest(measured_recipe(parent)) if parent_ok
+                     else "parent_recipe_sha256" not in block)
+                and (not recovery or (parent_ok and recovery.get("use_exact_parent_override") ==
+                     {"parent_id": parent_id, "overrides": {}})))
+            detail.update({"recipe_representation": "exact_requested" if exact else "explicit_missing" if omitted else "invalid",
+                "requested_recipe_sha256": recipe_digest(requested), "effective_recipe_sha256": recipe_digest(effective),
+                "error_sha256": hashlib.sha256(error.encode()).hexdigest(),
+                "typed_changes_visible": [{k: c.get(k) for k in ("path", "requested_type", "effective_type")}
+                                          for c in objects(changes)],
+                "changes_found": expected_diff["changes_found"], "scan_truncated": expected_diff["scan_truncated"]})
+        if prefix is not None:
+            checks["latest_in_declared_history"] = detail["latest_in_declared_history"]
+        detail["passed"] = all(checks.values())
+        observations.append(detail)
+    return {"blocks_recorded": len(observations),
+            "provenance_check": observed(len(observations), sum(not r["passed"] for r in observations)),
+            "observations": observations, "visibility_observations": visibility,
+            "latest_failure_delivery_check": observed(len(visibility) if instrumented else 0,
+                                                       sum(not r["matches_latest"] for r in visibility)),
+            "legacy_or_unused_instrumentation": not instrumented,
+            "limitation": "No block is not a live pass. Chronology uses the recorded ledger count when available; hashes verify saved evidence, not model quality or reasoning."}
+
+
 def audit_context(contexts, indexed):
     recipes, classes, payload_hashes = [], [], []
     for event in contexts:
@@ -199,7 +377,87 @@ def audit_context(contexts, indexed):
             "payload_hashes": payload_hashes, "payload_hash_check": observed(len(payload_hashes), sum(not r["matches"] for r in payload_hashes)),
             "recipe_check": observed(len(recipes), bad_recipes), "recipe_observations": recipes,
             "per_class_check": observed(len(classes), sum(not r["numeric_fields_exact"] for r in classes)),
-            "per_class_observations": classes}
+            "per_class_observations": classes,
+            "latest_execution_failure": audit_failures(contexts, indexed)}
+
+
+def audit_review(payload, review):
+    """Keep delivered scope, citation correctness and required coverage separate.
+
+    Catalogue values come from the saved request. Matching them verifies a
+    citation, not the validity of free-form explanation or a quality benefit.
+    """
+    unavailable = {key: None for key in ("independent_delivered_ids_valid", "independent_claims_valid",
+        "independent_required_ids_covered", "independent_required_fact_coverage", "independent_contract_passed")}
+    if not isinstance(payload, dict) or not isinstance(review.get("analysis"), dict):
+        return {**unavailable, "check": "not_observed"}
+    analysis = review["analysis"]
+    visible_trials, visible_tools = delivered_ids(payload)
+    requirements = mapping(payload.get("review_requirements"))
+    facts = {r["fact_id"]: r.get("value") for r in objects(payload.get("observed_facts"))
+             if isinstance(r.get("fact_id"), str) and
+             (numeric(r.get("value")) or isinstance(r.get("value"), (str, bool)))}
+    lists, required, malformed = {}, {}, []
+    for key in ("reviewed_trial_ids", "reviewed_research_ids"):
+        for source, target, label in ((analysis, lists, key), (requirements, required, "required_" + key)):
+            value = source.get(key, [])
+            if not isinstance(value, list) or any(not isinstance(i, str) or not i for i in value):
+                malformed.append(label)
+            target[key] = {i for i in value if isinstance(i, str) and i} if isinstance(value, list) else set()
+    unknown_trials = sorted(lists["reviewed_trial_ids"] - visible_trials)
+    unknown_tools = sorted(lists["reviewed_research_ids"] - visible_tools)
+    required_not_delivered = sorted((required["reviewed_trial_ids"] - visible_trials) |
+                                    (required["reviewed_research_ids"] - visible_tools))
+    claims, checks, seen, valid = analysis.get("evidence_claims"), [], set(), set()
+    if isinstance(claims, list):
+        for index, claim in enumerate(claims):
+            claim = mapping(claim)
+            identifier, value = claim.get("fact_id"), claim.get("value")
+            reason = None
+            if not isinstance(identifier, str) or not identifier or "value" not in claim:
+                reason = "malformed_claim"
+            elif identifier not in facts:
+                reason = "unknown_fact"
+            elif identifier in seen:
+                reason = "duplicate_claim"
+            elif not (numeric(value) or isinstance(value, (str, bool))):
+                reason = "nonfinite_or_nonscalar_claim"
+            elif numeric(value) and numeric(facts[identifier]):
+                if not math.isclose(value, facts[identifier], rel_tol=0., abs_tol=1e-6):
+                    reason = "numeric_mismatch"
+            elif not scalar_equal(value, facts[identifier]):
+                reason = "value_or_type_mismatch"
+            if isinstance(identifier, str):
+                seen.add(identifier)
+                if reason is None:
+                    valid.add(identifier)
+            checks.append({"claim_index": index, "fact_id": identifier if isinstance(identifier, str) else None,
+                           "passed": reason is None, "reason": reason,
+                           "exact_value_match": identifier in facts and scalar_equal(value, facts[identifier])
+                                                if isinstance(identifier, str) else False})
+    ids_valid = not malformed and not unknown_trials and not unknown_tools
+    claims_valid = isinstance(claims, list) and (bool(claims) or not facts) and all(c["passed"] for c in checks)
+    ids_covered = not malformed and all(required[k] <= lists[k] for k in required)
+    fact_coverage = []
+    for identifier in sorted(required["reviewed_trial_ids"] | required["reviewed_research_ids"]):
+        available = {f for f in facts if f.startswith(identifier + ":")}
+        fact_coverage.append({"id": identifier, "facts_available": len(available),
+                              "valid_citations": len(available & valid),
+                              "covered": not available or bool(available & valid)})
+    covered = ids_covered and all(r["covered"] for r in fact_coverage)
+    contract = ids_valid and claims_valid and covered and not required_not_delivered
+    return {"check": "observed_pass" if contract else "observed_violation",
+        "independent_delivered_ids_valid": ids_valid, "independent_claims_valid": claims_valid,
+        "independent_required_ids_covered": ids_covered, "independent_required_fact_coverage": covered,
+        "independent_contract_passed": contract,
+        "delivered_trial_ids": sorted(visible_trials), "delivered_research_ids": sorted(visible_tools),
+        "unknown_reviewed_trial_ids": unknown_trials, "unknown_reviewed_research_ids": unknown_tools,
+        "required_but_undelivered_ids": required_not_delivered, "malformed_fields": malformed,
+        "claim_checks": checks, "required_fact_coverage": fact_coverage,
+        "accepted_with_independent_contract_failure": review.get("status") == "accepted" and not contract,
+        "recorded_visible_ids_valid": review.get("visible_ids_valid"),
+        "recorded_required_recent_evidence_covered": review.get("required_recent_evidence_covered"),
+        "scope": "Delivered schema IDs and scalar facts only; numeric citation tolerance is 1e-6. Extra invalid IDs or unrelated bad citations do not erase separately measured required coverage."}
 
 
 def audit_budget(requests, llm, report, review, contexts):
@@ -228,19 +486,7 @@ def audit_budget(requests, llm, report, review, contexts):
     review_requests = [e for e in requests if e.get("purpose") == "review"]
     review_response = [e for e in llm if e.get("event") == "response" and e.get("purpose") == "review" and e.get("status") == "ok"]
     payloads = [e.get("payload", {}) for e in contexts if e.get("purpose") == "review"]
-    independently_covered = None
-    if payloads and review.get("analysis"):
-        payload, analysis = payloads[-1], review["analysis"]
-        requirements = payload.get("review_requirements", {})
-        facts = {r["fact_id"]: r.get("value") for r in objects(payload.get("observed_facts")) if r.get("fact_id")}
-        claims = objects(analysis.get("evidence_claims"))
-        valid_claims = {c.get("fact_id") for c in claims if c.get("fact_id") in facts and scalar_equal(c.get("value"), facts[c["fact_id"]])}
-        required = requirements.get("reviewed_trial_ids", []) + requirements.get("reviewed_research_ids", [])
-        independently_covered = bool(claims) and all(c.get("fact_id") in valid_claims for c in claims)
-        independently_covered &= all(set(requirements.get(k, [])).issubset(analysis.get(k, [])) for k in
-                                     ("reviewed_trial_ids", "reviewed_research_ids"))
-        independently_covered &= all(not any(f.startswith(i + ":") for f in facts) or
-                                     any(f.startswith(i + ":") for f in valid_claims) for i in required)
+    review_checks = audit_review(payloads[-1] if payloads else None, review)
     return {"instrumented_requests": len(checks), "admission_check": observed(len(checks), sum(
                 not (r["required_reservation_present"] and r["held_call_preserved"] and r["soft_token_admission_met"]) for r in checks)),
             "requests": checks, "soft_reserve_is_not_hard_provider_output_limit": True,
@@ -248,9 +494,9 @@ def audit_budget(requests, llm, report, review, contexts):
             "review": {"method_attempt_recorded": bool(review) or bool((usage.get("budget_status") or {}).get("final_review_attempted")),
                        "http_attempts": len(review_requests), "schema_valid_responses": len(review_response),
                        "status": review.get("status", "not_recorded"), "accepted": review.get("status") == "accepted",
-                       "independent_required_fact_coverage": independently_covered,
+                       **review_checks,
                        "selection_changed": review.get("selection_changed"),
-                       "freeform_reasoning_verified": False}}
+                       "freeform_reasoning_verified": False, "quality_improvement_established": False}}
 
 
 def audit_research(research, requests, contexts):
@@ -339,14 +585,20 @@ def audit_run(run, mode=None, case=None):
     budget = audit_budget(requests, llm, report, review, contexts)
     review_payload = next((e["payload"] for e in reversed(contexts) if e.get("purpose") == "review"), None)
     last_llm = next((r.get("trial_id") for r in reversed(trials) if r.get("origin") == "llm"), None)
+    review_trials, review_tools = delivered_ids(review_payload) if review_payload is not None else (set(), set())
+    review_rows = {r.get("trial_id") for r in visible_records(review_payload)} if review_payload is not None else set()
     budget["review"].update({
-        "latest_llm_trial_visible": (last_llm in {r.get("trial_id") for r in visible_records(review_payload)}
+        "latest_llm_trial_visible": (last_llm in review_trials
                                      if review_payload is not None and last_llm else None),
-        "latest_research_result_visible": (research[-1].get("trial_id") in
-            {r.get("trial_id") for r in objects(review_payload.get("research_results"))}
+        "latest_llm_trial_record_visible": (last_llm in review_rows
+                                           if review_payload is not None and last_llm else None),
+        "latest_research_result_visible": (research[-1].get("trial_id") in review_tools
             if review_payload is not None and research else None),
-        "latest_primary_trial_visible": (trials[-1].get("trial_id") in {r.get("trial_id") for r in visible_records(review_payload)}
-                                         if review_payload is not None and trials else None)})
+        "latest_primary_trial_visible": (trials[-1].get("trial_id") in review_trials
+                                         if review_payload is not None and trials else None),
+        "latest_primary_trial_record_visible": (trials[-1].get("trial_id") in review_rows
+                                                if review_payload is not None and trials else None),
+        "visibility_scope": "visible means a delivered schema ID, not necessarily a full recipe; *_record_visible excludes the separately audited requested failure recipe"})
     original_score, final_score = selection.get("pre_refit_score"), selection.get("score")
     metric = report.get("metric")
     sign = -1 if metric in {"rmse", "mae", "rmsle", "log_loss", "davies_bouldin"} else 1
@@ -354,6 +606,7 @@ def audit_run(run, mode=None, case=None):
     return {"case": case or run.name, "mode": mode, "run_directory": str(run), "work_directory": str(work),
         "status": runtime.get("status", report.get("status", "not_started_or_missing_evidence")),
         "completed_runtime_receipt": runtime.get("exit_code") is not None,
+        "quality_improvement_established": False,
         "scope": "saved inner evidence only; no outer labels, predictions, fits or API calls",
         "inner_metric": report.get("selection_metric", report.get("metric")), "selected_inner_score": selection.get("score"),
         "search": {"trials_attempted": len(trials), "trials_successful": sum(r.get("status") == "ok" for r in trials),
@@ -394,6 +647,7 @@ def markdown(result):
         search, review = row["search"], row["budget"]["review"]
         lines.append(f"| {row['case']} / {row['mode']} | {row['status']} | {search['outside_top5_attempts']} / {search['outside_top5_positive_inner_gains']} | {row['context']['recipe_check']} | {review['http_attempts']} / {review['accepted']} | {row['llm_contribution']['selected_llm_ancestry_weight']:.3f} | {row['refit']['guard_trigger_count']} |")
     lines += ["", "`not_observed` is not a live pass. An untriggered guard is not proof that its rejection path worked. A final review can be attempted without reaching the provider; accepted scalar citations do not verify its free-form explanation. LLM ancestry is structural, not causal attribution. Inner gains are adaptive and do not establish outer gains.", "",
+              "Runtime receipts and full refits establish execution evidence, not a quality improvement. Review ID scope, scalar citation correctness and required recent coverage are audited separately. The latest failed execution is checked against saved requested/effective recipes, including numeric types and explicit missing-recipe hashes; absent instrumentation is not a passing demonstration.", "",
               "See the JSON for exact artifact hashes, per-call checks, class-diagnostic retention, research feedback chronology, ancestry, stopping evidence and refit outcomes.", ""]
     return "\n".join(lines)
 
@@ -421,7 +675,7 @@ def main():
             planned = [(p, p.parent.name, p.name) for p in sorted((args.root / "runs").glob("*/*")) if p.is_dir()]
     else:
         planned = [(args.run_dir, None, args.run_dir.name)]
-    result = {"schema_version": 1, "created_utc": datetime.now(timezone.utc).isoformat(),
+    result = {"schema_version": 2, "created_utc": datetime.now(timezone.utc).isoformat(),
               "auditor_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(), **metadata,
               "outer_labels_read": False, "models_fitted": False, "api_calls_made": False,
               "runs": [audit_run(path, mode, case) for path, mode, case in planned]}
@@ -430,6 +684,8 @@ def main():
     inputs = {Path(f["path"]).resolve() for row in result["runs"] for f in row["evidence_files"]}
     if any(p.resolve() in inputs for p in destinations):
         raise ValueError("Audit output must not overwrite source evidence")
+    if any(p.exists() for p in destinations):
+        raise ValueError("Existing audit output is immutable; choose a new output directory")
     destinations[0].write_text(json.dumps(result, ensure_ascii=False, indent=2, allow_nan=False) + "\n")
     destinations[1].write_text(markdown(result))
     print(json.dumps({"runs_audited": len(result["runs"]), "outputs": [str(p) for p in destinations],
