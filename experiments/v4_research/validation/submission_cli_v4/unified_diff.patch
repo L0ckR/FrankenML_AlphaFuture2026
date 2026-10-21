@@ -1,0 +1,44 @@
+--- a/solution.py
++++ b/solution.py
+@@ -6,7 +6,6 @@
+ """
+ from __future__ import annotations
+ 
+-import argparse
+ import json
+ import os
+ from pathlib import Path
+@@ -20,24 +19,6 @@
+ 
+ 
+ def main():
+-    parser = argparse.ArgumentParser(description="FrankenML: standalone CPU AutoResearch agent")
+-    parser.add_argument("task", nargs="?", default="task.md")
+-    parser.add_argument("--time-budget", type=int, default=None)
+-    parser.add_argument("--policy", choices=["portfolio", "greedy", "graph"])
+-    parser.add_argument("--offline", action="store_true", help="ML-only evaluation; never contacts another LLM")
+-    parser.add_argument("--no-refit", action="store_true")
+-    parser.add_argument("--no-ensemble", action="store_true")
+-    args = parser.parse_args()
+-    if args.time_budget is not None:
+-        os.environ["FRANKEN_SECONDS"] = str(args.time_budget)
+-    if args.policy:
+-        os.environ["FRANKEN_POLICY"] = args.policy
+-    if args.offline:
+-        os.environ["FRANKEN_LLM"] = "0"
+-    if args.no_refit:
+-        os.environ["FRANKEN_REFIT"] = "0"
+-    if args.no_ensemble:
+-        os.environ["FRANKEN_ENSEMBLE"] = "0"
+     from frankenml.config import Config
+     conf = Config.from_env()
+     try:
+@@ -45,7 +26,7 @@
+         os.sched_setaffinity(0, set(allowed[:conf.threads]))
+     except (AttributeError, OSError):
+         pass
+-    task = Path(args.task).resolve()
++    task = Path(sys.argv[1] if len(sys.argv) > 1 else "task.md").resolve()
+     if not task.is_file():
+         raise FileNotFoundError(f"Task description does not exist: {task}")
+     from frankenml.paths import resolve_output_path

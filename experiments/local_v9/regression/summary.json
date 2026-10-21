@@ -1,0 +1,63 @@
+{
+  "protocol": {
+    "period4": {
+      "training_periods": [
+        1,
+        2,
+        3
+      ],
+      "validation_period": 4
+    },
+    "period3": {
+      "training_periods": [
+        1,
+        2
+      ],
+      "validation_period": 3
+    },
+    "period5_used": false,
+    "official_test_labels_used": false,
+    "interpretation": "Both splits are development evidence. Earlier-period checks are retrospective robustness checks, not an untouched independent holdout.",
+    "threads": 4,
+    "cpu_affinity": [
+      4,
+      5,
+      6,
+      7
+    ]
+  },
+  "measured_results": {
+    "3": {
+      "baseline_lightgbm": 48.5441351524555,
+      "baseline_catboost": 49.43244268394814,
+      "fair_lightgbm": 48.091007435124766,
+      "fair_delta1_lightgbm": 47.725822780623226,
+      "delta4_catboost": 48.44215186772964,
+      "recent2_catboost": 48.5942380775711
+    },
+    "4": {
+      "baseline_lightgbm": 31.744206622797137,
+      "baseline_catboost": 31.655842039982254,
+      "fair_lightgbm": 30.82346612870211,
+      "fair_delta1_lightgbm": 30.681487569933545,
+      "delta4_catboost": 31.227070737180536,
+      "recent2_catboost": 31.302347139444183
+    }
+  },
+  "methods_tested": [
+    "Past numeric covariate deltas, ratios and target-history slopes selected by training-only Spearman association",
+    "Nearest entity matching on log numeric anchor with strictly earlier labels and relative tolerances0.1%,1%,10%",
+    "Huber and Fair losses for entity residuals",
+    "Chronological exponential sample weights with one/two period half-lives",
+    "Sample weights matching historical-availability frequencies in validation features",
+    "Per-row target residual normalization using historical target scale",
+    "Past-only first-stage level prediction delta transferred across repeated entities"
+  ],
+  "outcome": "No additional consistent5\u201310% RMSE improvement. Fair loss is a small robust improvement; extra lag delta helps period4 but assess earlier result below. No runtime source changed.",
+  "source_script_sha256": "ae860b9c273bee31039155d1bc62ac7a45bafa55cf8ac906368f4499962b79b7",
+  "reproduce": [
+    "taskset -c 4-7 .venv/bin/python scripts/research_regression_v9.py --cutoff 4",
+    "taskset -c 4-7 .venv/bin/python scripts/research_regression_v9.py --cutoff 3 --only baseline_catboost,baseline_lightgbm,delta4_catboost,fair_lightgbm,history_balance_lightgbm,recent2_catboost,fair_delta1_lightgbm"
+  ],
+  "integration_recommendation": "If adding a small candidate: allow LightGBM Fair regression loss with fair_c=max(training residual MAD,1), score/early-stop by raw RMSE, retain squared-loss defaults. Lag/history matching complexity lacks a substantial measured benefit."
+}

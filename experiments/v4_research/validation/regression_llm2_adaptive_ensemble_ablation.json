@@ -1,0 +1,955 @@
+{
+  "schema_version": 1,
+  "created_utc": "2026-10-19T22:44:49.236924+00:00",
+  "evaluation_scope": "post_hoc_conditional_inner_contribution",
+  "independent_test": false,
+  "primary_selection_changed": false,
+  "model_training_runs": 0,
+  "api_calls": 0,
+  "outer_labels_loaded": false,
+  "test_prediction_members_loaded": false,
+  "new_predictions_trained": false,
+  "current_run": "/workspace/scratch/8c3a7038b7af/alpha_automl_llm/benchmarks/work/regression/llm2_adaptive/frankenml_runs/20261019T223905_24c63abc",
+  "offline_run": "/workspace/scratch/8c3a7038b7af/alpha_automl_llm/benchmarks/work/regression/llm2_offline/frankenml_runs/20261019T221504_769daf35",
+  "metric": "rmse",
+  "target_column_read": "site_eui",
+  "validation_rows": 12946,
+  "target_handling": "pd.read_csv(usecols=[recorded target]); reject missing/nonfinite targets without filtering; select stored valid_idx",
+  "inner_target_array_sha256": "a6e90a4f17cf4ed2f12c0af9d0f564cee7e4935882ff18e686a24a38d463053d",
+  "source_sha256": "1ea86c65244d141a32a20fd32e948fad655ba3d302722e2c973f7de01214d781",
+  "source_files_sha256": {
+    "/workspace/scratch/8c3a7038b7af/alpha_automl_llm/solution.py": "55c0186829ff2637fe7c5021e45e5b4b5369732195bd79d6619b3c5c0680f1a0",
+    "/workspace/scratch/8c3a7038b7af/alpha_automl_llm/frankenml/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "/workspace/scratch/8c3a7038b7af/alpha_automl_llm/frankenml/config.py": "8152d272d554136913a7bd888856a6475f0b4e909fe2896100edd2b2b9fb06ab",
+    "/workspace/scratch/8c3a7038b7af/alpha_automl_llm/frankenml/data.py": "537792e310152bfbfcf78805519c400fa154c554ce2eb5b5a496ffb2d6ae9ab2",
+    "/workspace/scratch/8c3a7038b7af/alpha_automl_llm/frankenml/engine.py": "67c4effc3c660a8141d2c0261f3bafd57d0091ba02aa480f9d1f3ebeaec84523",
+    "/workspace/scratch/8c3a7038b7af/alpha_automl_llm/frankenml/ensemble.py": "6a7d7162a6552d6a45e48b43454aa29bcc8d7074426951e5a657a7ccb9caa803",
+    "/workspace/scratch/8c3a7038b7af/alpha_automl_llm/frankenml/features.py": "bcbbc8e4922fbe800ab927e061ab679069525efba7529a70f785ef66163c279d",
+    "/workspace/scratch/8c3a7038b7af/alpha_automl_llm/frankenml/hypotheses.py": "07ec6c1e862c3bed41bdfd5ca6ae8169c98b8a1d44d876bc755288a5b79d4a5b",
+    "/workspace/scratch/8c3a7038b7af/alpha_automl_llm/frankenml/journal.py": "8add77a83df8c82139e4aab1f4a842fa0b1ea68dfbe709a13afde889eff52d77",
+    "/workspace/scratch/8c3a7038b7af/alpha_automl_llm/frankenml/llm.py": "3590e75dff8ebe9b8ad5333c104980413c3e4f03147daec0521a89b72818487c",
+    "/workspace/scratch/8c3a7038b7af/alpha_automl_llm/frankenml/llm_vocabulary.py": "f42eeddd96b0b44f688f5ccb9dbe31ac72143e4eb2603175f36ca1f228948321",
+    "/workspace/scratch/8c3a7038b7af/alpha_automl_llm/frankenml/metrics.py": "ffafdb6fb535cd015773477b221719e4ca0e26add23a2a2be2c7b6b966baf1c0",
+    "/workspace/scratch/8c3a7038b7af/alpha_automl_llm/frankenml/models.py": "e60ee06e2a1d016e155d12da56856a91fcc44fb48f3593cf5c14013cd87e1573",
+    "/workspace/scratch/8c3a7038b7af/alpha_automl_llm/frankenml/providers.py": "c6c8d772f4fc64e38191b620a558d9c68872596ad4c8368afa269648c84ba406",
+    "/workspace/scratch/8c3a7038b7af/alpha_automl_llm/frankenml/sandbox.py": "72af311cda503fbc8411e491aeee17704c8f12f4fdb7e69a28060b6b0bde449e",
+    "/workspace/scratch/8c3a7038b7af/alpha_automl_llm/frankenml/search.py": "9fd49fcc953a856da976db4bf13be78211f7c65db2de8ec5cec7d10508108350",
+    "/workspace/scratch/8c3a7038b7af/alpha_automl_llm/frankenml/supervised_features.py": "a93bf532075ec150a24811d4d87c0552a7ffb2a27370c1d1c6f948df7e66353e",
+    "/workspace/scratch/8c3a7038b7af/alpha_automl_llm/frankenml/worker.py": "6fabdab1febe8e4ac80ab3057556891a824929aa2567e3e244b3ea55b104c4fb"
+  },
+  "analyzer_sha256": "dd82324df73ebc253d7acb7fb08fcf1ec9cffa78a3c526cdc34539a94adbbd16",
+  "package_versions": {
+    "numpy": "1.26.4",
+    "pandas": "2.2.3",
+    "scikit-learn": "1.5.2"
+  },
+  "tuner_parameters": {
+    "top_k": 8,
+    "alpha_grid": [
+      0.1,
+      0.2,
+      0.35,
+      0.5,
+      0.65
+    ],
+    "shortlist_order": "stable descending recorded utility, original successful-trial order for ties",
+    "ensemble_function": "frankenml.ensemble.convex_ensemble",
+    "postprocess_function": "frankenml.ensemble.guarded_postprocess",
+    "regression_postprocess_arguments": {
+      "class_counts": null,
+      "groups": null
+    },
+    "engine_select_ast_sha256": "63f1f3e3d50b79b06fe0897477997b2a8b784403688ab9baccd69f4e611975aa",
+    "max_models": 3,
+    "seed": 2026
+  },
+  "actual_reproduction": {
+    "tolerance": 1e-10,
+    "saved_prediction_score_error": 0.0,
+    "saved_weight_blend_max_abs_error": 0.0,
+    "procedure_score_error": 0.0,
+    "procedure_prediction_max_abs_error": 0.0,
+    "procedure_weight_max_abs_error": 0.0,
+    "single_best_score_error": 0.0,
+    "postprocess_identical": true,
+    "single_best_trial_identical": true,
+    "passed": true
+  },
+  "actual_selection": {
+    "score": 33.695502557080204,
+    "postprocess": {
+      "kind": "identity",
+      "accepted": false
+    },
+    "single_best_score": 34.15703126446972,
+    "single_best_trial": "t013_6a98b851",
+    "shortlist_trial_ids": [
+      "t013_6a98b851",
+      "t003_2cf486fa",
+      "t004_0e48f748",
+      "t006_8ede12da",
+      "t005_c23a5f5b",
+      "t008_d7f9e63b",
+      "t009_a9d1ddd6",
+      "t012_71e298d0"
+    ],
+    "members": [
+      {
+        "trial_id": "t006_8ede12da",
+        "fingerprint": "8ede12dad9c2d319",
+        "origin": "builtin",
+        "weight": 0.35
+      },
+      {
+        "trial_id": "t013_6a98b851",
+        "fingerprint": "6a98b85154a28876",
+        "origin": "llm",
+        "weight": 0.65
+      }
+    ],
+    "prediction_array_sha256": "ec365626a59eaadf3cb87004efa8c0082391e4f7f4a4e41dae798fb049b381ac",
+    "weights": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.35,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.65
+    ]
+  },
+  "builtin_only_reselection": {
+    "score": 34.333698537535916,
+    "postprocess": {
+      "kind": "identity",
+      "accepted": false
+    },
+    "single_best_score": 34.936927516472004,
+    "single_best_trial": "t004_0e48f748",
+    "shortlist_trial_ids": [
+      "t004_0e48f748",
+      "t006_8ede12da",
+      "t008_d7f9e63b",
+      "t009_a9d1ddd6",
+      "t012_71e298d0",
+      "t011_1de3835b",
+      "t000_626acf70",
+      "t002_bd7d5b2a"
+    ],
+    "members": [
+      {
+        "trial_id": "t004_0e48f748",
+        "fingerprint": "0e48f74804f62342",
+        "origin": "builtin",
+        "weight": 0.55
+      },
+      {
+        "trial_id": "t006_8ede12da",
+        "fingerprint": "8ede12dad9c2d319",
+        "origin": "builtin",
+        "weight": 0.45
+      }
+    ],
+    "prediction_array_sha256": "5aca6936ddc7227a42c0b2cc96b9aa1754bd5c6890fdc5fe4e89049e7221d90c",
+    "weights": [
+      0.0,
+      0.0,
+      0.0,
+      0.55,
+      0.45,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  "removed_llm_trial_ids": [
+    "t003_2cf486fa",
+    "t005_c23a5f5b",
+    "t013_6a98b851"
+  ],
+  "retained_builtin_with_code_or_direct_llm_parent": [],
+  "conditional_metric_improvement": 0.6381959804557127,
+  "relative_rmse_improvement": 0.018588034719242197,
+  "offline_reproduction": {
+    "tolerance": 1e-10,
+    "saved_prediction_score_error": 0.0,
+    "saved_weight_blend_max_abs_error": 0.0,
+    "procedure_score_error": 0.0,
+    "procedure_prediction_max_abs_error": 0.0,
+    "procedure_weight_max_abs_error": 0.0,
+    "single_best_score_error": 0.0,
+    "postprocess_identical": true,
+    "single_best_trial_identical": true,
+    "passed": true
+  },
+  "offline_selection": {
+    "score": 34.333698537535916,
+    "postprocess": {
+      "kind": "identity",
+      "accepted": false
+    },
+    "single_best_score": 34.936927516472004,
+    "single_best_trial": "t003_0e48f748",
+    "shortlist_trial_ids": [
+      "t003_0e48f748",
+      "t004_8ede12da",
+      "t006_d7f9e63b",
+      "t007_a9d1ddd6",
+      "t010_71e298d0",
+      "t009_1de3835b",
+      "t000_626acf70",
+      "t002_bd7d5b2a"
+    ],
+    "members": [
+      {
+        "trial_id": "t003_0e48f748",
+        "fingerprint": "0e48f74804f62342",
+        "origin": "builtin",
+        "weight": 0.55
+      },
+      {
+        "trial_id": "t004_8ede12da",
+        "fingerprint": "8ede12dad9c2d319",
+        "origin": "builtin",
+        "weight": 0.45
+      }
+    ],
+    "prediction_array_sha256": "5aca6936ddc7227a42c0b2cc96b9aa1754bd5c6890fdc5fe4e89049e7221d90c",
+    "weights": [
+      0.0,
+      0.0,
+      0.0,
+      0.55,
+      0.45,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  "builtin_prediction_comparison": {
+    "status": "incomplete_or_nonidentical_match",
+    "alignment": {
+      "metric_same": true,
+      "target_same": true,
+      "training_file_bytes_same": true,
+      "training_labels_exactly_equal": true,
+      "train_indices_exactly_equal": true,
+      "validation_indices_exactly_equal": true,
+      "seed_same": true,
+      "threads_same": true
+    },
+    "current_builtin_count": 11,
+    "offline_builtin_count": 11,
+    "common_fingerprint_count": 11,
+    "current_only_fingerprints": [],
+    "offline_only_fingerprints": [],
+    "all_common_arrays_exactly_equal": false,
+    "pairs": [
+      {
+        "fingerprint": "0e48f74804f62342",
+        "current_trial_id": "t004_0e48f748",
+        "offline_trial_id": "t003_0e48f748",
+        "valid_array_exactly_equal": true,
+        "max_abs_difference": 0.0,
+        "current_array_sha256": "32dfa8ea08d8218f7f7438f313c69c9e29eaaf144877c62c24bc640e574c5b99",
+        "offline_array_sha256": "32dfa8ea08d8218f7f7438f313c69c9e29eaaf144877c62c24bc640e574c5b99",
+        "current_max_seconds": 676.2759826450019,
+        "offline_max_seconds": 682.2386438840003
+      },
+      {
+        "fingerprint": "1de3835b517b2674",
+        "current_trial_id": "t011_1de3835b",
+        "offline_trial_id": "t009_1de3835b",
+        "valid_array_exactly_equal": true,
+        "max_abs_difference": 0.0,
+        "current_array_sha256": "ff9afcc7e178616627de51de11dfebd0eb4052bff927e3e33fd5ac4e131df0ab",
+        "offline_array_sha256": "ff9afcc7e178616627de51de11dfebd0eb4052bff927e3e33fd5ac4e131df0ab",
+        "current_max_seconds": 632.7682301919995,
+        "offline_max_seconds": 658.6102334609986
+      },
+      {
+        "fingerprint": "313ae1c78e5e48d8",
+        "current_trial_id": "t001_313ae1c7",
+        "offline_trial_id": "t001_313ae1c7",
+        "valid_array_exactly_equal": true,
+        "max_abs_difference": 0.0,
+        "current_array_sha256": "feac52ae0e7386a7e7373156ec6dae344dae179f9150a0c722bb848dc1b95c7e",
+        "offline_array_sha256": "feac52ae0e7386a7e7373156ec6dae344dae179f9150a0c722bb848dc1b95c7e",
+        "current_max_seconds": 687.3799781339985,
+        "offline_max_seconds": 687.079145497999
+      },
+      {
+        "fingerprint": "5f93e66145a45be5",
+        "current_trial_id": "t007_5f93e661",
+        "offline_trial_id": "t005_5f93e661",
+        "valid_array_exactly_equal": false,
+        "max_abs_difference": 1.7053025658242404e-13,
+        "current_array_sha256": "73a676096cdf84cd0096f711f0a004cc3fbeb05ea251b4af0216e498b6bb50c3",
+        "offline_array_sha256": "ea3bc4367a5f69dd5dd599092f02f497f4068b0be12ba8ca4145667e4783070d",
+        "current_max_seconds": 660.8931885640013,
+        "offline_max_seconds": 677.4596935879999
+      },
+      {
+        "fingerprint": "626acf7069a122ce",
+        "current_trial_id": "t000_626acf70",
+        "offline_trial_id": "t000_626acf70",
+        "valid_array_exactly_equal": true,
+        "max_abs_difference": 0.0,
+        "current_array_sha256": "08ad9f5f5316518bef3cf7be427d44ace50c0986f6433a4d63717ee90278d7a0",
+        "offline_array_sha256": "08ad9f5f5316518bef3cf7be427d44ace50c0986f6433a4d63717ee90278d7a0",
+        "current_max_seconds": 689.6620273219996,
+        "offline_max_seconds": 689.6807358839997
+      },
+      {
+        "fingerprint": "71e298d0964c0805",
+        "current_trial_id": "t012_71e298d0",
+        "offline_trial_id": "t010_71e298d0",
+        "valid_array_exactly_equal": true,
+        "max_abs_difference": 0.0,
+        "current_array_sha256": "ceadaf932aae9a1f2e5b27b2ffb61179f22a3aacb198e436fcd898d811e340f3",
+        "offline_array_sha256": "ceadaf932aae9a1f2e5b27b2ffb61179f22a3aacb198e436fcd898d811e340f3",
+        "current_max_seconds": 625.9305489530016,
+        "offline_max_seconds": 651.6771790549992
+      },
+      {
+        "fingerprint": "8ede12dad9c2d319",
+        "current_trial_id": "t006_8ede12da",
+        "offline_trial_id": "t004_8ede12da",
+        "valid_array_exactly_equal": true,
+        "max_abs_difference": 0.0,
+        "current_array_sha256": "2081ad2489eb7a53941f71d1ccbaaea4bd49b0540e4c1374b4d70f2966c7697c",
+        "offline_array_sha256": "2081ad2489eb7a53941f71d1ccbaaea4bd49b0540e4c1374b4d70f2966c7697c",
+        "current_max_seconds": 667.7643849710003,
+        "offline_max_seconds": 680.3956017709988
+      },
+      {
+        "fingerprint": "9b7747decba006d7",
+        "current_trial_id": "t010_9b7747de",
+        "offline_trial_id": "t008_9b7747de",
+        "valid_array_exactly_equal": true,
+        "max_abs_difference": 0.0,
+        "current_array_sha256": "6a76629a30e2ada3f02464547f1a83741dcef22677cba4f17c78b226cd36bb9f",
+        "offline_array_sha256": "6a76629a30e2ada3f02464547f1a83741dcef22677cba4f17c78b226cd36bb9f",
+        "current_max_seconds": 644.6338659409994,
+        "offline_max_seconds": 665.0895691080004
+      },
+      {
+        "fingerprint": "a9d1ddd68f46db83",
+        "current_trial_id": "t009_a9d1ddd6",
+        "offline_trial_id": "t007_a9d1ddd6",
+        "valid_array_exactly_equal": true,
+        "max_abs_difference": 0.0,
+        "current_array_sha256": "c1690476e2c34bd0ff09f3d961d2eb511491d363a44c0050c34a08b58f6dc6ca",
+        "offline_array_sha256": "c1690476e2c34bd0ff09f3d961d2eb511491d363a44c0050c34a08b58f6dc6ca",
+        "current_max_seconds": 647.9834874150001,
+        "offline_max_seconds": 668.5930942619998
+      },
+      {
+        "fingerprint": "bd7d5b2a6e1f7c89",
+        "current_trial_id": "t002_bd7d5b2a",
+        "offline_trial_id": "t002_bd7d5b2a",
+        "valid_array_exactly_equal": true,
+        "max_abs_difference": 0.0,
+        "current_array_sha256": "4a7ed3c7842e50596fe022014d0ceb47fcd313a92ce29d9d171720db9257b75e",
+        "offline_array_sha256": "4a7ed3c7842e50596fe022014d0ceb47fcd313a92ce29d9d171720db9257b75e",
+        "current_max_seconds": 684.6285481049999,
+        "offline_max_seconds": 684.2870745620003
+      },
+      {
+        "fingerprint": "d7f9e63bb5ab3640",
+        "current_trial_id": "t008_d7f9e63b",
+        "offline_trial_id": "t006_d7f9e63b",
+        "valid_array_exactly_equal": true,
+        "max_abs_difference": 0.0,
+        "current_array_sha256": "1413ab3e4cf279a4f664d1c0060fe3f759a4e02db538292ff44e52bbff83ddf5",
+        "offline_array_sha256": "1413ab3e4cf279a4f664d1c0060fe3f759a4e02db538292ff44e52bbff83ddf5",
+        "current_max_seconds": 656.1271571680008,
+        "offline_max_seconds": 672.637643005999
+      }
+    ]
+  },
+  "builtin_reselection_vs_offline": {
+    "same_tuner_parameters": true,
+    "absolute_score_difference": 0.0,
+    "prediction_arrays_exactly_equal": true,
+    "interpretation_requires_complete_builtin_match": true
+  },
+  "exact_inputs": {
+    "/workspace/scratch/8c3a7038b7af/alpha_automl_llm/benchmarks/work/regression/llm2_adaptive/frankenml_report.json": {
+      "sha256": "fbb958da25b2561b76a89098f65afdbca6bdcfcdb8ae112701c978f50c8a06e8",
+      "purpose": "recorded_run_metadata"
+    },
+    "/workspace/scratch/8c3a7038b7af/alpha_automl_llm/benchmarks/work/regression/llm2_adaptive/frankenml_runs/20261019T223905_24c63abc/report.json": {
+      "sha256": "fbb958da25b2561b76a89098f65afdbca6bdcfcdb8ae112701c978f50c8a06e8",
+      "purpose": "recorded_run_metadata"
+    },
+    "/workspace/scratch/8c3a7038b7af/alpha_automl_llm/benchmarks/work/regression/llm2_adaptive/frankenml_runs/20261019T223905_24c63abc/config.json": {
+      "sha256": "7f3a6b28c1f46cdbbaf9eacd74bfe0957cd5c37734362fe8d38730eea2f49ae4",
+      "purpose": "recorded_run_metadata"
+    },
+    "/workspace/scratch/8c3a7038b7af/alpha_automl_llm/benchmarks/work/regression/llm2_adaptive/frankenml_runs/20261019T223905_24c63abc/selection.json": {
+      "sha256": "b21062c44dbd06ec57e436523ea2721214bcfd033c109dad5fa33094e828cf0e",
+      "purpose": "recorded_run_metadata"
+    },
+    "/workspace/scratch/8c3a7038b7af/alpha_automl_llm/benchmarks/work/regression/llm2_adaptive/frankenml_runs/20261019T223905_24c63abc/split.npz": {
+      "sha256": "d5c6c6313215b2fb903de6f452bb81a7d63133ebdbc9f9ea87ef174f8c317cd6",
+      "purpose": "inner_prediction_or_split_archive"
+    },
+    "/workspace/scratch/8c3a7038b7af/alpha_automl_llm/benchmarks/work/regression/llm2_adaptive/train.csv": {
+      "sha256": "0745501257ea54e294fdab8b09df03211225cf2df894706c3dd7675c894c20b1",
+      "purpose": "read_only_target_column_for_recorded_inner_rows"
+    },
+    "/workspace/scratch/8c3a7038b7af/alpha_automl_llm/benchmarks/work/regression/llm2_adaptive/frankenml_runs/20261019T223905_24c63abc/selected_predictions.npz": {
+      "sha256": "c67900763888cbbb40cb4ffa7e594ae013e35cdb7afe5214eed19e2cde8074ec",
+      "purpose": "inner_prediction_or_split_archive"
+    },
+    "/workspace/scratch/8c3a7038b7af/alpha_automl_llm/benchmarks/work/regression/llm2_adaptive/frankenml_runs/20261019T223905_24c63abc/trials.json": {
+      "sha256": "4c35863159e923c57f43d9c033c07cce0859af8f4f79f41b3ea4b2b2be20f464",
+      "purpose": "recorded_run_metadata"
+    },
+    "/workspace/scratch/8c3a7038b7af/alpha_automl_llm/benchmarks/work/regression/llm2_adaptive/frankenml_runs/20261019T223905_24c63abc/trials/t000_626acf70/request.json": {
+      "sha256": "d5f6298fef3638699f9e2cbc37bc1b90d5b0fb6989acf3bfc014bf06c27d5e29",
+      "purpose": "recorded_run_metadata"
+    },
+    "/workspace/scratch/8c3a7038b7af/alpha_automl_llm/benchmarks/work/regression/llm2_adaptive/frankenml_runs/20261019T223905_24c63abc/trials/t000_626acf70/predictions.npz": {
+      "sha256": "dba79c4deabe6d07dd96f0c76c8464c7c6ccf088fe6a1205b4a92860e6f126a0",
+      "purpose": "inner_prediction_or_split_archive"
+    },
+    "/workspace/scratch/8c3a7038b7af/alpha_automl_llm/benchmarks/work/regression/llm2_adaptive/frankenml_runs/20261019T223905_24c63abc/trials/t001_313ae1c7/request.json": {
+      "sha256": "36da11022883ba27cb70b2548b00a339dd9c81f6db69787683eda6914c32830d",
+      "purpose": "recorded_run_metadata"
+    },
+    "/workspace/scratch/8c3a7038b7af/alpha_automl_llm/benchmarks/work/regression/llm2_adaptive/frankenml_runs/20261019T223905_24c63abc/trials/t001_313ae1c7/predictions.npz": {
+      "sha256": "933b05c8b6b9bf695b41ad5130efc03be0e250abdc1c842b9334173cd60c2c50",
+      "purpose": "inner_prediction_or_split_archive"
+    },
+    "/workspace/scratch/8c3a7038b7af/alpha_automl_llm/benchmarks/work/regression/llm2_adaptive/frankenml_runs/20261019T223905_24c63abc/trials/t002_bd7d5b2a/request.json": {
+      "sha256": "ef20e1a8d4248969df42b68fb91d3ab4e2d5784b74a0485b22b67639e9b343ad",
+      "purpose": "recorded_run_metadata"
+    },
+    "/workspace/scratch/8c3a7038b7af/alpha_automl_llm/benchmarks/work/regression/llm2_adaptive/frankenml_runs/20261019T223905_24c63abc/trials/t002_bd7d5b2a/predictions.npz": {
+      "sha256": "de8c184ccf6c800794301205b3d9a0cc30b9f986587c1a8a2a96af00df606971",
+      "purpose": "inner_prediction_or_split_archive"
+    },
+    "/workspace/scratch/8c3a7038b7af/alpha_automl_llm/benchmarks/work/regression/llm2_adaptive/frankenml_runs/20261019T223905_24c63abc/trials/t003_2cf486fa/request.json": {
+      "sha256": "a3e9cb02ac22eb6ee904f7a8b3ddd37b4ae66564e4c10fd33d1637bffea263aa",
+      "purpose": "recorded_run_metadata"
+    },
+    "/workspace/scratch/8c3a7038b7af/alpha_automl_llm/benchmarks/work/regression/llm2_adaptive/frankenml_runs/20261019T223905_24c63abc/trials/t003_2cf486fa/predictions.npz": {
+      "sha256": "9f6ea9ad8a716dcd82c1ee81c49c5704aff37a83009bd5f82877cc2bcdcf09fd",
+      "purpose": "inner_prediction_or_split_archive"
+    },
+    "/workspace/scratch/8c3a7038b7af/alpha_automl_llm/benchmarks/work/regression/llm2_adaptive/frankenml_runs/20261019T223905_24c63abc/trials/t004_0e48f748/request.json": {
+      "sha256": "e18ad5b1cc3f68137dba0e63d6337c7229fa4d0039fda4f593bc7039cef36809",
+      "purpose": "recorded_run_metadata"
+    },
+    "/workspace/scratch/8c3a7038b7af/alpha_automl_llm/benchmarks/work/regression/llm2_adaptive/frankenml_runs/20261019T223905_24c63abc/trials/t004_0e48f748/predictions.npz": {
+      "sha256": "5cd61f421ae1e1cb6bf6f3619664204c67902d0c4e7a5853b923ab27ef46beaa",
+      "purpose": "inner_prediction_or_split_archive"
+    },
+    "/workspace/scratch/8c3a7038b7af/alpha_automl_llm/benchmarks/work/regression/llm2_adaptive/frankenml_runs/20261019T223905_24c63abc/trials/t005_c23a5f5b/request.json": {
+      "sha256": "df804cafc52ae3c7f5815cf933f902b9877697cb411a8a259e72171e22d21435",
+      "purpose": "recorded_run_metadata"
+    },
+    "/workspace/scratch/8c3a7038b7af/alpha_automl_llm/benchmarks/work/regression/llm2_adaptive/frankenml_runs/20261019T223905_24c63abc/trials/t005_c23a5f5b/predictions.npz": {
+      "sha256": "3b61203bd4f5a74240277f3a3941eea4bb1a6f9aed44959a44940d902d4174ff",
+      "purpose": "inner_prediction_or_split_archive"
+    },
+    "/workspace/scratch/8c3a7038b7af/alpha_automl_llm/benchmarks/work/regression/llm2_adaptive/frankenml_runs/20261019T223905_24c63abc/trials/t006_8ede12da/request.json": {
+      "sha256": "894cf938ab0b4a56c44380aa58c9e7d2a6a286d47fe37ec517e900975c1087ce",
+      "purpose": "recorded_run_metadata"
+    },
+    "/workspace/scratch/8c3a7038b7af/alpha_automl_llm/benchmarks/work/regression/llm2_adaptive/frankenml_runs/20261019T223905_24c63abc/trials/t006_8ede12da/predictions.npz": {
+      "sha256": "c97a45c8159f951afa566512306d768e9120775304ebea96eef8888fe7f1a996",
+      "purpose": "inner_prediction_or_split_archive"
+    },
+    "/workspace/scratch/8c3a7038b7af/alpha_automl_llm/benchmarks/work/regression/llm2_adaptive/frankenml_runs/20261019T223905_24c63abc/trials/t007_5f93e661/request.json": {
+      "sha256": "945167cca35fb303ef2d6d84bd8fcb9dc99027f5490a0f0f9ccdda036185e1f4",
+      "purpose": "recorded_run_metadata"
+    },
+    "/workspace/scratch/8c3a7038b7af/alpha_automl_llm/benchmarks/work/regression/llm2_adaptive/frankenml_runs/20261019T223905_24c63abc/trials/t007_5f93e661/predictions.npz": {
+      "sha256": "ff48e6c0f3c535df7296c6dccc86fcc01557fddc195836a69b70ceaa35131194",
+      "purpose": "inner_prediction_or_split_archive"
+    },
+    "/workspace/scratch/8c3a7038b7af/alpha_automl_llm/benchmarks/work/regression/llm2_adaptive/frankenml_runs/20261019T223905_24c63abc/trials/t008_d7f9e63b/request.json": {
+      "sha256": "88d7e19bccf0020ca603fb742056acafd853715c4d15e498868a4e0d1594583c",
+      "purpose": "recorded_run_metadata"
+    },
+    "/workspace/scratch/8c3a7038b7af/alpha_automl_llm/benchmarks/work/regression/llm2_adaptive/frankenml_runs/20261019T223905_24c63abc/trials/t008_d7f9e63b/predictions.npz": {
+      "sha256": "69081d36adffca995c56c030b87340fd76320560bb0e893672372b8c1f0efb21",
+      "purpose": "inner_prediction_or_split_archive"
+    },
+    "/workspace/scratch/8c3a7038b7af/alpha_automl_llm/benchmarks/work/regression/llm2_adaptive/frankenml_runs/20261019T223905_24c63abc/trials/t009_a9d1ddd6/request.json": {
+      "sha256": "3f0ad46e475fe7fe2311f0e2cdcaef0b7b523b7516dff05f6021af6bd644cd65",
+      "purpose": "recorded_run_metadata"
+    },
+    "/workspace/scratch/8c3a7038b7af/alpha_automl_llm/benchmarks/work/regression/llm2_adaptive/frankenml_runs/20261019T223905_24c63abc/trials/t009_a9d1ddd6/predictions.npz": {
+      "sha256": "8c7bf33039bf894a0543b7a9850f771d5a934fe07a2805b610186ccafe9f6ca5",
+      "purpose": "inner_prediction_or_split_archive"
+    },
+    "/workspace/scratch/8c3a7038b7af/alpha_automl_llm/benchmarks/work/regression/llm2_adaptive/frankenml_runs/20261019T223905_24c63abc/trials/t010_9b7747de/request.json": {
+      "sha256": "0e9fd1e21fdf98e0ab0ae44bd8c70508f2fda655325dae3112ef88c6cac38dcf",
+      "purpose": "recorded_run_metadata"
+    },
+    "/workspace/scratch/8c3a7038b7af/alpha_automl_llm/benchmarks/work/regression/llm2_adaptive/frankenml_runs/20261019T223905_24c63abc/trials/t010_9b7747de/predictions.npz": {
+      "sha256": "e62a9acdf12f6801b15877128c5cff13806bd5885cacc07c4fa267fd5c73049a",
+      "purpose": "inner_prediction_or_split_archive"
+    },
+    "/workspace/scratch/8c3a7038b7af/alpha_automl_llm/benchmarks/work/regression/llm2_adaptive/frankenml_runs/20261019T223905_24c63abc/trials/t011_1de3835b/request.json": {
+      "sha256": "cd970d3d804188ad26c6c08aec5d4e168b942905b84c6ad09e701c8b82350105",
+      "purpose": "recorded_run_metadata"
+    },
+    "/workspace/scratch/8c3a7038b7af/alpha_automl_llm/benchmarks/work/regression/llm2_adaptive/frankenml_runs/20261019T223905_24c63abc/trials/t011_1de3835b/predictions.npz": {
+      "sha256": "a3c6f6694742a4a6942a41033c37cd838606516eb2c7e293e7343583d0426e74",
+      "purpose": "inner_prediction_or_split_archive"
+    },
+    "/workspace/scratch/8c3a7038b7af/alpha_automl_llm/benchmarks/work/regression/llm2_adaptive/frankenml_runs/20261019T223905_24c63abc/trials/t012_71e298d0/request.json": {
+      "sha256": "90b9b0a5e5ad921cbd0763f5bd49d871d5e5a111cc56a496f484bf4f677d1f28",
+      "purpose": "recorded_run_metadata"
+    },
+    "/workspace/scratch/8c3a7038b7af/alpha_automl_llm/benchmarks/work/regression/llm2_adaptive/frankenml_runs/20261019T223905_24c63abc/trials/t012_71e298d0/predictions.npz": {
+      "sha256": "a9c1a7ffd9045f6fbab452013ace5c17a21b9b167e3723737884c969e3f63727",
+      "purpose": "inner_prediction_or_split_archive"
+    },
+    "/workspace/scratch/8c3a7038b7af/alpha_automl_llm/benchmarks/work/regression/llm2_adaptive/frankenml_runs/20261019T223905_24c63abc/trials/t013_6a98b851/request.json": {
+      "sha256": "828f8f1743e06ff23dec3ca0e37407c43b04b9a6db3df876613f2822b915333f",
+      "purpose": "recorded_run_metadata"
+    },
+    "/workspace/scratch/8c3a7038b7af/alpha_automl_llm/benchmarks/work/regression/llm2_adaptive/frankenml_runs/20261019T223905_24c63abc/trials/t013_6a98b851/predictions.npz": {
+      "sha256": "dac62d0f3717cb5fa47313aae21deba7f2ce2d082459eb387eada7ace99375eb",
+      "purpose": "inner_prediction_or_split_archive"
+    },
+    "/workspace/scratch/8c3a7038b7af/alpha_automl_llm/benchmarks/work/regression/llm2_offline/frankenml_report.json": {
+      "sha256": "695f2a37392adc0ddc71aec890ffc946561edd412f1bceb31fa1fa5bdd2ef57f",
+      "purpose": "recorded_run_metadata"
+    },
+    "/workspace/scratch/8c3a7038b7af/alpha_automl_llm/benchmarks/work/regression/llm2_offline/frankenml_runs/20261019T221504_769daf35/report.json": {
+      "sha256": "695f2a37392adc0ddc71aec890ffc946561edd412f1bceb31fa1fa5bdd2ef57f",
+      "purpose": "recorded_run_metadata"
+    },
+    "/workspace/scratch/8c3a7038b7af/alpha_automl_llm/benchmarks/work/regression/llm2_offline/frankenml_runs/20261019T221504_769daf35/config.json": {
+      "sha256": "e8ebcab39efd4b1f435f1d8d390be553ac7fe601b8589f9b162bc182528dc14a",
+      "purpose": "recorded_run_metadata"
+    },
+    "/workspace/scratch/8c3a7038b7af/alpha_automl_llm/benchmarks/work/regression/llm2_offline/frankenml_runs/20261019T221504_769daf35/selection.json": {
+      "sha256": "56fee5d7a5cd45b5a8c9ff7a15d46cf813a75ecea0e3f3448981558f7840cd95",
+      "purpose": "recorded_run_metadata"
+    },
+    "/workspace/scratch/8c3a7038b7af/alpha_automl_llm/benchmarks/work/regression/llm2_offline/frankenml_runs/20261019T221504_769daf35/split.npz": {
+      "sha256": "d5c6c6313215b2fb903de6f452bb81a7d63133ebdbc9f9ea87ef174f8c317cd6",
+      "purpose": "inner_prediction_or_split_archive"
+    },
+    "/workspace/scratch/8c3a7038b7af/alpha_automl_llm/benchmarks/work/regression/llm2_offline/train.csv": {
+      "sha256": "0745501257ea54e294fdab8b09df03211225cf2df894706c3dd7675c894c20b1",
+      "purpose": "read_only_target_column_for_recorded_inner_rows"
+    },
+    "/workspace/scratch/8c3a7038b7af/alpha_automl_llm/benchmarks/work/regression/llm2_offline/frankenml_runs/20261019T221504_769daf35/selected_predictions.npz": {
+      "sha256": "5967744534c8cdb8bd8de21127b88f36d8b8385d0478cedd8a626070a65c079f",
+      "purpose": "inner_prediction_or_split_archive"
+    },
+    "/workspace/scratch/8c3a7038b7af/alpha_automl_llm/benchmarks/work/regression/llm2_offline/frankenml_runs/20261019T221504_769daf35/trials.json": {
+      "sha256": "3535e282ddedafaa4565c297539a867e053ceb9556f40beffd89ee38518e80d0",
+      "purpose": "recorded_run_metadata"
+    },
+    "/workspace/scratch/8c3a7038b7af/alpha_automl_llm/benchmarks/work/regression/llm2_offline/frankenml_runs/20261019T221504_769daf35/trials/t000_626acf70/request.json": {
+      "sha256": "ee63caaf42e2c3408d5a0b5dc422bb69424523daedea1834285b83d3b3863275",
+      "purpose": "recorded_run_metadata"
+    },
+    "/workspace/scratch/8c3a7038b7af/alpha_automl_llm/benchmarks/work/regression/llm2_offline/frankenml_runs/20261019T221504_769daf35/trials/t000_626acf70/predictions.npz": {
+      "sha256": "dba79c4deabe6d07dd96f0c76c8464c7c6ccf088fe6a1205b4a92860e6f126a0",
+      "purpose": "inner_prediction_or_split_archive"
+    },
+    "/workspace/scratch/8c3a7038b7af/alpha_automl_llm/benchmarks/work/regression/llm2_offline/frankenml_runs/20261019T221504_769daf35/trials/t001_313ae1c7/request.json": {
+      "sha256": "af7b2f83d0cbfafa4e7655cc4bee47888dfae8386cea1ad01871e3445924f278",
+      "purpose": "recorded_run_metadata"
+    },
+    "/workspace/scratch/8c3a7038b7af/alpha_automl_llm/benchmarks/work/regression/llm2_offline/frankenml_runs/20261019T221504_769daf35/trials/t001_313ae1c7/predictions.npz": {
+      "sha256": "933b05c8b6b9bf695b41ad5130efc03be0e250abdc1c842b9334173cd60c2c50",
+      "purpose": "inner_prediction_or_split_archive"
+    },
+    "/workspace/scratch/8c3a7038b7af/alpha_automl_llm/benchmarks/work/regression/llm2_offline/frankenml_runs/20261019T221504_769daf35/trials/t002_bd7d5b2a/request.json": {
+      "sha256": "6446afc0c0ed4bf74cdff438942a57c2c40a0c5a9dd7e472ac1eb68ad8a3a969",
+      "purpose": "recorded_run_metadata"
+    },
+    "/workspace/scratch/8c3a7038b7af/alpha_automl_llm/benchmarks/work/regression/llm2_offline/frankenml_runs/20261019T221504_769daf35/trials/t002_bd7d5b2a/predictions.npz": {
+      "sha256": "de8c184ccf6c800794301205b3d9a0cc30b9f986587c1a8a2a96af00df606971",
+      "purpose": "inner_prediction_or_split_archive"
+    },
+    "/workspace/scratch/8c3a7038b7af/alpha_automl_llm/benchmarks/work/regression/llm2_offline/frankenml_runs/20261019T221504_769daf35/trials/t003_0e48f748/request.json": {
+      "sha256": "6c84c0f74a4fe6cd1f54ed3bbd5981b4750179dfa305ef8f6740dd9471213c85",
+      "purpose": "recorded_run_metadata"
+    },
+    "/workspace/scratch/8c3a7038b7af/alpha_automl_llm/benchmarks/work/regression/llm2_offline/frankenml_runs/20261019T221504_769daf35/trials/t003_0e48f748/predictions.npz": {
+      "sha256": "5cd61f421ae1e1cb6bf6f3619664204c67902d0c4e7a5853b923ab27ef46beaa",
+      "purpose": "inner_prediction_or_split_archive"
+    },
+    "/workspace/scratch/8c3a7038b7af/alpha_automl_llm/benchmarks/work/regression/llm2_offline/frankenml_runs/20261019T221504_769daf35/trials/t004_8ede12da/request.json": {
+      "sha256": "eca2238fac9553b1056f0ec88ca331232f2ba7e7ecc33ffaa671592b7220b6e8",
+      "purpose": "recorded_run_metadata"
+    },
+    "/workspace/scratch/8c3a7038b7af/alpha_automl_llm/benchmarks/work/regression/llm2_offline/frankenml_runs/20261019T221504_769daf35/trials/t004_8ede12da/predictions.npz": {
+      "sha256": "c97a45c8159f951afa566512306d768e9120775304ebea96eef8888fe7f1a996",
+      "purpose": "inner_prediction_or_split_archive"
+    },
+    "/workspace/scratch/8c3a7038b7af/alpha_automl_llm/benchmarks/work/regression/llm2_offline/frankenml_runs/20261019T221504_769daf35/trials/t005_5f93e661/request.json": {
+      "sha256": "150cb13f102f4d69a72d444e0a43006ded05c22b5966f009856c062b7a8d41ab",
+      "purpose": "recorded_run_metadata"
+    },
+    "/workspace/scratch/8c3a7038b7af/alpha_automl_llm/benchmarks/work/regression/llm2_offline/frankenml_runs/20261019T221504_769daf35/trials/t005_5f93e661/predictions.npz": {
+      "sha256": "1bd114d74ed28dac15d9e84ba16feb31bfcb4c077e524d0aba386a7d678827f0",
+      "purpose": "inner_prediction_or_split_archive"
+    },
+    "/workspace/scratch/8c3a7038b7af/alpha_automl_llm/benchmarks/work/regression/llm2_offline/frankenml_runs/20261019T221504_769daf35/trials/t006_d7f9e63b/request.json": {
+      "sha256": "4ca86a6245821a5e743cfb968b399ae1f7b276695bf84727598d12cc0ed33765",
+      "purpose": "recorded_run_metadata"
+    },
+    "/workspace/scratch/8c3a7038b7af/alpha_automl_llm/benchmarks/work/regression/llm2_offline/frankenml_runs/20261019T221504_769daf35/trials/t006_d7f9e63b/predictions.npz": {
+      "sha256": "69081d36adffca995c56c030b87340fd76320560bb0e893672372b8c1f0efb21",
+      "purpose": "inner_prediction_or_split_archive"
+    },
+    "/workspace/scratch/8c3a7038b7af/alpha_automl_llm/benchmarks/work/regression/llm2_offline/frankenml_runs/20261019T221504_769daf35/trials/t007_a9d1ddd6/request.json": {
+      "sha256": "9680f362a8bba7ada1017325b6839a9f55fca7b3d7c337abc04618995e56623a",
+      "purpose": "recorded_run_metadata"
+    },
+    "/workspace/scratch/8c3a7038b7af/alpha_automl_llm/benchmarks/work/regression/llm2_offline/frankenml_runs/20261019T221504_769daf35/trials/t007_a9d1ddd6/predictions.npz": {
+      "sha256": "8c7bf33039bf894a0543b7a9850f771d5a934fe07a2805b610186ccafe9f6ca5",
+      "purpose": "inner_prediction_or_split_archive"
+    },
+    "/workspace/scratch/8c3a7038b7af/alpha_automl_llm/benchmarks/work/regression/llm2_offline/frankenml_runs/20261019T221504_769daf35/trials/t008_9b7747de/request.json": {
+      "sha256": "a624105ebbe2e9768831c79feee3e00af372da9240324bf322972b1a4fd60c73",
+      "purpose": "recorded_run_metadata"
+    },
+    "/workspace/scratch/8c3a7038b7af/alpha_automl_llm/benchmarks/work/regression/llm2_offline/frankenml_runs/20261019T221504_769daf35/trials/t008_9b7747de/predictions.npz": {
+      "sha256": "e62a9acdf12f6801b15877128c5cff13806bd5885cacc07c4fa267fd5c73049a",
+      "purpose": "inner_prediction_or_split_archive"
+    },
+    "/workspace/scratch/8c3a7038b7af/alpha_automl_llm/benchmarks/work/regression/llm2_offline/frankenml_runs/20261019T221504_769daf35/trials/t009_1de3835b/request.json": {
+      "sha256": "ef30de4d24f4baf52a693706add4ab67c57280b999a24a3533f5cfdf54c610b5",
+      "purpose": "recorded_run_metadata"
+    },
+    "/workspace/scratch/8c3a7038b7af/alpha_automl_llm/benchmarks/work/regression/llm2_offline/frankenml_runs/20261019T221504_769daf35/trials/t009_1de3835b/predictions.npz": {
+      "sha256": "a3c6f6694742a4a6942a41033c37cd838606516eb2c7e293e7343583d0426e74",
+      "purpose": "inner_prediction_or_split_archive"
+    },
+    "/workspace/scratch/8c3a7038b7af/alpha_automl_llm/benchmarks/work/regression/llm2_offline/frankenml_runs/20261019T221504_769daf35/trials/t010_71e298d0/request.json": {
+      "sha256": "773ea4833d021d22de66b4ab37c24f9e5c51cb59d36123a33cb20915111bbb1b",
+      "purpose": "recorded_run_metadata"
+    },
+    "/workspace/scratch/8c3a7038b7af/alpha_automl_llm/benchmarks/work/regression/llm2_offline/frankenml_runs/20261019T221504_769daf35/trials/t010_71e298d0/predictions.npz": {
+      "sha256": "a9c1a7ffd9045f6fbab452013ace5c17a21b9b167e3723737884c969e3f63727",
+      "purpose": "inner_prediction_or_split_archive"
+    }
+  },
+  "loaded_array_members": {
+    "/workspace/scratch/8c3a7038b7af/alpha_automl_llm/benchmarks/work/regression/llm2_adaptive/frankenml_runs/20261019T223905_24c63abc/split.npz": {
+      "train_idx": {
+        "shape": [
+          22054
+        ],
+        "dtype": "int64",
+        "array_sha256": "40383a51bdb2947a6739506ce5a63d33ba10eda84d5919a09287bb412b95a850"
+      },
+      "valid_idx": {
+        "shape": [
+          12946
+        ],
+        "dtype": "int64",
+        "array_sha256": "4c6c46beb0f877f6ffec242f97b9daab32e2849b8c6381aee7909be0e5f919de"
+      }
+    },
+    "/workspace/scratch/8c3a7038b7af/alpha_automl_llm/benchmarks/work/regression/llm2_adaptive/frankenml_runs/20261019T223905_24c63abc/selected_predictions.npz": {
+      "valid_pred": {
+        "shape": [
+          12946
+        ],
+        "dtype": "float64",
+        "array_sha256": "ec365626a59eaadf3cb87004efa8c0082391e4f7f4a4e41dae798fb049b381ac"
+      },
+      "valid_idx": {
+        "shape": [
+          12946
+        ],
+        "dtype": "int64",
+        "array_sha256": "4c6c46beb0f877f6ffec242f97b9daab32e2849b8c6381aee7909be0e5f919de"
+      }
+    },
+    "/workspace/scratch/8c3a7038b7af/alpha_automl_llm/benchmarks/work/regression/llm2_adaptive/frankenml_runs/20261019T223905_24c63abc/trials/t000_626acf70/predictions.npz": {
+      "valid_pred": {
+        "shape": [
+          12946
+        ],
+        "dtype": "float64",
+        "array_sha256": "08ad9f5f5316518bef3cf7be427d44ace50c0986f6433a4d63717ee90278d7a0"
+      }
+    },
+    "/workspace/scratch/8c3a7038b7af/alpha_automl_llm/benchmarks/work/regression/llm2_adaptive/frankenml_runs/20261019T223905_24c63abc/trials/t001_313ae1c7/predictions.npz": {
+      "valid_pred": {
+        "shape": [
+          12946
+        ],
+        "dtype": "float64",
+        "array_sha256": "feac52ae0e7386a7e7373156ec6dae344dae179f9150a0c722bb848dc1b95c7e"
+      }
+    },
+    "/workspace/scratch/8c3a7038b7af/alpha_automl_llm/benchmarks/work/regression/llm2_adaptive/frankenml_runs/20261019T223905_24c63abc/trials/t002_bd7d5b2a/predictions.npz": {
+      "valid_pred": {
+        "shape": [
+          12946
+        ],
+        "dtype": "float64",
+        "array_sha256": "4a7ed3c7842e50596fe022014d0ceb47fcd313a92ce29d9d171720db9257b75e"
+      }
+    },
+    "/workspace/scratch/8c3a7038b7af/alpha_automl_llm/benchmarks/work/regression/llm2_adaptive/frankenml_runs/20261019T223905_24c63abc/trials/t003_2cf486fa/predictions.npz": {
+      "valid_pred": {
+        "shape": [
+          12946
+        ],
+        "dtype": "float64",
+        "array_sha256": "f353657a19be62a41729c45a117cab537bea27b4d819e767f95044abbc412710"
+      }
+    },
+    "/workspace/scratch/8c3a7038b7af/alpha_automl_llm/benchmarks/work/regression/llm2_adaptive/frankenml_runs/20261019T223905_24c63abc/trials/t004_0e48f748/predictions.npz": {
+      "valid_pred": {
+        "shape": [
+          12946
+        ],
+        "dtype": "float64",
+        "array_sha256": "32dfa8ea08d8218f7f7438f313c69c9e29eaaf144877c62c24bc640e574c5b99"
+      }
+    },
+    "/workspace/scratch/8c3a7038b7af/alpha_automl_llm/benchmarks/work/regression/llm2_adaptive/frankenml_runs/20261019T223905_24c63abc/trials/t005_c23a5f5b/predictions.npz": {
+      "valid_pred": {
+        "shape": [
+          12946
+        ],
+        "dtype": "float64",
+        "array_sha256": "ca7de434e90d8d52fc44b4f8b7025bfbfd5d8ff7d3a3fdba3b3b556ee20e290d"
+      }
+    },
+    "/workspace/scratch/8c3a7038b7af/alpha_automl_llm/benchmarks/work/regression/llm2_adaptive/frankenml_runs/20261019T223905_24c63abc/trials/t006_8ede12da/predictions.npz": {
+      "valid_pred": {
+        "shape": [
+          12946
+        ],
+        "dtype": "float64",
+        "array_sha256": "2081ad2489eb7a53941f71d1ccbaaea4bd49b0540e4c1374b4d70f2966c7697c"
+      }
+    },
+    "/workspace/scratch/8c3a7038b7af/alpha_automl_llm/benchmarks/work/regression/llm2_adaptive/frankenml_runs/20261019T223905_24c63abc/trials/t007_5f93e661/predictions.npz": {
+      "valid_pred": {
+        "shape": [
+          12946
+        ],
+        "dtype": "float64",
+        "array_sha256": "73a676096cdf84cd0096f711f0a004cc3fbeb05ea251b4af0216e498b6bb50c3"
+      }
+    },
+    "/workspace/scratch/8c3a7038b7af/alpha_automl_llm/benchmarks/work/regression/llm2_adaptive/frankenml_runs/20261019T223905_24c63abc/trials/t008_d7f9e63b/predictions.npz": {
+      "valid_pred": {
+        "shape": [
+          12946
+        ],
+        "dtype": "float64",
+        "array_sha256": "1413ab3e4cf279a4f664d1c0060fe3f759a4e02db538292ff44e52bbff83ddf5"
+      }
+    },
+    "/workspace/scratch/8c3a7038b7af/alpha_automl_llm/benchmarks/work/regression/llm2_adaptive/frankenml_runs/20261019T223905_24c63abc/trials/t009_a9d1ddd6/predictions.npz": {
+      "valid_pred": {
+        "shape": [
+          12946
+        ],
+        "dtype": "float64",
+        "array_sha256": "c1690476e2c34bd0ff09f3d961d2eb511491d363a44c0050c34a08b58f6dc6ca"
+      }
+    },
+    "/workspace/scratch/8c3a7038b7af/alpha_automl_llm/benchmarks/work/regression/llm2_adaptive/frankenml_runs/20261019T223905_24c63abc/trials/t010_9b7747de/predictions.npz": {
+      "valid_pred": {
+        "shape": [
+          12946
+        ],
+        "dtype": "float64",
+        "array_sha256": "6a76629a30e2ada3f02464547f1a83741dcef22677cba4f17c78b226cd36bb9f"
+      }
+    },
+    "/workspace/scratch/8c3a7038b7af/alpha_automl_llm/benchmarks/work/regression/llm2_adaptive/frankenml_runs/20261019T223905_24c63abc/trials/t011_1de3835b/predictions.npz": {
+      "valid_pred": {
+        "shape": [
+          12946
+        ],
+        "dtype": "float64",
+        "array_sha256": "ff9afcc7e178616627de51de11dfebd0eb4052bff927e3e33fd5ac4e131df0ab"
+      }
+    },
+    "/workspace/scratch/8c3a7038b7af/alpha_automl_llm/benchmarks/work/regression/llm2_adaptive/frankenml_runs/20261019T223905_24c63abc/trials/t012_71e298d0/predictions.npz": {
+      "valid_pred": {
+        "shape": [
+          12946
+        ],
+        "dtype": "float64",
+        "array_sha256": "ceadaf932aae9a1f2e5b27b2ffb61179f22a3aacb198e436fcd898d811e340f3"
+      }
+    },
+    "/workspace/scratch/8c3a7038b7af/alpha_automl_llm/benchmarks/work/regression/llm2_adaptive/frankenml_runs/20261019T223905_24c63abc/trials/t013_6a98b851/predictions.npz": {
+      "valid_pred": {
+        "shape": [
+          12946
+        ],
+        "dtype": "float64",
+        "array_sha256": "865d3fac5525b7bd88bbb7c1f4dadfa79c3efacd37f1de355ab68dbd347b320c"
+      }
+    },
+    "/workspace/scratch/8c3a7038b7af/alpha_automl_llm/benchmarks/work/regression/llm2_offline/frankenml_runs/20261019T221504_769daf35/split.npz": {
+      "train_idx": {
+        "shape": [
+          22054
+        ],
+        "dtype": "int64",
+        "array_sha256": "40383a51bdb2947a6739506ce5a63d33ba10eda84d5919a09287bb412b95a850"
+      },
+      "valid_idx": {
+        "shape": [
+          12946
+        ],
+        "dtype": "int64",
+        "array_sha256": "4c6c46beb0f877f6ffec242f97b9daab32e2849b8c6381aee7909be0e5f919de"
+      }
+    },
+    "/workspace/scratch/8c3a7038b7af/alpha_automl_llm/benchmarks/work/regression/llm2_offline/frankenml_runs/20261019T221504_769daf35/selected_predictions.npz": {
+      "valid_pred": {
+        "shape": [
+          12946
+        ],
+        "dtype": "float64",
+        "array_sha256": "5aca6936ddc7227a42c0b2cc96b9aa1754bd5c6890fdc5fe4e89049e7221d90c"
+      },
+      "valid_idx": {
+        "shape": [
+          12946
+        ],
+        "dtype": "int64",
+        "array_sha256": "4c6c46beb0f877f6ffec242f97b9daab32e2849b8c6381aee7909be0e5f919de"
+      }
+    },
+    "/workspace/scratch/8c3a7038b7af/alpha_automl_llm/benchmarks/work/regression/llm2_offline/frankenml_runs/20261019T221504_769daf35/trials/t000_626acf70/predictions.npz": {
+      "valid_pred": {
+        "shape": [
+          12946
+        ],
+        "dtype": "float64",
+        "array_sha256": "08ad9f5f5316518bef3cf7be427d44ace50c0986f6433a4d63717ee90278d7a0"
+      }
+    },
+    "/workspace/scratch/8c3a7038b7af/alpha_automl_llm/benchmarks/work/regression/llm2_offline/frankenml_runs/20261019T221504_769daf35/trials/t001_313ae1c7/predictions.npz": {
+      "valid_pred": {
+        "shape": [
+          12946
+        ],
+        "dtype": "float64",
+        "array_sha256": "feac52ae0e7386a7e7373156ec6dae344dae179f9150a0c722bb848dc1b95c7e"
+      }
+    },
+    "/workspace/scratch/8c3a7038b7af/alpha_automl_llm/benchmarks/work/regression/llm2_offline/frankenml_runs/20261019T221504_769daf35/trials/t002_bd7d5b2a/predictions.npz": {
+      "valid_pred": {
+        "shape": [
+          12946
+        ],
+        "dtype": "float64",
+        "array_sha256": "4a7ed3c7842e50596fe022014d0ceb47fcd313a92ce29d9d171720db9257b75e"
+      }
+    },
+    "/workspace/scratch/8c3a7038b7af/alpha_automl_llm/benchmarks/work/regression/llm2_offline/frankenml_runs/20261019T221504_769daf35/trials/t003_0e48f748/predictions.npz": {
+      "valid_pred": {
+        "shape": [
+          12946
+        ],
+        "dtype": "float64",
+        "array_sha256": "32dfa8ea08d8218f7f7438f313c69c9e29eaaf144877c62c24bc640e574c5b99"
+      }
+    },
+    "/workspace/scratch/8c3a7038b7af/alpha_automl_llm/benchmarks/work/regression/llm2_offline/frankenml_runs/20261019T221504_769daf35/trials/t004_8ede12da/predictions.npz": {
+      "valid_pred": {
+        "shape": [
+          12946
+        ],
+        "dtype": "float64",
+        "array_sha256": "2081ad2489eb7a53941f71d1ccbaaea4bd49b0540e4c1374b4d70f2966c7697c"
+      }
+    },
+    "/workspace/scratch/8c3a7038b7af/alpha_automl_llm/benchmarks/work/regression/llm2_offline/frankenml_runs/20261019T221504_769daf35/trials/t005_5f93e661/predictions.npz": {
+      "valid_pred": {
+        "shape": [
+          12946
+        ],
+        "dtype": "float64",
+        "array_sha256": "ea3bc4367a5f69dd5dd599092f02f497f4068b0be12ba8ca4145667e4783070d"
+      }
+    },
+    "/workspace/scratch/8c3a7038b7af/alpha_automl_llm/benchmarks/work/regression/llm2_offline/frankenml_runs/20261019T221504_769daf35/trials/t006_d7f9e63b/predictions.npz": {
+      "valid_pred": {
+        "shape": [
+          12946
+        ],
+        "dtype": "float64",
+        "array_sha256": "1413ab3e4cf279a4f664d1c0060fe3f759a4e02db538292ff44e52bbff83ddf5"
+      }
+    },
+    "/workspace/scratch/8c3a7038b7af/alpha_automl_llm/benchmarks/work/regression/llm2_offline/frankenml_runs/20261019T221504_769daf35/trials/t007_a9d1ddd6/predictions.npz": {
+      "valid_pred": {
+        "shape": [
+          12946
+        ],
+        "dtype": "float64",
+        "array_sha256": "c1690476e2c34bd0ff09f3d961d2eb511491d363a44c0050c34a08b58f6dc6ca"
+      }
+    },
+    "/workspace/scratch/8c3a7038b7af/alpha_automl_llm/benchmarks/work/regression/llm2_offline/frankenml_runs/20261019T221504_769daf35/trials/t008_9b7747de/predictions.npz": {
+      "valid_pred": {
+        "shape": [
+          12946
+        ],
+        "dtype": "float64",
+        "array_sha256": "6a76629a30e2ada3f02464547f1a83741dcef22677cba4f17c78b226cd36bb9f"
+      }
+    },
+    "/workspace/scratch/8c3a7038b7af/alpha_automl_llm/benchmarks/work/regression/llm2_offline/frankenml_runs/20261019T221504_769daf35/trials/t009_1de3835b/predictions.npz": {
+      "valid_pred": {
+        "shape": [
+          12946
+        ],
+        "dtype": "float64",
+        "array_sha256": "ff9afcc7e178616627de51de11dfebd0eb4052bff927e3e33fd5ac4e131df0ab"
+      }
+    },
+    "/workspace/scratch/8c3a7038b7af/alpha_automl_llm/benchmarks/work/regression/llm2_offline/frankenml_runs/20261019T221504_769daf35/trials/t010_71e298d0/predictions.npz": {
+      "valid_pred": {
+        "shape": [
+          12946
+        ],
+        "dtype": "float64",
+        "array_sha256": "ceadaf932aae9a1f2e5b27b2ffb61179f22a3aacb198e436fcd898d811e340f3"
+      }
+    }
+  },
+  "limitations": [
+    "This is a post-hoc recomputation on adaptively reused inner labels and the observed candidate pool, not an independent treatment effect or a new primary selection.",
+    "Deleting LLM-origin models and rerunning the original top-8 selection measures their conditional contribution to this observed ensemble. It does not reconstruct the search trajectory or additional models that another scheduler might have trained.",
+    "Any retained builtin with generated code/LLM parent is listed; origin removal alone does not establish complete removal of inherited LLM ideas. Exact offline fingerprint/array matching supplies the stronger control when available.",
+    "Only inner prediction members are decompressed. Whole NPZ bytes are hashed for provenance; test_pred members and official/sealed evaluation labels are not loaded.",
+    "Full-data refit quality is not measured by this inner ablation. No winner, report, submission or underlying run evidence is rewritten."
+  ],
+  "analysis_wall_seconds": 0.9891322509974998
+}

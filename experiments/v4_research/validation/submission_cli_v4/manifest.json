@@ -1,0 +1,68 @@
+{
+  "schema_version": 1,
+  "scope": "baseline_first_positional_cli",
+  "base_source_sha256": "6fad28ccf4dcb46553fe753c0d159071fad2f60c9cb1d4c866de9aac5836a379",
+  "base_entry_sha256": "7a5d0ee245dc6da7db4bd1eb514a0f4e898aeae80a14ea0e58672d6a7101ac88",
+  "patched_entry_sha256": "d2979ae8315553d90cb7e17eddd6800240ab5aaf225327d7715f10d564cd49e5",
+  "combined_v4_source_sha256": "60ce295fe22899ef9d220d2cb7bbe0fbd45e2b55b4e8d5fcc29866680184fd33",
+  "files": [
+    {
+      "path": "solution.py",
+      "before_sha256": "7a5d0ee245dc6da7db4bd1eb514a0f4e898aeae80a14ea0e58672d6a7101ac88",
+      "after_sha256": "d2979ae8315553d90cb7e17eddd6800240ab5aaf225327d7715f10d564cd49e5"
+    }
+  ],
+  "overlay_path": "overlay/solution.py",
+  "patch_path": "unified_diff.patch",
+  "patch_sha256": "ff28c90cc1c6286edaa3ea09fd520909aea1c02179d20c0218231af2a3f7c277",
+  "test_script_path": "test_submission_cli.py",
+  "test_script_sha256": "130b552c82ddaffd4ecc25ed43441d11d00d9f446f841c70a4cf1c9d7ff14b54",
+  "test_report_path": "fixture_tests.json",
+  "test_report_sha256": "e3c9feb8e5fc119dc12e2dec749328a6fb90765e6c33aeb8ba46f326d3d1b92b",
+  "test_log_path": "fixture_tests.log",
+  "test_log_sha256": "f73181a23038dc8b712cc622177fff4cf37781df654e827f4c57f7c520112638",
+  "integration_commands_path": "integration_commands.md",
+  "integration_commands_sha256": "35e332bfec260c78ef0c2643ef6628aecade2c7127e9ab9508f9fa7dbf380667",
+  "integration_fixtures_path": "integration_fixtures.json",
+  "integration_fixtures_sha256": "1190897bd5708923ade2637e70b27a169392569a77d59e2fd6bcd3ab2260b19c",
+  "changed_definitions": {
+    "module": "Removed only import argparse. All other imports, START and START_WALL unchanged.",
+    "main": "Removed argparse declarations and optional CLI-to-environment assignments. Kept Config.from_env and affinity setup. Task is now Path(sys.argv[1] if len(sys.argv) > 1 else \"task.md\").resolve()."
+  },
+  "checks": {
+    "fixtures_passed": true,
+    "python_312_syntax_passed": true,
+    "exactly_one_allowed_overlay_file": true,
+    "zero_args_default_task_md": true,
+    "absolute_relative_and_space_containing_first_path": true,
+    "additional_unknown_flags_and_positionals_ignored": true,
+    "previous_known_cli_flags_ignored": true,
+    "no_cli_environment_mutations": true,
+    "config_still_reads_environment_unchanged": true,
+    "only_expected_supervisor_ast_changes": true,
+    "post_task_assignment_supervisor_bytes_unchanged": true,
+    "start_and_wall_timers_unchanged": true,
+    "child_command_cwd_environment_and_session_unchanged": true,
+    "declared_output_and_freshness_check_retained": true,
+    "frozen_v3_source_unchanged": true,
+    "no_api_calls": true,
+    "no_model_training": true,
+    "no_official_data_access": true
+  },
+  "argv_contract": {
+    "zero_arguments": "task.md relative to process cwd",
+    "one_or_more_arguments": "First positional string is the task path; all following argv strings are ignored.",
+    "path_resolution": "Same Path.resolve as v3 before the child working directory is selected.",
+    "environment": "OPENAI_* inherited unchanged; FRANKEN_* optional settings are still read by Config for controlled research tests.",
+    "internal_baseline_mode": "The baseline-only --mcp-server implementation is not copied."
+  },
+  "integration_status": "prepared_not_executed",
+  "integration_model_training_runs": 0,
+  "limitations": [
+    "This change follows the first-argument behavior directly visible in the official baseline; it does not establish the actual argv supplied by an unobserved platform runner.",
+    "The fake-child tests verify argument/config/output handling and exact remaining supervisor code, not real model fitting, resource limits, provider access or the platform Docker image.",
+    "V3 full-run metrics and measured times remain evidence for frozen v3. V4 has a different source hash and requires the separately prepared integration checks; no independent quality claim is added.",
+    "The old CLI convenience flags no longer have any effect after the task path. Research resource and offline settings must be supplied through environment variables.",
+    "A first string beginning with a dash is still treated as a path, matching the baseline agent branch. No argparse help or optional flag interface remains."
+  ]
+}

@@ -1,0 +1,203 @@
+"""Strictly historical target summaries for repeated tabular entities.
+
+The transformer is opt-in and only used for regression.  Every row, including
+training rows, sees labels from strictly earlier time values.  Neither rows in
+the same period nor future rows contribute to entity statistics or the global
+smoothing prior.  Stored tables contain training aggregates only.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from typing import Any
+
+import numpy as np
+import pandas as pd
+from pandas.api.types import is_datetime64_any_dtype, is_numeric_dtype
+
+from .features import _canonical_frame
+
+
+@dataclass
+class _HistoryGroup:
+    columns: list[str]
+    table: pd.DataFrame
+    feature_names: dict[str, str]
+
+
+class TemporalHistoryEncoder:
+    """Generate mean, std, count, last-period mean and a cold-start flag.
+
+    The ``keys`` configuration contains at most three entity definitions, each
+    formed from two to five input columns.  Missing key components are a stable
+    category.  ``smoothing`` shrinks a nonempty entity mean toward the global
+    mean of *strictly previous* training periods.  Empty histories stay zero
+    and are identified explicitly by their cold-start flag.
+    """
+
+    def __init__(self, config: dict):
+        if not isinstance(config, dict):
+            raise ValueError("temporal_history must be a configuration dictionary")
+        self.config = dict(config)
+        self.time_column = str(config.get("time_column", ""))
+        self.smoothing = float(config.get("smoothing", 5.0))
+        if not np.isfinite(self.smoothing) or self.smoothing < 0:
+            raise ValueError("Temporal history smoothing must be finite and nonnegative")
+        self.smoothing = min(self.smoothing, 10000.0)
+        self.fitted_ = False
+
+    def fit(self, X: pd.DataFrame, y: np.ndarray) -> "TemporalHistoryEncoder":
+        frame = _canonical_frame(X)
+        target = np.asarray(y, dtype=np.float64).reshape(-1)
+        if len(target) != len(frame) or not len(frame) or not np.isfinite(target).all():
+            raise ValueError("Temporal history requires finite training labels aligned to X")
+        if self.time_column not in frame:
+            raise ValueError(f"Temporal history time column is absent: {self.time_column}")
+        requested = self.config.get("keys", [])
+        if not isinstance(requested, (list, tuple)) or not 1 <= len(requested) <= 3:
+            raise ValueError("Temporal history requires one to three entity keys")
+        self.key_definitions_: list[list[str]] = []
+        for group in requested:
+            if not isinstance(group, (list, tuple)):
+                raise ValueError("Each temporal entity key must be a list of columns")
+            columns = list(dict.fromkeys(str(column) for column in group))
+            if not 2 <= len(columns) <= 5:
+                raise ValueError("Each temporal entity key must contain two to five distinct columns")
+            if self.time_column in columns:
+                raise ValueError("An entity key must not contain its time column")
+            missing = [column for column in columns if column not in frame]
+            if missing:
+                raise ValueError(f"Temporal entity columns are absent: {missing}")
+            if columns not in self.key_definitions_:
+                self.key_definitions_.append(columns)
+        all_key_columns = list(dict.fromkeys(c for group in self.key_definitions_ for c in group))
+        self.numeric_key_columns_ = {c for c in all_key_columns if is_numeric_dtype(frame[c].dtype)}
+        time_series = frame[self.time_column]
+        nonmissing = time_series.notna()
+        numeric_times = pd.to_numeric(time_series, errors="coerce")
+        if is_datetime64_any_dtype(time_series.dtype):
+            self.time_kind_ = "datetime"
+        else:
+            self.time_kind_ = "numeric" if is_numeric_dtype(time_series.dtype) or (int(nonmissing.sum()) > 0 and float(numeric_times[nonmissing].notna().mean()) >= 0.99) else "datetime"
+        times = self._time_values(frame)
+        usable = np.isfinite(times)
+        if not usable.any():
+            raise ValueError("Temporal history time column has no usable numeric or datetime values")
+
+        base = pd.DataFrame({"__time": times[usable], "__sum": target[usable], "__sum_sq": target[usable] * target[usable]})
+        global_periods = base.groupby("__time", sort=True, as_index=False).agg(__sum=("__sum", "sum"), __count=("__sum", "size"))
+        global_periods[["__sum", "__count"]] = global_periods[["__sum", "__count"]].cumsum()
+        self.global_history_ = global_periods.sort_values("__time", kind="stable").reset_index(drop=True)
+
+        self.groups_: list[_HistoryGroup] = []
+        occupied = set(frame.columns)
+        for number, columns in enumerate(self.key_definitions_):
+            working = base.copy()
+            working["__key"] = self._entity_key(frame, columns).to_numpy()[usable]
+            periods = working.groupby(["__key", "__time"], sort=False, as_index=False).agg(
+                __sum=("__sum", "sum"), __sum_sq=("__sum_sq", "sum"), __count=("__sum", "size")
+            )
+            periods = periods.sort_values(["__key", "__time"], kind="stable").reset_index(drop=True)
+            periods["__last_mean"] = periods["__sum"] / periods["__count"]
+            aggregates = ["__sum", "__sum_sq", "__count"]
+            periods[aggregates] = periods.groupby("__key", sort=False)[aggregates].cumsum()
+            periods = periods.sort_values("__time", kind="stable").reset_index(drop=True)
+            names = {}
+            for statistic in ["mean", "std", "count", "last_mean", "cold_start"]:
+                name = f"__history_{number}_{statistic}"
+                while name in occupied:
+                    name += "_"
+                occupied.add(name)
+                names[statistic] = name
+            self.groups_.append(_HistoryGroup(columns, periods, names))
+        self.n_training_rows_ = int(len(frame))
+        self.n_usable_training_rows_ = int(usable.sum())
+        self.n_periods_ = int(len(self.global_history_))
+        self.fitted_ = True
+        return self
+
+    def _time_values(self, frame: pd.DataFrame) -> np.ndarray:
+        if self.time_column not in frame:
+            return np.full(len(frame), np.nan, dtype=np.float64)
+        if self.time_kind_ == "numeric":
+            values = pd.to_numeric(frame[self.time_column], errors="coerce").to_numpy(dtype=np.float64, na_value=np.nan, copy=True)
+        else:
+            parsed = pd.to_datetime(frame[self.time_column], errors="coerce", utc=True, format="mixed")
+            values = parsed.astype("int64").to_numpy(dtype=np.float64, copy=True) / 1.0e9
+            values[parsed.isna().to_numpy()] = np.nan
+        values[~np.isfinite(values)] = np.nan
+        return values
+
+    def _entity_key(self, frame: pd.DataFrame, columns: list[str]) -> pd.Series:
+        key = pd.Series("", index=pd.RangeIndex(len(frame)), dtype=object)
+        for column in columns:
+            source = frame[column] if column in frame else pd.Series(np.nan, index=frame.index)
+            if column in self.numeric_key_columns_:
+                values = pd.to_numeric(source, errors="coerce").to_numpy(dtype=np.float64, na_value=np.nan, copy=True)
+                values[~np.isfinite(values)] = np.nan
+                values[values == 0] = 0.0
+                # Canonical float representation makes integer 1 and float 1.0 equal.
+                component = pd.Series(values).astype("string")
+            else:
+                component = source.reset_index(drop=True).astype("string")
+            component = ("V:" + component).fillna("M:").astype(str)
+            # Length-prefixing makes composite keys exact without hash collisions.
+            key = key + component.str.len().astype(str) + ":" + component
+        return key
+
+    def transform(self, X: pd.DataFrame) -> pd.DataFrame:
+        if not self.fitted_:
+            raise RuntimeError("TemporalHistoryEncoder must be fitted before transform")
+        frame = _canonical_frame(X).copy()
+        times = self._time_values(frame)
+        usable = np.isfinite(times)
+        rows = np.flatnonzero(usable)
+        query = pd.DataFrame({"__time": times[usable], "__row": rows}).sort_values("__time", kind="stable")
+        global_mean = np.zeros(len(frame), dtype=np.float64)
+        if len(query):
+            previous = pd.merge_asof(query, self.global_history_, on="__time", direction="backward", allow_exact_matches=False)
+            prior_count = previous["__count"].fillna(0).to_numpy(dtype=float)
+            prior_sum = previous["__sum"].fillna(0).to_numpy(dtype=float)
+            global_mean[previous["__row"].to_numpy(dtype=int)] = prior_sum / np.maximum(prior_count, 1)
+        for group in self.groups_:
+            arrays = {statistic: np.zeros(len(frame), dtype=np.float64) for statistic in ["mean", "std", "count", "last_mean"]}
+            arrays["cold_start"] = np.ones(len(frame), dtype=np.float64)
+            if len(query):
+                entity_query = query.copy()
+                keys = self._entity_key(frame, group.columns).to_numpy()
+                entity_query["__key"] = keys[entity_query["__row"].to_numpy(dtype=int)]
+                previous = pd.merge_asof(entity_query, group.table, on="__time", by="__key", direction="backward", allow_exact_matches=False)
+                result_rows = previous["__row"].to_numpy(dtype=int)
+                count = previous["__count"].fillna(0).to_numpy(dtype=float)
+                total = previous["__sum"].fillna(0).to_numpy(dtype=float)
+                square_total = previous["__sum_sq"].fillna(0).to_numpy(dtype=float)
+                observed = count > 0
+                raw_mean = total / np.maximum(count, 1)
+                variance = np.maximum(square_total / np.maximum(count, 1) - raw_mean * raw_mean, 0)
+                denominator = count + self.smoothing
+                smoothed = np.divide(total + self.smoothing * global_mean[result_rows], denominator, out=np.zeros_like(total), where=denominator > 0)
+                arrays["mean"][result_rows] = np.where(observed, smoothed, 0)
+                arrays["std"][result_rows] = np.where(observed, np.sqrt(variance), 0)
+                arrays["count"][result_rows] = count
+                arrays["last_mean"][result_rows] = previous["__last_mean"].fillna(0).to_numpy(dtype=float)
+                arrays["cold_start"][result_rows] = (~observed).astype(float)
+            for statistic, values in arrays.items():
+                frame[group.feature_names[statistic]] = np.nan_to_num(values, nan=0.0, posinf=1.0e35, neginf=-1.0e35)
+        return frame
+
+    def fit_transform(self, X: pd.DataFrame, y: np.ndarray) -> pd.DataFrame:
+        return self.fit(X, y).transform(X)
+
+    def metadata(self) -> dict[str, Any]:
+        return {
+            "enabled": True,
+            "time_column": self.time_column,
+            "time_kind": self.time_kind_,
+            "keys": self.key_definitions_,
+            "smoothing": self.smoothing,
+            "training_rows": self.n_training_rows_,
+            "training_rows_with_time": self.n_usable_training_rows_,
+            "n_periods": self.n_periods_,
+            "n_features": 5 * len(self.groups_),
+            "strictly_earlier_periods_only": True,
+        }

@@ -1,0 +1,96 @@
+{
+  "configurations": [
+    {
+      "name": "baseline_lgb",
+      "family": "lightgbm",
+      "weighting": "none",
+      "drops": []
+    },
+    {
+      "name": "baseline_et",
+      "family": "extra_trees",
+      "weighting": "none",
+      "drops": []
+    },
+    {
+      "name": "domain_soft",
+      "family": "lightgbm",
+      "weighting": "sqrt",
+      "drops": []
+    },
+    {
+      "name": "domain_full",
+      "family": "lightgbm",
+      "weighting": "full",
+      "drops": []
+    },
+    {
+      "name": "domain_conditional",
+      "family": "lightgbm",
+      "weighting": "class_normalized",
+      "drops": []
+    },
+    {
+      "name": "drop_domain_top2",
+      "family": "lightgbm",
+      "weighting": "none",
+      "drops": [
+        "ct_dst_src_ltm",
+        "ct_dst_sport_ltm"
+      ]
+    },
+    {
+      "name": "drop_domain_top5",
+      "family": "lightgbm",
+      "weighting": "none",
+      "drops": [
+        "ct_dst_src_ltm",
+        "ct_dst_sport_ltm",
+        "ct_srv_src",
+        "proto",
+        "sbytes"
+      ]
+    }
+  ],
+  "class_weight_power": 0.5,
+  "train_class_counts": {
+    "Analysis": 486,
+    "Backdoor": 423,
+    "DoS": 3274,
+    "Exploits": 8033,
+    "Fuzzers": 3657,
+    "Generic": 11303,
+    "Normal": 14023,
+    "Reconnaissance": 2397,
+    "Shellcode": 203,
+    "Worms": 26
+  },
+  "dev_random_class_counts": {
+    "Analysis": 91,
+    "Backdoor": 93,
+    "DoS": 657,
+    "Exploits": 1707,
+    "Fuzzers": 811,
+    "Generic": 2027,
+    "Normal": 2837,
+    "Reconnaissance": 483,
+    "Shellcode": 55,
+    "Worms": 6
+  },
+  "dev_shift_class_counts": {
+    "Analysis": 95,
+    "Backdoor": 80,
+    "DoS": 494,
+    "Exploits": 1794,
+    "Fuzzers": 1284,
+    "Generic": 1367,
+    "Normal": 2756,
+    "Reconnaissance": 807,
+    "Shellcode": 80,
+    "Worms": 10
+  },
+  "selection_rule": "Maximum combined-dev MacroF1, improvement >=.003; neither random nor shifted dev may degrade more than .003",
+  "source_labels_used_for_domain_or_partition": false,
+  "threads": 4,
+  "source_models_sha256": "aff30d44780f65f22e2b6c8fdf6e9107344bbc6bb3f7073984d8363f8061213d"
+}

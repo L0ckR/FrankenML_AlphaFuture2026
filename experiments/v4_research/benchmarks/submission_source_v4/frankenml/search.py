@@ -1,0 +1,291 @@
+"""Original portfolio, greedy and cost-aware experiment-graph policies.
+
+These are lightweight adaptations of published ideas, not implementations copied
+from AIDE, MARS, MLEvolve or any existing AutoML/agent package.
+"""
+from __future__ import annotations
+
+import copy
+import math
+import random
+from .journal import fingerprint
+
+FAMILIES = {"catboost", "lightgbm", "xgboost", "extra_trees", "linear", "histgb"}
+PARAMS = {
+    "catboost": {"iterations", "depth", "learning_rate", "l2_leaf_reg", "random_strength", "bagging_temperature", "border_count", "rsm", "subsample", "bootstrap_type", "grow_policy", "min_data_in_leaf"},
+    "lightgbm": {"n_estimators", "num_leaves", "learning_rate", "max_depth", "min_child_samples", "reg_alpha", "reg_lambda", "colsample_bytree", "subsample", "subsample_freq", "max_bin", "extra_trees", "path_smooth"},
+    "xgboost": {"n_estimators", "max_depth", "learning_rate", "min_child_weight", "reg_alpha", "reg_lambda", "subsample", "colsample_bytree", "max_bin", "gamma", "max_leaves", "grow_policy"},
+    "extra_trees": {"n_estimators", "max_depth", "max_features", "min_samples_leaf", "min_samples_split", "bootstrap", "max_samples"},
+    "linear": {"C", "alpha", "max_iter"},
+    "histgb": {"max_iter", "max_leaf_nodes", "learning_rate", "l2_regularization", "min_samples_leaf", "max_depth", "max_bins"},
+}
+
+
+def sanitize(candidate: dict) -> dict:
+    if not isinstance(candidate, dict) or candidate.get("family") not in FAMILIES:
+        raise ValueError("Unsupported candidate family")
+    c = copy.deepcopy(candidate)
+    family = c["family"]
+    source = c.get("params", {})
+    if not isinstance(source, dict):
+        raise ValueError("params must be an object")
+    c["params"] = {k: v for k, v in source.items() if k in PARAMS[family] and isinstance(v, (int, float, str, bool, type(None)))}
+    p = c["params"]
+    for key in ("iterations", "n_estimators", "max_iter"):
+        if key in p:
+            p[key] = min(6000 if family not in {"extra_trees", "linear"} else 1200,
+                         max(20, int(p[key])))
+    for key in ("depth", "max_depth"):
+        if key in p and p[key] is not None:
+            p[key] = min(12 if family == "extra_trees" else 10, max(2, int(p[key])))
+    if "num_leaves" in p:
+        p["num_leaves"] = min(255, max(7, int(p["num_leaves"])))
+    if "learning_rate" in p:
+        p["learning_rate"] = max(.008, min(.35, float(p["learning_rate"])))
+    c["features"] = c.get("features", {})
+    if not isinstance(c["features"], dict):
+        raise ValueError("features must be an object")
+    c["class_weight_power"] = max(0., min(1., float(c.get("class_weight_power", 0.))))
+    c["target_transform"] = c.get("target_transform", "none")
+    if c["target_transform"] not in {"none", "log1p"}:
+        c["target_transform"] = "none"
+    c["hypothesis"] = str(c.get("hypothesis", "Evaluate a model candidate"))[:2500]
+    if c.get("feature_code"):
+        if not isinstance(c["feature_code"], str) or len(c["feature_code"]) > 16000:
+            raise ValueError("Generated feature module is too large")
+    else:
+        c.pop("feature_code", None)
+    c["reference_ids"] = list(c.get("reference_ids", []))[:4]
+    return c
+
+
+def initial_portfolio(task_type: str, metric: str) -> list[dict]:
+    macro = metric in {"macro_f1", "balanced_accuracy", "f1"} and task_type == "classification"
+    weight = .5 if macro else 0.
+    recipes = [
+        ("lightgbm", {"n_estimators": 1200, "num_leaves": 31, "learning_rate": .05,
+                      "min_child_samples": 25, "reg_lambda": 2., "max_bin": 127}, 0.),
+        ("catboost", {"iterations": 1200, "depth": 6, "learning_rate": .055,
+                      "l2_leaf_reg": 5., "border_count": 128}, weight),
+        ("lightgbm", {"n_estimators": 1500, "num_leaves": 63, "learning_rate": .04,
+                      "min_child_samples": 35, "reg_lambda": 5., "colsample_bytree": .9}, weight),
+        ("extra_trees", {"n_estimators": 400, "min_samples_leaf": 2, "max_features": .85}, weight),
+        ("xgboost", {"n_estimators": 1200, "max_depth": 6, "learning_rate": .06,
+                     "min_child_weight": 3., "reg_lambda": 5., "subsample": .85,
+                     "colsample_bytree": .9, "max_bin": 128}, weight),
+        ("lightgbm", {"n_estimators": 1500, "num_leaves": 31, "learning_rate": .04,
+                      "min_child_samples": 15, "reg_lambda": 3.}, .8 if macro else 0.),
+        ("catboost", {"iterations": 1500, "depth": 7, "learning_rate": .045,
+                      "l2_leaf_reg": 8., "border_count": 128}, 0.),
+        ("histgb", {"max_iter": 500, "max_leaf_nodes": 31, "learning_rate": .06,
+                    "l2_regularization": 2., "min_samples_leaf": 25}, weight),
+    ]
+    results = []
+    for i, (family, params, power) in enumerate(recipes):
+        results.append(sanitize({"family": family, "params": params, "features": {},
+                                "class_weight_power": power, "target_transform": "none",
+                                "hypothesis": f"Diverse initial {family} model; native categorical and missing-value handling where supported",
+                                "changed_component": "draft", "parent_id": None}))
+    if task_type == "regression":
+        extra = copy.deepcopy(results[0])
+        extra.update(target_transform="log1p", hypothesis="Test a log target; select strictly by the original task metric", changed_component="target")
+        results.append(extra)
+    return results
+
+
+class ExperimentGraph:
+    def __init__(self, task_type: str, metric: str, policy: str, seed: int, llm_loop: str = "legacy"):
+        self.task_type, self.metric, self.policy = task_type, metric, policy
+        self.random = random.Random(seed)
+        self.drafts = initial_portfolio(task_type, metric)
+        self.seen: set[str] = set()
+        self.records: list[dict] = []
+        self.external: list[dict] = []
+        self.attempts: dict[str, int] = {}
+        self.llm_loop = llm_loop
+        self.external_streak = 0
+        self.proposal_rejections_by_reason: dict[str, int] = {}
+        self.last_enqueue_rejections: list[dict] = []
+
+    def observe(self, record: dict) -> None:
+        self.records.append(record)
+        self.external_streak = self.external_streak + 1 if record.get("origin", record.get("candidate", {}).get("origin")) == "llm" else 0
+        parent = record.get("candidate", {}).get("parent_id")
+        if parent:
+            self.attempts[parent] = self.attempts.get(parent, 0) + 1
+
+    def enqueue(self, candidates: list[dict]) -> int:
+        accepted = 0
+        queued = {fingerprint(item) for item in self.external}
+        builtin = {fingerprint(item) for item in self.drafts}
+        self.last_enqueue_rejections = []
+        for c in candidates:
+            reason = None
+            key = None
+            try:
+                clean = sanitize(c)
+            except (ValueError, TypeError, OverflowError):
+                reason = "invalid_candidate"
+            else:
+                key = fingerprint(clean)
+                if key in builtin:
+                    reason = "builtin_duplicate"
+                elif key in self.seen:
+                    reason = "seen_duplicate"
+                elif key in queued:
+                    reason = "queued_duplicate"
+                elif self.llm_loop == "adaptive" and self.pending_count >= 2:
+                    reason = "queue_full"
+            if reason is None:
+                clean["origin"] = "llm"
+                self.external.append(clean)
+                queued.add(key)
+                accepted += 1
+            else:
+                self.proposal_rejections_by_reason[reason] = self.proposal_rejections_by_reason.get(reason, 0) + 1
+                self.last_enqueue_rejections.append({"reason": reason, "fingerprint": key,
+                    "family": c.get("family") if isinstance(c, dict) else None})
+        return accepted
+
+    def remaining_builtin_recipes(self) -> list[dict]:
+        keys = ("family", "params", "features", "target_transform", "class_weight_power")
+        return [{"fingerprint": fingerprint(item), **{key: item[key] for key in keys if key in item}}
+                for item in self.drafts if fingerprint(item) not in self.seen]
+
+    @property
+    def pending_count(self) -> int:
+        return len({fingerprint(item) for item in self.external if fingerprint(item) not in self.seen})
+
+    @property
+    def has_unseen_drafts(self) -> bool:
+        return any(fingerprint(item) not in self.seen for item in self.drafts)
+
+    def ranked(self) -> list[dict]:
+        return sorted((r for r in self.records if r.get("status") == "ok" and r.get("utility") is not None),
+                      key=lambda r: r["utility"], reverse=True)
+
+    def expected_cost(self, c: dict) -> float:
+        times = [r["elapsed_seconds"] for r in self.records
+                 if r.get("candidate", {}).get("family") == c["family"] and r.get("elapsed_seconds", 0) > 0]
+        if not times:
+            return {"lightgbm": 35., "catboost": 110., "xgboost": 70.,
+                    "extra_trees": 65., "histgb": 60., "linear": 20.}[c["family"]]
+        return sum(times[-3:]) / len(times[-3:])
+
+    def _parent(self, ranked: list[dict], progress: float) -> dict:
+        if self.policy == "greedy" or len(ranked) == 1:
+            return ranked[0]
+        finalists = ranked[:5]
+        best, worst = finalists[0]["utility"], finalists[-1]["utility"]
+        scale = max(best - worst, abs(best) * .005, .0001)
+        scored = []
+        for r in finalists:
+            tries = self.attempts.get(r["trial_id"], 0)
+            performance = (r["utility"] - worst) / scale
+            exploration = math.sqrt(math.log(2 + len(self.records)) / (1 + tries))
+            seconds = max(1., r.get("elapsed_seconds", 1.))
+            value = performance + .55 * (1 - .6 * progress) * exploration - .12 * math.log1p(seconds / 30)
+            scored.append((value, r))
+        return max(scored, key=lambda x: x[0])[1]
+
+    def _mutations(self, parent: dict, ranked: list[dict]) -> list[dict]:
+        base = parent["candidate"]
+        variants = []
+
+        def add(component, explanation, params=None, **changes):
+            c = copy.deepcopy(base)
+            c.update(changes)
+            if params:
+                c["params"].update(params)
+            c.update(parent_id=parent["trial_id"], changed_component=component,
+                     hypothesis=explanation, reference_ids=[], origin="builtin")
+            variants.append(sanitize(c))
+
+        family = base["family"]
+        p = base["params"]
+        if self.task_type == "classification" and self.metric in {"macro_f1", "f1", "balanced_accuracy"}:
+            for power in (.35, .65, 0., 1.):
+                add("class_balance", "Change class-cost weighting; measure unweighted task metric", class_weight_power=power)
+        if family == "lightgbm":
+            for leaves, child, reg in [(15, 40, 8.), (63, 20, 2.), (127, 40, 10.), (31, 8, 1.)]:
+                add("capacity", "Test capacity/regularization tradeoff at a fixed split", params={"num_leaves": leaves, "min_child_samples": child, "reg_lambda": reg})
+            add("randomization", "Test randomized thresholds to diversify prediction errors", params={"extra_trees": True, "num_leaves": 63})
+        elif family == "catboost":
+            for depth, l2 in [(5, 10.), (7, 6.), (8, 12.)]:
+                add("capacity", "Test symmetric-tree capacity and regularization", params={"depth": depth, "l2_leaf_reg": l2})
+        elif family == "xgboost":
+            for depth, child in [(4, 5), (7, 5), (8, 10)]:
+                add("capacity", "Test hist-tree depth and minimum child weight", params={"max_depth": depth, "min_child_weight": child})
+        elif family == "extra_trees":
+            for leaf, features in [(1, 1.), (3, .65), (5, .9)]:
+                add("capacity", "Test randomized-tree leaf size and feature sampling", params={"min_samples_leaf": leaf, "max_features": features})
+        for features, label in [
+            ({"frequency": True, "missing_count": True}, "Train-only categorical frequency and row missingness"),
+            ({"log_skew": True, "missing_count": True}, "Signed log features for skewed numeric columns"),
+            ({"category_interactions": True, "frequency": True}, "Bounded interactions between categorical variables"),
+        ]:
+            add("features", label, features={**base.get("features", {}), **features})
+        if self.task_type == "regression":
+            add("target", "Compare original and log target while scoring in original units",
+                target_transform="log1p" if base.get("target_transform") != "log1p" else "none")
+        if self.policy == "graph":
+            for other in ranked[:4]:
+                oc = other["candidate"]
+                if other["trial_id"] == parent["trial_id"]:
+                    continue
+                c = copy.deepcopy(base)
+                c.update(features=copy.deepcopy(oc.get("features", {})),
+                         class_weight_power=oc.get("class_weight_power", 0.),
+                         target_transform=oc.get("target_transform", "none"),
+                         parent_id=parent["trial_id"], reference_ids=[other["trial_id"]],
+                         changed_component="cross_branch", hypothesis="Transfer measured preprocessing and objective choices from another branch")
+                c["origin"] = "builtin"
+                if oc.get("feature_code"):
+                    c["feature_code"] = oc["feature_code"]
+                else:
+                    c.pop("feature_code", None)
+                c.pop("feature_request", None)
+                variants.append(sanitize(c))
+        # Rotate hypothesis categories instead of indefinitely tuning one parameter.
+        last_categories = [r.get("candidate", {}).get("changed_component") for r in self.records[-3:]]
+        self.random.shuffle(variants)
+        variants.sort(key=lambda c: last_categories.count(c.get("changed_component")))
+        return variants
+
+    def next(self, progress: float, remaining: float) -> dict | None:
+        ranked = self.ranked()
+        pool = []
+        if self.llm_loop == "adaptive" and len(self.records) >= 3:
+            builtin = list(self.drafts)
+            if self.policy != "portfolio" and ranked:
+                builtin = self._mutations(self._parent(ranked, progress), ranked) + builtin
+            # Two early LLM experiments may run together; then give a remaining
+            # built-in candidate a slot so the reference portfolio also progresses.
+            pool = (builtin + self.external if self.external_streak >= 2 else self.external + builtin)
+        elif self.llm_loop == "adaptive":
+            pool.extend(self.drafts)
+        # A failed initial model must not prevent a different family being tried.
+        else:
+            initial_count = 3 if self.policy != "portfolio" else len(self.drafts)
+            if len(self.records) < initial_count or not ranked:
+                pool.extend(self.drafts)
+            elif self.external:
+                pool.extend(self.external)
+            if self.policy == "portfolio":
+                pool.extend(self.drafts)
+            elif ranked:
+                if self.policy == "graph" and (len(self.records) % 4 == 3 or len(ranked) < 3):
+                    pool.extend(self.drafts)
+                pool.extend(self._mutations(self._parent(ranked, progress), ranked))
+                pool.extend(self.drafts)
+        for c in pool:
+            key = fingerprint(c)
+            if key in self.seen:
+                continue
+            if ranked and self.expected_cost(c) > .8 * remaining:
+                continue
+            self.seen.add(key)
+            self.external = [queued for queued in self.external if fingerprint(queued) != key]
+            return c
+        return None
+

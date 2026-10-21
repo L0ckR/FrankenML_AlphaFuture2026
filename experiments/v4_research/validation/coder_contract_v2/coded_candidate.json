@@ -1,0 +1,21 @@
+{
+  "family": "lightgbm",
+  "params": {
+    "n_estimators": 1200,
+    "num_leaves": 31,
+    "learning_rate": 0.05,
+    "min_child_samples": 25,
+    "reg_lambda": 2.0,
+    "max_bin": 127
+  },
+  "features": {},
+  "class_weight_power": 0.0,
+  "target_transform": "none",
+  "hypothesis": "Functional diagnostic of a live LLM-authored row formula; no quality claim.",
+  "changed_component": "draft",
+  "parent_id": "coder_control",
+  "reference_ids": [],
+  "origin": "llm",
+  "feature_request": "Preserve every original column and add exactly one numeric column named degree_day_balance. Coerce heating_degree_days_c and cooling_degree_days_c to numbers, keeping missing values missing. For each row compute (heating_degree_days_c - cooling_degree_days_c) / (abs(heating_degree_days_c) + abs(cooling_degree_days_c) + 1). Use only those observed columns and this literal formula. Do not use calendar mappings or labels.",
+  "feature_code": "import pandas as pd\nimport numpy as np\n\ndef transform(X):\n    X = X.copy()\n    h = pd.to_numeric(X['heating_degree_days_c'], errors='coerce')\n    c = pd.to_numeric(X['cooling_degree_days_c'], errors='coerce')\n    X['degree_day_balance'] = (h - c) / (np.abs(h) + np.abs(c) + 1)\n    return X"
+}

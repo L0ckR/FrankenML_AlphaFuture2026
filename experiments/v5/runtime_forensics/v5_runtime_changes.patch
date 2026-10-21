@@ -1,0 +1,420 @@
+--- v4/solution.py
++++ v5/solution.py
+@@ -31,6 +31,9 @@
+         raise FileNotFoundError(f"Task description does not exist: {task}")
+     from frankenml.paths import resolve_output_path
+     output_path = resolve_output_path(task)
++    from frankenml.submission_state import new_run_id, run_directory, inspect_submission, training_summary
++    run_id = new_run_id()
++    evidence_directory = run_directory(task, run_id)
+     directory = Path(__file__).resolve().parent
+     env = os.environ.copy()
+     env["PYTHONPATH"] = str(directory)
+@@ -38,7 +41,7 @@
+         env[key] = str(conf.threads)
+     from frankenml.sandbox import _process_tree, _proc_self_pid, _stop_processes
+     supervisor_proc_pid = _proc_self_pid()
+-    proc = subprocess.Popen([sys.executable, "-u", "-m", "frankenml.engine", str(task), str(START)],
++    proc = subprocess.Popen([sys.executable, "-u", "-m", "frankenml.engine", str(task), str(START), run_id],
+                             env=env, cwd=directory, start_new_session=True)
+     status = "completed"
+     peak_mb = 0.
+@@ -94,7 +97,31 @@
+                             grace_seconds=min(1.5, shutdown_margin * .75))
+     if status == "completed" and proc.returncode != 0:
+         status = "engine_error"
+-    runtime = {"status": status, "returncode": proc.returncode,
++    provenance = inspect_submission(task, output_path, run_id, START_WALL)
++    summary = training_summary(evidence_directory)
++    # A current CSV is insufficient: v4 silently accepted an emergency prior
++    # even after all models failed or the engine itself exited nonzero.
++    exit_code = 0
++    if status == "engine_error":
++        code = proc.returncode or 1
++        exit_code = code if code > 0 else 128 - code
++        if provenance.get("reason") == "emergency_prior_only":
++            status = "no_trained_submission"
++    elif status == "deadline":
++        if provenance["submission_ready"]:
++            status = "deadline_with_trained_checkpoint"
++        else:
++            exit_code = 124
++    elif status == "memory_limit":
++        exit_code = 137
++    elif status.startswith("signal_"):
++        exit_code = 128 + int(status.split("_", 1)[1])
++    elif not provenance["submission_ready"]:
++        status = "no_trained_submission" if provenance.get("reason") == "emergency_prior_only" else "invalid_submission"
++        exit_code = 70
++    runtime = {"status": status, "returncode": proc.returncode, "exit_code": exit_code,
++               "run_id": run_id, "output_path": str(output_path),
++               "submission_provenance": provenance, "training": summary,
+                "wall_seconds": round(time.monotonic() - START, 3),
+                "budget_seconds": conf.seconds, "threads": conf.threads,
+                "peak_process_tree_rss_mb": round(peak_mb, 2),
+@@ -102,14 +129,18 @@
+                "memory_monitor_available": peak_mb > 0,
+                "submission_exists": (output_path.is_file() and
+                                      output_path.stat().st_mtime >= START_WALL),
++               "submission_verified": provenance["submission_ready"],
+                "memory_limit_mb": conf.memory_mb,
+                "affinity_cpus": sorted(os.sched_getaffinity(0)) if hasattr(os, "sched_getaffinity") else None}
+     from frankenml.journal import atomic_json
+     atomic_json(task.parent / "frankenml_runtime.json", runtime)
+     print(json.dumps(runtime), flush=True)
+-    if not runtime["submission_exists"]:
+-        return proc.returncode or 1
+-    return 0
++    if exit_code:
++        print("FRANKEN_FAILURE=" + json.dumps({"status": status,
++              "engine_returncode": proc.returncode, "exit_code": exit_code,
++              "submission_reason": provenance["reason"], "training": summary}),
++              file=sys.stderr, flush=True)
++    return exit_code
+ 
+ 
+ if __name__ == "__main__":
+--- v4/frankenml/engine.py
++++ v5/frankenml/engine.py
+@@ -11,7 +11,6 @@
+ import sys
+ import time
+ import traceback
+-import uuid
+ 
+ import numpy as np
+ import pandas as pd
+@@ -25,18 +24,20 @@
+ from .sandbox import run_worker
+ from .search import ExperimentGraph, sanitize
+ from .hypotheses import temporal_history_hypotheses
++from .submission_state import new_run_id, run_directory, file_sha256, write_state
+ 
+ 
+ class Engine:
+-    def __init__(self, task_path: Path, start: float):
++    def __init__(self, task_path: Path, start: float, run_id: str | None = None):
+         self.start = start
+         self.config = Config.from_env()
+         self.deadline = start + self.config.seconds - min(8., self.config.seconds * .08)
+         self.package_root = Path(__file__).resolve().parent.parent
+         self.task = load_task(task_path)
+-        run_id = time.strftime("%Y%m%dT%H%M%S", time.gmtime()) + "_" + uuid.uuid4().hex[:8]
+-        self.directory = self.task.task_dir / "frankenml_runs" / run_id
++        self.run_id = run_id or new_run_id()
++        self.directory = run_directory(self.task.task_path, self.run_id)
+         self.directory.mkdir(parents=True, exist_ok=True)
++        self.task_sha256 = file_sha256(self.task.task_path)
+         self.journal = Journal(self.directory, start)
+         self.train_idx, self.valid_idx, self.split_info = make_split(self.task, seed=self.config.seed)
+         self.split_hash = hashlib.sha256(np.asarray(self.train_idx, dtype=np.int64).tobytes() +
+@@ -57,6 +58,9 @@
+         self.peak_worker_mb = 0.
+         self.first_submission_seconds = None
+         self.last_submission_seconds = None
++        self.submission_state = None
++        self.refit_records = []
++        self.refitted_models = {}
+         self._last_plan_record_count = -10
+         self._planning_rounds = 0
+         self._proposals_enqueued = 0
+@@ -80,15 +84,54 @@
+     def remaining(self):
+         return max(0., self.deadline - time.monotonic())
+ 
+-    def _write(self, prediction, source, score=None):
++    def _write(self, prediction, source, score=None, members=None):
+         prediction = validate_predictions(prediction, len(self.task.X_test),
+                                           self.task.task_type, len(self.task.classes))
+-        path = write_submission(self.task, prediction)
++        trained = source != "emergency_prior"
++        if source not in {"emergency_prior", "selected_validation_models", "full_data_refit"}:
++            raise ValueError("Unknown prediction origin")
++        evidence_members = []
++        if trained:
++            successful = {record["trial_id"]: record for record, _, _ in self.successes}
++            if not members:
++                raise RuntimeError("A trained submission must identify selected successful models")
++            for member in members:
++                trial_id = member["trial_id"]
++                record = self.refitted_models.get(trial_id, successful.get(trial_id))
++                if (record is None or record.get("status") != "ok"
++                        or record.get("training_completed") is not True):
++                    raise RuntimeError("Selected prediction has no confirmed successful model fit")
++                full = trial_id in self.refitted_models
++                expected = self.directory / ("refits" if full else "trials") / ("refit_" + trial_id if full else trial_id)
++                if Path(record["path"]).resolve() != expected.resolve():
++                    raise RuntimeError("Selected model belongs to a different run")
++                evidence_members.append({"trial_id": trial_id, "weight": float(member["weight"]),
++                    "full_data_refit": full,
++                    "fit_evidence_sha256": file_sha256(expected / "evidence.json")})
++        # A prior remains useful as a diagnostic, but is never published to the
++        # grader's declared submission path or described as a completed model.
++        destination = self.task.output_path if trained else self.directory / "emergency_prior.csv"
++        path = write_submission(self.task, prediction, path=destination)
++        refits = sum(member["full_data_refit"] for member in evidence_members)
++        self.submission_state = write_state(self.directory / "submission_state.json", {
++            "run_id": self.run_id, "task_path": str(self.task.task_path),
++            "task_sha256": self.task_sha256, "output_path": str(self.task.output_path),
++            "artifact_path": str(path), "written_at_unix": time.time(),
++            "csv_sha256": file_sha256(path), "csv_bytes": path.stat().st_size,
++            "rows": len(prediction), "columns": list(self.task.sample_submission.columns),
++            "source": source, "trained_prediction": trained, "members": evidence_members,
++            "refits_successful": refits,
++            "full_refit_complete": bool(trained and refits == len(evidence_members)),
++        })
+         elapsed = time.monotonic() - self.start
+-        if self.first_submission_seconds is None:
++        if trained and self.first_submission_seconds is None:
+             self.first_submission_seconds = elapsed
+-        self.last_submission_seconds = elapsed
+-        self.journal.emit("submission_written", source=source, score=score, rows=len(prediction))
++        if trained:
++            self.last_submission_seconds = elapsed
++        self.journal.emit("submission_written" if trained else "diagnostic_prior_written",
++                          source=source, score=score, rows=len(prediction),
++                          trained_prediction=trained, selected_models=len(evidence_members),
++                          refits_successful=refits, csv_sha256=self.submission_state["csv_sha256"])
+         return path
+ 
+     def _fallback(self):
+@@ -346,7 +389,7 @@
+                                       "candidate": r["candidate"], "best_iteration": r.get("best_iteration"),
+                                       "trial_seconds": r["elapsed_seconds"]})
+         test = apply_postprocess(test, state["postprocess"])
+-        self._write(test, "selected_validation_models", state["score"])
++        self._write(test, "selected_validation_models", state["score"], members=state["members"])
+         np.savez_compressed(self.directory / "selected_predictions.npz", valid_pred=valid, test_pred=test,
+                             valid_idx=self.valid_idx)
+         # y_valid is deliberately kept outside every generated-code input.
+@@ -420,7 +463,7 @@
+         if state is None or not self.config.refit:
+             return
+         current_predictions = {r["trial_id"]: p for r, _, p in self.successes}
+-        refits = []
++        refits = self.refit_records
+         # Stronger / higher-weight members first so partial completion has value.
+         members = sorted(state["members"], key=lambda m: -m["weight"])
+         for number, member in enumerate(members):
+@@ -439,14 +482,16 @@
+             allowance = min(available, max(15., available * relative))
+             r, _, p = self.run_trial(sanitize(candidate), "refit_" + member["trial_id"], allowance, full=True)
+             refits.append(r)
++            atomic_json(self.directory / "refits.json", refits)
+             if r["status"] != "ok":
+                 continue
+             current_predictions[member["trial_id"]] = p
++            self.refitted_models[member["trial_id"]] = r
+             # Keep all selected members and replace each one atomically as its
+             # full-data refit succeeds. A timeout never discards the other models.
+             blended = sum(m["weight"] * current_predictions[m["trial_id"]] for m in state["members"])
+             blended = apply_postprocess(blended, state["postprocess"])
+-            self._write(blended, "full_data_refit", state["score"])
++            self._write(blended, "full_data_refit", state["score"], members=state["members"])
+             np.savez_compressed(self.directory / "final_test_predictions.npz", test_pred=blended)
+         atomic_json(self.directory / "refits.json", refits)
+ 
+@@ -537,7 +582,9 @@
+         if activity["feature_requests"] and not activity["feature_applied_trials"]:
+             limitations.append("Generated features were requested, but no candidate received successfully transformed feature frames.")
+         report = {
+-            "run_directory": str(self.directory), "task_type": self.task.task_type,
++            "run_directory": str(self.directory), "run_id": self.run_id,
++            "status": "completed" if self.successes else "no_trained_submission",
++            "task_type": self.task.task_type,
+             "target": self.task.target, "metric": self.task.metric, "policy": self.config.policy,
+             "llm_available": self.llm_initially_available, "llm_enabled": self.config.llm,
+             "llm_usage": usage,
+@@ -547,6 +594,9 @@
+             "split_hash": self.split_hash, "training_rows": len(self.task.X),
+             "validation_rows": len(self.valid_idx), "test_rows": len(self.task.X_test),
+             "trials_attempted": len(self.records), "trials_successful": len(self.successes),
++            "refits_attempted": len(self.refit_records),
++            "refits_successful": sum(record["status"] == "ok" for record in self.refit_records),
++            "submission_provenance": self.submission_state,
+             "first_submission_seconds": self.first_submission_seconds,
+             "last_submission_seconds": self.last_submission_seconds,
+             "engine_wall_seconds": time.monotonic() - self.start,
+@@ -559,6 +609,11 @@
+         atomic_json(self.task.task_dir / "frankenml_report.json", report)
+         self.journal.emit("finished", score=(self.best_state or {}).get("score"),
+                           trials=len(self.records), successful=len(self.successes), remaining_seconds=self.remaining())
++        if not self.successes:
++            errors = "; ".join(f"{record['candidate']['family']}: {str(record.get('error', 'failed'))[-500:]}"
++                               for record in self.records[-3:])
++            raise RuntimeError("No model trained successfully; only a diagnostic prior was written. " +
++                               (errors or "No model trial completed within the available budget."))
+ 
+ 
+ def main():
+@@ -567,7 +622,8 @@
+     signal.signal(signal.SIGTERM, stop_requested)
+     task_path = Path(sys.argv[1])
+     start = float(sys.argv[2]) if len(sys.argv) > 2 else time.monotonic()
+-    Engine(task_path, start).run()
++    run_id = sys.argv[3] if len(sys.argv) > 3 else None
++    Engine(task_path, start, run_id=run_id).run()
+ 
+ 
+ if __name__ == "__main__":
+--- v4/frankenml/submission_state.py
++++ v5/frankenml/submission_state.py
+@@ -0,0 +1,158 @@
++"""Standard-library provenance checks for one supervisor invocation's CSV.
++
++A diagnostic prior is never a trained submission. A trained checkpoint is
++accepted only when its current-run metadata, CSV bytes, and actual successful
++worker evidence all agree. This detects stale or accidentally changed files;
++it is not an authentication boundary against a writer who controls this code.
++"""
++from __future__ import annotations
++
++import hashlib
++import json
++import math
++from pathlib import Path
++import re
++import time
++import uuid
++
++from .journal import atomic_json
++
++
++def new_run_id() -> str:
++    return time.strftime("%Y%m%dT%H%M%S", time.gmtime()) + "_" + uuid.uuid4().hex
++
++
++def run_directory(task_path: Path, run_id: str) -> Path:
++    if not re.fullmatch(r"\d{8}T\d{6}_[0-9a-f]{32}", run_id):
++        raise ValueError("Invalid supervisor invocation ID")
++    return Path(task_path).resolve().parent / "frankenml_runs" / run_id
++
++
++def file_sha256(path: Path) -> str:
++    digest = hashlib.sha256()
++    with Path(path).open("rb") as handle:
++        for chunk in iter(lambda: handle.read(1048576), b""):
++            digest.update(chunk)
++    return digest.hexdigest()
++
++
++def _state_digest(state: dict) -> str:
++    payload = {key: value for key, value in state.items() if key != "state_sha256"}
++    return hashlib.sha256(json.dumps(payload, sort_keys=True, separators=(",", ":"),
++                                     ensure_ascii=False, allow_nan=False).encode()).hexdigest()
++
++
++def write_state(path: Path, state: dict) -> dict:
++    state = {**state, "schema_version": 1}
++    state["state_sha256"] = _state_digest(state)
++    atomic_json(path, state)
++    return state
++
++
++def _read_json(path: Path, limit: int = 1048576):
++    with Path(path).open("rb") as handle:
++        data = handle.read(limit + 1)
++    if len(data) > limit:
++        raise ValueError("Provenance record exceeds its size limit")
++    return json.loads(data)
++
++
++def inspect_submission(task_path: Path, output_path: Path, run_id: str,
++                       started_wall: float) -> dict:
++    result = {"verified": False, "trained_prediction": False,
++              "submission_ready": False, "reason": "missing_provenance",
++              "run_id": run_id, "source": None,
++              "selected_trial_ids": [], "refits_successful": 0,
++              "full_refit_complete": False}
++    task_path, output_path = Path(task_path).resolve(), Path(output_path).resolve()
++    directory = run_directory(task_path, run_id)
++    try:
++        state = _read_json(directory / "submission_state.json")
++        if not isinstance(state, dict) or state.get("schema_version") != 1:
++            raise ValueError("Unknown submission provenance schema")
++        if state.get("state_sha256") != _state_digest(state):
++            raise ValueError("Submission provenance checksum mismatch")
++        if (state.get("run_id") != run_id or state.get("task_path") != str(task_path)
++                or state.get("output_path") != str(output_path)):
++            raise ValueError("Submission provenance belongs to a different invocation or task")
++        if state.get("task_sha256") != file_sha256(task_path):
++            raise ValueError("Task description changed after loading")
++        written = state.get("written_at_unix")
++        if not isinstance(written, (int, float)) or not math.isfinite(written) or written < started_wall:
++            raise ValueError("Submission provenance predates the current invocation")
++        trained = state.get("trained_prediction") is True
++        source = state.get("source")
++        if source not in {"emergency_prior", "selected_validation_models", "full_data_refit"}:
++            raise ValueError("Unknown submission source")
++        if trained != (source != "emergency_prior"):
++            raise ValueError("Submission source contradicts its training status")
++        artifact = output_path if trained else directory / "emergency_prior.csv"
++        if state.get("artifact_path") != str(artifact):
++            raise ValueError("Submission artifact path mismatch")
++        stat = artifact.stat()
++        if stat.st_size != state.get("csv_bytes") or file_sha256(artifact) != state.get("csv_sha256"):
++            raise ValueError("Submission CSV changed or does not match its provenance")
++        members = state.get("members")
++        if not isinstance(members, list) or len(members) > 5 or bool(members) != trained:
++            raise ValueError("Submission does not identify the trained models used")
++        weights, trial_ids, refits = [], [], 0
++        for member in members:
++            trial_id = member.get("trial_id", "")
++            if not re.fullmatch(r"t\d{3,}_[0-9a-f]{8}", trial_id) or trial_id in trial_ids:
++                raise ValueError("Invalid or repeated selected trial ID")
++            weight = member.get("weight")
++            if not isinstance(weight, (int, float)) or not math.isfinite(weight) or weight <= 0:
++                raise ValueError("Invalid selected model weight")
++            full = member.get("full_data_refit") is True
++            fit_id = "refit_" + trial_id if full else trial_id
++            fit_path = directory / ("refits" if full else "trials") / fit_id / "evidence.json"
++            if file_sha256(fit_path) != member.get("fit_evidence_sha256"):
++                raise ValueError("Selected model evidence changed")
++            evidence = _read_json(fit_path)
++            if (evidence.get("trial_id") != fit_id or evidence.get("status") != "ok"
++                    or evidence.get("training_completed") is not True
++                    or (evidence.get("split_hash") == "full_training") != full):
++                raise ValueError("Selected model lacks confirmed successful training")
++            weights.append(weight)
++            trial_ids.append(trial_id)
++            refits += int(full)
++        if trained and abs(sum(weights) - 1.0) > 1e-7:
++            raise ValueError("Selected model weights do not sum to one")
++        if (state.get("refits_successful") != refits
++                or state.get("full_refit_complete") is not bool(trained and refits == len(members))):
++            raise ValueError("Full-data refit claim does not match the selected models")
++        result.update(verified=True, trained_prediction=trained, submission_ready=trained,
++                      reason="ok" if trained else "emergency_prior_only",
++                      source=source, csv_sha256=state["csv_sha256"], csv_bytes=stat.st_size,
++                      selected_trial_ids=trial_ids, refits_successful=refits,
++                      selected_models=len(members), full_refit_complete=bool(trained and refits == len(members)),
++                      artifact_path=str(artifact))
++    except (OSError, ValueError, TypeError, KeyError, AttributeError) as exc:
++        result["reason"] = f"{type(exc).__name__}: {exc}"
++    return result
++
++
++def training_summary(directory: Path) -> dict:
++    """Expose short actual trial failures at the top level, including crashes."""
++    summary = {"trials_attempted": None, "trials_successful": None,
++               "refits_attempted": None, "refits_successful": None,
++               "trial_failures": []}
++    try:
++        rows = _read_json(Path(directory) / "trials.json", 4194304)
++        if isinstance(rows, list):
++            summary.update(trials_attempted=len(rows),
++                           trials_successful=sum(row.get("status") == "ok" and row.get("training_completed") is True for row in rows))
++            summary["trial_failures"] = [
++                {"trial_id": row.get("trial_id"), "family": row.get("candidate", {}).get("family"),
++                 "status": row.get("status"), "error": str(row.get("error", ""))[-1200:]}
++                for row in rows if row.get("status") != "ok"][-3:]
++    except (OSError, ValueError, TypeError, AttributeError):
++        pass
++    try:
++        refits = _read_json(Path(directory) / "refits.json", 2097152)
++        if isinstance(refits, list):
++            summary.update(refits_attempted=len(refits),
++                           refits_successful=sum(row.get("status") == "ok" and row.get("training_completed") is True for row in refits))
++    except (OSError, ValueError, TypeError, AttributeError):
++        pass
++    return summary

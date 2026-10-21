@@ -1,0 +1,110 @@
+--- v2/frankenml/engine.py
++++ v3/frankenml/engine.py
+@@ -249,21 +249,80 @@
+             if (directory / "input.pkl").exists():
+                 (directory / "input.pkl").unlink()
+ 
++    def _ensemble_selection(self, indices, class_counts, groups):
++        """Evaluate one final pool without changing search state or writing files."""
++        partial = convex_ensemble(self.y_valid, [self.successes[i][1] for i in indices],
++                                  self.task.metric, self.config.max_models)
++        weights = np.zeros(len(self.successes))
++        for i, weight in zip(indices, partial["weights"]):
++            weights[i] = weight
++        postprocess = guarded_postprocess(self.y_valid, partial["prediction"], self.task.metric,
++                                         class_counts, self.config.seed, groups)
++        prediction = apply_postprocess(partial["prediction"], postprocess)
++        return {**partial, "weights": weights, "prediction": prediction,
++                "score": float(score_predictions(self.y_valid, prediction, self.task.metric)),
++                "single_best_index": indices[partial["single_best_index"]],
++                "postprocess": postprocess}
++
++    def _incumbent_selection(self):
++        """Reconstruct an actually materialized selection on the same inner rows."""
++        if not self.best_state or not self.best_state.get("members"):
++            return None
++        lookup = {record["trial_id"]: i for i, (record, _, _) in enumerate(self.successes)}
++        weights = np.zeros(len(self.successes))
++        for member in self.best_state["members"]:
++            if member["trial_id"] not in lookup:
++                return None
++            weights[lookup[member["trial_id"]]] += member["weight"]
++        if not np.isfinite(weights).all() or np.any(weights < 0) or abs(weights.sum() - 1.) > 1e-8:
++            return None
++        prediction = np.zeros_like(self.successes[0][1], dtype=np.float64)
++        for weight, (_, valid, _) in zip(weights, self.successes):
++            if weight:
++                prediction += weight * valid
++        postprocess = copy.deepcopy(self.best_state.get("postprocess", {"kind": "identity"}))
++        prediction = apply_postprocess(prediction, postprocess)
++        return {"weights": weights, "prediction": prediction, "postprocess": postprocess,
++                "score": float(score_predictions(self.y_valid, prediction, self.task.metric))}
++
+     def select(self, final=False):
+         if not self.successes:
+             return None
+         predictions = [r[1] for r in self.successes]
++        selection_guard = None
+         if self.config.ensemble and final:
+-            # A bounded shortlist avoids spending the training budget on O(T²)
+-            # threshold searches after every new model.
++            # Extra ensembles are evaluated only after search has finished.
++            # Keep the original bounded selector, with the available builtin
++            # pool as a feasible alternative when LLM trials displace its members.
+             indices = sorted(range(len(self.successes)), key=lambda i: -self.successes[i][0]["utility"])[:8]
+-            partial = convex_ensemble(self.y_valid, [predictions[i] for i in indices],
+-                                      self.task.metric, self.config.max_models)
+-            weights = np.zeros(len(predictions))
+-            for i, w in zip(indices, partial["weights"]):
+-                weights[i] = w
+-            selected = {**partial, "weights": weights,
+-                        "single_best_index": indices[partial["single_best_index"]]}
++            counts = np.bincount(self.task.y.astype(int), minlength=len(self.task.classes)) if self.task.task_type == "classification" else None
++            groups = pd.util.hash_pandas_object(self.task.X.iloc[self.valid_idx], index=False).to_numpy() if counts is not None else None
++            all_pool = self._ensemble_selection(indices, counts, groups)
++            builtin_indices = sorted(
++                (i for i, (record, _, _) in enumerate(self.successes) if record.get("origin") == "builtin"),
++                key=lambda i: -self.successes[i][0]["utility"])[:8]
++            builtin_pool = (all_pool if builtin_indices == indices else
++                            self._ensemble_selection(builtin_indices, counts, groups) if builtin_indices else None)
++            incumbent = self._incumbent_selection()
++            sign = -1. if direction(self.task.metric) == "minimize" else 1.
++            chosen_pool, selected = "all_origin", all_pool
++            for name, option in (("builtin_only", builtin_pool), ("previous_incumbent", incumbent)):
++                if option is not None and sign * option["score"] > sign * selected["score"]:
++                    chosen_pool, selected = name, option
++            # These fields continue to describe the global single best model.
++            selected = {**selected, "single_best_index": all_pool["single_best_index"],
++                        "single_best_score": all_pool["single_best_score"]}
++            selection_guard = {
++                "kind": "final_only_builtin_pool_guard", "chosen_pool": chosen_pool,
++                "all_pool_score": all_pool["score"],
++                "builtin_pool_score": builtin_pool["score"] if builtin_pool is not None else None,
++                "incumbent_score": incumbent["score"] if incumbent is not None else None,
++                "gain_vs_all_pool": sign * (selected["score"] - all_pool["score"]),
++                "all_pool_trial_ids": [self.successes[i][0]["trial_id"] for i in indices],
++                "builtin_pool_trial_ids": [self.successes[i][0]["trial_id"] for i in builtin_indices],
++                "builtin_pool_reused_all_pool": builtin_pool is all_pool,
++                "scope": "available_builtin_pool_and_materialized_incumbent_at_finalization",
++            }
+         else:
+             best = max(range(len(self.successes)), key=lambda i: self.successes[i][0]["utility"])
+             weights = np.zeros(len(predictions)); weights[best] = 1.
+@@ -273,14 +332,10 @@
+         state = {"weights": selected["weights"], "score": selected["score"],
+                  "single_best_score": selected["single_best_score"],
+                  "single_best_trial": self.successes[selected["single_best_index"]][0]["trial_id"],
+-                 "postprocess": {"kind": "identity"}}
++                 "postprocess": selected.get("postprocess", {"kind": "identity"})}
+         valid = selected["prediction"]
+-        if final and self.config.ensemble:
+-            counts = np.bincount(self.task.y.astype(int), minlength=len(self.task.classes)) if self.task.task_type == "classification" else None
+-            groups = pd.util.hash_pandas_object(self.task.X.iloc[self.valid_idx], index=False).to_numpy() if counts is not None else None
+-            state["postprocess"] = guarded_postprocess(self.y_valid, valid, self.task.metric, counts, self.config.seed, groups)
+-            valid = apply_postprocess(valid, state["postprocess"])
+-            state["score"] = float(score_predictions(self.y_valid, valid, self.task.metric))
++        if selection_guard is not None:
++            state["selection_guard"] = selection_guard
+         test = np.zeros_like(self.successes[0][2], dtype=np.float64)
+         state["members"] = []
+         for weight, (r, _, pred) in zip(state["weights"], self.successes):

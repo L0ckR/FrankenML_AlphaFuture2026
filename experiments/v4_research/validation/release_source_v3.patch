@@ -1,0 +1,449 @@
+--- v2/frankenml/config.py
++++ v3/frankenml/config.py
+@@ -39,7 +39,7 @@
+     max_trials: int = 36
+     ensemble: bool = True
+     llm: bool = True
+-    llm_loop: str = "adaptive"
++    llm_loop: str = "legacy"
+     llm_features: bool = True
+     llm_api_format: str = "chat_completions"
+     refit: bool = True
+@@ -51,7 +51,7 @@
+         policy = os.environ.get("FRANKEN_POLICY", "portfolio")
+         if policy not in {"portfolio", "greedy", "graph"}:
+             raise ValueError("FRANKEN_POLICY must be portfolio, greedy or graph")
+-        loop = os.environ.get("FRANKEN_LLM_LOOP", "adaptive")
++        loop = os.environ.get("FRANKEN_LLM_LOOP", "legacy")
+         api_format = os.environ.get("FRANKEN_LLM_API_FORMAT", "chat_completions")
+         if loop not in {"legacy", "adaptive"}:
+             raise ValueError("FRANKEN_LLM_LOOP must be legacy or adaptive")
+--- v2/frankenml/data.py
++++ v3/frankenml/data.py
+@@ -18,6 +18,7 @@
+ from sklearn.model_selection import GroupShuffleSplit, StratifiedGroupKFold, train_test_split
+ 
+ from .metrics import CLASSIFICATION_METRICS, PROBABILITY_METRICS, normalize_metric
++from .paths import resolve_input as _resolve_input, resolve_inputs, resolve_output_path, profile_input_path
+ 
+ 
+ @dataclass
+@@ -68,35 +69,6 @@
+     if isinstance(value, (pd.Timestamp, pd.Timedelta)):
+         return str(value)
+     return str(value)
+-
+-
+-def _resolve_input(task_dir: Path, description: str, basename: str) -> Path:
+-    """Resolve declared paths, then a unique exact basename inside this task."""
+-    declared = []
+-    has_qualified_declaration = False
+-    for token in re.findall(r"`([^`\n]+)`", description):
+-        token = token.strip().replace("\\", "/")
+-        candidate = Path(token)
+-        if candidate.name != basename or len(candidate.parts) < 2:
+-            continue
+-        has_qualified_declaration = True
+-        candidate = (candidate if candidate.is_absolute() else task_dir / candidate).resolve()
+-        if not candidate.is_relative_to(task_dir):
+-            raise ValueError(f"Declared {basename} path leaves the task directory: {token!r}.")
+-        if candidate.is_file():
+-            declared.append(candidate)
+-    existing = sorted(set(declared))
+-    if len(existing) == 1:
+-        return existing[0]
+-    if len(existing) > 1:
+-        raise ValueError(f"Several declared {basename} inputs exist in this task: {existing}.")
+-    direct = task_dir / basename
+-    if not has_qualified_declaration and direct.is_file() and direct.resolve().is_relative_to(task_dir):
+-        return direct.resolve()
+-    matches = sorted({p.resolve() for p in task_dir.rglob(basename) if p.is_file() and p.resolve().is_relative_to(task_dir)})
+-    if len(matches) != 1:
+-        raise FileNotFoundError(f"Expected one {basename} inside {task_dir}; found {len(matches)}.")
+-    return matches[0]
+ 
+ 
+ def _header(path: Path) -> list[str]:
+@@ -290,9 +262,8 @@
+         raise FileNotFoundError(task_path)
+     task_dir = task_path.parent
+     description = task_path.read_text(encoding="utf-8-sig")
+-    paths = {name: _resolve_input(task_dir, description, name) for name in (
+-        "train.csv", "test.csv", "data_dictionary.csv", "sample_submission.csv",
+-    )}
++    paths = resolve_inputs(task_dir, description)
++    output_path = resolve_output_path(task_path, description, paths)
+     headers = {name: _header(path) for name, path in paths.items()}
+     dictionary = pd.read_csv(paths["data_dictionary.csv"], encoding="utf-8-sig", dtype=str, keep_default_na=False)
+     metadata = _metadata(dictionary)
+@@ -371,10 +342,10 @@
+         y = 1 - y
+     task = TaskData(task_path, task_dir, description, train, test, dictionary, sample, target,
+                     id_columns, task_type, metric, classes, X, y, X_test,
+-                    task_dir / "submission.csv", {}, output_kind, positive_class)
++                    output_path, {}, output_kind, positive_class)
+     task.profile = _build_profile(task, metadata)
+     task.profile["positive_class_source"] = positive_source
+-    task.profile["input_files"] = {name: str(path.relative_to(task_dir)) for name, path in paths.items()}
++    task.profile["input_files"] = {name: profile_input_path(path, task_dir) for name, path in paths.items()}
+     json.dumps(task.profile, ensure_ascii=False, allow_nan=False)
+     return task
+ 
+--- v2/frankenml/engine.py
++++ v3/frankenml/engine.py
+@@ -249,21 +249,80 @@
+             if (directory / "input.pkl").exists():
+                 (directory / "input.pkl").unlink()
+ 
++    def _ensemble_selection(self, indices, class_counts, groups):
++        """Evaluate one final pool without changing search state or writing files."""
++        partial = convex_ensemble(self.y_valid, [self.successes[i][1] for i in indices],
++                                  self.task.metric, self.config.max_models)
++        weights = np.zeros(len(self.successes))
++        for i, weight in zip(indices, partial["weights"]):
++            weights[i] = weight
++        postprocess = guarded_postprocess(self.y_valid, partial["prediction"], self.task.metric,
++                                         class_counts, self.config.seed, groups)
++        prediction = apply_postprocess(partial["prediction"], postprocess)
++        return {**partial, "weights": weights, "prediction": prediction,
++                "score": float(score_predictions(self.y_valid, prediction, self.task.metric)),
++                "single_best_index": indices[partial["single_best_index"]],
++                "postprocess": postprocess}
++
++    def _incumbent_selection(self):
++        """Reconstruct an actually materialized selection on the same inner rows."""
++        if not self.best_state or not self.best_state.get("members"):
++            return None
++        lookup = {record["trial_id"]: i for i, (record, _, _) in enumerate(self.successes)}
++        weights = np.zeros(len(self.successes))
++        for member in self.best_state["members"]:
++            if member["trial_id"] not in lookup:
++                return None
++            weights[lookup[member["trial_id"]]] += member["weight"]
++        if not np.isfinite(weights).all() or np.any(weights < 0) or abs(weights.sum() - 1.) > 1e-8:
++            return None
++        prediction = np.zeros_like(self.successes[0][1], dtype=np.float64)
++        for weight, (_, valid, _) in zip(weights, self.successes):
++            if weight:
++                prediction += weight * valid
++        postprocess = copy.deepcopy(self.best_state.get("postprocess", {"kind": "identity"}))
++        prediction = apply_postprocess(prediction, postprocess)
++        return {"weights": weights, "prediction": prediction, "postprocess": postprocess,
++                "score": float(score_predictions(self.y_valid, prediction, self.task.metric))}
++
+     def select(self, final=False):
+         if not self.successes:
+             return None
+         predictions = [r[1] for r in self.successes]
++        selection_guard = None
+         if self.config.ensemble and final:
+-            # A bounded shortlist avoids spending the training budget on O(T²)
+-            # threshold searches after every new model.
++            # Extra ensembles are evaluated only after search has finished.
++            # Keep the original bounded selector, with the available builtin
++            # pool as a feasible alternative when LLM trials displace its members.
+             indices = sorted(range(len(self.successes)), key=lambda i: -self.successes[i][0]["utility"])[:8]
+-            partial = convex_ensemble(self.y_valid, [predictions[i] for i in indices],
+-                                      self.task.metric, self.config.max_models)
+-            weights = np.zeros(len(predictions))
+-            for i, w in zip(indices, partial["weights"]):
+-                weights[i] = w
+-            selected = {**partial, "weights": weights,
+-                        "single_best_index": indices[partial["single_best_index"]]}
++            counts = np.bincount(self.task.y.astype(int), minlength=len(self.task.classes)) if self.task.task_type == "classification" else None
++            groups = pd.util.hash_pandas_object(self.task.X.iloc[self.valid_idx], index=False).to_numpy() if counts is not None else None
++            all_pool = self._ensemble_selection(indices, counts, groups)
++            builtin_indices = sorted(
++                (i for i, (record, _, _) in enumerate(self.successes) if record.get("origin") == "builtin"),
++                key=lambda i: -self.successes[i][0]["utility"])[:8]
++            builtin_pool = (all_pool if builtin_indices == indices else
++                            self._ensemble_selection(builtin_indices, counts, groups) if builtin_indices else None)
++            incumbent = self._incumbent_selection()
++            sign = -1. if direction(self.task.metric) == "minimize" else 1.
++            chosen_pool, selected = "all_origin", all_pool
++            for name, option in (("builtin_only", builtin_pool), ("previous_incumbent", incumbent)):
++                if option is not None and sign * option["score"] > sign * selected["score"]:
++                    chosen_pool, selected = name, option
++            # These fields continue to describe the global single best model.
++            selected = {**selected, "single_best_index": all_pool["single_best_index"],
++                        "single_best_score": all_pool["single_best_score"]}
++            selection_guard = {
++                "kind": "final_only_builtin_pool_guard", "chosen_pool": chosen_pool,
++                "all_pool_score": all_pool["score"],
++                "builtin_pool_score": builtin_pool["score"] if builtin_pool is not None else None,
++                "incumbent_score": incumbent["score"] if incumbent is not None else None,
++                "gain_vs_all_pool": sign * (selected["score"] - all_pool["score"]),
++                "all_pool_trial_ids": [self.successes[i][0]["trial_id"] for i in indices],
++                "builtin_pool_trial_ids": [self.successes[i][0]["trial_id"] for i in builtin_indices],
++                "builtin_pool_reused_all_pool": builtin_pool is all_pool,
++                "scope": "available_builtin_pool_and_materialized_incumbent_at_finalization",
++            }
+         else:
+             best = max(range(len(self.successes)), key=lambda i: self.successes[i][0]["utility"])
+             weights = np.zeros(len(predictions)); weights[best] = 1.
+@@ -273,14 +332,10 @@
+         state = {"weights": selected["weights"], "score": selected["score"],
+                  "single_best_score": selected["single_best_score"],
+                  "single_best_trial": self.successes[selected["single_best_index"]][0]["trial_id"],
+-                 "postprocess": {"kind": "identity"}}
++                 "postprocess": selected.get("postprocess", {"kind": "identity"})}
+         valid = selected["prediction"]
+-        if final and self.config.ensemble:
+-            counts = np.bincount(self.task.y.astype(int), minlength=len(self.task.classes)) if self.task.task_type == "classification" else None
+-            groups = pd.util.hash_pandas_object(self.task.X.iloc[self.valid_idx], index=False).to_numpy() if counts is not None else None
+-            state["postprocess"] = guarded_postprocess(self.y_valid, valid, self.task.metric, counts, self.config.seed, groups)
+-            valid = apply_postprocess(valid, state["postprocess"])
+-            state["score"] = float(score_predictions(self.y_valid, valid, self.task.metric))
++        if selection_guard is not None:
++            state["selection_guard"] = selection_guard
+         test = np.zeros_like(self.successes[0][2], dtype=np.float64)
+         state["members"] = []
+         for weight, (r, _, pred) in zip(state["weights"], self.successes):
+--- v2/frankenml/llm.py
++++ v3/frankenml/llm.py
+@@ -382,7 +382,7 @@
+         self.work_dir = Path(work_dir)
+         self.deadline = float(deadline)
+         self.enabled = bool(enabled)
+-        self.loop = loop or os.environ.get("FRANKEN_LLM_LOOP", "adaptive")
++        self.loop = loop or os.environ.get("FRANKEN_LLM_LOOP", "legacy")
+         self.features_enabled = (os.environ.get("FRANKEN_LLM_FEATURES", "1") != "0"
+                                  if features_enabled is None else bool(features_enabled))
+         self.api_format = api_format or os.environ.get("FRANKEN_LLM_API_FORMAT", "chat_completions")
+@@ -396,7 +396,7 @@
+         self._key = os.environ.get("OPENAI_API_KEY", "").strip()
+         self._model = os.environ.get("OPENAI_MODEL", "").strip()
+         self._base = os.environ.get("OPENAI_BASE_URL", "").strip().rstrip("/")
+-        self.max_calls = _env_int("FRANKEN_LLM_MAX_CALLS", 20, 1000)
++        self.max_calls = _env_int("FRANKEN_LLM_MAX_CALLS", 8, 1000)
+         self.max_tokens = _env_int("FRANKEN_LLM_MAX_TOKENS", 18000, 1000000)
+         self.per_call_tokens = _env_int("FRANKEN_LLM_REQUEST_TOKENS", 3200, 16000)
+         self.calls = 0
+--- /dev/null
++++ v3/frankenml/paths.py
+@@ -0,0 +1,150 @@
++"""Standard-library task paths shared by the loader and CLI supervisor.
++
++Paths are local POSIX paths relative to task.md unless explicitly absolute.
++No environment expansion, network lookup, or search outside the task tree is
++performed. Explicit paths and local file symlinks may resolve outside that tree.
++"""
++from __future__ import annotations
++
++import os
++from pathlib import Path
++import re
++from collections.abc import Mapping
++
++
++INPUT_FILENAMES = ("train.csv", "test.csv", "data_dictionary.csv", "sample_submission.csv")
++_CSV_TOKEN = re.compile(
++    r'''`([^`\r\n]+?\.csv)`|"([^"\r\n]+?\.csv)"|'([^'\r\n]+?\.csv)'|'''
++    r'''([^\s`"'<>\[\](){},;:=]+\.csv)(?![\w])''', re.IGNORECASE,
++)
++_OUTPUT_PREFIX = re.compile(
++    r"(?:\b(?:output|submission|predictions?|results?)(?:[ _-]+(?:file|path|csv))?"
++    r"\s*(?:[:=]|\b(?:is|to|at|in|as)\b)\s*"
++    r"|\b(?:save|write|export|store)\s+(?:(?:the|your|final|test)\s+)*"
++    r"(?:(?:predictions?|results?|output|submission)\s*)?"
++    r"(?:(?:to|as|in|into)\s*)?(?:(?:a|the)\s+)?(?:file\s*)?"
++    r"|\b(?:выходн\w*\s+(?:файл\w*|пут\w*)|файл\w*\s+(?:с\s+)?"
++    r"(?:результат\w*|ответ\w*|предсказан\w*|прогноз\w*)|результат\w*|ответ\w*)"
++    r"\s*[:=—-]\s*"
++    r"|\b(?:сохран\w*|запиш\w*|записа\w*|выгруз\w*|экспортир\w*)\s+"
++    r"(?:(?:итогов\w*|тестов\w*|ваш\w*)\s+)?"
++    r"(?:(?:результат\w*|ответ\w*|предсказан\w*|прогноз\w*)\s+)?"
++    r"в\s+(?:файл\s*)?)$", re.IGNORECASE,
++)
++_OUTPUT_HEADING = re.compile(
++    r"\b(?:output|submission|results?|predictions?|результат\w*|ответ\w*|выходн\w*)\b",
++    re.IGNORECASE,
++)
++
++
++def _tokens(text: str):
++    for match in _CSV_TOKEN.finditer(text):
++        value = next(group for group in match.groups() if group is not None)
++        yield value.strip().replace("\\", "/"), match.start(), match.end()
++
++
++def _local_path(task_dir: Path, token: str) -> Path:
++    if "\x00" in token or token.startswith("//") or "://" in token:
++        raise ValueError(f"Expected a local file path, got {token!r}.")
++    if re.match(r"^[A-Za-z]:/", token):
++        raise ValueError(f"Expected a POSIX file path, got {token!r}.")
++    candidate = Path(token)
++    return (candidate if candidate.is_absolute() else task_dir / candidate).resolve()
++
++
++def resolve_input(task_dir: Path, description: str, basename: str) -> Path:
++    """Prefer existing explicit declarations; otherwise search this task tree.
++
++    Directory symlinks are followed only for an explicit path, never during the
++    fallback walk. Local file symlinks in the task tree are valid input entries.
++    """
++    task_dir = Path(task_dir).resolve()
++    declared = []
++    qualified = False
++    for token, _, _ in _tokens(description):
++        if Path(token).name != basename or "/" not in token:
++            continue
++        qualified = True
++        candidate = _local_path(task_dir, token)
++        if candidate.is_file():
++            declared.append(candidate)
++    existing = sorted(set(declared))
++    if len(existing) == 1:
++        return existing[0]
++    if len(existing) > 1:
++        raise ValueError(f"Several declared {basename} inputs exist: {existing}.")
++    direct = task_dir / basename
++    if not qualified and direct.is_file():
++        return direct.resolve()
++    matches = set()
++    for directory, _, files in os.walk(task_dir, followlinks=False):
++        if basename in files:
++            candidate = Path(directory) / basename
++            if candidate.is_file():
++                matches.add(candidate.resolve())
++    if len(matches) != 1:
++        raise FileNotFoundError(f"Expected one {basename} inside {task_dir}; found {len(matches)}.")
++    return next(iter(matches))
++
++
++def resolve_inputs(task_dir: Path, description: str) -> dict[str, Path]:
++    return {name: resolve_input(task_dir, description, name) for name in INPUT_FILENAMES}
++
++
++def resolve_output_path(task_path: Path, description: str | None = None,
++                        input_paths: Mapping[str, Path] | None = None) -> Path:
++    """Resolve simple RU/EN CSV output declarations, with the old default.
++
++    Qualified submission.csv declarations are explicit even without a label.
++    A bare submission.csv reference is an alias when a qualified version is
++    declared. Other conflicting output declarations fail instead of guessing.
++    The loader supplies all resolved inputs. The supervisor checks inputs that
++    already exist; missing-input errors remain the loader's responsibility.
++    """
++    task_path = Path(task_path).resolve()
++    task_dir = task_path.parent
++    if description is None:
++        description = task_path.read_text(encoding="utf-8-sig")
++    declarations = []
++    output_section = False
++    previous_line = ""
++    for line in description.splitlines():
++        if re.match(r"^\s*#{1,6}\s", line):
++            output_section = bool(_OUTPUT_HEADING.search(line))
++        last_end = 0
++        for token, start, end in _tokens(line):
++            prefix = line[last_end:start].replace("*", "").strip()
++            if not prefix and previous_line.rstrip().endswith(":"):
++                prefix = previous_line.replace("*", "").strip()
++            qualified_submission = Path(token).name == "submission.csv" and "/" in token
++            labelled = bool(_OUTPUT_PREFIX.search(prefix + " "))
++            section_file = output_section and bool(re.fullmatch(r"(?:[-+]\s*)?(?:файл|file)\s*:? *", prefix, re.I))
++            if qualified_submission or labelled or section_file:
++                declarations.append((token, _local_path(task_dir, token)))
++            last_end = end
++        if line.strip():
++            previous_line = line
++    if any(Path(token).name == "submission.csv" and "/" in token for token, _ in declarations):
++        declarations = [(token, path) for token, path in declarations if token != "submission.csv"]
++    destinations = sorted({path for _, path in declarations})
++    if len(destinations) > 1:
++        raise ValueError(f"Several CSV output paths are declared: {destinations}.")
++    destination = destinations[0] if destinations else (task_dir / "submission.csv").resolve()
++    if input_paths is None:
++        input_paths = {}
++        for name in INPUT_FILENAMES:
++            try:
++                input_paths[name] = resolve_input(task_dir, description, name)
++            except FileNotFoundError:
++                pass
++    for name, path in input_paths.items():
++        path = Path(path).resolve()
++        if destination == path or (destination.exists() and path.exists() and os.path.samefile(destination, path)):
++            raise ValueError(f"Output path would overwrite input {name}: {destination}.")
++    return destination
++
++
++def profile_input_path(path: Path, task_dir: Path) -> str:
++    """Keep historical relative metadata; explicitly external files stay absolute."""
++    path, task_dir = Path(path).resolve(), Path(task_dir).resolve()
++    return str(path.relative_to(task_dir)) if path.is_relative_to(task_dir) else str(path)
+--- v2/requirements.txt
++++ v3/requirements.txt
+@@ -1,14 +1,48 @@
+-# Only the subset actually imported by this independent implementation.
+-# Versions exactly match the organizer's requirements.
++# Python 3.12
++
++# Данные
+ numpy==1.26.4
+ scipy==1.12.0
+ pandas==2.2.3
++polars==1.26.0
++pyarrow==19.0.1
+ joblib==1.4.2
+ threadpoolctl==3.6.0
++
++# ML
+ scikit-learn==1.5.2
+ catboost==1.2.8
+ lightgbm==4.6.0
+ xgboost==2.1.4
++imbalanced-learn==0.12.4
++category-encoders==2.6.4
++feature-engine==1.8.3
++statsmodels==0.14.0
++optuna==4.2.1
++torch==2.5.1
++
++# AutoML
++autogluon.tabular[lightgbm,catboost,xgboost]==1.3.1
++lightautoml==0.4.2
++flaml[automl]==2.3.6
++
++# LLM
++openai==1.68.2
++httpx==0.28.1
++tenacity==9.0.0
++langchain==0.3.27
++langchain-openai==0.3.23
++langgraph==0.6.7
++
++# Утилиты
++pydantic==2.10.6
++python-dotenv==1.0.1
++PyYAML==6.0.2
++orjson==3.10.15
++jsonschema==4.23.0
+ matplotlib==3.9.4
++seaborn==0.13.2
++tqdm==4.67.1
+ psutil==6.1.1
++cloudpickle==3.1.1
+ setuptools==80.9.0
+--- v2/solution.py
++++ v3/solution.py
+@@ -48,6 +48,8 @@
+     task = Path(args.task).resolve()
+     if not task.is_file():
+         raise FileNotFoundError(f"Task description does not exist: {task}")
++    from frankenml.paths import resolve_output_path
++    output_path = resolve_output_path(task)
+     directory = Path(__file__).resolve().parent
+     env = os.environ.copy()
+     env["PYTHONPATH"] = str(directory)
+@@ -117,8 +119,8 @@
+                "peak_process_tree_rss_mb": round(peak_mb, 2),
+                "cpu_seconds_lower_bound": round(sum(cpu_observations.values()), 3),
+                "memory_monitor_available": peak_mb > 0,
+-               "submission_exists": ((task.parent / "submission.csv").is_file() and
+-                                     (task.parent / "submission.csv").stat().st_mtime >= START_WALL),
++               "submission_exists": (output_path.is_file() and
++                                     output_path.stat().st_mtime >= START_WALL),
+                "memory_limit_mb": conf.memory_mb,
+                "affinity_cpus": sorted(os.sched_getaffinity(0)) if hasattr(os, "sched_getaffinity") else None}
+     from frankenml.journal import atomic_json

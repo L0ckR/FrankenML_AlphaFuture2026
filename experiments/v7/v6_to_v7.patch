@@ -1,0 +1,327 @@
+--- v6/frankenml/data.py
++++ v7/frankenml_data.py
+@@ -17,8 +17,8 @@
+ import pandas as pd
+ from sklearn.model_selection import GroupShuffleSplit, StratifiedGroupKFold, train_test_split
+ 
+-from .metrics import CLASSIFICATION_METRICS, PROBABILITY_METRICS, normalize_metric
+-from .paths import resolve_input as _resolve_input, resolve_inputs, resolve_output_path, profile_input_path
++from frankenml_metrics import CLASSIFICATION_METRICS, PROBABILITY_METRICS, normalize_metric
++from frankenml_paths import resolve_input as _resolve_input, resolve_inputs, resolve_output_path, profile_input_path
+ 
+ 
+ @dataclass
+--- v6/frankenml/engine.py
++++ v7/frankenml_engine.py
+@@ -16,16 +16,16 @@
+ import numpy as np
+ import pandas as pd
+ 
+-from .config import Config
+-from .data import load_task, make_split
+-from .ensemble import convex_ensemble, guarded_postprocess, apply_postprocess
+-from .journal import Journal, atomic_json, fingerprint
+-from .llm import Planner
+-from .metrics import score_predictions, validate_predictions, write_submission, metric_summary, direction
+-from .sandbox import run_worker
+-from .search import ExperimentGraph, sanitize
+-from .hypotheses import temporal_history_hypotheses
+-from .submission_state import new_run_id, run_directory, file_sha256, write_state
++from frankenml_config import Config
++from frankenml_data import load_task, make_split
++from frankenml_ensemble import convex_ensemble, guarded_postprocess, apply_postprocess
++from frankenml_journal import Journal, atomic_json, fingerprint
++from frankenml_llm import Planner
++from frankenml_metrics import score_predictions, validate_predictions, write_submission, metric_summary, direction
++from frankenml_sandbox import run_worker
++from frankenml_search import ExperimentGraph, sanitize
++from frankenml_hypotheses import temporal_history_hypotheses
++from frankenml_submission_state import new_run_id, run_directory, file_sha256, write_state
+ 
+ 
+ class Engine:
+@@ -33,7 +33,7 @@
+         self.start = start
+         self.config = Config.from_env()
+         self.deadline = start + self.config.seconds - min(8., self.config.seconds * .08)
+-        self.package_root = Path(__file__).resolve().parent.parent
++        self.package_root = Path(__file__).resolve().parent
+         self.task = load_task(task_path)
+         self.run_id = run_id or new_run_id()
+         self.directory = run_directory(self.task.task_path, self.run_id)
+@@ -158,7 +158,7 @@
+         code_key = hashlib.sha256(code.encode()).hexdigest() + ("full" if full else self.split_hash)
+         if code_key in self.feature_cache:
+             return self.feature_cache[code_key]
+-        from .sandbox import transform_features_isolated
++        from frankenml_sandbox import transform_features_isolated
+         transformed = transform_features_isolated(code=code, frames=frames,
+             timeout_seconds=min(45., max(2., self.remaining() - 10)),
+             memory_mb=min(self.config.memory_mb - 256, 6000), threads=self.config.threads,
+@@ -242,7 +242,7 @@
+                        "max_seconds": allowance, "save_model": full}
+             atomic_json(directory / "request.json", request)
+             # A complete, replayable program records what the agent actually ran.
+-            program = "from pathlib import Path\nfrom frankenml.worker import main\nmain(Path(__file__).with_name('request.json'))\n"
++            program = "from pathlib import Path\nfrom frankenml_worker import main\nmain(Path(__file__).with_name('request.json'))\n"
+             (directory / "trial_program.py").write_text(program, encoding="utf-8")
+             available = min(allowance - (time.monotonic() - started), self.remaining() - 3.)
+             if available <= 1:
+--- v6/frankenml/ensemble.py
++++ v7/frankenml_ensemble.py
+@@ -3,7 +3,7 @@
+ 
+ import numpy as np
+ from sklearn.model_selection import train_test_split, StratifiedGroupKFold
+-from .metrics import score_predictions, direction
++from frankenml_metrics import score_predictions, direction
+ 
+ 
+ def _utility(y, p, metric):
+--- v6/frankenml/llm.py
++++ v7/frankenml_llm.py
+@@ -19,8 +19,8 @@
+ from typing import Any
+ import urllib.parse
+ 
+-from .providers import API_FORMATS, THINKING_MODES, endpoint, request_parts, response_parts
+-from .search import PARAMS
++from frankenml_providers import API_FORMATS, THINKING_MODES, endpoint, request_parts, response_parts
++from frankenml_search import PARAMS
+ 
+ 
+ FAMILIES = {"catboost", "lightgbm", "xgboost", "extra_trees", "linear", "histgb"}
+@@ -681,7 +681,7 @@
+             system += "\nFix the supplied execution error with the smallest change. Preserve the experiment's intent and all unaffected candidate fields. If code needs correction, include the complete corrected feature_code in the candidate; otherwise preserve its exact bytes. Do not replace a failed feature request with a recipe that silently omits it."
+             system += _FEATURE_CODE_POLICY
+         if (self.loop == "adaptive" or coding) and purpose != "feature_hypothesis":
+-            from .llm_vocabulary import experiment_vocabulary
++            from frankenml_llm_vocabulary import experiment_vocabulary
+             vocabulary = experiment_vocabulary()
+             # Vocabulary output examples belong to their own role. Sharing
+             # their schema instructions across roles recreated the live bug.
+--- v6/frankenml/llm_vocabulary.py
++++ v7/frankenml_llm_vocabulary.py
+@@ -15,7 +15,7 @@
+     Numerical intervals describe values to propose; the executor can clamp
+     numbers to these limits. Feature settings with no clamp are marked as such.
+     """
+-    from .search import PARAMS
++    from frankenml_search import PARAMS
+ 
+     return {
+         "schema_version": 1,
+--- v6/frankenml/metrics.py
++++ v7/frankenml_metrics.py
+@@ -17,7 +17,7 @@
+ from sklearn import metrics as skm
+ 
+ if TYPE_CHECKING:
+-    from .data import TaskData
++    from frankenml_data import TaskData
+ 
+ 
+ REGRESSION_METRICS = frozenset({"rmse", "mae", "r2", "rmsle"})
+--- v6/frankenml/models.py
++++ v7/frankenml_models.py
+@@ -20,7 +20,7 @@
+ import numpy as np
+ import pandas as pd
+ 
+-from .features import FeatureBuilder
++from frankenml_features import FeatureBuilder
+ 
+ 
+ _ALLOWED = {
+@@ -481,7 +481,7 @@
+     if history_config:
+         if task_type != "regression":
+             raise ValueError("temporal_history is currently supported for regression only")
+-        from .supervised_features import TemporalHistoryEncoder
++        from frankenml_supervised_features import TemporalHistoryEncoder
+         history_encoder = TemporalHistoryEncoder(history_config)
+         X_train = history_encoder.fit_transform(X_train, y_train)
+         X_valid = history_encoder.transform(X_valid) if X_valid is not None else None
+--- v6/frankenml/sandbox.py
++++ v7/frankenml_sandbox.py
+@@ -169,7 +169,13 @@
+     for path in ("/usr/lib", "/usr/lib64", "/usr/local/lib", "/lib", "/lib64"):
+         add(path, read_rights)
+     add(Path(sys.executable), read_rights)
+-    add(package_root / "frankenml", read_rights)
++    # Source files share the task directory in the platform's flat layout.
++    # Allow module discovery and reading only these Python sources, without
++    # granting read access to the neighboring task data or run artifacts.
++    add(package_root, (1 << 3))  # READ_DIR only, not READ_FILE
++    for module_path in package_root.glob("frankenml_*.py"):
++        if module_path.is_file() and not module_path.is_symlink():
++            add(module_path, (1 << 2))  # READ_FILE for trusted source modules
+     add(work_dir, handled)
+     for path in ("/etc/ld.so.cache", "/etc/localtime", "/dev/urandom", "/dev/random"):
+         add(path, (1 << 2))
+@@ -441,7 +447,7 @@
+ def run_worker(request_path: Path, work_dir: Path, package_root: Path,
+                timeout_seconds: float, threads: int = 8, memory_mb: int = 6500,
+                generated_code: bool = False) -> dict:
+-    """Run frankenml.worker with clean environment and process-tree supervision."""
++    """Run frankenml_worker with clean environment and process-tree supervision."""
+     started = time.monotonic()
+     work_dir, package_root = Path(work_dir).resolve(), Path(package_root).resolve()
+     request_path = Path(request_path).resolve()
+@@ -453,7 +459,7 @@
+                     "elapsed_seconds": time.monotonic() - started, "peak_rss_mb": 0.0,
+                     "stdout_tail": "", "stderr_tail": f"Generated whole-worker code requires Landlock ABI >=3: {error}",
+                     "sandboxed": False}
+-    return _run_process([sys.executable, "-B", "-m", "frankenml.worker", str(request_path)],
++    return _run_process([sys.executable, "-B", "-m", "frankenml_worker", str(request_path)],
+                         work_dir, package_root, timeout_seconds - (time.monotonic() - started),
+                         threads, memory_mb, extra_env={"FRANKEN_REQUIRE_SANDBOX": "1" if generated_code else "0"})
+ 
+@@ -468,7 +474,7 @@
+     no target, validation label, API key, or parent-process memory is inherited.
+     The function fails closed if seccomp is unavailable.
+     """
+-    from .llm import validate_feature_code
++    from frankenml_llm import validate_feature_code
+     import pickle
+     started = time.monotonic()
+     ok, reason = validate_feature_code(code)
+@@ -478,7 +484,7 @@
+     if not isinstance(frames, list) or not frames:
+         return {"status": "invalid_input", "frames": None, "elapsed_seconds": 0.0,
+                 "peak_rss_mb": 0.0, "sandboxed": False, "isolation": {}, "error": "Expected nonempty list of DataFrames"}
+-    package_root = Path(__file__).resolve().parents[1]
++    package_root = Path(__file__).resolve().parent
+     temp_parent = Path(work_dir).resolve() if work_dir else Path.cwd()
+     temp_parent.mkdir(parents=True, exist_ok=True)
+     try:
+@@ -489,7 +495,7 @@
+                 pickle.dump({"code": code, "frames": frames}, out, protocol=5)
+             output_fd = os.open(output_path, os.O_CREAT | os.O_EXCL | os.O_RDWR, 0o600)
+             try:
+-                result = _run_process([sys.executable, "-B", "-m", "frankenml.sandbox",
++                result = _run_process([sys.executable, "-B", "-m", "frankenml_sandbox",
+                     "--feature-child", str(input_path), str(output_fd)], directory, package_root,
+                     timeout_seconds - (time.monotonic() - started), max(1, threads), memory_mb,
+                     pass_fds=(output_fd,), output_path=output_path)
+@@ -540,7 +546,7 @@
+     # both layouts before the syscall filter denies further file imports.
+     _numpy_runtime_modules = (np.rec, np.char, np.linalg)
+     import pandas as pd
+-    from .llm import validate_feature_code
++    from frankenml_llm import validate_feature_code
+     with open(input_path, "rb") as inp:
+         payload = pickle.load(inp)
+     frames, code = payload["frames"], payload["code"]
+--- v6/frankenml/search.py
++++ v7/frankenml_search.py
+@@ -8,7 +8,7 @@
+ import copy
+ import math
+ import random
+-from .journal import fingerprint
++from frankenml_journal import fingerprint
+ 
+ FAMILIES = {"catboost", "lightgbm", "xgboost", "extra_trees", "linear", "histgb"}
+ PARAMS = {
+--- v6/frankenml/submission_state.py
++++ v7/frankenml_submission_state.py
+@@ -15,7 +15,7 @@
+ import time
+ import uuid
+ 
+-from .journal import atomic_json
++from frankenml_journal import atomic_json
+ 
+ 
+ def new_run_id() -> str:
+--- v6/frankenml/supervised_features.py
++++ v7/frankenml_supervised_features.py
+@@ -15,7 +15,7 @@
+ import pandas as pd
+ from pandas.api.types import is_datetime64_any_dtype, is_numeric_dtype
+ 
+-from .features import _canonical_frame
++from frankenml_features import _canonical_frame
+ 
+ 
+ @dataclass
+--- v6/frankenml/worker.py
++++ v7/frankenml_worker.py
+@@ -1,6 +1,6 @@
+ """Trusted ML worker. Generated Python is never executed in this process.
+ 
+-    python -m frankenml.worker request.json
++    python -m frankenml_worker request.json
+ 
+ The planner can propose whitelisted model settings; the worker owns all training
+ and the parent owns scoring. Custom feature programs run in a separate process
+@@ -25,13 +25,13 @@
+     for name in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "NUMEXPR_NUM_THREADS"):
+         os.environ[name] = str(threads)
+     os.environ["MPLCONFIGDIR"] = str(directory / "mpl_config")
+-    from .sandbox import install_worker_isolation
++    from frankenml_sandbox import install_worker_isolation
+     isolation = install_worker_isolation(directory, Path(request["package_root"]), generated_code=False)
+     # Inputs come from the engine, not from generated code or a remote source.
+     with (directory / "input.pkl").open("rb") as inp:
+         data = pickle.load(inp)
+     from threadpoolctl import threadpool_limits
+-    from .models import fit_predict
++    from frankenml_models import fit_predict
+     import numpy as np
+ 
+     with threadpool_limits(limits=threads):
+@@ -57,7 +57,7 @@
+     report["actual_test_rows"] = len(data["X_test"])
+     report["worker_elapsed_seconds"] = time.monotonic() - started
+     report["isolation"] = isolation
+-    from .journal import atomic_json
++    from frankenml_journal import atomic_json
+     atomic_json(directory / "result.json", report)
+     print(json.dumps({"status": "ok", "seconds": report["worker_elapsed_seconds"],
+                       "best_iteration": report["best_iteration"]}), flush=True)
+--- v6/solution.py
++++ v7/solution.py
+@@ -19,7 +19,7 @@
+ 
+ 
+ def main():
+-    from frankenml.config import Config
++    from frankenml_config import Config
+     conf = Config.from_env()
+     try:
+         allowed = sorted(os.sched_getaffinity(0))
+@@ -29,9 +29,9 @@
+     task = Path(sys.argv[1] if len(sys.argv) > 1 else "task.md").resolve()
+     if not task.is_file():
+         raise FileNotFoundError(f"Task description does not exist: {task}")
+-    from frankenml.paths import resolve_output_path
++    from frankenml_paths import resolve_output_path
+     output_path = resolve_output_path(task)
+-    from frankenml.submission_state import new_run_id, run_directory, inspect_submission, training_summary
++    from frankenml_submission_state import new_run_id, run_directory, inspect_submission, training_summary
+     run_id = new_run_id()
+     evidence_directory = run_directory(task, run_id)
+     directory = Path(__file__).resolve().parent
+@@ -39,9 +39,9 @@
+     env["PYTHONPATH"] = str(directory)
+     for key in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "NUMEXPR_NUM_THREADS"):
+         env[key] = str(conf.threads)
+-    from frankenml.sandbox import _process_tree, _proc_self_pid, _stop_processes
++    from frankenml_sandbox import _process_tree, _proc_self_pid, _stop_processes
+     supervisor_proc_pid = _proc_self_pid()
+-    proc = subprocess.Popen([sys.executable, "-u", "-m", "frankenml.engine", str(task), str(START), run_id],
++    proc = subprocess.Popen([sys.executable, "-u", "-m", "frankenml_engine", str(task), str(START), run_id],
+                             env=env, cwd=directory, start_new_session=True)
+     status = "completed"
+     peak_mb = 0.
+@@ -132,7 +132,7 @@
+                "submission_verified": provenance["submission_ready"],
+                "memory_limit_mb": conf.memory_mb,
+                "affinity_cpus": sorted(os.sched_getaffinity(0)) if hasattr(os, "sched_getaffinity") else None}
+-    from frankenml.journal import atomic_json
++    from frankenml_journal import atomic_json
+     atomic_json(task.parent / "frankenml_runtime.json", runtime)
+     print(json.dumps(runtime), flush=True)
+     if exit_code:

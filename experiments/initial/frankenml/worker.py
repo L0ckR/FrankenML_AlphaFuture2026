@@ -1,0 +1,68 @@
+"""Trusted ML worker. Generated Python is never executed in this process.
+
+    python -m frankenml.worker request.json
+
+The planner can propose whitelisted model settings; the worker owns all training
+and the parent owns scoring. Custom feature programs run in a separate process
+with feature-only inputs, through sandbox.transform_features_isolated.
+"""
+from __future__ import annotations
+
+import json
+import os
+import pickle
+import sys
+import time
+import traceback
+from pathlib import Path
+
+
+def main(request_path: Path):
+    request = json.loads(Path(request_path).read_text())
+    directory = Path(request["work_dir"]).resolve()
+    started = time.monotonic()
+    threads = int(request.get("threads", 8))
+    for name in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "NUMEXPR_NUM_THREADS"):
+        os.environ[name] = str(threads)
+    os.environ["MPLCONFIGDIR"] = str(directory / "mpl_config")
+    from .sandbox import install_worker_isolation
+    isolation = install_worker_isolation(directory, Path(request["package_root"]), generated_code=False)
+    # Inputs come from the engine, not from generated code or a remote source.
+    with (directory / "input.pkl").open("rb") as inp:
+        data = pickle.load(inp)
+    from threadpoolctl import threadpool_limits
+    from .models import fit_predict
+    import numpy as np
+
+    with threadpool_limits(limits=threads):
+        result = fit_predict(
+            data["X_train"], data["y_train"], data.get("X_valid"), data["X_test"],
+            y_valid=data.get("y_valid"), task_type=request["task_type"],
+            metric=request["metric"], n_classes=request.get("n_classes", 0),
+            candidate=request["candidate"], seed=request["seed"], threads=threads,
+            max_seconds=request["max_seconds"],
+        )
+    outputs = {"test_pred": result["test_pred"]}
+    if result.get("valid_pred") is not None:
+        outputs["valid_pred"] = result["valid_pred"]
+    np.savez_compressed(directory / "predictions.npz", **outputs)
+    if request.get("save_model", True):
+        # The parent never unpickles a file produced by arbitrary Python.
+        with (directory / "model.pkl").open("wb") as out:
+            pickle.dump(result["model"], out, protocol=pickle.HIGHEST_PROTOCOL)
+    report = {k: result.get(k) for k in ("best_iteration", "feature_importance", "fit_seconds", "metadata")}
+    report["worker_elapsed_seconds"] = time.monotonic() - started
+    report["isolation"] = isolation
+    from .journal import atomic_json
+    atomic_json(directory / "result.json", report)
+    print(json.dumps({"status": "ok", "seconds": report["worker_elapsed_seconds"],
+                      "best_iteration": report["best_iteration"]}), flush=True)
+
+
+if __name__ == "__main__":
+    try:
+        main(Path(sys.argv[1]))
+    except Exception:
+        traceback.print_exc()
+        raise
+

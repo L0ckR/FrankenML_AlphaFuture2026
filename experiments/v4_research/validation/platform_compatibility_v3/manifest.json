@@ -1,0 +1,130 @@
+{
+  "schema_version": 1,
+  "scope": "explicit_task_paths_and_output_contract",
+  "base_source_sha256": "1ea86c65244d141a32a20fd32e948fad655ba3d302722e2c973f7de01214d781",
+  "files": [
+    {
+      "path": "solution.py",
+      "before_sha256": "55c0186829ff2637fe7c5021e45e5b4b5369732195bd79d6619b3c5c0680f1a0",
+      "after_sha256": "7a5d0ee245dc6da7db4bd1eb514a0f4e898aeae80a14ea0e58672d6a7101ac88"
+    },
+    {
+      "path": "frankenml/data.py",
+      "before_sha256": "537792e310152bfbfcf78805519c400fa154c554ce2eb5b5a496ffb2d6ae9ab2",
+      "after_sha256": "0e44cb66e99cda3eda55559b25ff649bdf75fffe72df4725a9b0852c2093b8c4"
+    },
+    {
+      "path": "frankenml/paths.py",
+      "before_sha256": null,
+      "after_sha256": "a667f3d0099ffdd4f4ceebba5cf060b63361798af6b079a7c5ac3abb5c683c51"
+    }
+  ],
+  "overlay_directory": "overlay",
+  "patch_file": "unified_diff.patch",
+  "patch_sha256": "15d186cfd3700813ac2da08d4792b8b7264e7086d65d2257fefe4eedc3a8208a",
+  "test_script": "test_platform_compatibility.py",
+  "test_script_sha256": "00e79ffcd9a7c80c56429da3d5baa763fb324689e18309d3b3647d473829bb0f",
+  "test_report": "fixture_tests.json",
+  "test_report_sha256": "28e901a25de1b72521836d7947f2ffc37bfdadb85061afd80adb3589747136e7",
+  "test_log": "fixture_tests.log",
+  "test_log_sha256": "a27fe6b06a5905316f051361454ea551747d317949cfeb670f2ab8de452b77de",
+  "changed_definitions": {
+    "solution.py": [
+      "main: shared output path resolution and fresh-file existence check"
+    ],
+    "frankenml/data.py": [
+      "_resolve_input: moved to stdlib paths module with compatibility alias",
+      "load_task: shared input/output resolution and external-path profile metadata"
+    ],
+    "frankenml/paths.py": [
+      "new stdlib path tokenization, explicit/local input resolution, output collision guard and profile path formatting"
+    ]
+  },
+  "checks": {
+    "fixtures_passed": true,
+    "both_public_task_input_paths_unchanged": true,
+    "both_public_task_output_paths_unchanged": true,
+    "both_public_task_output_schemas_unchanged": true,
+    "external_absolute_and_parent_relative_inputs": true,
+    "local_file_and_explicit_directory_symlinks": true,
+    "fallback_walk_confined_to_task_tree": true,
+    "fallback_does_not_follow_directory_symlinks": true,
+    "shared_stdlib_output_resolver_used_by_loader_and_supervisor": true,
+    "ru_en_and_qualified_submission_output_declarations": true,
+    "input_and_sample_overwrite_rejected_including_symlink_and_hardlink_aliases": true,
+    "external_input_profile_paths_supported": true,
+    "other_data_definitions_unchanged": true,
+    "python_312_syntax_passed": true,
+    "overlay_inventory_exactly_three_allowed_files": true,
+    "v2_core_source_sha_unchanged": true,
+    "no_api_calls": true,
+    "no_model_training": true,
+    "no_outer_labels_or_real_test_predictions_loaded": true
+  },
+  "behavior": {
+    "input_precedence": "Existing unique explicitly qualified local CSV declaration; otherwise direct basename when no qualified declaration; otherwise unique basename in task tree.",
+    "missing_declared_input": "Preserves prior compatibility fallback: if no explicitly declared file exists, search only the task tree and require a unique basename. No parent or sibling discovery.",
+    "symlinks": "Explicit local paths and file entries inside task tree may resolve outside it. Directory symlinks are traversed only when part of an explicit path, never by fallback walk.",
+    "output": "Simple RU/EN labelled CSV output declarations and qualified submission.csv paths; relative to task.md. Default task.parent/submission.csv. A bare submission.csv reference is an alias when a qualified submission.csv is declared; other conflicting destinations raise.",
+    "collision": "Canonical path identity and existing hardlink identity are checked against resolved input/sample files before loading/training. This is a normal task contract check, not a defense against concurrent hostile filesystem mutation.",
+    "profile": "Historical task-relative paths remain unchanged; explicitly external resolved paths are recorded as absolute strings.",
+    "supervisor": "The same output resolver checks the requested CSV after child completion with the existing fresh mtime criterion; runtime metadata remains beside task.md."
+  },
+  "limitations": [
+    "This patch removes demonstrated path/output compatibility restrictions; without a platform execution log it does not establish the cause of the reported zero score.",
+    "Only local POSIX paths and simple explicit RU/EN output forms are recognized; arbitrary natural-language path instructions, environment expansion and network resources are not implemented.",
+    "Metric parsing, task types, ML recipes, feature constants, splitting, calibration, ensembles and budgets are unchanged by this overlay.",
+    "Public verification reads task descriptions and CSV headers, not test labels or model predictions; the supervisor fixture replaces only its child process with an immediate synthetic CSV writer.",
+    "No new agent training run is represented by these path fixtures. The v3 builder must hash and validate the combined release separately."
+  ],
+  "public_contracts": [
+    {
+      "task": "regression",
+      "task_md_sha256": "33f743ead4840336856cb9db8e25867f44512231beebff927326e8580e14d9d0",
+      "paths_unchanged": true,
+      "output_unchanged": true,
+      "schema_unchanged": true,
+      "inputs": {
+        "train.csv": "data/regression/train.csv",
+        "test.csv": "data/regression/test.csv",
+        "data_dictionary.csv": "data/regression/data_dictionary.csv",
+        "sample_submission.csv": "data/regression/sample_submission.csv"
+      },
+      "output": "data/regression/submission.csv",
+      "header_counts": {
+        "train.csv": 64,
+        "test.csv": 63,
+        "data_dictionary.csv": 5,
+        "sample_submission.csv": 2
+      },
+      "submission_columns": [
+        "id",
+        "site_eui"
+      ]
+    },
+    {
+      "task": "classification",
+      "task_md_sha256": "eebb55ebb8deb8257a2c012330ecc015e8d3a0bc3619c40da6c2a6ab200709bf",
+      "paths_unchanged": true,
+      "output_unchanged": true,
+      "schema_unchanged": true,
+      "inputs": {
+        "train.csv": "data/classification/train.csv",
+        "test.csv": "data/classification/test.csv",
+        "data_dictionary.csv": "data/classification/data_dictionary.csv",
+        "sample_submission.csv": "data/classification/sample_submission.csv"
+      },
+      "output": "data/classification/submission.csv",
+      "header_counts": {
+        "train.csv": 44,
+        "test.csv": 43,
+        "data_dictionary.csv": 5,
+        "sample_submission.csv": 2
+      },
+      "submission_columns": [
+        "id",
+        "attack_cat"
+      ]
+    }
+  ]
+}

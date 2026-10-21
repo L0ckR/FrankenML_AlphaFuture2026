@@ -1,0 +1,123 @@
+{
+  "schema_version": 1,
+  "scope": "final_only_builtin_pool_guard",
+  "patch_file": "/workspace/scratch/8c3a7038b7af/alpha_automl_llm/validation/release_guard_v3/engine.py",
+  "base_source_sha256": "1ea86c65244d141a32a20fd32e948fad655ba3d302722e2c973f7de01214d781",
+  "base_engine_sha256": "67c4effc3c660a8141d2c0261f3bafd57d0091ba02aa480f9d1f3ebeaec84523",
+  "patched_engine_sha256": "1b16a0e6bc58f63df22a9132825d075e489688a56e1a5c24df62a99c439a00ee",
+  "changed_functions": [
+    "Engine._ensemble_selection",
+    "Engine._incumbent_selection",
+    "Engine.select"
+  ],
+  "test_report": "/workspace/scratch/8c3a7038b7af/alpha_automl_llm/validation/release_guard_v3/fixture_tests.json",
+  "test_report_sha256": "55a1c829caba694eae88cb4118063659ad2c5606262c46b899dc0298666f6837",
+  "replay_report": "/workspace/scratch/8c3a7038b7af/alpha_automl_llm/validation/release_guard_v3/inner_replay.json",
+  "replay_report_sha256": "24e7406b9f0835198d1dffc832fdad9ff2bcfbb3814eb6fb1a4792d8b3815cbf",
+  "replay_script": "/workspace/scratch/8c3a7038b7af/alpha_automl_llm/benchmarks/replay_selection_guard.py",
+  "replay_script_sha256": "b30c364a79dcb99c1a45f6331103e06c490145ec4c8f797b5f77b62f9350f664",
+  "checks": {
+    "fixtures_passed": true,
+    "old_full_selector_reproduced_in_all_six_runs": true,
+    "all_trial_scores_reproduced": true,
+    "all_other_engine_methods_unchanged": true,
+    "all_other_module_ast_unchanged": true,
+    "v2_core_source_sha_unchanged": true,
+    "intermediate_selection_matches_old_in_fixtures": true,
+    "available_builtin_pool_and_incumbent_guarantee_passed": true,
+    "no_api_calls": true,
+    "no_model_training": true,
+    "no_outer_sealed_or_test_labels": true,
+    "no_real_test_predictions_loaded": true
+  },
+  "verification_scope": {
+    "new_agent_run": false,
+    "conditional_on_realized_v2_candidate_trajectory": true,
+    "additional_ensembles_only_after_search": true,
+    "frozen_primary_results_changed": false,
+    "independent_evaluation": false,
+    "comparison_stage": "same_saved_inner_validation_predictions_and_original_postprocess",
+    "full_refits_run": false
+  },
+  "selection_guard_schema": {
+    "kind": "final_only_builtin_pool_guard",
+    "chosen_pool": [
+      "all_origin",
+      "builtin_only",
+      "previous_incumbent"
+    ],
+    "all_pool_score": "float",
+    "builtin_pool_score": "float|null",
+    "incumbent_score": "float|null",
+    "gain_vs_all_pool": "float, positive means improvement according to metric direction",
+    "all_pool_trial_ids": "list[str], original top-8",
+    "builtin_pool_trial_ids": "list[str], builtin top-8",
+    "builtin_pool_reused_all_pool": "bool",
+    "scope": "available_builtin_pool_and_materialized_incumbent_at_finalization"
+  },
+  "effect_on_interfaces": {
+    "unchanged": [
+      "Engine._ask",
+      "Engine.run",
+      "Engine.reserve",
+      "model recipes",
+      "feature backends",
+      "metrics",
+      "splits",
+      "planner prompts/schema",
+      "search scheduling",
+      "LLM/feature execution counters"
+    ],
+    "changed_after_search": [
+      "selection state/predictions when guard wins",
+      "final selected members and their refits",
+      "final submission/events/score",
+      "selection.selection_guard additive audit metadata"
+    ],
+    "runtime_claim": "Only replay analysis time is measured; v2 end-to-end/runtime/API results are not transferred to a future v3 run."
+  },
+  "observed_inner_replay": {
+    "regression/offline": {
+      "old_score": 34.333698537535916,
+      "guarded_score": 34.333698537535916,
+      "chosen_pool": "all_origin",
+      "conditional_gain": -0.0
+    },
+    "regression/legacy": {
+      "old_score": 34.072467992888946,
+      "guarded_score": 34.072467992888946,
+      "chosen_pool": "all_origin",
+      "conditional_gain": -0.0
+    },
+    "regression/adaptive": {
+      "old_score": 33.695502557080204,
+      "guarded_score": 33.695502557080204,
+      "chosen_pool": "all_origin",
+      "conditional_gain": -0.0
+    },
+    "classification/offline": {
+      "old_score": 0.6565462079172116,
+      "guarded_score": 0.6565462079172116,
+      "chosen_pool": "all_origin",
+      "conditional_gain": 0.0
+    },
+    "classification/legacy": {
+      "old_score": 0.651032324577166,
+      "guarded_score": 0.6565462079172116,
+      "chosen_pool": "builtin_only",
+      "conditional_gain": 0.0055138833400456555
+    },
+    "classification/adaptive": {
+      "old_score": 0.653085408912592,
+      "guarded_score": 0.6565462079172116,
+      "chosen_pool": "builtin_only",
+      "conditional_gain": 0.003460799004619597
+    }
+  },
+  "limitations": [
+    "Guarantee is relative to the available builtin pool under the same bounded selector/postprocessing and a materialized incumbent, not every hypothetical ensemble of earlier LLM prefixes.",
+    "The builtin ensemble was feasible but had not previously been materialized in these v2 LLM runs; this patch is accurately described as a final builtin-pool guard.",
+    "All results here are post-hoc inner replays, not an independent evaluation, a new agent run, or full-refit test measurements.",
+    "Root/source frankenml files remain frozen; this engine artifact is for a separately hashed release build only."
+  ]
+}

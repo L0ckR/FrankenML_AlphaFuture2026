@@ -1,0 +1,18 @@
+{
+  "declared_before_outer_reveal": true,
+  "declared_before_final_comparison_completion": true,
+  "scope": "Selection of one common policy using INTERNAL validation only",
+  "policies": ["portfolio", "greedy", "graph"],
+  "per_task_budget_seconds": 600,
+  "max_trials": 12,
+  "seed": 2026,
+  "primary_rule": "Maximize the mean of relative RMSE reduction and remaining-error-normalized Macro F1 gain against the same first LightGBM internal control.",
+  "formula": "0.5 * (max(0, 1-RMSE/RMSE_control) + max(0, (MacroF1-F1_control)/(1-F1_control)))",
+  "tie_rule": "If the absolute proxy difference is <=0.002, select the lower total measured wall time across both tasks.",
+  "limitations": [
+    "This is an explicitly chosen LOCAL SELECTION PROXY, not the organizer's public score.",
+    "The organizer baseline metrics are unavailable; the first LightGBM is our reproducible control.",
+    "An internal holdout is used repeatedly for model selection; only outer metrics estimate transfer after the configuration is frozen.",
+    "One seed on two public task distributions does not establish statistical significance or global SOTA."
+  ]
+}

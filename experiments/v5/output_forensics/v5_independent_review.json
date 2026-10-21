@@ -1,0 +1,32 @@
+{
+  "result": "no_blocking_issue_found",
+  "scope": "Independent static review of v5 CSV readiness/provenance correction and read-only reconstruction of actual tiny-run CSVs; no new API or model fitting",
+  "source_sha256": {
+    "solution.py": "b197d8ef8c2784831d87bbd2217d25a58cbb6ee462cf518970d89f896805ad26",
+    "frankenml/engine.py": "7037124078ee18ddaddc8948b868cdf960d2d48f4e162ed5ad134a2db6e8d31f",
+    "frankenml/submission_state.py": "1c6d087456513399c2abe7e52445cd44fc0ace415086666760b6a0a598d68e43"
+  },
+  "matches_runtime_tested_source": true,
+  "reviewed_runtime_checks": 15,
+  "core_findings": [
+    "Fresh supervisor-generated random run ID prevents accidental reuse of prior invocation evidence.",
+    "Task and output paths, task bytes, state checksum, CSV byte count/SHA256, and selected fit-evidence SHA256 are checked.",
+    "Emergency prior is a diagnostic within the run directory and cannot set submission_ready.",
+    "Positive normalized weights, unique selected trial IDs, successful training and split/full-refit claims are checked.",
+    "Partial refit provenance identifies exact members replaced by successful full-data fits, retaining validation-model provenance for others.",
+    "Nonzero engine return code is retained even when a valid trained CSV exists.",
+    "Deadline branch may accept a verified trained checkpoint without requiring a final report file.",
+    "Actual success and post-training-error CSVs independently reconstructed exactly from selected full-refit NPZ: maximum absolute difference0."
+  ],
+  "nonblocking_limitations": [
+    "training_summary reads last persisted trials.json; a termination between CSV publication and summary flush can leave lagging trial counters. Selected CSV provenance remains authoritative.",
+    "Deadline acceptance branch was inspected statically but not exercised by the15 runtime checks.",
+    "Hashes protect against stale/accidental changes, not a writer who can rewrite all trusted code and evidence.",
+    "These checks establish output integrity and failure reporting, not hidden-test quality or proof of the specific latest grader failure."
+  ],
+  "evidence": [
+    "runtime_forensics/v5_integrity_tests.json",
+    "runtime_forensics/test_v5_submission_integrity.py",
+    "output_forensics/v5_actual_refit_output_review.json"
+  ]
+}

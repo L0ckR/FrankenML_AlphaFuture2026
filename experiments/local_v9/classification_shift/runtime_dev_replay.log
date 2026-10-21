@@ -1,0 +1,157 @@
+{
+  "candidate": {
+    "family": "lightgbm",
+    "params": {
+      "n_estimators": 1500,
+      "num_leaves": 63,
+      "learning_rate": 0.04,
+      "min_child_samples": 35,
+      "reg_lambda": 5.0,
+      "colsample_bytree": 0.9
+    },
+    "features": {
+      "domain_weighting": "conditional"
+    },
+    "class_weight_power": 0.5,
+    "target_transform": "none",
+    "hypothesis": "Test bounded source-versus-unlabeled-target importance weights; preserve each training class mass and select by the original validation metric",
+    "changed_component": "domain_weighting",
+    "parent_id": null,
+    "reference_ids": []
+  },
+  "metadata": {
+    "family": "lightgbm",
+    "target_transform": "none",
+    "target_baseline": null,
+    "residual_loss": null,
+    "fair_c": null,
+    "fair_c_source": null,
+    "class_weight_power": 0.5,
+    "domain_weighting": {
+      "requested": true,
+      "applied": true,
+      "method": "conditional_domain",
+      "source_training_rows": 43825,
+      "target_rows": 41166,
+      "extra_source_feature_rows": 17534,
+      "validation_labels_used": false,
+      "target_labels_used": false,
+      "domain_oof_auc": 0.8840861128739845,
+      "folds": [
+        {
+          "fold": 0,
+          "iterations": 500,
+          "source_fit_rows": 40530,
+          "target_fit_rows": 27788
+        },
+        {
+          "fold": 1,
+          "iterations": 499,
+          "source_fit_rows": 41368,
+          "target_fit_rows": 27307
+        },
+        {
+          "fold": 2,
+          "iterations": 500,
+          "source_fit_rows": 40820,
+          "target_fit_rows": 27237
+        }
+      ],
+      "sampled_source_rows": 61359,
+      "sampled_target_rows": 41166,
+      "feature_count": 42,
+      "reason": "domain_signal_and_support_passed",
+      "effective_rows": 17266.536788425463,
+      "effective_fraction": 0.3939882895248252,
+      "ratio_clip": [
+        0.2,
+        5.0
+      ],
+      "class_weight_means": [
+        1.0000000000000122,
+        1.000000000000006,
+        0.9999999999999812,
+        1.0000000000000289,
+        1.0000000000000107,
+        1.0000000000001423,
+        1.0000000000002633,
+        0.9999999999999954,
+        1.0000000000000013,
+        1.0
+      ],
+      "weight_quantiles": [
+        0.18105412070066657,
+        0.34075076985183916,
+        0.5304698835975703,
+        2.1532645356259335,
+        13.261747089939256
+      ],
+      "seconds": 8.818897344000106
+    },
+    "ignored_parameters": [],
+    "feature_seconds": 0.2788786109999819,
+    "validation_rows_with_unseen_training_class": 0,
+    "classes_seen": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "selection_metric": "macro_f1",
+    "selection_scale": "original_target",
+    "features": {
+      "n_input_features": 42,
+      "n_output_features": 42,
+      "n_categorical_features": 3,
+      "dropped_columns": [],
+      "log_columns": [],
+      "category_interactions": [],
+      "numeric_interactions": [],
+      "category_cardinalities": {
+        "proto": 134,
+        "service": 16,
+        "state": 10
+      }
+    },
+    "temporal_history": {
+      "enabled": false
+    },
+    "training_objective": "multiclass",
+    "early_stopping_metric": "unweighted_macro_f1",
+    "cooperative_deadline_reached": false,
+    "total_seconds": 12.568248435999976,
+    "requested_max_seconds": 180.0,
+    "threads": 4
+  },
+  "best_iteration": 17,
+  "development_metrics": {
+    "valid": {
+      "baseline": 0.6313286774910104,
+      "runtime_conditional": 0.63602391896862,
+      "gain": 0.00469524147760958
+    },
+    "dev_random": {
+      "baseline": 0.6057620912006507,
+      "runtime_conditional": 0.6122155697163606,
+      "gain": 0.006453478515709876
+    },
+    "dev_shift": {
+      "baseline": 0.6481228755377011,
+      "runtime_conditional": 0.6544774793612141,
+      "gain": 0.00635460382351305
+    }
+  },
+  "audit_reused": false,
+  "research_difference": "Domain reference is training+validation features only; canonical hash-group folds and bounded production deadline replace research full-source group folds.",
+  "source_sha256": {
+    "frankenml_domain.py": "0b8e89701e5c2b0fdd8b3ab0f2ddfe986f75f4e2b7a0d1db330a124e90bca023",
+    "frankenml_models.py": "e73b64c0e20ea43155a749b998fd223968d4af05e240f1be07d5a2c0f7ad3dbd",
+    "frankenml_search.py": "83e16e92825e25f6f61b61796904ec28aa6eda38175a6eeacbcd07a3293ba49d"
+  }
+}

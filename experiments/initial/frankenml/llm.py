@@ -1,0 +1,456 @@
+"""Small, provider-neutral Qwen planning client with an auditable budget.
+
+No model, endpoint, key, pretrained retriever, or remote fallback is bundled.
+Model output is a proposal; validation scores are always supplied by the caller.
+"""
+from __future__ import annotations
+
+import ast
+import hashlib
+import json
+import math
+import os
+from pathlib import Path
+import random
+import re
+import time
+from typing import Any
+import urllib.error
+import urllib.parse
+import urllib.request
+
+
+FAMILIES = {"catboost", "lightgbm", "xgboost", "extra_trees", "linear", "histgb"}
+_BAD_NAMES = {
+    "open", "exec", "eval", "compile", "__import__", "globals", "locals",
+    "vars", "getattr", "setattr", "delattr", "input", "breakpoint", "help",
+}
+_BAD_ATTRS = {
+    "io", "ctypes", "ctypeslib", "memmap", "load", "save", "savez",
+    "savez_compressed", "fromfile", "tofile", "frombuffer", "from_dlpack",
+    "get_handle", "getattr", "setattr", "eval", "query", "plot", "hist",
+    "groupby", "rolling", "expanding", "ewm", "rank", "qcut", "sample",
+    "sort_values", "sort_index", "reindex", "shift", "diff", "pct_change",
+    "merge", "join", "resample", "interpolate", "ffill", "bfill",
+    "set_option", "option_context", "read", "write", "dump", "dumps",
+    "value_counts", "unique", "describe", "cut",
+}
+_SAFE_TO = {
+    "to_numpy", "to_frame", "to_numeric", "to_datetime", "to_timedelta",
+    "to_period", "to_timestamp", "to_dense", "to_pydatetime",
+}
+
+
+def validate_feature_code(code: str) -> tuple[bool, str]:
+    """Check the feature API and obvious rule violations, NOT an OS sandbox.
+
+    Callers MUST additionally use an OS-isolated subprocess. This validator is
+    an early feedback mechanism and is deliberately not a security boundary.
+    """
+    if not isinstance(code, str) or not code.strip():
+        return False, "feature_code is empty"
+    if len(code) > 18000:
+        return False, "feature_code exceeds 18000 characters"
+    try:
+        tree = ast.parse(code)
+    except SyntaxError as exc:
+        return False, f"SyntaxError at line {exc.lineno}: {exc.msg}"
+    defs = [n for n in tree.body if isinstance(n, ast.FunctionDef)]
+    if len(defs) != 1 or defs[0].name != "transform":
+        return False, "Define exactly one top-level function: def transform(X)"
+    fn = defs[0]
+    if (len(fn.args.args) != 1 or fn.args.args[0].arg != "X"
+            or fn.args.posonlyargs or fn.args.kwonlyargs or fn.args.vararg
+            or fn.args.kwarg or fn.args.defaults or fn.decorator_list):
+        return False, "transform must accept only X, without decorators/defaults"
+    for node in tree.body:
+        if isinstance(node, (ast.Import, ast.ImportFrom, ast.FunctionDef)):
+            continue
+        if isinstance(node, ast.Expr) and isinstance(node.value, ast.Constant) and isinstance(node.value.value, str):
+            continue
+        return False, "Only imports, a docstring, and transform(X) are allowed at module level"
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            if any(a.name not in {"numpy", "pandas", "math"} for a in node.names):
+                return False, "Only pandas, numpy, and math may be imported"
+        if isinstance(node, ast.ImportFrom):
+            if node.level or node.module not in {"numpy", "pandas", "math"}:
+                return False, "Only pandas, numpy, and math may be imported"
+            if any(a.name.startswith("_") or a.name in _BAD_ATTRS or a.name == "*" for a in node.names):
+                return False, "Unsupported imported symbol"
+        if isinstance(node, (ast.ClassDef, ast.AsyncFunctionDef, ast.Global, ast.Nonlocal)):
+            return False, "Classes, async code, global and nonlocal statements are forbidden"
+        if isinstance(node, ast.Name) and (node.id in _BAD_NAMES or node.id.startswith("__")):
+            return False, f"Forbidden name: {node.id}"
+        if isinstance(node, ast.Attribute):
+            a = node.attr
+            if a.startswith("_") or a in _BAD_ATTRS or a.startswith("read_") or (a.startswith("to_") and a not in _SAFE_TO):
+                return False, f"Unsupported attribute: {a}"
+        if isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id in _BAD_ATTRS:
+            return False, f"Unsupported call: {node.func.id}"
+        if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) and node.func.attr in {
+            "mean", "median", "min", "max", "sum", "std", "var", "count", "nunique", "quantile",
+        }:
+            axis = next((kw.value for kw in node.keywords if kw.arg == "axis"), None)
+            if not isinstance(axis, ast.Constant) or axis.value not in {1, "columns"}:
+                return False, "Reductions must be explicitly row-wise (axis=1)"
+    return True, "ok"
+
+
+def _bounded_json(value: Any, depth: int = 0) -> Any:
+    if depth > 6:
+        return None
+    if value is None or isinstance(value, (bool, int)):
+        return value
+    if isinstance(value, float):
+        return value if math.isfinite(value) else None
+    if isinstance(value, str):
+        return value[:4000]
+    if isinstance(value, (list, tuple)):
+        return [_bounded_json(v, depth + 1) for v in value[:100]]
+    if isinstance(value, dict):
+        return {str(k)[:100]: _bounded_json(v, depth + 1) for k, v in list(value.items())[:100] if not str(k).startswith("_")}
+    return str(value)[:1000]
+
+
+def sanitize_candidate(raw: Any) -> dict | None:
+    if not isinstance(raw, dict) or raw.get("family") not in FAMILIES:
+        return None
+    try:
+        weight = float(raw.get("class_weight_power", 0.0))
+    except (TypeError, ValueError):
+        weight = 0.0
+    item = {
+        "family": raw["family"],
+        "params": _bounded_json(raw.get("params", {})) if isinstance(raw.get("params", {}), dict) else {},
+        "features": _bounded_json(raw.get("features", {})) if isinstance(raw.get("features", {}), dict) else {},
+        "target_transform": raw.get("target_transform") if raw.get("target_transform") in {"none", "log1p"} else "none",
+        "class_weight_power": min(1.0, max(0.0, weight)) if math.isfinite(weight) else 0.0,
+        "hypothesis": str(raw.get("hypothesis", "LLM-proposed experiment"))[:1600],
+        "parent_id": str(raw["parent_id"])[:160] if raw.get("parent_id") is not None else None,
+        "reference_ids": [str(x)[:160] for x in raw.get("reference_ids", [])[:5]] if isinstance(raw.get("reference_ids"), list) else [],
+    }
+    # Runtime resources, files, and devices belong to the trusted executor.
+    for key in list(item["params"]):
+        if any(w in key.lower() for w in ("path", "file", "dir", "thread", "n_jobs", "device", "gpu", "task_type", "callback")):
+            item["params"].pop(key, None)
+    code = raw.get("feature_code")
+    if code:
+        ok, error = validate_feature_code(code)
+        if ok:
+            item["feature_code"] = code
+        else:
+            item["feature_code_rejected"] = error
+    if raw.get("feature_request"):
+        item["feature_request"] = str(raw["feature_request"])[:1600]
+    return item
+
+
+def _extract_json(text: str) -> Any:
+    cleaned = re.sub(r"<think>.*?</think>", "", text, flags=re.S).strip()
+    if cleaned.startswith("```"):
+        cleaned = re.sub(r"^```(?:json)?\s*", "", cleaned)
+        cleaned = re.sub(r"\s*```\s*$", "", cleaned)
+    decoder = json.JSONDecoder()
+    try:
+        return decoder.decode(cleaned)
+    except json.JSONDecodeError:
+        for pos, char in enumerate(cleaned):
+            if char in "[{":
+                try:
+                    parsed, _ = decoder.raw_decode(cleaned[pos:])
+                    return parsed
+                except json.JSONDecodeError:
+                    continue
+    raise ValueError("No valid JSON object or list in response")
+
+
+def _env_int(name: str, default: int, maximum: int) -> int:
+    try:
+        return min(maximum, max(0, int(os.environ.get(name, default))))
+    except (TypeError, ValueError):
+        return default
+
+
+_POLICY = """You are the research planner of an independently implemented AutoML agent.
+Only the supplied task data may be used. The execution container has 8 CPU cores,
+32 GB RAM, no GPU and no Internet. No pretrained models, downloads, additional
+packages or other LLM services are allowed. You do not control evaluation code,
+validation labels/splits, input paths, process resources, or submission format.
+All scores and runtimes below come from the trusted evaluator. Optimize the exact
+task metric, respecting its direction. Never invent an experiment or a score.
+Propose a small concrete change grounded in observations. Reuse successful ideas
+across branches when justified; distinguish a tentative lesson from proven cause.
+Do not repeat a failed configuration. Account for remaining wall-clock time.
+Return JSON only. Candidate schema:
+{"family":"catboost|lightgbm|xgboost|extra_trees|linear|histgb","params":{},
+"features":{},"target_transform":"none|log1p","class_weight_power":0.0,
+"hypothesis":"specific measurable rationale","parent_id":null,"reference_ids":[]}
+Choose only actually installed families from the profile if listed. Prefer the
+existing parameter/feature vocabulary visible in previous candidates. No file,
+device, thread, package or metric parameters. For novel row-wise features you may
+add a plain-language "feature_request". Code is written in a separate short call.
+"""
+
+
+class Planner:
+    def __init__(self, task: dict, work_dir: Path, deadline: float, enabled: bool = True):
+        self.task = _bounded_json(task)
+        self.work_dir = Path(work_dir)
+        self.deadline = float(deadline)
+        self.enabled = bool(enabled)
+        self._key = os.environ.get("OPENAI_API_KEY", "").strip()
+        self._model = os.environ.get("OPENAI_MODEL", "").strip()
+        self._base = os.environ.get("OPENAI_BASE_URL", "").strip().rstrip("/")
+        self.max_calls = _env_int("FRANKEN_LLM_MAX_CALLS", 20, 1000)
+        self.max_tokens = _env_int("FRANKEN_LLM_MAX_TOKENS", 18000, 1000000)
+        self.per_call_tokens = _env_int("FRANKEN_LLM_REQUEST_TOKENS", 2200, 16000)
+        self.calls = 0
+        self.http_successful_calls = 0
+        self.successful_calls = 0
+        self.calls_by_purpose: dict[str, dict[str, int]] = {}
+        self.proposals_accepted = 0
+        self.feature_codes_accepted = 0
+        self.repairs_accepted = 0
+        self.budget_tokens = 0
+        self.prompt_tokens = 0
+        self.completion_tokens = 0
+        self.unknown_usage_calls = 0
+        self._repair_attempts: dict[str, int] = {}
+        self._consecutive_failures = 0
+        parsed = urllib.parse.urlsplit(self._base)
+        self._configured = bool(self._key and self._model and parsed.scheme in {"http", "https"} and parsed.hostname)
+        self._provider_rejected_configuration = False
+        self._url = self._base if self._base.endswith("/chat/completions") else self._base + "/chat/completions"
+        self.work_dir.mkdir(parents=True, exist_ok=True)
+        self._log("configuration", {
+            "enabled": self.enabled, "configured": self._configured,
+            "model": self._model or None, "max_calls": self.max_calls,
+            "max_output_tokens": self.max_tokens,
+            "missing": [k for k, v in (("OPENAI_API_KEY", self._key), ("OPENAI_MODEL", self._model), ("OPENAI_BASE_URL", self._base)) if not v],
+        })
+
+    @property
+    def available(self) -> bool:
+        return (self.enabled and self._configured and not self._provider_rejected_configuration
+                and self.calls < self.max_calls and self.per_call_tokens >= 128
+                and self.max_tokens - self.budget_tokens >= 128
+                and time.monotonic() + 2 < self.deadline
+                and self._consecutive_failures < 4)
+
+    def _redact(self, text: str) -> str:
+        if self._key:
+            text = text.replace(self._key, "[REDACTED]")
+        text = re.sub(r"(?i)(Bearer\s+)[A-Za-z0-9._~+/=-]+", r"\1[REDACTED]", text)
+        return re.sub(r"\bsk-[A-Za-z0-9_-]{8,}\b", "[REDACTED]", text)
+
+    def _log(self, event: str, details: dict) -> None:
+        record = {"time": time.time(), "event": event, **details}
+        try:
+            line = self._redact(json.dumps(record, ensure_ascii=False, default=str))
+            with (self.work_dir / "llm_events.jsonl").open("a", encoding="utf-8") as out:
+                out.write(line + "\n")
+        except OSError:
+            pass
+
+    def summary(self) -> dict:
+        return {
+            "configured": self._configured, "enabled": self.enabled,
+            "available": self.available, "calls": self.calls,
+            "provider_rejected_configuration": self._provider_rejected_configuration,
+            "calls_attempted": self.calls,
+            "http_successful_calls": self.http_successful_calls,
+            "successful_calls": self.successful_calls,
+            "calls_by_purpose": {k: dict(v) for k, v in self.calls_by_purpose.items()},
+            "proposals_accepted": self.proposals_accepted,
+            "feature_codes_accepted": self.feature_codes_accepted,
+            "repairs_accepted": self.repairs_accepted,
+            "prompt_tokens_observed": self.prompt_tokens,
+            "completion_tokens_observed": self.completion_tokens,
+            "calls_without_complete_usage": self.unknown_usage_calls,
+            "output_budget_charged": self.budget_tokens,
+            "max_calls": self.max_calls, "max_output_tokens": self.max_tokens,
+            "consecutive_failures": self._consecutive_failures,
+        }
+
+    def _chat(self, purpose: str, payload: dict, system: str = _POLICY,
+              output_tokens: int | None = None, remaining_seconds: float | None = None) -> Any:
+        if not self.available:
+            return None
+        call_deadline = self.deadline - 1.0
+        if remaining_seconds is not None:
+            call_deadline = min(call_deadline, time.monotonic() + max(0, remaining_seconds))
+        content = self._redact(json.dumps(payload, ensure_ascii=False, default=str))
+        messages = [{"role": "system", "content": system}, {"role": "user", "content": content}]
+        for retry in range(3):
+            remaining = call_deadline - time.monotonic()
+            if not self.available or remaining < 1:
+                return None
+            limit = min(output_tokens or self.per_call_tokens, self.max_tokens - self.budget_tokens)
+            if limit < 128:
+                return None
+            body = json.dumps({"model": self._model, "messages": messages,
+                               "temperature": 0.25, "max_tokens": limit}, ensure_ascii=False).encode("utf-8")
+            req = urllib.request.Request(self._url, data=body, method="POST", headers={
+                "Content-Type": "application/json", "Authorization": "Bearer " + self._key,
+            })
+            self.calls += 1
+            counts = self.calls_by_purpose.setdefault(purpose, {"attempted": 0, "http_successful": 0, "parsed": 0})
+            counts["attempted"] += 1
+            started = time.monotonic()
+            charged = False
+            usage, known_p, known_c = {}, False, False
+            info = {"purpose": purpose, "call": self.calls, "retry": retry,
+                    "requested_output_tokens": limit, "input_characters": len(content)}
+            try:
+                # Do not inherit proxy credentials or send the request through
+                # a third-party service selected by ambient proxy variables.
+                opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+                with opener.open(req, timeout=min(60.0, remaining)) as response:
+                    self.http_successful_calls += 1
+                    counts["http_successful"] += 1
+                    response_deadline = min(call_deadline, started + 60.0)
+                    chunks, received = [], 0
+                    while received <= 4 * 1024 * 1024:
+                        left = response_deadline - time.monotonic()
+                        if left <= 0:
+                            raise TimeoutError("LLM request exceeded its wall-clock deadline")
+                        raw_socket = getattr(getattr(getattr(response, "fp", None), "raw", None), "_sock", None)
+                        if raw_socket is not None:
+                            raw_socket.settimeout(max(0.01, left))
+                        chunk = response.read1(min(65536, 4 * 1024 * 1024 + 1 - received))
+                        if not chunk:
+                            break
+                        chunks.append(chunk)
+                        received += len(chunk)
+                    raw = b"".join(chunks)
+                if len(raw) > 4 * 1024 * 1024:
+                    raise ValueError("LLM response exceeded 4 MiB")
+                result = json.loads(raw)
+                usage = result.get("usage") or {}
+                p = usage.get("prompt_tokens", usage.get("input_tokens"))
+                c = usage.get("completion_tokens", usage.get("output_tokens"))
+                known_p = isinstance(p, int) and p >= 0
+                known_c = isinstance(c, int) and c >= 0
+                if known_p:
+                    self.prompt_tokens += p
+                if known_c:
+                    self.completion_tokens += c
+                if not (known_p and known_c):
+                    self.unknown_usage_calls += 1
+                # Missing usage is never presented as an exact token count.
+                self.budget_tokens += c if known_c else limit
+                charged = True
+                message = result["choices"][0]["message"].get("content", "")
+                if isinstance(message, list):
+                    message = "\n".join(str(x.get("text", "")) for x in message if isinstance(x, dict))
+                if not isinstance(message, str):
+                    raise ValueError("Provider returned no textual content")
+                parsed = _extract_json(message)
+                self.successful_calls += 1
+                counts["parsed"] += 1
+                self._consecutive_failures = 0
+                self._log("response", {**info, "status": "ok", "elapsed_seconds": time.monotonic() - started,
+                    "usage": usage, "usage_complete": known_p and known_c,
+                    "response": message[:32000]})
+                return parsed
+            except Exception as exc:
+                # A timed-out request may still have generated provider tokens.
+                # Reserve its full requested completion budget; never call this
+                # a measured token count or attach an invented monetary cost.
+                if not charged:
+                    self.budget_tokens += limit
+                    self.unknown_usage_calls += 1
+                self._consecutive_failures += 1
+                status = getattr(exc, "code", None)
+                if isinstance(exc, urllib.error.HTTPError):
+                    # Error bodies can also trickle indefinitely. Do not add
+                    # an unbounded second read after the request has failed.
+                    detail = f"HTTP {status}: {exc.reason}"
+                    exc.close()
+                else:
+                    detail = str(exc)
+                self._log("response", {**info, "status": "error", "http_status": status,
+                    "elapsed_seconds": time.monotonic() - started,
+                    "usage": usage or None, "usage_complete": known_p and known_c,
+                    "error": self._redact(detail)[:2000]})
+                if status in {400, 401, 403, 404, 422}:
+                    self._provider_rejected_configuration = True
+                    return None
+                if retry < 2:
+                    delay = min(0.5 * (2 ** retry) + random.random() * 0.25, max(0.0, call_deadline - time.monotonic() - 1))
+                    if delay:
+                        time.sleep(delay)
+        return None
+
+    def propose(self, profile: dict, history: list, parents: list,
+                remaining_seconds: float) -> list[dict]:
+        # Keep the latest evidence and distinct good parents, not raw training
+        # output or the entire chain of previous planning conversations.
+        compact = []
+        for h in history[-10:]:
+            if isinstance(h, dict):
+                compact.append({k: _bounded_json(v) for k, v in h.items()
+                                if k not in {"stdout", "stderr", "stdout_tail", "feature_code", "code"}})
+        payload = {"task": self.task, "profile": _bounded_json(profile),
+                   "recent_experiments": compact, "parents": _bounded_json(parents[-3:]),
+                   "remaining_seconds": round(max(0, remaining_seconds), 1),
+                   "request": "Propose at most 3 diverse, affordable experiments. Return {\"candidates\":[...]}."}
+        result = self._chat("planner", payload, remaining_seconds=remaining_seconds)
+        values = result.get("candidates", []) if isinstance(result, dict) else result
+        if not isinstance(values, list):
+            return []
+        candidates = []
+        for value in values[:3]:
+            item = sanitize_candidate(value)
+            if item is not None:
+                candidates.append(item)
+        self.proposals_accepted += len(candidates)
+        self._log("proposals", {"accepted": candidates})
+        return candidates
+
+    def code_features(self, candidate: dict, profile: dict) -> dict:
+        result = self._chat("feature_coder", {
+            "task": self.task, "profile": _bounded_json(profile),
+            "candidate": _bounded_json(candidate),
+            "request": "Return {\"feature_code\":\"...\"}. Implement only the proposed row-wise feature transformation.",
+        }, system=_POLICY + """
+Write exactly def transform(X), returning a pandas DataFrame with the same rows,
+index and row order. Copy X before changing it. Each row must depend only on that
+row and literal constants. No fitting, aggregation across rows, target access,
+filesystem, network, environment, subprocess, dynamic code execution, unsafe
+reflection or serialization. Import only pandas, numpy or math. Use vectorized
+numeric, string or datetime transformations. Preserve useful original columns.
+Avoid identifiers and columns absent from the supplied schema. This function is
+executed separately on train, validation and test in an OS-restricted process.
+""", output_tokens=2600)
+        updated = dict(candidate)
+        if isinstance(result, dict) and isinstance(result.get("feature_code"), str):
+            ok, error = validate_feature_code(result["feature_code"])
+            if ok:
+                updated["feature_code"] = result["feature_code"]
+                updated.pop("feature_code_rejected", None)
+                self.feature_codes_accepted += 1
+            else:
+                updated["feature_code_rejected"] = error
+        self._log("feature_code", {"candidate": updated})
+        return updated
+
+    def repair(self, candidate: dict, error: str, profile: dict) -> dict | None:
+        identity = str(candidate.get("id") or candidate.get("parent_id") or hashlib.sha256(
+            json.dumps(candidate, sort_keys=True, default=str).encode()).hexdigest())
+        count = self._repair_attempts.get(identity, 0)
+        if count >= 2:
+            return None
+        self._repair_attempts[identity] = count + 1
+        result = self._chat("repair", {"task": self.task, "candidate": candidate,
+            "error": self._redact(str(error))[-6000:], "profile": _bounded_json(profile),
+            "request": "Fix the specific execution error with the smallest change. Return one complete candidate JSON object. Do not change evaluation, inputs, dependencies, or resource controls."},
+            output_tokens=2800)
+        if isinstance(result, dict) and "candidate" in result:
+            result = result["candidate"]
+        repaired = sanitize_candidate(result)
+        if repaired is not None:
+            self.repairs_accepted += 1
+        self._log("repair_proposal", {"attempt": count + 1, "candidate": repaired})
+        return repaired

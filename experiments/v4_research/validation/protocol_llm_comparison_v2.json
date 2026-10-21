@@ -1,0 +1,213 @@
+{
+  "schema_version": 1,
+  "series": "llm_comparison_v2",
+  "created_utc": "2026-10-19T22:14:55.760638+00:00",
+  "status": "source_and_protocol_frozen",
+  "source_sha256": "1ea86c65244d141a32a20fd32e948fad655ba3d302722e2c973f7de01214d781",
+  "source_snapshot": "benchmarks/frozen_llm_source_v2",
+  "requirements_sha256": "755d6ad84d142ed2c5ebac3f3472098fd78552aab2fc0e8807b64c11623ab262",
+  "harness_sha256": "fddb4836993d595bc5139bbb59e7579610ce7ab3e657f2fa8b2c4ea5e54a7554",
+  "protocol_document_sha256": "0d1087fe95122e75b2d521b74b8b803f7c9ff889745edeff38870be7045f514d",
+  "common_settings": {
+    "seconds": 900,
+    "max_trials": 18,
+    "max_calls": 8,
+    "max_output_tokens": 18000,
+    "seed": 2026,
+    "threads": 8,
+    "memory_limit_mb": 6500,
+    "policy": "portfolio",
+    "refit": true,
+    "ensemble": true,
+    "temporal_history": true,
+    "model_requested": "qwen3.8-max",
+    "base_url": "https://opencode.ai/inference/go/anthropic/v1",
+    "api_format": "anthropic_messages",
+    "thinking_mode": "disabled",
+    "use_env_proxy": true
+  },
+  "variants": [
+    "offline",
+    "legacy",
+    "adaptive"
+  ],
+  "optional_ablation": "adaptive_no_features",
+  "tasks": [
+    "regression",
+    "classification"
+  ],
+  "expected_main_runs": 6,
+  "maximum_main_http_attempts": 32,
+  "reference": {
+    "reference_project": "/workspace/scratch/8c3a7038b7af/alpha_automl",
+    "manifest_sha256": "e39c857c09551575cd9746321bc708589e668c24f818c6b1c8c1205ba107086b",
+    "previous_prepare_source_sha256": "ef2bb0f5276914c1aeb9953009018dae3f2caac3b749fa75daae4a290ca78af6",
+    "tasks": {
+      "regression": {
+        "template_directory": "/workspace/scratch/8c3a7038b7af/alpha_automl/benchmarks/work/regression/template",
+        "input_sha256": {
+          "task.md": "a461cfbff500e978fec66e938bd8ddf69cfdfbc1ce4c79c3662455da395047ee",
+          "train.csv": "0745501257ea54e294fdab8b09df03211225cf2df894706c3dd7675c894c20b1",
+          "test.csv": "119a427354514c018172834f38607e7cade9eb52cfe2598df55a9bdf27a1fff9",
+          "data_dictionary.csv": "ffd7a8574fa4b203c43915e26a53e4072637c0dce8f1e6e7bcf93374a89a26a3",
+          "sample_submission.csv": "c25dfc40719e119a583a56c65b17f405bc1df2abdef4d4d1b8dd24bd18959141"
+        },
+        "development_rows": 35000,
+        "outer_rows": 18308,
+        "metric": "rmse",
+        "classes": [],
+        "target": "site_eui",
+        "outer_structural_split_hash": "bb0fc5b1132d536325ec5ed0",
+        "expected_inner_split_hash": "b35cb0132841433a53e8aa18f0a08b1b484d2635eb299fa922c266299af1ea8e",
+        "expected_inner_split": {
+          "kind": "temporal_last_period",
+          "seed": 2026,
+          "requested_valid_fraction": 0.2,
+          "valid_fraction": 0.36988571428571426,
+          "n_train": 22054,
+          "n_valid": 12946,
+          "excluded_rows": 0,
+          "split_hash": "159b189bb710be6a688fbd38",
+          "duplicate_overlap": 0,
+          "details": {
+            "column": "Year_Factor",
+            "cutoff": 4.0,
+            "signal": {
+              "column": "Year_Factor",
+              "semantic_confidence": 4,
+              "reason": "dictionary_observation_time",
+              "representation": "numeric_period",
+              "train_unique": 4,
+              "train_min": 1.0,
+              "train_max": 4.0,
+              "test_min": 5.0,
+              "test_max": 5.0,
+              "test_entirely_after_train": true,
+              "moderate_cardinality": true,
+              "forecast_requested": false,
+              "eligible": true,
+              "train_missing": 0,
+              "test_missing": 0
+            },
+            "train_time_max": 3.0,
+            "valid_time_min": 4.0
+          },
+          "target_distribution": {
+            "train": {
+              "mean": 85.17438039316936,
+              "std": 60.478641122917274
+            },
+            "validation": {
+              "mean": 86.99140414479847,
+              "std": 58.43214119689306
+            }
+          }
+        },
+        "outer_array_path": "/workspace/scratch/8c3a7038b7af/alpha_automl/benchmarks/sealed/regression_outer.npz",
+        "outer_array_sha256": "83c86ae8a3cca34bbce31a13d9042596cacf932cbdc110713081003490544bb9"
+      },
+      "classification": {
+        "template_directory": "/workspace/scratch/8c3a7038b7af/alpha_automl/benchmarks/work/classification/template",
+        "input_sha256": {
+          "task.md": "70557b1830f54008e4ec2b5039bec1c58eaec210decf0873be27e730f42deb45",
+          "train.csv": "59a5eb8621fbbf40fae6e42ac498037be1d321a1e45d1d18ecd7969bcb7ec375",
+          "test.csv": "88811798a9df3940809ded6cf21cc804770097dc6c4991846b333aa8b4c86ed6",
+          "data_dictionary.csv": "89272480d0dc02b5a10e9817439ed52dcbfd3c62891bdee2f76577f16ca829e5",
+          "sample_submission.csv": "7774b09d53437f49604311d3db486d1a195cf285ec5087300b1e73a68bada47f"
+        },
+        "development_rows": 69873,
+        "outer_rows": 17797,
+        "metric": "macro_f1",
+        "classes": [
+          "Analysis",
+          "Backdoor",
+          "DoS",
+          "Exploits",
+          "Fuzzers",
+          "Generic",
+          "Normal",
+          "Reconnaissance",
+          "Shellcode",
+          "Worms"
+        ],
+        "target": "attack_cat",
+        "outer_structural_split_hash": "2320557054876c752ec9bcb8",
+        "expected_inner_split_hash": "b1b6d60fdaf42fee0aa02e5905f0a9efcf7ac83295131425e41190a4644248c5",
+        "expected_inner_split": {
+          "kind": "stratified_group",
+          "seed": 2026,
+          "requested_valid_fraction": 0.2,
+          "valid_fraction": 0.19848868661714825,
+          "n_train": 56004,
+          "n_valid": 13869,
+          "excluded_rows": 0,
+          "split_hash": "ccdf23c105be8727c5ce9a95",
+          "duplicate_overlap": 0,
+          "details": {
+            "group_definition": "hash_of_all_non_identifier_features",
+            "n_groups": 43377
+          },
+          "class_distributions": {
+            "train": [
+              649,
+              557,
+              3935,
+              10489,
+              5773,
+              12791,
+              17938,
+              3458,
+              377,
+              37
+            ],
+            "validation": [
+              151,
+              135,
+              933,
+              2691,
+              1492,
+              3139,
+              4493,
+              752,
+              72,
+              11
+            ]
+          },
+          "missing_train_classes": [],
+          "missing_validation_classes": []
+        },
+        "outer_array_path": "/workspace/scratch/8c3a7038b7af/alpha_automl/benchmarks/sealed/classification_outer.npz",
+        "outer_array_sha256": "a617e36f03cb49353040903148a838cf0d90f639c0575511293b171cb144fa34"
+      }
+    }
+  },
+  "python": "3.12.14",
+  "package_versions": {
+    "numpy": "1.26.4",
+    "pandas": "2.2.3",
+    "scikit-learn": "1.5.2",
+    "lightgbm": "4.6.0",
+    "catboost": "1.2.8",
+    "xgboost": "2.1.4"
+  },
+  "evaluation_scope": "reused_development_holdout",
+  "independent_test": false,
+  "previous_outer_was_used_for_release_selection": true,
+  "selection_rule": {
+    "name": "equal_task_signed_gain_relative_to_fresh_common_code_offline",
+    "regression_gain": "(offline_rmse - candidate_rmse) / offline_rmse",
+    "classification_gain": "(candidate_macro_f1 - offline_macro_f1) / (1 - offline_macro_f1)",
+    "aggregate": "arithmetic mean of the two signed task gains; negative gains retained",
+    "official_score": false,
+    "tie_tolerance": 0.002,
+    "tie_break": [
+      "lower_total_wall_seconds",
+      "lower_observed_output_tokens",
+      "variant_name"
+    ],
+    "stage_1": "Select on internal scores and commit all six completed artifacts before outer scoring",
+    "stage_2": "Select best observed development result on reused outer; preserve stage_1 selection",
+    "final_selection_stage": "post_outer_development_selection",
+    "eligibility": "Both tasks pass completion, budget, source, input, split and CSV gates; an LLM arm also executes at least one real LLM training proposal per task"
+  }
+}

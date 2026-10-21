@@ -1,0 +1,783 @@
+"""Deadline-aware experiment orchestration and trusted validation."""
+from __future__ import annotations
+
+import copy
+from contextlib import contextmanager
+import hashlib
+import json
+import os
+import pickle
+from pathlib import Path
+import signal
+import sys
+import time
+import traceback
+
+import numpy as np
+import pandas as pd
+
+from frankenml_config import Config
+from frankenml_data import load_task, make_split
+from frankenml_ensemble import convex_ensemble, guarded_postprocess, apply_postprocess
+from frankenml_journal import Journal, atomic_json, fingerprint
+from frankenml_llm import Planner
+from frankenml_metrics import score_predictions, validate_predictions, write_submission, metric_summary, direction
+from frankenml_sandbox import run_worker
+from frankenml_search import ExperimentGraph, sanitize
+from frankenml_hypotheses import temporal_history_hypotheses
+from frankenml_submission_state import new_run_id, run_directory, file_sha256, write_state
+
+
+class Engine:
+    def __init__(self, task_path: Path, start: float, run_id: str | None = None):
+        self.start = start
+        self.config = Config.from_env()
+        self.deadline = start + self.config.seconds - min(8., self.config.seconds * .08)
+        self.package_root = Path(__file__).resolve().parent
+        self.task = load_task(task_path)
+        self.run_id = run_id or new_run_id()
+        self.directory = run_directory(self.task.task_path, self.run_id)
+        self.directory.mkdir(parents=True, exist_ok=True)
+        self.task_sha256 = file_sha256(self.task.task_path)
+        self.journal = Journal(self.directory, start)
+        self.train_idx, self.valid_idx, self.split_info = make_split(self.task, seed=self.config.seed)
+        self.split_hash = hashlib.sha256(np.asarray(self.train_idx, dtype=np.int64).tobytes() +
+                                         np.asarray(self.valid_idx, dtype=np.int64).tobytes()).hexdigest()
+        np.savez_compressed(self.directory / "split.npz", train_idx=self.train_idx, valid_idx=self.valid_idx)
+        self.y_valid = self.task.y[self.valid_idx]
+        self.graph = ExperimentGraph(self.task.task_type, self.task.metric, self.config.policy, self.config.seed,
+                                     llm_loop=self.config.llm_loop,
+                                     allow_compound_history_features=self._known_category_support(self.task.profile))
+        self.task.profile["compound_history_features"] = {
+            "allowed": self.graph.allow_compound_history_features,
+            "rule": "Observed marginal test categories, including missingness, must have training support; this does not guarantee support for category combinations; no test labels are used",
+        }
+        history_recipes, history_evidence = temporal_history_hypotheses(self.task, self.split_info, self.graph.drafts)
+        if os.environ.get("FRANKEN_TEMPORAL_HISTORY", "1") == "0":
+            history_recipes = []
+        self.graph.drafts[3:3] = history_recipes
+        self.task.profile["temporal_history_hypothesis"] = history_evidence
+        self.records = []
+        self.successes = []
+        self.feature_cache = {}
+        self.best_state = None
+        self.peak_worker_mb = 0.
+        self.first_submission_seconds = None
+        self.last_submission_seconds = None
+        self.submission_state = None
+        self.refit_records = []
+        self.refitted_models = {}
+        self._last_plan_record_count = -10
+        self._planning_rounds = 0
+        self._proposals_enqueued = 0
+        self._planning_skipped_pending = 0
+        self._coding_phase_attempted = False
+        self._coding_phase_outcome = "not_started"
+        self.planner = Planner(
+            task={"description": self.task.description, "task_type": self.task.task_type,
+                  "target": self.task.target, "metric": self.task.metric,
+                  "classes": self.task.classes, "validation": self.split_info},
+            work_dir=self.directory, deadline=self.deadline, enabled=self.config.llm,
+            loop=self.config.llm_loop, features_enabled=self.config.llm_features,
+            api_format=self.config.llm_api_format)
+        self.llm_initially_available = self.planner.available
+        self.journal.emit("task_loaded", target=self.task.target, metric=self.task.metric,
+                          task_type=self.task.task_type, train_rows=len(self.task.X),
+                          test_rows=len(self.task.X_test), llm_available=self.planner.available,
+                          policy=self.config.policy, validation=self.split_info, split_hash=self.split_hash)
+        atomic_json(self.directory / "profile.json", self.task.profile)
+        atomic_json(self.directory / "config.json", self.config.__dict__)
+        self._fallback()
+
+    @staticmethod
+    def _known_category_support(profile):
+        """Enable compound history features only with marginal category support.
+
+        Frequency crosses can amplify category shortcuts on cold-start rows.
+        This check uses the existing feature-only train/test profile and never
+        reads test labels or a dataset-specific column name.
+        """
+        columns = profile.get("shift", {}).get("categorical")
+        if not isinstance(columns, list):
+            return False
+        if not all(row.get("unseen_test_fraction") == 0 for row in columns):
+            return False
+        # The profile's unseen-value fraction excludes NaN, while the feature
+        # builder treats missingness as a category. Check its support separately.
+        missing = profile.get("missing", {})
+        for column in profile.get("categorical_columns", []):
+            fractions = missing.get(column, {})
+            if (fractions.get("test_fraction", 0) > 0
+                    and fractions.get("train_fraction", 0) == 0):
+                return False
+        return True
+
+    def remaining(self):
+        return max(0., self.deadline - time.monotonic())
+
+    def _write(self, prediction, source, score=None, members=None):
+        prediction = validate_predictions(prediction, len(self.task.X_test),
+                                          self.task.task_type, len(self.task.classes))
+        trained = source != "emergency_prior"
+        if source not in {"emergency_prior", "selected_validation_models", "full_data_refit"}:
+            raise ValueError("Unknown prediction origin")
+        evidence_members = []
+        if trained:
+            successful = {record["trial_id"]: record for record, _, _ in self.successes}
+            if not members:
+                raise RuntimeError("A trained submission must identify selected successful models")
+            for member in members:
+                trial_id = member["trial_id"]
+                record = self.refitted_models.get(trial_id, successful.get(trial_id))
+                if (record is None or record.get("status") != "ok"
+                        or record.get("training_completed") is not True):
+                    raise RuntimeError("Selected prediction has no confirmed successful model fit")
+                full = trial_id in self.refitted_models
+                expected = self.directory / ("refits" if full else "trials") / ("refit_" + trial_id if full else trial_id)
+                if Path(record["path"]).resolve() != expected.resolve():
+                    raise RuntimeError("Selected model belongs to a different run")
+                evidence_members.append({"trial_id": trial_id, "weight": float(member["weight"]),
+                    "full_data_refit": full,
+                    "fit_evidence_sha256": file_sha256(expected / "evidence.json")})
+        # A prior remains useful as a diagnostic, but is never published to the
+        # grader's declared submission path or described as a completed model.
+        destination = self.task.output_path if trained else self.directory / "emergency_prior.csv"
+        path = write_submission(self.task, prediction, path=destination)
+        refits = sum(member["full_data_refit"] for member in evidence_members)
+        self.submission_state = write_state(self.directory / "submission_state.json", {
+            "run_id": self.run_id, "task_path": str(self.task.task_path),
+            "task_sha256": self.task_sha256, "output_path": str(self.task.output_path),
+            "artifact_path": str(path), "written_at_unix": time.time(),
+            "csv_sha256": file_sha256(path), "csv_bytes": path.stat().st_size,
+            "rows": len(prediction), "columns": list(self.task.sample_submission.columns),
+            "source": source, "trained_prediction": trained, "members": evidence_members,
+            "refits_successful": refits,
+            "full_refit_complete": bool(trained and refits == len(evidence_members)),
+        })
+        elapsed = time.monotonic() - self.start
+        if trained and self.first_submission_seconds is None:
+            self.first_submission_seconds = elapsed
+        if trained:
+            self.last_submission_seconds = elapsed
+        self.journal.emit("submission_written" if trained else "diagnostic_prior_written",
+                          source=source, score=score, rows=len(prediction),
+                          trained_prediction=trained, selected_models=len(evidence_members),
+                          refits_successful=refits, csv_sha256=self.submission_state["csv_sha256"])
+        return path
+
+    def _fallback(self):
+        if self.task.task_type == "classification":
+            counts = np.bincount(self.task.y.astype(int), minlength=len(self.task.classes)).astype(float)
+            prediction = np.tile(counts / counts.sum(), (len(self.task.X_test), 1))
+        else:
+            point = np.median(self.task.y) if self.task.metric == "mae" else np.mean(self.task.y)
+            prediction = np.full(len(self.task.X_test), point, dtype=float)
+        self._write(prediction, "emergency_prior")
+
+    def _frames(self, candidate, full=False):
+        code = candidate.get("feature_code")
+        code_key = hashlib.sha256(code.encode()).hexdigest() + ("full" if full else self.split_hash) if code else None
+        if code_key in self.feature_cache:
+            # Refresh insertion order for bounded least-recently-used storage.
+            result = self.feature_cache.pop(code_key)
+            self.feature_cache[code_key] = result
+            return result
+        if full:
+            frames = [self.task.X.copy(), self.task.X_test.copy()]
+        else:
+            frames = [self.task.X.iloc[self.train_idx].reset_index(drop=True),
+                      self.task.X.iloc[self.valid_idx].reset_index(drop=True), self.task.X_test.copy()]
+        if not code:
+            return frames
+        from frankenml_sandbox import transform_features_isolated
+        transformed = transform_features_isolated(code=code, frames=frames,
+            timeout_seconds=min(45., max(2., self.remaining() - 10)),
+            memory_mb=min(self.config.memory_mb - 256, 6000), threads=self.config.threads,
+            work_dir=self.directory)
+        if transformed.get("status") != "ok":
+            raise RuntimeError("Feature module rejected: " + str(transformed.get("error", transformed.get("stderr_tail", transformed.get("status")))))
+        result = transformed["frames"]
+        if len(result) != len(frames):
+            raise ValueError("Feature program changed the number of datasets")
+        expected = None
+        for old, new in zip(frames, result):
+            if not isinstance(new, pd.DataFrame) or len(new) != len(old):
+                raise ValueError("Feature program changed row count/type")
+            if not new.index.equals(old.index):
+                raise ValueError("Feature program changed row order/index")
+            if new.columns.duplicated().any() or new.shape[1] < 1 or new.shape[1] > max(512, 4 * old.shape[1]):
+                raise ValueError("Invalid number or names of generated features")
+            if expected is not None and list(new.columns) != expected:
+                raise ValueError("Feature schemas differ between train/validation/test")
+            # The isolated transport deliberately uses JSON. Restore explicit
+            # dictionary categories on retained columns after JSON decoding;
+            # otherwise numeric category codes become continuous features.
+            for column in old.columns.intersection(new.columns):
+                if isinstance(old[column].dtype, pd.CategoricalDtype):
+                    new[column] = pd.Categorical(new[column], ordered=old[column].cat.ordered)
+            expected = list(new.columns)
+        # Generated transformations can each contain several complete copies of
+        # a large dataset. Keep cache RAM bounded independently of trial count.
+        cache_budget = min(2048., max(64., self.config.memory_mb * .08)) * 1024 ** 2
+        size = sum(frame.memory_usage(index=True, deep=True).sum() for frame in result)
+        while self.feature_cache and size + sum(
+                frame.memory_usage(index=True, deep=True).sum()
+                for cached in self.feature_cache.values() for frame in cached) > cache_budget:
+            self.feature_cache.pop(next(iter(self.feature_cache)))
+        if size <= cache_budget:
+            self.feature_cache[code_key] = result
+        self.journal.emit("feature_module_checked", code_hash=code_key,
+                          isolation=transformed.get("isolation", transformed.get("sandboxed")), columns=len(expected))
+        return result
+
+    def run_trial(self, candidate: dict, trial_id: str, allowance: float, full=False):
+        started = time.monotonic()
+        directory = self.directory / ("refits" if full else "trials") / trial_id
+        directory.mkdir(parents=True, exist_ok=True)
+        record = {"trial_id": trial_id, "candidate": candidate, "fingerprint": fingerprint(candidate),
+                  "split_hash": "full_training" if full else self.split_hash,
+                  "status": "failed", "score": None, "utility": None, "path": str(directory),
+                  "origin": "llm" if candidate.get("origin") == "llm" else "builtin",
+                  "feature_requested": bool(candidate.get("feature_request") or candidate.get("feature_code")
+                                             or candidate.get("feature_code_rejected")),
+                  "feature_execution_attempted": False, "feature_executed": False,
+                  "feature_applied": False, "feature_cached": False, "training_started": False,
+                  "training_completed": False, "worker_started": False}
+        atomic_json(directory / "candidate.json", candidate)
+        if candidate.get("feature_code"):
+            (directory / "features.py").write_text(candidate["feature_code"], encoding="utf-8")
+        try:
+            code = candidate.get("feature_code")
+            if record["feature_requested"] and not self.config.llm_features:
+                raise ValueError("Generated features are disabled; this candidate was not trained")
+            if candidate.get("feature_request") and not code:
+                raise ValueError("Unimplemented feature_request; model training skipped: " +
+                                 str(candidate.get("feature_code_rejected", "no feature code available")))
+            if candidate.get("feature_code_rejected") and not code:
+                raise ValueError("Rejected feature code; model training skipped: " + str(candidate["feature_code_rejected"]))
+            if code:
+                digest = hashlib.sha256(code.encode()).hexdigest()
+                cache_key = digest + ("full" if full else self.split_hash)
+                record["feature_code_sha256"] = digest
+                record["feature_cached"] = cache_key in self.feature_cache
+                record["feature_execution_attempted"] = not record["feature_cached"]
+            frames = self._frames(candidate, full)
+            if code:
+                record["feature_executed"] = not record["feature_cached"]
+                record["feature_applied"] = True
+            payload = {"X_train": frames[0],
+                       "y_train": self.task.y if full else self.task.y[self.train_idx],
+                       "X_valid": None if full else frames[1],
+                       "y_valid": None if full else self.y_valid,
+                       "X_test": frames[-1]}
+            input_path = directory / "input.pkl"
+            with input_path.open("wb") as out:
+                pickle.dump(payload, out, protocol=pickle.HIGHEST_PROTOCOL)
+            # Only vetted settings go to the trusted ML process; no generated code.
+            trusted_candidate = {k: v for k, v in candidate.items() if k != "feature_code"}
+            request = {"work_dir": str(directory), "package_root": str(self.package_root),
+                       "task_type": self.task.task_type, "metric": self.task.metric,
+                       "n_classes": len(self.task.classes), "candidate": trusted_candidate,
+                       "seed": self.config.seed, "threads": self.config.threads,
+                       "max_seconds": allowance, "save_model": full}
+            atomic_json(directory / "request.json", request)
+            # A complete, replayable program records what the agent actually ran.
+            program = "from pathlib import Path\nfrom frankenml_worker import main\nmain(Path(__file__).with_name('request.json'))\n"
+            (directory / "trial_program.py").write_text(program, encoding="utf-8")
+            available = min(allowance - (time.monotonic() - started), self.remaining() - 3.)
+            if available <= 1:
+                raise TimeoutError("Insufficient remaining time to start the worker")
+            execution = run_worker(directory / "request.json", directory, self.package_root,
+                                   timeout_seconds=available, threads=self.config.threads,
+                                   memory_mb=max(512, self.config.memory_mb - 768), generated_code=False)
+            record["execution"] = execution
+            record["worker_started"] = execution.get("returncode") is not None
+            self.peak_worker_mb = max(self.peak_worker_mb, execution.get("peak_rss_mb", 0.))
+            atomic_json(directory / "execution.json", execution)
+            if execution.get("status") != "ok" or execution.get("returncode") != 0:
+                record["status"] = execution.get("status", "failed")
+                raise RuntimeError(execution.get("stderr_tail") or execution.get("stdout_tail") or str(execution))
+            with np.load(directory / "predictions.npz", allow_pickle=False) as outputs:
+                test_pred = validate_predictions(outputs["test_pred"], len(self.task.X_test),
+                                                 self.task.task_type, len(self.task.classes))
+                valid_pred = None if full else validate_predictions(outputs["valid_pred"], len(self.valid_idx),
+                                                 self.task.task_type, len(self.task.classes))
+            result = json.loads((directory / "result.json").read_text())
+            # A successful worker result confirms training occurred. Failed
+            # worker startup/feature validation is not counted as model training.
+            record["training_started"] = True
+            record["training_completed"] = True
+            record.update(status="ok", best_iteration=result.get("best_iteration"),
+                          feature_importance=result.get("feature_importance"), metadata=result.get("metadata"))
+            for key in ("actual_training_rows", "actual_training_target_rows", "actual_validation_rows", "actual_test_rows"):
+                record[key] = result.get(key)
+            if not full:
+                score = float(score_predictions(self.y_valid, valid_pred, self.task.metric))
+                record.update(score=score, utility=-score if direction(self.task.metric) == "minimize" else score,
+                              diagnostics=metric_summary(self.y_valid, valid_pred, self.task.task_type,
+                                                         self.task.metric, classes=self.task.classes))
+            record["elapsed_seconds"] = time.monotonic() - started
+            atomic_json(directory / "evidence.json", record)
+            self.journal.emit("refit_complete" if full else "trial_complete", trial_id=trial_id,
+                              family=candidate["family"], score=record["score"], status="ok",
+                              origin=record["origin"], feature_requested=record["feature_requested"],
+                              feature_executed=record["feature_executed"], feature_applied=record["feature_applied"],
+                              training_started=record["training_started"],
+                              seconds=record["elapsed_seconds"], best_iteration=record.get("best_iteration"))
+            return record, valid_pred, test_pred
+        except Exception as exc:
+            if record["status"] == "ok":
+                record["status"] = "failed"
+            record["score"] = None
+            record["utility"] = None
+            record["elapsed_seconds"] = time.monotonic() - started
+            record["error"] = str(exc)[-5500:]
+            atomic_json(directory / "evidence.json", record)
+            self.journal.emit("trial_failed", trial_id=trial_id, family=candidate["family"],
+                              status=record["status"], origin=record["origin"],
+                              feature_requested=record["feature_requested"], feature_executed=record["feature_executed"],
+                              training_started=record["training_started"], error=record["error"][-1500:])
+            return record, None, None
+        finally:
+            # Numerical evidence, predictions and configurations remain; raw labels
+            # are not needlessly duplicated into every experiment artifact.
+            if (directory / "input.pkl").exists():
+                (directory / "input.pkl").unlink()
+
+    def _ensemble_selection(self, indices, class_counts, groups):
+        """Evaluate one final pool without changing search state or writing files."""
+        partial = convex_ensemble(self.y_valid, [self.successes[i][1] for i in indices],
+                                  self.task.metric, self.config.max_models)
+        weights = np.zeros(len(self.successes))
+        for i, weight in zip(indices, partial["weights"]):
+            weights[i] = weight
+        postprocess = guarded_postprocess(self.y_valid, partial["prediction"], self.task.metric,
+                                         class_counts, self.config.seed, groups)
+        prediction = apply_postprocess(partial["prediction"], postprocess)
+        return {**partial, "weights": weights, "prediction": prediction,
+                "score": float(score_predictions(self.y_valid, prediction, self.task.metric)),
+                "single_best_index": indices[partial["single_best_index"]],
+                "postprocess": postprocess}
+
+    def _incumbent_selection(self):
+        """Reconstruct an actually materialized selection on the same inner rows."""
+        if not self.best_state or not self.best_state.get("members"):
+            return None
+        lookup = {record["trial_id"]: i for i, (record, _, _) in enumerate(self.successes)}
+        weights = np.zeros(len(self.successes))
+        for member in self.best_state["members"]:
+            if member["trial_id"] not in lookup:
+                return None
+            weights[lookup[member["trial_id"]]] += member["weight"]
+        if not np.isfinite(weights).all() or np.any(weights < 0) or abs(weights.sum() - 1.) > 1e-8:
+            return None
+        prediction = np.zeros_like(self.successes[0][1], dtype=np.float64)
+        for weight, (_, valid, _) in zip(weights, self.successes):
+            if weight:
+                prediction += weight * valid
+        postprocess = copy.deepcopy(self.best_state.get("postprocess", {"kind": "identity"}))
+        prediction = apply_postprocess(prediction, postprocess)
+        return {"weights": weights, "prediction": prediction, "postprocess": postprocess,
+                "score": float(score_predictions(self.y_valid, prediction, self.task.metric))}
+
+    def _diverse_finalists(self, indices):
+        """Supplement strong individual models with each family's best member."""
+        result = list(indices)
+        families = {self.successes[i][0]["candidate"]["family"] for i in result}
+        ranking = sorted(range(len(self.successes)), key=lambda i: -self.successes[i][0]["utility"])
+        for i in ranking:
+            family = self.successes[i][0]["candidate"]["family"]
+            if family not in families:
+                result.append(i)
+                families.add(family)
+        return result
+
+    def select(self, final=False):
+        if not self.successes:
+            return None
+        predictions = [r[1] for r in self.successes]
+        selection_guard = None
+        if self.config.ensemble and final:
+            # Extra ensembles are evaluated only after search has finished.
+            # Keep the original bounded selector, with the available builtin
+            # pool as a feasible alternative when LLM trials displace its members.
+            indices = sorted(range(len(self.successes)), key=lambda i: -self.successes[i][0]["utility"])[:8]
+            counts = np.bincount(self.task.y.astype(int), minlength=len(self.task.classes)) if self.task.task_type == "classification" else None
+            groups = pd.util.hash_pandas_object(self.task.X.iloc[self.valid_idx], index=False).to_numpy() if counts is not None else None
+            all_pool = self._ensemble_selection(indices, counts, groups)
+            builtin_indices = sorted(
+                (i for i, (record, _, _) in enumerate(self.successes) if record.get("origin") == "builtin"),
+                key=lambda i: -self.successes[i][0]["utility"])[:8]
+            builtin_pool = (all_pool if builtin_indices == indices else
+                            self._ensemble_selection(builtin_indices, counts, groups) if builtin_indices else None)
+            diverse_indices = self._diverse_finalists(indices)
+            diverse_pool = (all_pool if diverse_indices == indices else
+                            self._ensemble_selection(diverse_indices, counts, groups))
+            incumbent = self._incumbent_selection()
+            sign = -1. if direction(self.task.metric) == "minimize" else 1.
+            chosen_pool, selected = "all_origin", all_pool
+            for name, option in (("builtin_only", builtin_pool), ("family_diverse", diverse_pool),
+                                 ("previous_incumbent", incumbent)):
+                if option is not None and sign * option["score"] > sign * selected["score"]:
+                    chosen_pool, selected = name, option
+            # These fields continue to describe the global single best model.
+            selected = {**selected, "single_best_index": all_pool["single_best_index"],
+                        "single_best_score": all_pool["single_best_score"]}
+            selection_guard = {
+                "kind": "final_only_builtin_pool_guard", "chosen_pool": chosen_pool,
+                "all_pool_score": all_pool["score"],
+                "builtin_pool_score": builtin_pool["score"] if builtin_pool is not None else None,
+                "family_diverse_pool_score": diverse_pool["score"],
+                "incumbent_score": incumbent["score"] if incumbent is not None else None,
+                "gain_vs_all_pool": sign * (selected["score"] - all_pool["score"]),
+                "all_pool_trial_ids": [self.successes[i][0]["trial_id"] for i in indices],
+                "builtin_pool_trial_ids": [self.successes[i][0]["trial_id"] for i in builtin_indices],
+                "family_diverse_pool_trial_ids": [self.successes[i][0]["trial_id"] for i in diverse_indices],
+                "builtin_pool_reused_all_pool": builtin_pool is all_pool,
+                "scope": "builtin_and_family_diverse_pools_and_materialized_incumbent_at_finalization",
+            }
+        else:
+            best = max(range(len(self.successes)), key=lambda i: self.successes[i][0]["utility"])
+            weights = np.zeros(len(predictions)); weights[best] = 1.
+            score = self.successes[best][0]["score"]
+            selected = {"weights": weights, "prediction": predictions[best], "score": score,
+                        "single_best_index": best, "single_best_score": score}
+        state = {"weights": selected["weights"], "score": selected["score"],
+                 "single_best_score": selected["single_best_score"],
+                 "single_best_trial": self.successes[selected["single_best_index"]][0]["trial_id"],
+                 "postprocess": selected.get("postprocess", {"kind": "identity"})}
+        valid = selected["prediction"]
+        if selection_guard is not None:
+            state["selection_guard"] = selection_guard
+        test = np.zeros_like(self.successes[0][2], dtype=np.float64)
+        state["members"] = []
+        for weight, (r, _, pred) in zip(state["weights"], self.successes):
+            if weight <= 1e-8:
+                continue
+            test += weight * pred
+            state["members"].append({"trial_id": r["trial_id"], "weight": float(weight),
+                                      "candidate": r["candidate"], "best_iteration": r.get("best_iteration"),
+                                      "trial_seconds": r["elapsed_seconds"]})
+        test = apply_postprocess(test, state["postprocess"])
+        self._write(test, "selected_validation_models", state["score"], members=state["members"])
+        np.savez_compressed(self.directory / "selected_predictions.npz", valid_pred=valid, test_pred=test,
+                            valid_idx=self.valid_idx)
+        # y_valid is deliberately kept outside every generated-code input.
+        atomic_json(self.directory / "selection.json", state)
+        self.best_state = state
+        return state
+
+    def reserve(self):
+        if not self.config.refit:
+            return min(15., self.config.seconds * .1)
+        baseline = min(300., max(20., self.config.seconds * .22))
+        if self.best_state:
+            measured = sum(x["trial_seconds"] for x in self.best_state["members"])
+            if self.config.ensemble and self.successes:
+                # During search best_state contains only a single winner. The
+                # final blend may select up to max_models from the top eight;
+                # reserve for those fits before search spends their allowance.
+                eligible = sorted(self.successes, key=lambda row: -row[0]["utility"])[:8]
+                costs = sorted((row[0]["elapsed_seconds"] for row in eligible), reverse=True)
+                measured = max(measured, sum(costs[:self.config.max_models]))
+            row_ratio = len(self.task.X) / max(1, len(self.train_idx))
+            baseline = max(baseline, min(self.config.seconds * .4, measured * max(1.8, row_ratio * 1.25) + 15))
+        return baseline
+
+    def _llm_allowance(self, candidate=None, maximum=180.):
+        if candidate is not None:
+            expected_fit = self.graph.expected_cost(candidate)
+        else:
+            parents = self.graph.ranked()[:3]
+            expected_fit = min((self.graph.expected_cost(row["candidate"]) for row in parents), default=35.)
+        # The completion call, including all retries, must leave the current
+        # refit reserve and enough time for an actual follow-up model trial.
+        fit_reserve = max(10., min(180., 1.15 * expected_fit))
+        return max(0., min(maximum, self.remaining() - self.reserve() - fit_reserve - 8.))
+
+    @contextmanager
+    def _preserve_llm_calls(self, reserved):
+        """Apply the reservation to retries as well as the first HTTP request."""
+        total_limit = self.planner.max_calls
+        self.planner.max_calls = max(self.planner.calls, total_limit - reserved)
+        try:
+            yield
+        finally:
+            self.planner.max_calls = total_limit
+
+    def _ask(self):
+        if not self.planner.available:
+            return False
+        # Reserve a hypothesis and coding call until the measured-baseline
+        # coding phase has run. Planning must not consume the entire API budget.
+        if (self.config.llm_features and not self._coding_phase_attempted
+                and self.planner.max_calls - self.planner.calls <= 2):
+            return False
+        slots = self.config.max_trials - len(self.records)
+        if slots <= 0:
+            return False
+        if self.config.llm_loop == "adaptive":
+            if len(self.records) < 3:
+                return False
+            if self.graph.pending_count:
+                self._planning_skipped_pending += 1
+                return False
+            if len(self.records) - self._last_plan_record_count < 2:
+                return False
+            if self.config.policy == "portfolio" and self.graph.external_streak >= 2 and self.graph.has_unseen_drafts:
+                return False
+        allowance = self._llm_allowance()
+        if allowance < 20:
+            return False
+        parents = self.graph.ranked()[:3]
+        try:
+            self._last_plan_record_count = len(self.records)
+            self._planning_rounds += 1
+            reserved = 2 if self.config.llm_features and not self._coding_phase_attempted else 0
+            with self._preserve_llm_calls(reserved):
+                proposed = self.planner.propose(self.task.profile, self.records, parents, allowance,
+                    context={"remaining_wall_seconds": round(self.remaining(), 2),
+                             "refit_reserve_seconds": round(self.reserve(), 2),
+                             "trial_slots_remaining": slots, "max_new_candidates": min(slots, 1 if self.config.llm_loop == "adaptive" else 3),
+                             "pending_candidates": self.graph.pending_count,
+                             "remaining_builtin_recipes": self.graph.remaining_builtin_recipes()})
+            queued = self.graph.enqueue(proposed[:slots])
+            self._proposals_enqueued += queued
+            self.journal.emit("llm_proposals", count=len(proposed), accepted_count=len(proposed),
+                              queued_count=queued, planning_round=self._planning_rounds,
+                              loop=self.config.llm_loop, time_allowance_seconds=round(allowance, 3))
+            if self.graph.last_enqueue_rejections:
+                self.journal.emit("llm_proposals_rejected", reasons=self.graph.last_enqueue_rejections)
+            return queued > 0
+        except Exception as exc:
+            self.journal.emit("llm_degraded", error=type(exc).__name__)
+            return False
+
+    def _coding_candidate(self):
+        """Ask the LLM for a new transformation grounded in a real model result.
+
+        This phase has its own scheduling slot. A ready-made feature formula is
+        never substituted for a missing LLM proposal or counted as generated code.
+        """
+        if (self._coding_phase_attempted or not self.config.llm_features
+                or len(self.records) < 3 or not self.successes):
+            return None
+        if any(record.get("feature_applied") for record in self.records):
+            self._coding_phase_attempted = True
+            self._coding_phase_outcome = "already_executed_in_search"
+            return None
+        if not self.planner.available:
+            return None
+        parent = self.graph.ranked()[0]
+        allowance = self._llm_allowance(parent["candidate"], maximum=180.)
+        if allowance < 40 or self.planner.max_calls - self.planner.calls < 2:
+            return None
+        self._coding_phase_attempted = True
+        self._coding_phase_outcome = "proposal_requested"
+        self.journal.emit("coding_phase_started", parent_id=parent["trial_id"],
+                          measured_parent_score=parent["score"])
+        try:
+            # The following run-loop call to code_features has a separately
+            # recomputed wall allowance, including the full-data refit reserve.
+            with self._preserve_llm_calls(1):
+                candidate = self.planner.propose_code(self.task.profile, parent,
+                                                       remaining_seconds=allowance)
+            if candidate is None:
+                self._coding_phase_outcome = "no_hypothesis_selected"
+                self.journal.emit("coding_phase_skipped", reason=self._coding_phase_outcome)
+                return None
+            candidate = sanitize(candidate)
+            if not candidate.get("feature_request"):
+                raise ValueError("Coding hypothesis did not include feature_request")
+            self._coding_phase_outcome = "scheduled"
+            self.graph.seen.add(fingerprint(candidate))
+            self.journal.emit("coding_hypothesis_selected", parent_id=parent["trial_id"],
+                              hypothesis=candidate.get("hypothesis"))
+            return candidate
+        except Exception as exc:
+            self._coding_phase_outcome = "proposal_failed"
+            self.journal.emit("coding_phase_failed", error=type(exc).__name__)
+            return None
+
+    def finalize(self):
+        state = self.select(final=True)
+        if state is None or not self.config.refit:
+            return
+        current_predictions = {r["trial_id"]: p for r, _, p in self.successes}
+        refits = self.refit_records
+        # Stronger / higher-weight members first so partial completion has value.
+        members = sorted(state["members"], key=lambda m: -m["weight"])
+        for number, member in enumerate(members):
+            available = self.remaining() - 5.
+            if available < 5:
+                break
+            candidate = copy.deepcopy(member["candidate"])
+            best_iteration = member.get("best_iteration")
+            if best_iteration and int(best_iteration) > 0:
+                # An explicit proposal may contain its own best_iteration. The
+                # worker gives that alias priority, so discard it in favor of
+                # the iteration count actually measured on our validation.
+                candidate["params"].pop("best_iteration", None)
+                key = {"catboost": "iterations", "lightgbm": "n_estimators", "xgboost": "n_estimators",
+                       "extra_trees": "n_estimators", "histgb": "max_iter", "linear": "max_iter"}[candidate["family"]]
+                candidate["params"][key] = int(best_iteration)
+            # Reserve a share for other selected models, based on measured cost.
+            future = members[number:]
+            relative = max(5., member["trial_seconds"]) / sum(max(5., m["trial_seconds"]) for m in future)
+            allowance = min(available, max(15., available * relative))
+            r, _, p = self.run_trial(sanitize(candidate, refit=True), "refit_" + member["trial_id"], allowance, full=True)
+            refits.append(r)
+            atomic_json(self.directory / "refits.json", refits)
+            if r["status"] != "ok":
+                continue
+            current_predictions[member["trial_id"]] = p
+            self.refitted_models[member["trial_id"]] = r
+            # Keep all selected members and replace each one atomically as its
+            # full-data refit succeeds. A timeout never discards the other models.
+            blended = sum(m["weight"] * current_predictions[m["trial_id"]] for m in state["members"])
+            blended = apply_postprocess(blended, state["postprocess"])
+            self._write(blended, "full_data_refit", state["score"], members=state["members"])
+            np.savez_compressed(self.directory / "final_test_predictions.npz", test_pred=blended)
+        atomic_json(self.directory / "refits.json", refits)
+
+    def run(self):
+        if self.config.llm_loop == "legacy":
+            self._ask()
+        for index in range(self.config.max_trials):
+            coding_candidate = self._coding_candidate()
+            if coding_candidate is None and self.config.llm_loop == "adaptive":
+                self._ask()
+            remaining = self.remaining()
+            reserve = self.reserve()
+            if remaining <= reserve + 8:
+                break
+            allowance = min(self.config.trial_seconds, max(5., remaining - reserve))
+            candidate = coding_candidate or self.graph.next(1 - remaining / self.config.seconds, allowance)
+            if candidate is None:
+                self.journal.emit("search_exhausted")
+                break
+            if (candidate.get("feature_request") and not candidate.get("feature_code")
+                    and self.config.llm_features and self.planner.available):
+                code_allowance = self._llm_allowance(candidate, maximum=180.)
+                if code_allowance >= 15:
+                    try:
+                        candidate = self.planner.code_features(candidate, self.task.profile,
+                                                               remaining_seconds=code_allowance)
+                    except Exception as exc:
+                        candidate = {**candidate, "feature_code_rejected": f"Coder failed: {type(exc).__name__}"}
+                else:
+                    candidate = {**candidate, "feature_code_rejected": "Insufficient reserved time for coder and model training"}
+                if candidate.get("feature_code_rejected"):
+                    self.journal.emit("feature_generation_rejected", reason=candidate["feature_code_rejected"])
+                try:
+                    candidate = sanitize(candidate)
+                except (ValueError, TypeError, OverflowError) as exc:
+                    candidate = {**candidate, "feature_code_rejected": str(exc)}
+                    candidate.pop("feature_code", None)
+                self.graph.seen.add(fingerprint(candidate))
+            # Coder wall time belongs to this run. Recompute the fit allowance
+            # so a slow completion cannot spend the previously reserved refit.
+            allowance = min(self.config.trial_seconds, max(0., self.remaining() - self.reserve() - 3.))
+            if allowance <= 1:
+                break
+            trial_id = f"t{index:03d}_{fingerprint(candidate)[:8]}"
+            r, valid, test = self.run_trial(candidate, trial_id, allowance)
+            self.records.append(r)
+            self.graph.observe(r)
+            if r["status"] == "ok":
+                self.successes.append((r, valid, test))
+                self.select()
+            elif (candidate.get("feature_code") and self.config.llm_features and self.planner.available
+                  and self.config.max_trials - len(self.records) > 0):
+                try:
+                    repair_allowance = self._llm_allowance(candidate, maximum=60.)
+                    repaired = (self.planner.repair(candidate, r.get("error", ""), self.task.profile,
+                                                   remaining_seconds=repair_allowance)
+                                if repair_allowance >= 20 and self.graph.pending_count < 2 else None)
+                    if repaired:
+                        repaired.update(parent_id=trial_id, changed_component="repair")
+                        self._proposals_enqueued += self.graph.enqueue([repaired])
+                except Exception as exc:
+                    self.journal.emit("repair_degraded", error=type(exc).__name__)
+            atomic_json(self.directory / "trials.json", self.records)
+            if self.config.llm_loop == "legacy" and self.planner.available and (index + 1) % 3 == 0:
+                self._ask()
+        self.finalize()
+        usage = self.planner.summary()
+        llm_records = [record for record in self.records if record.get("origin") == "llm"]
+        activity = {"loop": self.config.llm_loop, "generated_features_enabled": self.config.llm_features,
+                    "coding_phase_attempted": self._coding_phase_attempted,
+                    "coding_phase_outcome": self._coding_phase_outcome,
+                    "planning_rounds": self._planning_rounds, "proposals_enqueued": self._proposals_enqueued,
+                    "planning_skipped_pending": self._planning_skipped_pending,
+                    "pending_candidates_at_finish": self.graph.pending_count,
+                    "proposal_rejections_by_reason": dict(self.graph.proposal_rejections_by_reason),
+                    "llm_trials_attempted": len(llm_records),
+                    "llm_trials_trained": sum(record.get("training_completed", False) for record in llm_records),
+                    "llm_trials_successful": sum(record["status"] == "ok" for record in llm_records),
+                    "feature_requests": sum(record.get("feature_requested", False) for record in self.records),
+                    "feature_executed_trials": sum(record.get("feature_executed", False) for record in self.records),
+                    "feature_applied_trials": sum(record.get("feature_applied", False) for record in self.records),
+                    "llm_feature_trials_trained": sum(record.get("feature_applied", False) and record.get("training_completed", False) for record in llm_records),
+                    "feature_rejected_without_training": sum(record.get("feature_requested", False)
+                        and not record.get("feature_applied", False) and not record.get("training_completed", False)
+                        for record in self.records)}
+        limitations = []
+        if not usage.get("successful_calls", 0):
+            limitations.append("No schema-valid configured LLM response was obtained; measured model results describe the built-in search.")
+        elif not activity["llm_trials_trained"]:
+            limitations.append("LLM responses were received, but no LLM-origin model training was confirmed in this run.")
+        if activity["feature_requests"] and not activity["feature_applied_trials"]:
+            limitations.append("Generated features were requested, but no candidate received successfully transformed feature frames.")
+        report = {
+            "run_directory": str(self.directory), "run_id": self.run_id,
+            "status": "completed" if self.successes else "no_trained_submission",
+            "task_type": self.task.task_type,
+            "target": self.task.target, "metric": self.task.metric, "policy": self.config.policy,
+            "llm_available": self.llm_initially_available, "llm_enabled": self.config.llm,
+            "llm_usage": usage,
+            "llm_activity": activity,
+            "llm_response_observed": usage.get("successful_calls", 0) > 0,
+            "evaluation_kind": "internal_validation_only", "split": self.split_info,
+            "split_hash": self.split_hash, "training_rows": len(self.task.X),
+            "validation_rows": len(self.valid_idx), "test_rows": len(self.task.X_test),
+            "trials_attempted": len(self.records), "trials_successful": len(self.successes),
+            "refits_attempted": len(self.refit_records),
+            "refits_successful": sum(record["status"] == "ok" for record in self.refit_records),
+            "submission_provenance": self.submission_state,
+            "first_submission_seconds": self.first_submission_seconds,
+            "last_submission_seconds": self.last_submission_seconds,
+            "engine_wall_seconds": time.monotonic() - self.start,
+            "budget_seconds": self.config.seconds, "threads": self.config.threads,
+            "peak_worker_rss_mb": self.peak_worker_mb,
+            "selection": self.best_state, "platform_score": None,
+            "limitations": limitations,
+        }
+        atomic_json(self.directory / "report.json", report)
+        atomic_json(self.task.task_dir / "frankenml_report.json", report)
+        self.journal.emit("finished", score=(self.best_state or {}).get("score"),
+                          trials=len(self.records), successful=len(self.successes), remaining_seconds=self.remaining())
+        if not self.successes:
+            errors = "; ".join(f"{record['candidate']['family']}: {str(record.get('error', 'failed'))[-500:]}"
+                               for record in self.records[-3:])
+            raise RuntimeError("No model trained successfully; only a diagnostic prior was written. " +
+                               (errors or "No model trial completed within the available budget."))
+
+
+def main():
+    def stop_requested(signum, frame):
+        raise SystemExit(128 + signum)
+    signal.signal(signal.SIGTERM, stop_requested)
+    task_path = Path(sys.argv[1])
+    start = float(sys.argv[2]) if len(sys.argv) > 2 else time.monotonic()
+    run_id = sys.argv[3] if len(sys.argv) > 3 else None
+    Engine(task_path, start, run_id=run_id).run()
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except Exception:
+        traceback.print_exc()
+        raise
+
