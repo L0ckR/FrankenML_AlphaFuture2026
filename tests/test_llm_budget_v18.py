@@ -315,9 +315,11 @@ class LLMBudgetTests(unittest.TestCase):
         fold = {"fold_id": "secondary_01", "split_hash": "mock-split", "train_idx": np.arange(8), "valid_idx": np.arange(8, 16)}
         with patch("frankenml_engine.secondary_splits", return_value=([fold], {"available": True})):
             engine._research_action(self.action()["research_actions"][0])
-        self.assertEqual(engine.run_trial.call_count, 2)
-        # 200 remaining - 80 refit - 80 review - 10 tool overhead = 30, two fits.
-        self.assertTrue(all(call.args[2] <= 15. for call in engine.run_trial.call_args_list))
+        # The apparent 30 seconds cannot fund the paired fits AND an ordinary
+        # feedback call with a subsequent trial. Keep all reserves intact.
+        engine.run_trial.assert_not_called()
+        self.assertEqual(engine.research_results[-1]["status"], "unavailable")
+        self.assertIn("feedback", engine.research_results[-1]["reason"])
 
 
 if __name__ == "__main__":

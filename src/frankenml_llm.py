@@ -346,7 +346,11 @@ def _response_schema(purpose: str, parsed: Any) -> bool:
         return (isinstance(parsed, dict) and isinstance(parsed.get("summary"), str)
                 and bool(parsed["summary"].strip())
                 and isinstance(parsed.get("evidence_claims"), list)
+                and all(isinstance(claim, dict) and isinstance(claim.get("fact_id"), str)
+                        and bool(claim["fact_id"]) and "value" in claim
+                        for claim in parsed["evidence_claims"])
                 and all(isinstance(parsed.get(key, []), list)
+                        and all(isinstance(value, str) and bool(value) for value in parsed.get(key, []))
                         for key in ("reviewed_trial_ids", "reviewed_research_ids"))
                 and not any(key in parsed for key in ("candidates", "research_actions", "feature_code")))
     if purpose == "planner":
@@ -1064,6 +1068,71 @@ class Planner:
         full_cap = max(8000, _env_int("FRANKEN_LLM_CONTEXT_CHARS", 18000, 100000))
         return bound_payload(payload, full_cap, make_observed_facts)
 
+    def _compact_role_payload(self, payload: dict, purpose: str) -> dict | None:
+        """Use the same bounded evidence packer for hypothesis, coder and repair.
+
+        Execution requests and source code are mandatory exact inputs. A coder
+        may omit unrelated model settings explicitly; a complete-candidate
+        repair must instead decline when its full recipe cannot fit.
+        """
+        from frankenml_context import bound_payload, size
+        original = copy.deepcopy(payload)
+        parent = original.pop("measured_parent", None)
+        candidate = original.pop("candidate", None)
+        is_candidate = isinstance(candidate, dict)
+        if is_candidate:
+            recipe = copy.deepcopy(candidate)
+            code = recipe.pop("feature_code", None)
+            if isinstance(code, str) and code:
+                original["feature_code"] = code
+                recipe["feature_code_sha256"] = hashlib.sha256(code.encode()).hexdigest()
+            request = recipe.get("feature_request")
+            if isinstance(request, str):
+                original["feature_request"] = request
+            parent = {"trial_id": "requested_candidate", "status": "unmeasured",
+                      "candidate": recipe, "recipe_complete": True}
+        evidence = [parent] if isinstance(parent, dict) else []
+        ids = [row["trial_id"] for row in evidence if row.get("trial_id")]
+        # The generic packer may shorten its planner request. Keep the actual
+        # role instruction as a mandatory field counted by its size budget.
+        original["role_request"] = original.pop("request", "")
+        packed = {"task": {}, "profile": {}, "research_skills": [], **original,
+                  "evidence": evidence, "parent_ids": ids, "recent_ids": ids,
+                  "budget": {}, "llm_budget": self.budget_status(),
+                  "experiment_ledger": {}, "research_results": [], "parent_comparisons": [],
+                  "recent_proposal_rejections": [], "request": "See role_request.", "observed_facts": []}
+        full_cap = max(8000, _env_int("FRANKEN_LLM_CONTEXT_CHARS", 18000, 100000))
+        packed = bound_payload(packed, full_cap, make_observed_facts)
+        visible = packed.pop("evidence", [])
+        for key in ("parent_ids", "recent_ids", "budget", "experiment_ledger", "research_results",
+                    "parent_comparisons", "recent_proposal_rejections"):
+            packed.pop(key, None)
+        packed["request"] = packed.pop("role_request")
+        if visible:
+            if is_candidate:
+                packed["candidate"] = visible[0].get("candidate")
+                if not visible[0].get("recipe_complete", True):
+                    packed["recipe_missing"] = visible[0].get("recipe_missing", {})
+            else:
+                packed["measured_parent"] = visible[0]
+        if purpose == "repair":
+            # Repair emits a complete candidate, so partial context cannot
+            # safely reconstruct its settings. Restore the exact candidate.
+            packed["candidate"] = candidate
+            packed.pop("feature_code", None)
+            packed.pop("feature_request", None)
+            packed.pop("recipe_missing", None)
+        packed["observed_facts"] = make_observed_facts(packed)
+        while size(packed) > full_cap and packed["observed_facts"]:
+            packed["observed_facts"].pop()
+        if size(packed) > full_cap:
+            self._last_call_failures = [{"category": "context_budget", "stage": purpose,
+                                        "message": "Exact required request/code/recipe exceeds context budget"}]
+            self._log("context_budget_rejected", {"purpose": purpose, "maximum_characters": full_cap,
+                                                   "payload_characters": size(packed)})
+            return None
+        return packed
+
     def propose(self, profile: dict, history: list, parents: list,
                 remaining_seconds: float, context: dict | None = None) -> list[dict]:
         self.pending_research_actions = []
@@ -1219,8 +1288,13 @@ class Planner:
                              and all(isinstance(i, str) and i in visible_tools
                                      for i in result.get("reviewed_research_ids", [])))
                 fact_ids = {r["fact_id"] for r in payload.get("observed_facts", [])}
-                cited_ids = {r.get("fact_id") for r in result.get("evidence_claims", []) if isinstance(r, dict)}
-                coverage = (set(required_trials).issubset(result.get("reviewed_trial_ids", []))
+                # Provider JSON is untrusted: only validated string identifiers
+                # may enter sets. Malformed reviews must produce a receipt,
+                # never consume the held call and then fail during its audit.
+                cited_ids = {r["fact_id"] for r in result.get("evidence_claims", [])
+                             if isinstance(r, dict) and isinstance(r.get("fact_id"), str)}
+                coverage = (valid_ids
+                            and set(required_trials).issubset(result.get("reviewed_trial_ids", []))
                             and set(required_tools).issubset(result.get("reviewed_research_ids", [])))
                 for trial_id in required_trials + required_tools:
                     available = {f for f in fact_ids if f.startswith(trial_id + ":")}
@@ -1257,7 +1331,9 @@ class Planner:
                    "research_skills": [card for card in research_skills(self.task, profile)
                                        if card["id"] == "semantic_feature_ablation"],
                    "request": "Choose one useful short novel row-wise feature hypothesis for this measured model. Model settings and validation remain exactly the same."}
-        payload["observed_facts"] = make_observed_facts(payload)
+        payload = self._compact_role_payload(payload, "feature_hypothesis")
+        if payload is None:
+            return None
         result = self._chat("feature_hypothesis", payload,
                             remaining_seconds=remaining_seconds)
         if not isinstance(result, dict):
@@ -1308,14 +1384,18 @@ class Planner:
                    "profile": compact_profile(profile) if self.loop == "adaptive" else _bounded_json(profile),
                    "research_skills": [card for card in research_skills(self.task, profile)
                                        if card["id"] == "semantic_feature_ablation"],
-                   "candidate": _bounded_json(candidate),
+                   "candidate": copy.deepcopy(candidate),
                    "request": 'Return {"feature_code":"..."}. Implement only the proposed row-wise feature transformation. Prefer a short function under 4000 characters.'}
         for attempt in range(2):
             available = allowance - (time.monotonic() - started)
             if available < 2:
                 break
             purpose = "feature_coder" if attempt == 0 else "feature_code_repair"
-            result = self._chat(purpose, payload, system=self._system(purpose),
+            compact = self._compact_role_payload(payload, purpose)
+            if compact is None:
+                failures.extend(self._last_call_failures)
+                break
+            result = self._chat(purpose, compact, system=self._system(purpose),
                                 output_tokens=2600, remaining_seconds=available)
             if not isinstance(result, dict) or not isinstance(result.get("feature_code"), str):
                 failures.extend(getattr(self, "_last_call_failures", []) or [{"category": "api_response_missing", "stage": purpose}])
@@ -1330,7 +1410,7 @@ class Planner:
             self.feature_codes_rejected += 1
             failures.append({"category": "feature_ast_validation", "stage": purpose, "message": error})
             updated["feature_code_rejected"] = error
-            payload["rejected_code"] = result["feature_code"][:4000]
+            payload["rejected_code"] = result["feature_code"]
             payload["validation_error"] = error
             payload["request"] = 'Fix this exact feature-code validation error. Return {"feature_code":"complete corrected short function"}.'
         if not updated.get("feature_code"):
@@ -1350,10 +1430,13 @@ class Planner:
         if count >= 2:
             return None
         self._repair_attempts[identity] = count + 1
-        result = self._chat("repair", {"task": self.task, "candidate": candidate,
+        payload = self._compact_role_payload({"task": self.task, "candidate": candidate,
             "error": self._redact(str(error))[-2500:],
             "profile": compact_profile(profile) if self.loop == "adaptive" else _bounded_json(profile),
-            "request": "Fix the specific execution error with the smallest change. Return one complete candidate JSON object. Do not change evaluation, inputs, dependencies, or resource controls."},
+            "request": "Fix the specific execution error with the smallest change. Return one complete candidate JSON object. Do not change evaluation, inputs, dependencies, or resource controls."}, "repair")
+        if payload is None:
+            return None
+        result = self._chat("repair", payload,
             system=self._system("repair"), output_tokens=2800, remaining_seconds=remaining_seconds)
         if isinstance(result, dict) and "candidate" in result:
             result = result["candidate"]
