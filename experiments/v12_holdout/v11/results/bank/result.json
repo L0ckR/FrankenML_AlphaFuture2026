@@ -1,0 +1,512 @@
+{
+  "case": "bank",
+  "task_dir": {
+    "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v12_holdout/v11/runs/bank/task"
+  },
+  "metadata": {
+    "title": "Bank marketing response before call completion",
+    "task_type": "classification",
+    "metric": "roc_auc",
+    "target": "subscribed",
+    "output_column": "subscribed",
+    "output_kind": "positive_class_probability",
+    "split": {
+      "kind": "exact_feature_group_random",
+      "seed": 20261021,
+      "requested_test_group_fraction": 0.2,
+      "labels_used_for_split": false,
+      "seed_retries": 0,
+      "group_definition": "Exact values of every predictor before row_id is added; pandas hash_pandas_object(index=False)",
+      "source_rows": 41188,
+      "unique_feature_groups": 39167,
+      "exact_feature_group_overlap": 0,
+      "train_rows": 32946,
+      "test_rows": 8242
+    },
+    "transforms": [
+      "Use bank-additional-full.csv (41188 rows)",
+      "Drop duration before split because call duration is unavailable before call completion",
+      "Map no/yes to 0/1; preserve unknown category tokens and original remaining inputs"
+    ],
+    "limitations": [
+      "Random feature-group holdout is not a future-period test",
+      "Original client identity is absent; related repeat contacts may cross partitions",
+      "Prediction is conditional on supplied campaign context; this is not a causal marketing-effect estimate"
+    ],
+    "positive_class": 1,
+    "class_labels": [
+      "0",
+      "1"
+    ],
+    "name": "bank",
+    "provider": "UCI Machine Learning Repository",
+    "doi": "10.24432/C5K306",
+    "source_urls": [
+      "https://archive.ics.uci.edu/dataset/222/bank+marketing",
+      "https://archive.ics.uci.edu/static/public/222/bank+marketing.zip",
+      "https://doi.org/10.24432/C5K306"
+    ],
+    "source_sha256": {
+      "bank.zip": "e0bf5f5de5b846e2f18e9d90606637267d46dfa260e0f17bb12e605db5efbeb4"
+    },
+    "source_files": [
+      {
+        "url": "https://archive.ics.uci.edu/static/public/222/bank+marketing.zip",
+        "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/.local_setup/v12_holdout/raw/bank.zip",
+        "sha256": "e0bf5f5de5b846e2f18e9d90606637267d46dfa260e0f17bb12e605db5efbeb4",
+        "bytes": 1023843
+      }
+    ],
+    "license": {
+      "name": "CC BY 4.0",
+      "evidence_url": "https://archive.ics.uci.edu/dataset/222/bank+marketing",
+      "url": "https://creativecommons.org/licenses/by/4.0/"
+    },
+    "id_columns": [
+      "row_id"
+    ],
+    "data_dir": "data",
+    "output_columns": [
+      "row_id",
+      "subscribed"
+    ],
+    "train_rows": 32946,
+    "test_rows": 8242,
+    "n_rows": 41188,
+    "n_features": 19,
+    "text_columns": [],
+    "source_accessed": "2026-10-21",
+    "preparation_script_sha256": "ac3c06078dafdfcb9c95d1b15aae6e345007cf6436fef6b1de2be9a59e77cf6d",
+    "outer_labels_visible_to_agent": false,
+    "evaluator_labels_outside_task": true,
+    "frozen_before_any_model_run": true,
+    "split_fixed_before_agent_run": true,
+    "no_seed_or_parameter_selection": true,
+    "models_run_during_preparation": false,
+    "external_data_in_submission": false,
+    "comparable_published_score": null,
+    "evaluator_path": "/home/lockr/projects/FrankenML_AlphaFuture2026/.local_setup/v12_holdout/evaluator/bank.npz",
+    "evaluator_sha256": "fe486b507c60a645c54596f2cf399b84b5bdc58a73d26016f0b2e3d98bb431d3",
+    "task_sha256": "4f1ea4af037824b9d3393d864d0f0efbc51dc180dd45732f27b2328708de7b44",
+    "case_sha256": {
+      "data/data_dictionary.csv": "300ac0d16a0852dc75ccf3a99b481f585a27113b63edaae2caa9b4e389254992",
+      "data/sample_submission.csv": "83f5db0d56be9632d4c087e11e156b4d55d65c0639d68171c3fddba016bd4f0f",
+      "data/test.csv": "c14fc071bc424191ef7e424b6257668af5f90a57f0d51684357ef061a65debf3",
+      "data/train.csv": "150c00993842890a0e54b5ebd948baf79d29ea389189f2156eaa4899dd737a6d"
+    }
+  },
+  "archive_sha256": "7cf98d5344281e56d4963a52c42d05e6337db05ba5d4a0ae0bf996e3e6599558",
+  "returncode": 0,
+  "wall_seconds": 127.114,
+  "checks": {
+    "exit_zero": true,
+    "source_hashes_match_archive": true,
+    "input_hashes_match_protocol": true,
+    "submission_verified": true,
+    "full_refit_complete": true,
+    "requested_task_type_matches": true,
+    "requested_metric_matches": true,
+    "test_target_absent": true,
+    "columns": true,
+    "row_count": true,
+    "ids_and_order": true,
+    "predictions_and_metric_valid": true
+  },
+  "passed": true,
+  "outer_metrics": {
+    "roc_auc": 0.7967479245999515,
+    "average_precision": 0.45549275012014223
+  },
+  "train_prior_metrics": {
+    "roc_auc": 0.5,
+    "average_precision": 0.11332200922106285
+  },
+  "evaluation_error": null,
+  "runtime": {
+    "status": "completed",
+    "returncode": 0,
+    "exit_code": 0,
+    "run_id": "20261021T135014_066ef2e7069c4801b659297b0d29b38d",
+    "output_path": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v12_holdout/v11/runs/bank/task/submission.csv",
+    "submission_provenance": {
+      "verified": true,
+      "trained_prediction": true,
+      "submission_ready": true,
+      "reason": "ok",
+      "run_id": "20261021T135014_066ef2e7069c4801b659297b0d29b38d",
+      "source": "full_data_refit",
+      "selected_trial_ids": [
+        "t017_4b1e201e",
+        "t021_02330c60",
+        "t031_6ad1a20a"
+      ],
+      "refits_successful": 3,
+      "full_refit_complete": true,
+      "csv_sha256": "7f924cb76b4dfec3c6a9828115db5d2acda695bab87608f422f82bd83c493f03",
+      "csv_bytes": 269400,
+      "selected_models": 3,
+      "artifact_path": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v12_holdout/v11/runs/bank/task/submission.csv"
+    },
+    "training": {
+      "trials_attempted": 32,
+      "trials_successful": 32,
+      "refits_attempted": 3,
+      "refits_successful": 3,
+      "trial_failures": []
+    },
+    "wall_seconds": 126.884,
+    "budget_seconds": 900,
+    "threads": 4,
+    "peak_process_tree_rss_mb": 653.36,
+    "cpu_seconds_lower_bound": 251.2,
+    "memory_monitor_available": true,
+    "submission_exists": true,
+    "submission_verified": true,
+    "memory_limit_mb": 8192,
+    "affinity_cpus": [
+      4,
+      5,
+      6,
+      7
+    ]
+  },
+  "report": {
+    "run_directory": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v12_holdout/v11/runs/bank/task/frankenml_runs/20261021T135014_066ef2e7069c4801b659297b0d29b38d",
+    "run_id": "20261021T135014_066ef2e7069c4801b659297b0d29b38d",
+    "status": "completed",
+    "task_type": "classification",
+    "target": "subscribed",
+    "metric": "roc_auc",
+    "policy": "portfolio",
+    "llm_available": false,
+    "llm_enabled": false,
+    "llm_usage": {
+      "configured": false,
+      "enabled": false,
+      "available": false,
+      "calls": 0,
+      "api_format": "chat_completions",
+      "loop": "legacy",
+      "features_enabled": true,
+      "thinking_mode": "default",
+      "thinking_override_applied": false,
+      "sdk": "AsyncOpenAI",
+      "server_output_token_limit_overridden": false,
+      "proxy_enabled": true,
+      "session_id": "frankenml-451acfe0d24e22ae15338cf4",
+      "provider_rejected_configuration": false,
+      "calls_attempted": 0,
+      "http_successful_calls": 0,
+      "successful_calls": 0,
+      "calls_by_purpose": {},
+      "proposals_accepted": 0,
+      "feature_codes_accepted": 0,
+      "repairs_accepted": 0,
+      "feature_codes_rejected": 0,
+      "features_disabled_rejections": 0,
+      "candidate_rejections_by_reason": {},
+      "prompt_tokens_observed": 0,
+      "completion_tokens_observed": 0,
+      "input_category_tokens_observed": 0,
+      "cache_read_input_tokens_observed": 0,
+      "cache_creation_input_tokens_observed": 0,
+      "wall_seconds": 0.0,
+      "json_parsed_calls": 0,
+      "schema_errors": 0,
+      "truncated_responses": 0,
+      "requested_model": null,
+      "model_requested": null,
+      "response_model": null,
+      "response_models_observed": [],
+      "calls_without_complete_usage": 0,
+      "output_budget_charged": 0,
+      "output_budget_policy": "Measured usage gates later calls; unknown usage is conservatively charged. The server controls each response's token limit.",
+      "max_calls": 12,
+      "max_output_tokens": 64000,
+      "consecutive_failures": 0
+    },
+    "llm_activity": {
+      "loop": "legacy",
+      "generated_features_enabled": true,
+      "coding_phase_attempted": false,
+      "coding_phase_outcome": "not_started",
+      "planning_rounds": 0,
+      "proposals_enqueued": 0,
+      "planning_skipped_pending": 0,
+      "pending_candidates_at_finish": 0,
+      "proposal_rejections_by_reason": {},
+      "llm_trials_attempted": 0,
+      "llm_trials_trained": 0,
+      "llm_trials_successful": 0,
+      "feature_requests": 0,
+      "feature_executed_trials": 0,
+      "feature_applied_trials": 0,
+      "llm_feature_trials_trained": 0,
+      "feature_rejected_without_training": 0
+    },
+    "llm_response_observed": false,
+    "evaluation_kind": "internal_validation_only",
+    "split": {
+      "kind": "stratified_group",
+      "seed": 2026,
+      "requested_valid_fraction": 0.2,
+      "valid_fraction": 0.20081345231591088,
+      "n_train": 26330,
+      "n_valid": 6616,
+      "excluded_rows": 0,
+      "split_hash": "6e0014b1f1e99593a0fdfc10",
+      "duplicate_overlap": 0,
+      "details": {
+        "group_definition": "hash_of_all_non_identifier_features",
+        "n_groups": 31333
+      },
+      "class_distributions": {
+        "train": [
+          23371,
+          2959
+        ],
+        "validation": [
+          5869,
+          747
+        ]
+      },
+      "missing_train_classes": [],
+      "missing_validation_classes": []
+    },
+    "split_hash": "cab99babd9d791ac131725b1d6e1a2a5900e0ed8d78d41a51323b65d7f174d15",
+    "training_rows": 32946,
+    "validation_rows": 6616,
+    "test_rows": 8242,
+    "trials_attempted": 32,
+    "trials_successful": 32,
+    "refits_attempted": 3,
+    "refits_successful": 3,
+    "submission_provenance": {
+      "run_id": "20261021T135014_066ef2e7069c4801b659297b0d29b38d",
+      "task_path": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v12_holdout/v11/runs/bank/task/task.md",
+      "task_sha256": "4f1ea4af037824b9d3393d864d0f0efbc51dc180dd45732f27b2328708de7b44",
+      "output_path": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v12_holdout/v11/runs/bank/task/submission.csv",
+      "artifact_path": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v12_holdout/v11/runs/bank/task/submission.csv",
+      "written_at_unix": 1792590741.077184,
+      "csv_sha256": "7f924cb76b4dfec3c6a9828115db5d2acda695bab87608f422f82bd83c493f03",
+      "csv_bytes": 269400,
+      "rows": 8242,
+      "columns": [
+        "row_id",
+        "subscribed"
+      ],
+      "source": "full_data_refit",
+      "trained_prediction": true,
+      "members": [
+        {
+          "trial_id": "t017_4b1e201e",
+          "weight": 0.776,
+          "full_data_refit": true,
+          "fit_evidence_sha256": "c78e9b82e71351508e838e423fc4c29202203ac5d00ae02f744767799f83051c"
+        },
+        {
+          "trial_id": "t021_02330c60",
+          "weight": 0.08000000000000002,
+          "full_data_refit": true,
+          "fit_evidence_sha256": "66aef8f757a9c14d62bea854dd439481cccd2ea9053f870628dc4ee2c8df715f"
+        },
+        {
+          "trial_id": "t031_6ad1a20a",
+          "weight": 0.14400000000000002,
+          "full_data_refit": true,
+          "fit_evidence_sha256": "e802ee6a1fda7b640ee4d34a0d8f6eb23f43609b4e46ce9b59884da7dc79b071"
+        }
+      ],
+      "refits_successful": 3,
+      "full_refit_complete": true,
+      "schema_version": 1,
+      "state_sha256": "27739c60b067e0bc38c78ee2a1313fac934b5102d1b75783de6700e02a60c7ef"
+    },
+    "first_submission_seconds": 9.197382409998681,
+    "last_submission_seconds": 126.71391401999972,
+    "engine_wall_seconds": 126.7230445919995,
+    "budget_seconds": 900,
+    "threads": 4,
+    "peak_worker_rss_mb": 439.25,
+    "selection": {
+      "weights": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.776,
+        0.0,
+        0.0,
+        0.0,
+        0.08000000000000002,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.14400000000000002
+      ],
+      "score": 0.7922790155339368,
+      "single_best_score": 0.7917347814612798,
+      "single_best_trial": "t017_4b1e201e",
+      "postprocess": {
+        "kind": "identity",
+        "accepted": false
+      },
+      "selection_guard": {
+        "kind": "final_only_builtin_pool_guard",
+        "chosen_pool": "all_origin",
+        "all_pool_score": 0.7922790155339368,
+        "builtin_pool_score": 0.7922790155339368,
+        "family_diverse_pool_score": 0.7922790155339368,
+        "incumbent_score": 0.7917347814612798,
+        "gain_vs_all_pool": 0.0,
+        "all_pool_trial_ids": [
+          "t017_4b1e201e",
+          "t023_9c1f5477",
+          "t002_bd7d5b2a",
+          "t021_02330c60",
+          "t009_c05ac5aa",
+          "t026_6d95823a",
+          "t031_6ad1a20a",
+          "t000_626acf70"
+        ],
+        "builtin_pool_trial_ids": [
+          "t017_4b1e201e",
+          "t023_9c1f5477",
+          "t002_bd7d5b2a",
+          "t021_02330c60",
+          "t009_c05ac5aa",
+          "t026_6d95823a",
+          "t031_6ad1a20a",
+          "t000_626acf70"
+        ],
+        "family_diverse_pool_trial_ids": [
+          "t017_4b1e201e",
+          "t023_9c1f5477",
+          "t002_bd7d5b2a",
+          "t021_02330c60",
+          "t009_c05ac5aa",
+          "t026_6d95823a",
+          "t031_6ad1a20a",
+          "t000_626acf70",
+          "t007_1de3835b",
+          "t004_d7f9e63b",
+          "t006_9b7747de",
+          "t003_5f93e661"
+        ],
+        "builtin_pool_reused_all_pool": true,
+        "scope": "builtin_and_family_diverse_pools_and_materialized_incumbent_at_finalization"
+      },
+      "members": [
+        {
+          "trial_id": "t017_4b1e201e",
+          "weight": 0.776,
+          "candidate": {
+            "family": "lightgbm",
+            "params": {
+              "n_estimators": 1200,
+              "num_leaves": 63,
+              "learning_rate": 0.05,
+              "min_child_samples": 20,
+              "reg_lambda": 2.0,
+              "max_bin": 127
+            },
+            "features": {},
+            "class_weight_power": 0.0,
+            "target_transform": "none",
+            "hypothesis": "Test capacity/regularization tradeoff at a fixed split",
+            "changed_component": "capacity",
+            "parent_id": "t009_c05ac5aa",
+            "reference_ids": [],
+            "origin": "builtin",
+            "parent_origin": "builtin"
+          },
+          "best_iteration": 12,
+          "trial_seconds": 2.246597028999531
+        },
+        {
+          "trial_id": "t021_02330c60",
+          "weight": 0.08000000000000002,
+          "candidate": {
+            "family": "lightgbm",
+            "params": {
+              "n_estimators": 1200,
+              "num_leaves": 63,
+              "learning_rate": 0.05,
+              "min_child_samples": 20,
+              "reg_lambda": 2.0,
+              "max_bin": 127
+            },
+            "features": {
+              "log_skew": true,
+              "missing_count": true
+            },
+            "class_weight_power": 0.0,
+            "target_transform": "none",
+            "hypothesis": "Signed log features for skewed numeric columns",
+            "changed_component": "features",
+            "parent_id": "t017_4b1e201e",
+            "reference_ids": [],
+            "origin": "builtin",
+            "parent_origin": "builtin"
+          },
+          "best_iteration": 18,
+          "trial_seconds": 2.2955488320003496
+        },
+        {
+          "trial_id": "t031_6ad1a20a",
+          "weight": 0.14400000000000002,
+          "candidate": {
+            "family": "lightgbm",
+            "params": {
+              "n_estimators": 1500,
+              "num_leaves": 63,
+              "learning_rate": 0.04,
+              "min_child_samples": 35,
+              "reg_lambda": 5.0,
+              "colsample_bytree": 0.9
+            },
+            "features": {
+              "frequency": true,
+              "missing_count": true
+            },
+            "class_weight_power": 0.0,
+            "target_transform": "none",
+            "hypothesis": "Train-only categorical frequency and row missingness",
+            "changed_component": "features",
+            "parent_id": "t002_bd7d5b2a",
+            "reference_ids": [],
+            "origin": "builtin",
+            "parent_origin": "builtin"
+          },
+          "best_iteration": 27,
+          "trial_seconds": 2.4430760110008123
+        }
+      ]
+    },
+    "platform_score": null,
+    "limitations": [
+      "No schema-valid configured LLM response was obtained; measured model results describe the built-in search."
+    ]
+  },
+  "llm_mode": "disabled_no_organizer_credentials",
+  "platform_score": null
+}

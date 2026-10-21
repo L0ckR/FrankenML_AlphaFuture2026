@@ -1,0 +1,60 @@
+{
+  "research_date": "2026-10-21",
+  "scope": "Generic mixed text/tabular representation for an offline, bounded CPU agent. Previous external benchmark cases are development evidence only; no outer labels selected these settings.",
+  "sources": [
+    {
+      "title": "Wang and Manning, Baselines and Bigrams: Simple, Good Sentiment and Topic Classification (ACL 2012)",
+      "url": "https://aclanthology.org/P12-2018/",
+      "primary_source": true,
+      "use": "Word bigrams and NB log-count-ratio weighting are strong simple text-classification baselines. This motivates an explicit sparse text family instead of treating entire documents as categories.",
+      "limit": "Historical experiments do not establish modern SOTA or a score for our tasks. NB-SVM is classification-oriented; its label-dependent representation and probability calibration need separate validation."
+    },
+    {
+      "title": "Authors' NB-SVM implementation",
+      "url": "https://github.com/sidaw/nbsvm",
+      "primary_source": true,
+      "use": "Reference implementation for the method's supervised log-count ratios; reviewed conceptually, no code or pretrained artifacts imported."
+    },
+    {
+      "title": "Jeremy Howard, NB-SVM strong linear baseline (public competition notebook)",
+      "url": "https://www.kaggle.com/code/jhoward/nb-svm-strong-linear-baseline",
+      "primary_source": true,
+      "use": "Public competition example of sparse supervised text features plus linear classification. Notebook availability was verified in public search; no private data, authentication or leaderboard tuning was used.",
+      "limit": "The notebook's original task and splits differ; no leaderboard number is transferred or claimed."
+    },
+    {
+      "title": "scikit-learn text feature extraction guide",
+      "url": "https://scikit-learn.org/stable/modules/feature_extraction.html#text-feature-extraction",
+      "primary_source": true,
+      "use": "Sparse word and character n-gram representations, vocabulary fitting and TF-IDF. Train-only fit and unchanged transforms are explicit implementation requirements."
+    },
+    {
+      "title": "scikit-learn TfidfVectorizer API",
+      "url": "https://scikit-learn.org/stable/modules/generated/sklearn.feature_extraction.text.TfidfVectorizer.html",
+      "primary_source": true,
+      "use": "Word (1,2), optional char_wb (3,5), sublinear term frequency, L2 normalization, bounded max_features and float32 CSR. Character features are a separate candidate, not a guaranteed improvement."
+    },
+    {
+      "title": "scikit-learn LogisticRegression API",
+      "url": "https://scikit-learn.org/stable/modules/generated/sklearn.linear_model.LogisticRegression.html",
+      "primary_source": true,
+      "use": "Sparse logistic regression returns class probabilities and supports multinomial objectives and warm starts. Runtime uses installed scikit-learn 1.5.2, with API verified locally, and checks the deadline between short optimization chunks."
+    },
+    {
+      "title": "CatBoost text processing parameters",
+      "url": "https://catboost.ai/docs/en/references/training-parameters/text-processing",
+      "primary_source": true,
+      "use": "Alternative native tokenizers, dictionaries and feature calcers can produce multiple numerical feature groups. Deferred to avoid adding another text dictionary/calcer runtime path before the basic sparse family is validated."
+    }
+  ],
+  "implementation_decision": {
+    "family": "text_linear",
+    "classification": "L2 LogisticRegression(lbfgs), default C=4; chunks of at most 20 optimizer iterations with cooperative deadline checks; global class probabilities aligned by the existing model contract.",
+    "regression": "Ridge(lsqr), default alpha=10, bounded iterations; existing target transforms and RMSLE nonnegative output contract retained.",
+    "text": "Word TF-IDF(1,2) with optional char_wb(3,5); plain per-field strings are joined; at most 8 text columns and 256 total source columns.",
+    "tabular": "Training-only median imputation and scale for numeric columns; bounded one-hot encoding of categorical columns, unknown values ignored.",
+    "resources": "At most 50000 vocabulary-fit documents and 8 million sampled characters, at most 8192 characters per joined document, word vocabulary <=80000, char vocabulary <=60000, <=20 million sparse entries per transformed matrix; transforms use 1024-row batches. Worker enforces hard time/memory limits.",
+    "validation": "Meaningful synthetic tests for train-only vocabulary/IDF/imputation/category state, missing class alignment, unseen text, classification and regression, pickle/full refit, empty vocabulary, caps and RMSLE output. No post-outer hyperparameter optimization.",
+    "limitations": "Automatic detection is heuristic; explicit text metadata is preferable. Sampling/caps can omit rare tokens and long document tails. Shared vocabulary loses some field identity. No deep semantic or multilingual pretrained representation; no SOTA claim. Ridge cannot check a deadline inside one LSQR invocation, so the outer worker remains the hard bound."
+  }
+}

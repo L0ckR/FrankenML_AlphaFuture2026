@@ -18,7 +18,20 @@ def experiment_vocabulary() -> dict:
     from frankenml_search import PARAMS
 
     return {
-        "schema_version": 2,
+        "schema_version": 3,
+        "task_routes": {
+            "classification_regression": "Existing tree/linear families; use text_linear when profile.text_columns is nonempty. Word-only and word+character models can complement trees on structured features.",
+            "clustering": "kmeans|minibatch_kmeans|gaussian_mixture. Respect declared n_clusters; compare assignments in the SAME original train-fitted evaluation geometry. Do not average cluster IDs or use a missing target.",
+            "anomaly_detection": "Fixed isolation+empirical-tail ensemble without labels. No observed ROC AUC/AP is available for tuning; do not claim a quality improvement or propose label-dependent selection.",
+            "ranking": "lightgbm_ranker|catboost_ranker. Query groups are transport metadata, never features. Validation holds out whole queries; the exact declared NDCG cutoff/gains govern scoring. Predictions are group-normalized for final blending.",
+        },
+        "research_principles": [
+            "Use diverse families and complementary representations before repeatedly tuning one family. Combine only predictions on identical validation rows; reserve full refit budget.",
+            "For text tables test train-fitted sparse word/character TF-IDF plus numeric/category columns. Never learn vocabulary/IDF on validation or test; bound vocabulary, document length and sparse matrix size.",
+            "For RMSLE compare log1p target training on nonnegative labels; selection is on original-scale predictions and the original metric.",
+            "Published SOTA and Kaggle leaderboard scores are not comparable across different data/splits/budgets. Use them for hypotheses, never as fabricated observed scores.",
+            "Pretrained foundation models or transformers require compatible dependencies, weights and compute. They are not silently downloaded or treated as equivalent to CPU linear/tree models.",
+        ],
         "candidate_contract": {
             "required": ["family", "params", "features", "hypothesis"],
             "optional": ["target_transform", "class_weight_power", "parent_id", "reference_ids", "feature_request", "feature_code_sha256"],
@@ -88,6 +101,13 @@ def experiment_vocabulary() -> dict:
                 "penalty": "linear classification: 'l1'|'l2'|'elasticnet'|null; elasticnet and l1+lbfgs switch to saga; liblinear supports l1/l2 only",
                 "l1_ratio": "number 0..1; linear elasticnet only, default 0.5; removed for other penalties",
                 "residual_loss": "LightGBM only: 'squared' (default)|'fair'. fair requires regression, metric='rmse', target_transform='none', and temporal_history.residual_baseline='mean' or 'last_mean'. Fair scale is computed only from training residuals; early stopping and selection still use raw RMSE.",
+                "n_clusters": "int 2..256; declared task cluster count has priority; otherwise compare candidate counts on the same inner geometry",
+                "n_init": "int 1..20 for clustering restarts",
+                "batch_size": "int 64..8192 for minibatch kmeans",
+                "covariance_type": "gaussian_mixture: 'diag'|'full'|'tied'|'spherical'",
+                "reg_covar": "positive covariance regularization, 0.00000001..1",
+                "include_lof": "boolean; anomaly ensemble fixed optional local-neighbor component, not selected with unavailable labels",
+                "n_neighbors": "int 5..100 for LOF; capped below training row count",
             },
             "rules": [
                 "Use only names listed for that family. No metric/objective/device/thread/path/callback settings.",
@@ -121,6 +141,14 @@ def experiment_vocabulary() -> dict:
             "onehot_max_categories": "int 8..1024, default 256; linear models only",
             "temporal_history": "null/false OR {time_column:str,keys:list[list[str]],smoothing:number,residual_baseline?:str}; regression only; 1..3 keys, each 2..5 distinct existing columns excluding time; smoothing 0..10000, default 5. Optional residual_baseline='mean'|'last_mean' trains residuals from the first key and adds the past-only baseline back; requires raw rmse/mae and target_transform='none'.",
             "domain_weighting": "'none'|'conditional', default 'none'; classification only. Conditional weighting uses a bounded feature-only source/target discriminator and unlabeled test features; training-class means are normalized to one before combining with class_weight_power. Validation remains unweighted; weak shift, insufficient data or budget use uniform domain weights.",
+            "text_columns": "list[str] for text_linear; defaults to dictionary declarations or train-only detection; [] explicitly disables text",
+            "text_char_ngrams": "boolean, default false; add sparse character-within-word 3..5 grams to word 1..2 grams",
+            "text_max_features": "bounded word vocabulary for text_linear, default 40000; fitted on train only",
+            "text_char_max_features": "bounded character vocabulary for text_linear, default 30000; fitted on train only",
+            "text_min_df": "minimum document count for a text n-gram; train only",
+            "text_max_chars": "maximum characters retained per text row, bounded by executor",
+            "scaling": "unsupervised model feature geometry: 'standard'|'robust'; does not change the fixed clustering evaluation geometry",
+            "log1p": "boolean for unsupervised model features; apply only to numeric columns nonnegative in training",
         },
         "feature_aliases": {
             "frequency": "frequency_encoding",

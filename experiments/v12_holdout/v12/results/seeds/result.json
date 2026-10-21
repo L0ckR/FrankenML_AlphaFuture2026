@@ -1,0 +1,357 @@
+{
+  "case": "seeds",
+  "task_dir": {
+    "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v12_holdout/v12/runs/seeds/task"
+  },
+  "metadata": {
+    "title": "Wheat kernel geometry clustering",
+    "task_type": "clustering",
+    "metric": "silhouette",
+    "target": null,
+    "output_column": "cluster",
+    "output_kind": "cluster_labels",
+    "n_clusters": 3,
+    "evaluation_transform": "standardize_train",
+    "secondary_metrics": [
+      "adjusted_rand_index"
+    ],
+    "split": {
+      "kind": "exact_feature_group_random",
+      "seed": 20261021,
+      "requested_test_group_fraction": 0.2,
+      "labels_used_for_split": false,
+      "seed_retries": 0,
+      "group_definition": "Exact values of every predictor before row_id is added; pandas hash_pandas_object(index=False)",
+      "source_rows": 210,
+      "unique_feature_groups": 210,
+      "exact_feature_group_overlap": 0,
+      "train_rows": 168,
+      "test_rows": 42
+    },
+    "transforms": [
+      "Keep seven geometric measurements",
+      "Remove variety labels from both training and test inputs",
+      "Evaluation uses Euclidean distance after z-score scaling fitted only to training features"
+    ],
+    "metric_contract": {
+      "primary": "silhouette on all test assignments in train-standardized geometry",
+      "required_fitted_clusters": 3,
+      "label_range": [
+        0,
+        1,
+        2
+      ],
+      "auxiliary": "Adjusted Rand index against withheld varieties, never used for fitting/selection",
+      "undefined_if": "Fewer than 2 or at least n_test distinct predicted clusters"
+    },
+    "limitations": [
+      "Only42 heldout rows; silhouette is a geometric proxy, not agreement with biological varieties",
+      "Three clusters are declared from the public study design, not estimated from hidden labels"
+    ],
+    "name": "seeds",
+    "provider": "UCI Machine Learning Repository",
+    "doi": "10.24432/C5H30K",
+    "source_urls": [
+      "https://archive.ics.uci.edu/dataset/236/seeds",
+      "https://archive.ics.uci.edu/static/public/236/seeds.zip",
+      "https://doi.org/10.24432/C5H30K"
+    ],
+    "source_sha256": {
+      "seeds.zip": "5033bd71b24592fa70d9b3cc5be02332dc6d03d0b27e6655e6d553f39afab323"
+    },
+    "source_files": [
+      {
+        "url": "https://archive.ics.uci.edu/static/public/236/seeds.zip",
+        "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/.local_setup/v12_holdout/raw/seeds.zip",
+        "sha256": "5033bd71b24592fa70d9b3cc5be02332dc6d03d0b27e6655e6d553f39afab323",
+        "bytes": 9432
+      }
+    ],
+    "license": {
+      "name": "CC BY 4.0",
+      "evidence_url": "https://archive.ics.uci.edu/dataset/236/seeds",
+      "url": "https://creativecommons.org/licenses/by/4.0/"
+    },
+    "id_columns": [
+      "row_id"
+    ],
+    "data_dir": "data",
+    "output_columns": [
+      "row_id",
+      "cluster"
+    ],
+    "train_rows": 168,
+    "test_rows": 42,
+    "n_rows": 210,
+    "n_features": 7,
+    "text_columns": [],
+    "source_accessed": "2026-10-21",
+    "preparation_script_sha256": "ac3c06078dafdfcb9c95d1b15aae6e345007cf6436fef6b1de2be9a59e77cf6d",
+    "outer_labels_visible_to_agent": false,
+    "evaluator_labels_outside_task": true,
+    "frozen_before_any_model_run": true,
+    "split_fixed_before_agent_run": true,
+    "no_seed_or_parameter_selection": true,
+    "models_run_during_preparation": false,
+    "external_data_in_submission": false,
+    "comparable_published_score": null,
+    "evaluator_path": "/home/lockr/projects/FrankenML_AlphaFuture2026/.local_setup/v12_holdout/evaluator/seeds.npz",
+    "evaluator_sha256": "4d268602245cfc45c11b418c26af98c5d55058d07123a1b4f7fd35e4763bf044",
+    "task_sha256": "bde8a0946ba9e31fde1fb7de483a6796652a2e746d25e8485cc2d941d77e508e",
+    "case_sha256": {
+      "data/data_dictionary.csv": "a5a94ce38cf86842ee2ceed697fa6ab8f2ea18927d91c22a88b45e53e8b004d8",
+      "data/sample_submission.csv": "4921eb9768f6cb5ce670d6efeac615883b8ea7d120998e759ae5e6f014a8068d",
+      "data/test.csv": "c4f03022697e7242b53a81a355c13a9f5c236b49cf23abd5f67d34e5540b132a",
+      "data/train.csv": "7e4a38251dc5746923e0b1c13a91230799e03d2125a77dc9254566bc6a988c83"
+    }
+  },
+  "archive_sha256": "f67d6e6f37a69f82106a101729517d4d99ef18450be617aa66f6878d12f5d677",
+  "returncode": 0,
+  "wall_seconds": 9.394,
+  "checks": {
+    "exit_zero": true,
+    "source_hashes_match_archive": true,
+    "input_hashes_match_protocol": true,
+    "submission_verified": true,
+    "full_refit_complete": true,
+    "requested_task_type_matches": true,
+    "requested_metric_matches": true,
+    "test_target_absent": true,
+    "columns": true,
+    "row_count": true,
+    "ids_and_order": true,
+    "predictions_and_metric_valid": true
+  },
+  "passed": true,
+  "outer_metrics": {
+    "silhouette": 0.394095525095076
+  },
+  "train_prior_metrics": {},
+  "evaluation_error": null,
+  "runtime": {
+    "status": "completed",
+    "returncode": 0,
+    "exit_code": 0,
+    "run_id": "20261021T134834_affd3308a8254b9fa2bed6da3d9ac52e",
+    "output_path": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v12_holdout/v12/runs/seeds/task/submission.csv",
+    "submission_provenance": {
+      "verified": true,
+      "trained_prediction": true,
+      "submission_ready": true,
+      "reason": "ok",
+      "run_id": "20261021T134834_affd3308a8254b9fa2bed6da3d9ac52e",
+      "source": "full_data_refit",
+      "selected_trial_ids": [
+        "t000_a36ba5ec"
+      ],
+      "refits_successful": 1,
+      "full_refit_complete": true,
+      "csv_sha256": "fda2a99a505c66597c4e2ac2270e2eae6c5718de55c93392a396f78ec61080e4",
+      "csv_bytes": 645,
+      "selected_models": 1,
+      "artifact_path": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v12_holdout/v12/runs/seeds/task/submission.csv"
+    },
+    "training": {
+      "trials_attempted": 8,
+      "trials_successful": 8,
+      "refits_attempted": 1,
+      "refits_successful": 1,
+      "trial_failures": []
+    },
+    "wall_seconds": 9.309,
+    "budget_seconds": 180,
+    "threads": 2,
+    "peak_process_tree_rss_mb": 375.79,
+    "cpu_seconds_lower_bound": 8.57,
+    "memory_monitor_available": true,
+    "submission_exists": true,
+    "submission_verified": true,
+    "memory_limit_mb": 8192,
+    "affinity_cpus": [
+      8,
+      9
+    ]
+  },
+  "report": {
+    "run_directory": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v12_holdout/v12/runs/seeds/task/frankenml_runs/20261021T134834_affd3308a8254b9fa2bed6da3d9ac52e",
+    "run_id": "20261021T134834_affd3308a8254b9fa2bed6da3d9ac52e",
+    "status": "completed",
+    "task_type": "clustering",
+    "target": null,
+    "metric": "silhouette",
+    "policy": "portfolio",
+    "llm_available": false,
+    "llm_enabled": false,
+    "llm_usage": {
+      "configured": false,
+      "enabled": false,
+      "available": false,
+      "calls": 0,
+      "api_format": "chat_completions",
+      "loop": "legacy",
+      "features_enabled": true,
+      "thinking_mode": "default",
+      "thinking_override_applied": false,
+      "sdk": "AsyncOpenAI",
+      "server_output_token_limit_overridden": false,
+      "proxy_enabled": true,
+      "session_id": "frankenml-32ac727a1205f579f7bb9672",
+      "provider_rejected_configuration": false,
+      "calls_attempted": 0,
+      "http_successful_calls": 0,
+      "successful_calls": 0,
+      "calls_by_purpose": {},
+      "proposals_accepted": 0,
+      "feature_codes_accepted": 0,
+      "repairs_accepted": 0,
+      "feature_codes_rejected": 0,
+      "features_disabled_rejections": 0,
+      "candidate_rejections_by_reason": {},
+      "prompt_tokens_observed": 0,
+      "completion_tokens_observed": 0,
+      "input_category_tokens_observed": 0,
+      "cache_read_input_tokens_observed": 0,
+      "cache_creation_input_tokens_observed": 0,
+      "wall_seconds": 0.0,
+      "json_parsed_calls": 0,
+      "schema_errors": 0,
+      "truncated_responses": 0,
+      "requested_model": null,
+      "model_requested": null,
+      "response_model": null,
+      "response_models_observed": [],
+      "calls_without_complete_usage": 0,
+      "output_budget_charged": 0,
+      "output_budget_policy": "Measured usage gates later calls; unknown usage is conservatively charged. The server controls each response's token limit.",
+      "max_calls": 12,
+      "max_output_tokens": 64000,
+      "consecutive_failures": 0
+    },
+    "llm_activity": {
+      "loop": "legacy",
+      "generated_features_enabled": true,
+      "coding_phase_attempted": false,
+      "coding_phase_outcome": "not_started",
+      "planning_rounds": 0,
+      "proposals_enqueued": 0,
+      "planning_skipped_pending": 0,
+      "pending_candidates_at_finish": 0,
+      "proposal_rejections_by_reason": {},
+      "llm_trials_attempted": 0,
+      "llm_trials_trained": 0,
+      "llm_trials_successful": 0,
+      "feature_requests": 0,
+      "feature_executed_trials": 0,
+      "feature_applied_trials": 0,
+      "llm_feature_trials_trained": 0,
+      "feature_rejected_without_training": 0
+    },
+    "llm_response_observed": false,
+    "evaluation_kind": "internal_validation_only",
+    "split": {
+      "kind": "random",
+      "seed": 2026,
+      "requested_valid_fraction": 0.2,
+      "valid_fraction": 0.20238095238095238,
+      "n_train": 134,
+      "n_valid": 34,
+      "excluded_rows": 0,
+      "split_hash": "ba6cca28c7d51f0cd663d4ff",
+      "duplicate_overlap": 0,
+      "details": {}
+    },
+    "selection_metric": "silhouette",
+    "selection_kind": "fixed_geometry_validation",
+    "split_hash": "5299c83ca162ccce17dd6eff36097f7acfc9bc6ed442907cfa2b50c704fbf4a8",
+    "training_rows": 168,
+    "validation_rows": 34,
+    "test_rows": 42,
+    "trials_attempted": 8,
+    "trials_successful": 8,
+    "refits_attempted": 1,
+    "refits_successful": 1,
+    "submission_provenance": {
+      "run_id": "20261021T134834_affd3308a8254b9fa2bed6da3d9ac52e",
+      "task_path": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v12_holdout/v12/runs/seeds/task/task.md",
+      "task_sha256": "bde8a0946ba9e31fde1fb7de483a6796652a2e746d25e8485cc2d941d77e508e",
+      "output_path": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v12_holdout/v12/runs/seeds/task/submission.csv",
+      "artifact_path": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v12_holdout/v12/runs/seeds/task/submission.csv",
+      "written_at_unix": 1792590523.9960046,
+      "csv_sha256": "fda2a99a505c66597c4e2ac2270e2eae6c5718de55c93392a396f78ec61080e4",
+      "csv_bytes": 645,
+      "rows": 42,
+      "columns": [
+        "row_id",
+        "cluster"
+      ],
+      "source": "full_data_refit",
+      "trained_prediction": true,
+      "members": [
+        {
+          "trial_id": "t000_a36ba5ec",
+          "weight": 1.0,
+          "full_data_refit": true,
+          "fit_evidence_sha256": "45f63c7fec2f5833dd4082e9366113e87b7e599640d06c15fd3cbdcaf7575f42"
+        }
+      ],
+      "refits_successful": 1,
+      "full_refit_complete": true,
+      "schema_version": 1,
+      "state_sha256": "30d7e5eae5af785522b196ba186d71bb34529205f0377b92acc96a6f088f451b"
+    },
+    "first_submission_seconds": 1.6413453449986264,
+    "last_submission_seconds": 9.041893075998814,
+    "engine_wall_seconds": 9.046437073999186,
+    "budget_seconds": 180,
+    "threads": 2,
+    "peak_worker_rss_mb": 183.03515625,
+    "selection": {
+      "weights": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "score": 0.38000601530075073,
+      "single_best_score": 0.38000601530075073,
+      "single_best_trial": "t000_a36ba5ec",
+      "postprocess": {
+        "kind": "identity"
+      },
+      "members": [
+        {
+          "trial_id": "t000_a36ba5ec",
+          "weight": 1.0,
+          "candidate": {
+            "family": "kmeans",
+            "params": {
+              "n_init": 10,
+              "max_iter": 200,
+              "n_clusters": 3
+            },
+            "features": {
+              "scaling": "standard"
+            },
+            "hypothesis": "Inductive cluster assignment; compare in one fixed train-fitted metric geometry",
+            "class_weight_power": 0.0,
+            "target_transform": "none",
+            "reference_ids": []
+          },
+          "best_iteration": null,
+          "trial_seconds": 0.965003498000442
+        }
+      ]
+    },
+    "platform_score": null,
+    "limitations": [
+      "Cluster selection uses a bounded sample in one fixed train-fitted geometry; cluster identifiers are not averaged. It does not establish semantic ground-truth clusters.",
+      "No schema-valid configured LLM response was obtained; measured model results describe the built-in search."
+    ]
+  },
+  "llm_mode": "disabled_no_organizer_credentials",
+  "platform_score": null
+}

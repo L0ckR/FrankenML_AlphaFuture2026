@@ -41,6 +41,8 @@ def main(request_path: Path):
             metric=request["metric"], n_classes=request.get("n_classes", 0),
             candidate=request["candidate"], seed=request["seed"], threads=threads,
             max_seconds=request["max_seconds"],
+            groups_train=data.get("groups_train"), groups_valid=data.get("groups_valid"),
+            task_metadata=request.get("task_metadata"),
         )
     outputs = {"test_pred": result["test_pred"]}
     if result.get("valid_pred") is not None:
@@ -52,7 +54,7 @@ def main(request_path: Path):
             pickle.dump(result["model"], out, protocol=pickle.HIGHEST_PROTOCOL)
     report = {k: result.get(k) for k in ("best_iteration", "feature_importance", "fit_seconds", "metadata")}
     report["actual_training_rows"] = len(data["X_train"])
-    report["actual_training_target_rows"] = len(data["y_train"])
+    report["actual_training_target_rows"] = len(data["y_train"]) if data["y_train"] is not None else 0
     report["actual_validation_rows"] = len(data["X_valid"]) if data.get("X_valid") is not None else 0
     report["actual_test_rows"] = len(data["X_test"])
     report["worker_elapsed_seconds"] = time.monotonic() - started

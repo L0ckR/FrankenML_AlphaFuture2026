@@ -1,0 +1,451 @@
+{
+  "reviewed_date": "2026-10-21",
+  "scope": "Research and pre-fit benchmark preparation only; no model scored on the new holdouts",
+  "primary_sources": [
+    {
+      "id": "tabm2025",
+      "kind": "primary_paper_and_author_code",
+      "title": "TabM: Advancing Tabular Deep Learning with Parameter-Efficient Ensembling",
+      "year": 2025,
+      "urls": [
+        "https://arxiv.org/abs/2410.24210",
+        "https://github.com/yandex-research/tabm"
+      ],
+      "verified": "ICLR2025 paper and official repository",
+      "finding": "One model shares most parameters across multiple MLP predictions. The author implementation trains each prediction independently, then averages predictions; feature embeddings are supported.",
+      "budget_inference": "Consider a small diverse ensemble before an expensive exhaustive search. A genuine TabM implementation would need separate training/runtime validation; ordinary averaging of trees is not TabM.",
+      "scope_limit": "Published comparisons are not this CPU-only benchmark. No neural implementation or claimed numeric gain is inferred from the citation."
+    },
+    {
+      "id": "tabpack2026",
+      "kind": "primary_paper_and_author_code",
+      "title": "TabPack: Efficient Hyperparameter Ensembles for Tabular Deep Learning",
+      "year": 2026,
+      "urls": [
+        "https://proceedings.mlr.press/v306/gorishniy26a.html",
+        "https://arxiv.org/abs/2607.05380",
+        "https://github.com/yandex-research/tabpack"
+      ],
+      "verified": "ICML2026 PMLR306:36347-36368 and official repository",
+      "finding": "Trains MLP members with different sampled hyperparameters in parallel and selects members during training, reducing reliance on separate hyperparameter trials.",
+      "budget_inference": "Prefer bounded diversity and early allocation decisions over spending the entire budget on a single model family. This design principle is applicable without claiming to implement TabPack.",
+      "scope_limit": "The publication evaluates medium-to-large public tables. Its hardware/runtime claims are not measured on this sandbox; adding a new dependency and neural training stack remains a separate experiment."
+    },
+    {
+      "id": "tabpfn2025",
+      "kind": "primary_paper",
+      "title": "Accurate predictions on small data with a tabular foundation model",
+      "year": 2025,
+      "urls": [
+        "https://www.nature.com/articles/s41586-024-08328-6",
+        "https://doi.org/10.1038/s41586-024-08328-6"
+      ],
+      "verified": "Nature637:319-326 (2025), searched full publisher text after direct-open redirect failure",
+      "finding": "A model pretrained on synthetic tasks performs in-context supervised prediction. The paper tests up to10000samples/500features and uses a GPU for TabPFN in its main timed comparison.",
+      "budget_inference": "Small-table foundation models are relevant external research candidates, but pretrained weights, hardware and inference cost must be explicitly permitted and budgeted.",
+      "scope_limit": "No pretrained model is added to this offline CPU release. Paper-normalized metrics, train/test splits and repeated-CV budgets are not comparable to our local holdouts."
+    },
+    {
+      "id": "autogluon",
+      "kind": "primary_paper_and_official_documentation",
+      "title": "AutoGluon-Tabular: Robust and Accurate AutoML for Structured Data",
+      "year": 2020,
+      "urls": [
+        "https://arxiv.org/abs/2003.06505",
+        "https://auto.gluon.ai/stable/tutorials/tabular/tabular-indepth.html"
+      ],
+      "verified": "Author paper and official stable documentation inspected2026-10-21",
+      "finding": "Uses model diversity, bagging and stacking. Official documentation explains the memory/latency costs of bagged predictors and full-data refit; refit is not itself bound by the original fit time_limit.",
+      "budget_inference": "Reserve explicit time for final refitting and inference. Use shared validation or OOF predictions for ensemble selection, with complexity constrained by measured runtime.",
+      "scope_limit": "This agent is not AutoGluon. Full nested stacking can exceed a small sandbox budget, and refit can alter accuracy."
+    },
+    {
+      "id": "cibmtr2025",
+      "kind": "primary_competition_solution",
+      "title": "1st Place Solution-2 Targets and Ensemble",
+      "author": "minerppdy",
+      "year": 2025,
+      "urls": [
+        "https://www.kaggle.com/competitions/equity-post-HCT-survival-predictions/writeups/minerppdy-1st-place-solution-2-targets-and-ensembl"
+      ],
+      "verified": "Kaggle author writeup text, platform reports1stplace",
+      "finding": "Uses fixed identical folds across tree and neural families, including TabM, with multiple target formulations.",
+      "budget_inference": "Hold the validation protocol constant when comparing families; permit complementary models rather than only tuning the strongest single family.",
+      "scope_limit": "Survival-specific targets/features and ten-fold compute are not copied into generic source. No published metric is treated as our benchmark result."
+    },
+    {
+      "id": "enefit2024",
+      "kind": "primary_competition_solution",
+      "title": "1st place solution",
+      "author": "hyd",
+      "year": 2024,
+      "urls": [
+        "https://www.kaggle.com/competitions/predict-energy-behavior-of-prosumers/writeups/hyd-1st-place-solution"
+      ],
+      "verified": "Kaggle author writeup text, platform reports1stplace",
+      "finding": "Uses a chronological holdout, complementary XGBoost/GRU models and periodic refitting; reports choosing temporal adaptation over adding more public-leaderboard blends.",
+      "budget_inference": "Match validation to deployment chronology and allow past-only history features when the data contract supports them.",
+      "scope_limit": "Competition-specific lag/target scaling and online label access do not transfer automatically. No later holdout targets may be used in our runs."
+    },
+    {
+      "id": "abalone_kaggle2024",
+      "kind": "primary_competition_solution",
+      "title": "1st Place Solution for the Regression with an Abalone Dataset Competition",
+      "author": "Johannes Heller",
+      "year": 2024,
+      "urls": [
+        "https://www.kaggle.com/competitions/playground-series-s4e4/writeups/johannes-heller-1st-place-solution-for-the-regress"
+      ],
+      "verified": "Author writeup text and platform1stplace metadata",
+      "finding": "Uses automated feature generation, several boosted-tree families, common OOF predictions and a large ensemble. The author explicitly aligns the training/evaluation objective with RMSLE.",
+      "budget_inference": "Align objective and evaluation scale, compare diverse prespecified families on one inner split, and only retain feature transformations justified inside training validation.",
+      "scope_limit": "Kaggle uses synthetic Playground data and RMSLE; this case uses original UCI data and RMSE. Its49model ensemble, leaderboard blending, named feature formulas and use of original data as extra training are not imported. No score comparison is valid."
+    },
+    {
+      "id": "abalone_kaggle_second2024",
+      "kind": "primary_competition_solution",
+      "title": "2nd Place Solution for the Regression with an Abalone Dataset Competition",
+      "author": "Lennart Purucker",
+      "year": 2024,
+      "urls": [
+        "https://www.kaggle.com/competitions/playground-series-s4e4/writeups/lennart-purucker-2nd-place-solution-for-the-regres"
+      ],
+      "verified": "Author writeup text and platform2ndplace metadata",
+      "finding": "Reports an automated workflow with feature generation and proxy-model feature pruning; emphasizes that its benefit varied across tasks.",
+      "budget_inference": "Treat feature expansion as a bounded optional branch and test usefulness on training validation rather than universal expansion.",
+      "scope_limit": "Different data and metric; public title or placing is not a transferable expected score."
+    },
+    {
+      "id": "adbench",
+      "kind": "primary_paper_and_author_repository",
+      "title": "ADBench: Anomaly Detection Benchmark",
+      "year": 2022,
+      "urls": [
+        "https://arxiv.org/abs/2206.09426",
+        "https://github.com/Minqi824/ADBench"
+      ],
+      "verified": "NeurIPS2022 author paper/repository",
+      "finding": "Benchmarks anomaly detection across supervision levels, anomaly types and noise.",
+      "budget_inference": "Keep unsupervised selection feature-only, report score orientation and external ROC AUC/AP separately, and do not infer contamination from hidden targets.",
+      "scope_limit": "The new mammography holdout and feature-group split are local choices, not the published ADBench protocol; stored source numeric preprocessing is retained unchanged."
+    },
+    {
+      "id": "sms_public_notebook",
+      "kind": "author_public_notebook_listing",
+      "task": "sms",
+      "title": "Simple NLP using TF-IDF",
+      "author": "Amanrose Sethi",
+      "urls": [
+        "https://www.kaggle.com/code/amanrosekaursethi/simple-nlp-using-tf-idf"
+      ],
+      "verified": "Public author/title/dataset listing and Apache2.0 notebook license; full notebook cells were not returned by the browser",
+      "finding": "A public notebook exists for this data/task family; no unobserved implementation detail or score is attributed to it.",
+      "budget_inference": null,
+      "scope_limit": "Reference link only. Code and reported validation quality have not been audited and are not a SOTA baseline."
+    },
+    {
+      "id": "concrete_public_notebook",
+      "kind": "author_public_notebook_listing",
+      "task": "concrete",
+      "title": "Predicting Concrete Compressive Strength",
+      "author": "James Taylor",
+      "urls": [
+        "https://www.kaggle.com/code/jamestaylor46/predicting-concrete-compressive-strength"
+      ],
+      "verified": "Public author/title/dataset listing and Apache2.0 notebook license; full notebook cells were not returned by the browser",
+      "finding": "A public notebook exists for this data/task family; no unobserved implementation detail or score is attributed to it.",
+      "budget_inference": null,
+      "scope_limit": "Reference link only. Code and reported validation quality have not been audited and are not a SOTA baseline."
+    },
+    {
+      "id": "bank_public_notebook",
+      "kind": "author_public_notebook_listing",
+      "task": "bank",
+      "title": "Bank Marketing Analysis + Prediction",
+      "author": "Olzhas Kolzhabay",
+      "urls": [
+        "https://www.kaggle.com/code/olzhaskolzhabay/bank-marketing-analysis-prediction"
+      ],
+      "verified": "Public author/title/dataset listing and Apache2.0 notebook license; full notebook cells were not returned by the browser",
+      "finding": "A public notebook exists for this data/task family; no unobserved implementation detail or score is attributed to it.",
+      "budget_inference": null,
+      "scope_limit": "Reference link only. Code and reported validation quality have not been audited and are not a SOTA baseline."
+    },
+    {
+      "id": "restaurant_public_notebook",
+      "kind": "author_public_notebook_listing",
+      "task": "restaurant",
+      "title": "Restaurant data with consumer ratings",
+      "author": "Anshul Dhingra",
+      "urls": [
+        "https://www.kaggle.com/code/anshuljdhingra/restaurant-data-with-consumer-ratings"
+      ],
+      "verified": "Public author/title/dataset listing and Apache2.0 notebook license; full notebook cells were not returned by the browser",
+      "finding": "A public notebook exists for this data/task family; no unobserved implementation detail or score is attributed to it.",
+      "budget_inference": null,
+      "scope_limit": "Reference link only. Code and reported validation quality have not been audited and are not a SOTA baseline."
+    },
+    {
+      "id": "restaurant_author_code",
+      "kind": "author_project_code_and_report",
+      "title": "Restaurant Data with Consumer Ratings",
+      "urls": [
+        "https://github.com/liyenhsu/restaurant-data-with-consumer-ratings"
+      ],
+      "verified": "Author README lists collaborative-filtering and content-based notebooks for the original UCI data",
+      "finding": "Shows the distinction between ratings-only collaborative filtering and supplied-context recommendation.",
+      "budget_inference": "For cold-user evaluation, user identity and heldout interactions must not enter fit features.",
+      "scope_limit": "This local NDCG split is not a reproduction of that project; no comparable score claimed."
+    }
+  ],
+  "actionable_generic_principles": [
+    {
+      "principle": "Metric- and schema-aware objective/output selection",
+      "source_ids": [
+        "abalone_kaggle2024",
+        "adbench"
+      ],
+      "status": "Generic principle; not dataset-name routing"
+    },
+    {
+      "principle": "Small diverse portfolio with shared inner split and explicit refit reserve",
+      "source_ids": [
+        "autogluon",
+        "tabm2025",
+        "tabpack2026",
+        "cibmtr2025"
+      ],
+      "status": "Design inference; advantage must be measured after release freeze"
+    },
+    {
+      "principle": "Validation reflects query, duplicate-group or temporal structure",
+      "source_ids": [
+        "enefit2024",
+        "restaurant_author_code"
+      ],
+      "status": "No heldout outcome used to choose partition seed"
+    },
+    {
+      "principle": "Sparse text models are an inexpensive independent reference family",
+      "source_ids": [
+        "sms_public_notebook"
+      ],
+      "status": "TF-IDF title verified; precise reference recipes are our preregistered design, not a copied notebook claim"
+    }
+  ],
+  "dataset_sources": [
+    {
+      "case": "abalone",
+      "urls": [
+        "https://archive.ics.uci.edu/dataset/1/abalone",
+        "https://archive.ics.uci.edu/static/public/1/abalone.zip",
+        "https://doi.org/10.24432/C55C7W"
+      ],
+      "sha256": {
+        "abalone.zip": "755a6a67c5b266961a3f149ea13be2cfb6e6c727e48cee3c83bc0b4526210ee4"
+      },
+      "license": {
+        "name": "CC BY 4.0",
+        "evidence_url": "https://archive.ics.uci.edu/dataset/1/abalone",
+        "url": "https://creativecommons.org/licenses/by/4.0/"
+      },
+      "train_rows": 3341,
+      "test_rows": 836,
+      "metric": "rmse",
+      "limitations": [
+        "Local feature-group split differs from published splits and from the synthetic Kaggle Playground data/metric",
+        "RMSE predicts observed rings, not a medical or biological age guarantee"
+      ]
+    },
+    {
+      "case": "concrete",
+      "urls": [
+        "https://archive.ics.uci.edu/dataset/165/concrete+compressive+strength",
+        "https://archive.ics.uci.edu/static/public/165/concrete+compressive+strength.zip",
+        "https://doi.org/10.24432/C5PK67"
+      ],
+      "sha256": {
+        "concrete.zip": "dad85d14de8aee4e07479daa774e6b569a313715b71a3b92c95a07cf91c2c9a7"
+      },
+      "license": {
+        "name": "CC BY 4.0",
+        "evidence_url": "https://archive.ics.uci.edu/dataset/165/concrete+compressive+strength",
+        "url": "https://creativecommons.org/licenses/by/4.0/"
+      },
+      "train_rows": 823,
+      "test_rows": 207,
+      "metric": "rmse",
+      "limitations": [
+        "Small fixed holdout; exact duplicates grouped but related mixtures at different ages can occur on both sides",
+        "Not a reproduction of the original paper evaluation"
+      ]
+    },
+    {
+      "case": "bank",
+      "urls": [
+        "https://archive.ics.uci.edu/dataset/222/bank+marketing",
+        "https://archive.ics.uci.edu/static/public/222/bank+marketing.zip",
+        "https://doi.org/10.24432/C5K306"
+      ],
+      "sha256": {
+        "bank.zip": "e0bf5f5de5b846e2f18e9d90606637267d46dfa260e0f17bb12e605db5efbeb4"
+      },
+      "license": {
+        "name": "CC BY 4.0",
+        "evidence_url": "https://archive.ics.uci.edu/dataset/222/bank+marketing",
+        "url": "https://creativecommons.org/licenses/by/4.0/"
+      },
+      "train_rows": 32946,
+      "test_rows": 8242,
+      "metric": "roc_auc",
+      "limitations": [
+        "Random feature-group holdout is not a future-period test",
+        "Original client identity is absent; related repeat contacts may cross partitions",
+        "Prediction is conditional on supplied campaign context; this is not a causal marketing-effect estimate"
+      ]
+    },
+    {
+      "case": "letter",
+      "urls": [
+        "https://archive.ics.uci.edu/dataset/59/letter+recognition",
+        "https://archive.ics.uci.edu/static/public/59/letter+recognition.zip",
+        "https://doi.org/10.24432/C5ZP40"
+      ],
+      "sha256": {
+        "letter.zip": "3b5f07a334697b6cace4fbae22940393a18fee596e73f68d97ce5973d52dc60f"
+      },
+      "license": {
+        "name": "CC BY 4.0",
+        "evidence_url": "https://archive.ics.uci.edu/dataset/59/letter+recognition",
+        "url": "https://creativecommons.org/licenses/by/4.0/"
+      },
+      "train_rows": 15959,
+      "test_rows": 4041,
+      "metric": "log_loss",
+      "limitations": [
+        "Source describes distorted glyphs from 20 fonts; this is an established image-derived tabular corpus, not naturally sampled handwriting",
+        "Our exact-feature-group random split and log loss differ from the usual first16000/last4000 accuracy protocol"
+      ]
+    },
+    {
+      "case": "sms",
+      "urls": [
+        "https://archive.ics.uci.edu/dataset/228/sms+spam+collection",
+        "https://archive.ics.uci.edu/static/public/228/sms+spam+collection.zip",
+        "https://doi.org/10.24432/C5CC84"
+      ],
+      "sha256": {
+        "sms.zip": "1587ea43e58e82b14ff1f5425c88e17f8496bfcdb67a583dbff9eefaf9963ce3"
+      },
+      "license": {
+        "name": "CC BY 4.0",
+        "evidence_url": "https://archive.ics.uci.edu/dataset/228/sms+spam+collection",
+        "url": "https://creativecommons.org/licenses/by/4.0/"
+      },
+      "train_rows": 4450,
+      "test_rows": 1124,
+      "metric": "roc_auc",
+      "limitations": [
+        "Exact-message grouping does not remove paraphrases, campaign templates or source-domain overlap",
+        "Historical English SMS collection does not establish performance on current messaging spam"
+      ]
+    },
+    {
+      "case": "seeds",
+      "urls": [
+        "https://archive.ics.uci.edu/dataset/236/seeds",
+        "https://archive.ics.uci.edu/static/public/236/seeds.zip",
+        "https://doi.org/10.24432/C5H30K"
+      ],
+      "sha256": {
+        "seeds.zip": "5033bd71b24592fa70d9b3cc5be02332dc6d03d0b27e6655e6d553f39afab323"
+      },
+      "license": {
+        "name": "CC BY 4.0",
+        "evidence_url": "https://archive.ics.uci.edu/dataset/236/seeds",
+        "url": "https://creativecommons.org/licenses/by/4.0/"
+      },
+      "train_rows": 168,
+      "test_rows": 42,
+      "metric": "silhouette",
+      "limitations": [
+        "Only42 heldout rows; silhouette is a geometric proxy, not agreement with biological varieties",
+        "Three clusters are declared from the public study design, not estimated from hidden labels"
+      ]
+    },
+    {
+      "case": "mammography",
+      "urls": [
+        "https://raw.githubusercontent.com/Minqi824/ADBench/3dac8221081e190f157d78e93bfa8867f90d0965/adbench/datasets/Classical/23_mammography.npz",
+        "https://github.com/Minqi824/ADBench",
+        "https://arxiv.org/abs/2206.09426",
+        "https://odds.cs.stonybrook.edu/mammography-dataset/"
+      ],
+      "sha256": {
+        "mammography.npz": "a0308ac9712d78321073b1c2dc98dc37665c0f35c1cc33019416fe8f8d7de7ea"
+      },
+      "license": {
+        "repository": "BSD-2-Clause",
+        "repository_license_url": "https://raw.githubusercontent.com/Minqi824/ADBench/3dac8221081e190f157d78e93bfa8867f90d0965/LICENSE",
+        "scope_note": "ADBench file has no separate per-dataset license; no new upstream license inferred. Raw data are local research-only and excluded from release."
+      },
+      "train_rows": 9606,
+      "test_rows": 1577,
+      "metric": "roc_auc",
+      "limitations": [
+        "No label-based contamination estimate or threshold is provided to the model",
+        "Public anomaly benchmark, not clinical validation",
+        "ODDS source page unavailable during review; downloaded bytes are from the official ADBench repository"
+      ]
+    },
+    {
+      "case": "restaurant",
+      "urls": [
+        "https://archive.ics.uci.edu/dataset/232/restaurant+consumer+data",
+        "https://archive.ics.uci.edu/static/public/232/restaurant+consumer+data.zip",
+        "https://doi.org/10.24432/C5DP41"
+      ],
+      "sha256": {
+        "restaurant.zip": "dc61ec3779db8d3bd2cde8d65abf87dc07e9b22ae94f9b9ad6375d57f627e333"
+      },
+      "license": {
+        "name": "CC BY 4.0",
+        "evidence_url": "https://archive.ics.uci.edu/dataset/232/restaurant+consumer+data",
+        "url": "https://creativecommons.org/licenses/by/4.0/"
+      },
+      "train_rows": 936,
+      "test_rows": 225,
+      "metric": "ndcg_at_10",
+      "limitations": [
+        "Cold-user ranking among supplied observed candidate restaurants, not retrieval or full-catalog recall",
+        "Small fixed query holdout with selection-biased observed ratings",
+        "Restaurant items and their context can recur across users and partitions; user identity cannot",
+        "No directly comparable published score for this split and feature subset"
+      ]
+    }
+  ],
+  "rejected_sources": [
+    {
+      "dataset": "MQ2008 / MSLR",
+      "urls": [
+        "https://www.microsoft.com/en-us/research/project/letor-learning-rank-information-retrieval/letor-4-0/",
+        "https://www.microsoft.com/research/project/mslr/"
+      ],
+      "reason": "Official pages require accepting an online agreement. No acceptance or mirror download was performed."
+    },
+    {
+      "dataset": "Pairwise Learning to Rank for Hit Song Prediction",
+      "url": "https://zenodo.org/records/7525833",
+      "api_url": "https://zenodo.org/api/records/7525833",
+      "reason": "Official metadata says CC-BY4.0, but the single pickle is496031523bytes and its task is global popularity; a small directly suitable UCI preference-ranking corpus was available. Only metadata downloaded."
+    }
+  ],
+  "pretraining_policy": "Literature review does not authorize importing pretrained weights. No pretrained/external model weights or benchmark data added to src or release ZIP.",
+  "comparison_policy": "No verified published score uses these exact frozen local protocols. All paper, Kaggle solution and notebook scores are reference-only; none is asserted as a head-to-head SOTA result.",
+  "freeze": {
+    "manifest": "experiments/v12_research/heldout_manifest.json",
+    "sha256": "b37234c38f33e88fb2ded840e061ebc7a2de1e78f3e37ac51128de9de575f571",
+    "structural_check": "experiments/v12_research/heldout_contract_check.json",
+    "preparation_audit": "experiments/v12_research/preparation_audit.json"
+  }
+}

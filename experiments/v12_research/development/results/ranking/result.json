@@ -1,0 +1,511 @@
+{
+  "case": "ranking",
+  "task_dir": {
+    "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v12_research/development/runs/ranking/task"
+  },
+  "metadata": {
+    "title": "Official LightGBM LambdaRank example coverage",
+    "task_type": "ranking",
+    "metric": "ndcg_at_10",
+    "target": "relevance",
+    "output_kind": "ranking_scores",
+    "output_column": "score",
+    "group_column": "query_id",
+    "split": {
+      "kind": "official_repository_query_split_with_feature_overlap_purge",
+      "seed": null,
+      "source_train_rows": 3005,
+      "source_test_rows": 768,
+      "source_train_queries": 201,
+      "source_test_queries": 50,
+      "removed_training_queries": 0,
+      "removed_training_rows": 0,
+      "training_queries": 201,
+      "test_queries": 50,
+      "exact_feature_group_overlap": 0,
+      "labels_used_for_split": false,
+      "group_boundary_source": "Consecutive query lengths in original .query files",
+      "train_rows": 3005,
+      "test_rows": 768
+    },
+    "source_urls": [
+      "https://raw.githubusercontent.com/lightgbm-org/LightGBM/c6ef24fa680ecd12e74d67282914c60528d3ece4/examples/lambdarank/rank.train",
+      "https://raw.githubusercontent.com/lightgbm-org/LightGBM/c6ef24fa680ecd12e74d67282914c60528d3ece4/examples/lambdarank/rank.train.query",
+      "https://raw.githubusercontent.com/lightgbm-org/LightGBM/c6ef24fa680ecd12e74d67282914c60528d3ece4/examples/lambdarank/rank.test",
+      "https://raw.githubusercontent.com/lightgbm-org/LightGBM/c6ef24fa680ecd12e74d67282914c60528d3ece4/examples/lambdarank/rank.test.query",
+      "https://raw.githubusercontent.com/lightgbm-org/LightGBM/c6ef24fa680ecd12e74d67282914c60528d3ece4/examples/lambdarank/README.md",
+      "https://raw.githubusercontent.com/lightgbm-org/LightGBM/c6ef24fa680ecd12e74d67282914c60528d3ece4/LICENSE",
+      "https://github.com/lightgbm-org/LightGBM/tree/main/examples/lambdarank",
+      "https://lightgbm.readthedocs.io/en/latest/Parameters.html#query-data",
+      "https://lightgbm.readthedocs.io/en/latest/Parameters.html#label_gain"
+    ],
+    "source_commit": "c6ef24fa680ecd12e74d67282914c60528d3ece4",
+    "source_citation": "LightGBM developers. Official LambdaRank example and query-group files.",
+    "license": {
+      "repository": "MIT",
+      "url": "https://raw.githubusercontent.com/lightgbm-org/LightGBM/c6ef24fa680ecd12e74d67282914c60528d3ece4/LICENSE",
+      "scope_note": "Repository license retained; original underlying corpus and separate data license are not named in the example README"
+    },
+    "real_world_origin_verified": false,
+    "transforms": [
+      "Parse original sparse SVMlight records; implicit zero features become explicit numeric zeros",
+      "Preserve original query group boundaries; prefix train/test query IDs to avoid local-number collisions",
+      "Purge whole training queries if any member's feature vector matches an external test feature vector",
+      "Remove heldout relevance labels from agent test.csv; fit queries retain original relevance judgments"
+    ],
+    "metric_contract": {
+      "higher_is_better": true,
+      "cutoff": 10,
+      "gain": "2**relevance - 1",
+      "discount": "1/log2(rank+1), rank starts at 1",
+      "aggregation": "Unweighted mean across test queries",
+      "zero_ideal_dcg": "Assign 1.0, consistent with LightGBM",
+      "score_ties": "Average DCG over tied score permutations",
+      "scope": "Rank only within a query; do not compute global row-wise NDCG"
+    },
+    "limitations": [
+      "Original real-world collection is not identified in the example README; treat as ranking coverage, not a verified real-world quality benchmark",
+      "Original query identifiers are absent; only supplied train/test group boundaries can be preserved, not cross-file identity independently verified",
+      "Small official example; no comparable published SOTA score is claimed",
+      "The official example uses rank.test as validation, but this evaluator withholds every rank.test relevance label from agent fitting and selection"
+    ],
+    "name": "ranking",
+    "id_columns": [
+      "row_id"
+    ],
+    "class_labels": null,
+    "data_dir": "data",
+    "output_columns": [
+      "row_id",
+      "score"
+    ],
+    "train_rows": 3005,
+    "test_rows": 768,
+    "n_features": 300,
+    "source_files": [
+      {
+        "url": "https://raw.githubusercontent.com/lightgbm-org/LightGBM/c6ef24fa680ecd12e74d67282914c60528d3ece4/examples/lambdarank/rank.train",
+        "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/.local_setup/external_benchmark/raw/other/lightgbm_rank/rank.train",
+        "sha256": "a0c7201c89120879c14a5059e091f441cbf2a29b8aaef363885ccb1a530448df",
+        "bytes": 2479271
+      },
+      {
+        "url": "https://raw.githubusercontent.com/lightgbm-org/LightGBM/c6ef24fa680ecd12e74d67282914c60528d3ece4/examples/lambdarank/rank.train.query",
+        "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/.local_setup/external_benchmark/raw/other/lightgbm_rank/rank.train.query",
+        "sha256": "40cb5fef637229311cd30fab13cb7fb633b023e86a87ff04ec55db420143d6af",
+        "bytes": 580
+      },
+      {
+        "url": "https://raw.githubusercontent.com/lightgbm-org/LightGBM/c6ef24fa680ecd12e74d67282914c60528d3ece4/examples/lambdarank/rank.test",
+        "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/.local_setup/external_benchmark/raw/other/lightgbm_rank/rank.test",
+        "sha256": "3b1219ce117a0a36d2f76c02de7e7831c1d79af0d40f5195c03178bbe26c824b",
+        "bytes": 649930
+      },
+      {
+        "url": "https://raw.githubusercontent.com/lightgbm-org/LightGBM/c6ef24fa680ecd12e74d67282914c60528d3ece4/examples/lambdarank/rank.test.query",
+        "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/.local_setup/external_benchmark/raw/other/lightgbm_rank/rank.test.query",
+        "sha256": "36dca82ba3bf99201bac3987b00a8fbf6fe5f563e9fa6d0da90e783710a32df4",
+        "bytes": 146
+      },
+      {
+        "url": "https://raw.githubusercontent.com/lightgbm-org/LightGBM/c6ef24fa680ecd12e74d67282914c60528d3ece4/examples/lambdarank/README.md",
+        "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/.local_setup/external_benchmark/raw/other/lightgbm_rank/README.md",
+        "sha256": "3d4dce2f8f85161dd805be00ef8b323332dce9a300912c638c874b8923f6af74",
+        "bytes": 783
+      },
+      {
+        "url": "https://raw.githubusercontent.com/lightgbm-org/LightGBM/c6ef24fa680ecd12e74d67282914c60528d3ece4/LICENSE",
+        "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/.local_setup/external_benchmark/raw/other/LightGBM_LICENSE",
+        "sha256": "ca70f15d841f7e76c8bbd284d25300cd4ae2ef1035e7e5252b13b73449464305",
+        "bytes": 1121
+      }
+    ],
+    "preparation_script_sha256": "e8847608cf89576f7c80c2e85763f603349fcaea5da3592db9cd0d703bc2ed7f",
+    "source_accessed": "2026-10-21",
+    "evaluator_labels_outside_task": true,
+    "external_data_in_submission": false,
+    "frozen_before_any_model_run": true,
+    "case_sha256": {
+      "data/data_dictionary.csv": "ae61354f42ff69b3478a302fdc032dbcadccadf04854eca1cd823cab097a8f03",
+      "data/sample_submission.csv": "06ae8bea7cc5a8e2f8fcdca4bf9083bb587fd36486eaae4034b6cfce40157d30",
+      "data/test.csv": "543da4953e933bfab0c37190bd1c6382019941b713c6d993718653c56d328054",
+      "data/train.csv": "0a9ab3d6ac228c23931a406d310f7a73cb5e1f61a28c7666ae2117c173b80184"
+    },
+    "task_sha256": "07c8e62bea12c95bf5ede8ba6bdf380d98aea323312df0f33765d4d059f59bc4",
+    "evaluator_sha256": "59c5eb9af3173c2035006d160e797b00713caa3c2de2b64b0e2b4b06e8496db0",
+    "evaluator_path": "/home/lockr/projects/FrankenML_AlphaFuture2026/.local_setup/external_benchmark/evaluator/ranking.npz"
+  },
+  "archive_sha256": "0fd31041cd8c0f432509c0852abe17982c8a63c2a8baafa11e1679cc7576f222",
+  "returncode": 0,
+  "wall_seconds": 25.058,
+  "checks": {
+    "exit_zero": true,
+    "source_hashes_match_archive": true,
+    "input_hashes_match_protocol": true,
+    "submission_verified": true,
+    "full_refit_complete": true,
+    "requested_task_type_matches": true,
+    "requested_metric_matches": true,
+    "test_target_absent": true,
+    "columns": true,
+    "row_count": true,
+    "ids_and_order": true,
+    "predictions_and_metric_valid": true
+  },
+  "passed": true,
+  "outer_metrics": {
+    "ndcg_at_10": 0.7410482835231569,
+    "evaluated_queries": 50,
+    "ndcg_convention": "gain=2**relevance-1, average ties, zero ideal and singleton queries score 1"
+  },
+  "train_prior_metrics": {},
+  "evaluation_error": null,
+  "runtime": {
+    "status": "completed",
+    "returncode": 0,
+    "exit_code": 0,
+    "run_id": "20261021T134158_0a1c0652a751414ab696d8a4c041e7ae",
+    "output_path": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v12_research/development/runs/ranking/task/submission.csv",
+    "submission_provenance": {
+      "verified": true,
+      "trained_prediction": true,
+      "submission_ready": true,
+      "reason": "ok",
+      "run_id": "20261021T134158_0a1c0652a751414ab696d8a4c041e7ae",
+      "source": "full_data_refit",
+      "selected_trial_ids": [
+        "t000_36f2877b",
+        "t007_c33ecf25",
+        "t009_cd77ef57"
+      ],
+      "refits_successful": 3,
+      "full_refit_complete": true,
+      "csv_sha256": "39d468bce6af5110b503985a031ce7692f5d30f20a90fa16ccd19f5a317cccb9",
+      "csv_bytes": 28375,
+      "selected_models": 3,
+      "artifact_path": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v12_research/development/runs/ranking/task/submission.csv"
+    },
+    "training": {
+      "trials_attempted": 10,
+      "trials_successful": 10,
+      "refits_attempted": 3,
+      "refits_successful": 3,
+      "trial_failures": []
+    },
+    "wall_seconds": 24.875,
+    "budget_seconds": 180,
+    "threads": 2,
+    "peak_process_tree_rss_mb": 448.46,
+    "cpu_seconds_lower_bound": 28.84,
+    "memory_monitor_available": true,
+    "submission_exists": true,
+    "submission_verified": true,
+    "memory_limit_mb": 8192,
+    "affinity_cpus": [
+      4,
+      5
+    ]
+  },
+  "report": {
+    "run_directory": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v12_research/development/runs/ranking/task/frankenml_runs/20261021T134158_0a1c0652a751414ab696d8a4c041e7ae",
+    "run_id": "20261021T134158_0a1c0652a751414ab696d8a4c041e7ae",
+    "status": "completed",
+    "task_type": "ranking",
+    "target": "relevance",
+    "metric": "ndcg_at_10",
+    "policy": "portfolio",
+    "llm_available": false,
+    "llm_enabled": false,
+    "llm_usage": {
+      "configured": false,
+      "enabled": false,
+      "available": false,
+      "calls": 0,
+      "api_format": "chat_completions",
+      "loop": "legacy",
+      "features_enabled": true,
+      "thinking_mode": "default",
+      "thinking_override_applied": false,
+      "sdk": "AsyncOpenAI",
+      "server_output_token_limit_overridden": false,
+      "proxy_enabled": true,
+      "session_id": "frankenml-924cf1f55caabc4848372bc8",
+      "provider_rejected_configuration": false,
+      "calls_attempted": 0,
+      "http_successful_calls": 0,
+      "successful_calls": 0,
+      "calls_by_purpose": {},
+      "proposals_accepted": 0,
+      "feature_codes_accepted": 0,
+      "repairs_accepted": 0,
+      "feature_codes_rejected": 0,
+      "features_disabled_rejections": 0,
+      "candidate_rejections_by_reason": {},
+      "prompt_tokens_observed": 0,
+      "completion_tokens_observed": 0,
+      "input_category_tokens_observed": 0,
+      "cache_read_input_tokens_observed": 0,
+      "cache_creation_input_tokens_observed": 0,
+      "wall_seconds": 0.0,
+      "json_parsed_calls": 0,
+      "schema_errors": 0,
+      "truncated_responses": 0,
+      "requested_model": null,
+      "model_requested": null,
+      "response_model": null,
+      "response_models_observed": [],
+      "calls_without_complete_usage": 0,
+      "output_budget_charged": 0,
+      "output_budget_policy": "Measured usage gates later calls; unknown usage is conservatively charged. The server controls each response's token limit.",
+      "max_calls": 12,
+      "max_output_tokens": 64000,
+      "consecutive_failures": 0
+    },
+    "llm_activity": {
+      "loop": "legacy",
+      "generated_features_enabled": true,
+      "coding_phase_attempted": false,
+      "coding_phase_outcome": "not_started",
+      "planning_rounds": 0,
+      "proposals_enqueued": 0,
+      "planning_skipped_pending": 0,
+      "pending_candidates_at_finish": 0,
+      "proposal_rejections_by_reason": {},
+      "llm_trials_attempted": 0,
+      "llm_trials_trained": 0,
+      "llm_trials_successful": 0,
+      "feature_requests": 0,
+      "feature_executed_trials": 0,
+      "feature_applied_trials": 0,
+      "llm_feature_trials_trained": 0,
+      "feature_rejected_without_training": 0
+    },
+    "llm_response_observed": false,
+    "evaluation_kind": "internal_validation_only",
+    "split": {
+      "kind": "query_group_holdout",
+      "seed": 2026,
+      "requested_valid_fraction": 0.2,
+      "valid_fraction": 0.21098169717138104,
+      "n_train": 2371,
+      "n_valid": 634,
+      "excluded_rows": 0,
+      "split_hash": "3ccfd62132a7d3db06a2bb5d",
+      "duplicate_overlap": 0,
+      "details": {
+        "group_column": "query_id",
+        "train_queries": 160,
+        "valid_queries": 41,
+        "query_overlap": 0
+      },
+      "target_distribution": {
+        "train": {
+          "mean": 1.2678194854491776,
+          "std": 0.9533475896177731
+        },
+        "validation": {
+          "mean": 1.361198738170347,
+          "std": 0.9762846337289091
+        }
+      }
+    },
+    "selection_metric": "ndcg_at_10",
+    "selection_kind": "query_group_validation",
+    "split_hash": "7057be431c09638c4eba1b906493c685126295384f433e8aaf59a014445011ca",
+    "training_rows": 3005,
+    "validation_rows": 634,
+    "test_rows": 768,
+    "trials_attempted": 10,
+    "trials_successful": 10,
+    "refits_attempted": 3,
+    "refits_successful": 3,
+    "submission_provenance": {
+      "run_id": "20261021T134158_0a1c0652a751414ab696d8a4c041e7ae",
+      "task_path": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v12_research/development/runs/ranking/task/task.md",
+      "task_sha256": "07c8e62bea12c95bf5ede8ba6bdf380d98aea323312df0f33765d4d059f59bc4",
+      "output_path": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v12_research/development/runs/ranking/task/submission.csv",
+      "artifact_path": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v12_research/development/runs/ranking/task/submission.csv",
+      "written_at_unix": 1792590143.0308099,
+      "csv_sha256": "39d468bce6af5110b503985a031ce7692f5d30f20a90fa16ccd19f5a317cccb9",
+      "csv_bytes": 28375,
+      "rows": 768,
+      "columns": [
+        "row_id",
+        "score"
+      ],
+      "source": "full_data_refit",
+      "trained_prediction": true,
+      "members": [
+        {
+          "trial_id": "t000_36f2877b",
+          "weight": 0.49499999999999994,
+          "full_data_refit": true,
+          "fit_evidence_sha256": "69fd1ec60d84c9e4beb855d3cc02c89d3ac255d459fded7f5944ba47762bf521"
+        },
+        {
+          "trial_id": "t007_c33ecf25",
+          "weight": 0.09999999999999998,
+          "full_data_refit": true,
+          "fit_evidence_sha256": "f96190c0c725b93cd596c796ec7a3cda80075f9f7a16ce42cc1e449362402577"
+        },
+        {
+          "trial_id": "t009_cd77ef57",
+          "weight": 0.4049999999999999,
+          "full_data_refit": true,
+          "fit_evidence_sha256": "6c9127fe3081349271141ea977b59f896f396244e36add4bbe5e2c561fe23610"
+        }
+      ],
+      "refits_successful": 3,
+      "full_refit_complete": true,
+      "schema_version": 1,
+      "state_sha256": "37595e281564428f9366f74e1866e77f96df11d925ebf6d6ed59ed1cc93a5c7e"
+    },
+    "first_submission_seconds": 2.6717568979984208,
+    "last_submission_seconds": 24.593283103999056,
+    "engine_wall_seconds": 24.597723236998718,
+    "budget_seconds": 180,
+    "threads": 2,
+    "peak_worker_rss_mb": 223.30859375,
+    "selection": {
+      "weights": [
+        0.49499999999999994,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.09999999999999998,
+        0.0,
+        0.4049999999999999
+      ],
+      "score": 0.80534005713057,
+      "single_best_score": 0.7978133388274602,
+      "single_best_trial": "t009_cd77ef57",
+      "postprocess": {
+        "kind": "identity",
+        "accepted": false
+      },
+      "selection_guard": {
+        "kind": "final_only_builtin_pool_guard",
+        "chosen_pool": "all_origin",
+        "all_pool_score": 0.80534005713057,
+        "builtin_pool_score": 0.80534005713057,
+        "family_diverse_pool_score": 0.80534005713057,
+        "incumbent_score": 0.7978133388274602,
+        "gain_vs_all_pool": 0.0,
+        "all_pool_trial_ids": [
+          "t009_cd77ef57",
+          "t000_36f2877b",
+          "t008_c4761098",
+          "t005_51db3928",
+          "t007_c33ecf25",
+          "t003_13f6a04b",
+          "t002_19e77992",
+          "t006_8cc75dbe"
+        ],
+        "builtin_pool_trial_ids": [
+          "t009_cd77ef57",
+          "t000_36f2877b",
+          "t008_c4761098",
+          "t005_51db3928",
+          "t007_c33ecf25",
+          "t003_13f6a04b",
+          "t002_19e77992",
+          "t006_8cc75dbe"
+        ],
+        "family_diverse_pool_trial_ids": [
+          "t009_cd77ef57",
+          "t000_36f2877b",
+          "t008_c4761098",
+          "t005_51db3928",
+          "t007_c33ecf25",
+          "t003_13f6a04b",
+          "t002_19e77992",
+          "t006_8cc75dbe",
+          "t001_2475660d"
+        ],
+        "builtin_pool_reused_all_pool": true,
+        "scope": "builtin_and_family_diverse_pools_and_materialized_incumbent_at_finalization"
+      },
+      "members": [
+        {
+          "trial_id": "t000_36f2877b",
+          "weight": 0.49499999999999994,
+          "candidate": {
+            "family": "lightgbm_ranker",
+            "params": {
+              "n_estimators": 800,
+              "learning_rate": 0.05,
+              "num_leaves": 31,
+              "min_child_samples": 20
+            },
+            "features": {},
+            "hypothesis": "LambdaRank with whole-query validation and early stopping",
+            "class_weight_power": 0.0,
+            "target_transform": "none",
+            "reference_ids": []
+          },
+          "best_iteration": 90,
+          "trial_seconds": 1.4762423530009983
+        },
+        {
+          "trial_id": "t007_c33ecf25",
+          "weight": 0.09999999999999998,
+          "candidate": {
+            "family": "lightgbm_ranker",
+            "params": {
+              "n_estimators": 1000,
+              "learning_rate": 0.04,
+              "num_leaves": 15,
+              "min_child_samples": 10,
+              "reg_lambda": 3.0
+            },
+            "features": {},
+            "hypothesis": "Ranking capacity measured on held-out complete queries",
+            "class_weight_power": 0.0,
+            "target_transform": "none",
+            "reference_ids": [],
+            "parent_id": "t003_13f6a04b",
+            "changed_component": "capacity",
+            "origin": "builtin",
+            "parent_origin": "builtin"
+          },
+          "best_iteration": 117,
+          "trial_seconds": 1.4096756809994986
+        },
+        {
+          "trial_id": "t009_cd77ef57",
+          "weight": 0.4049999999999999,
+          "candidate": {
+            "family": "lightgbm_ranker",
+            "params": {
+              "n_estimators": 1000,
+              "learning_rate": 0.04,
+              "num_leaves": 63,
+              "min_child_samples": 20,
+              "reg_lambda": 3.0
+            },
+            "features": {},
+            "hypothesis": "Ranking capacity measured on held-out complete queries",
+            "class_weight_power": 0.0,
+            "target_transform": "none",
+            "reference_ids": [],
+            "parent_id": "t008_c4761098",
+            "changed_component": "capacity",
+            "origin": "builtin",
+            "parent_origin": "builtin"
+          },
+          "best_iteration": 38,
+          "trial_seconds": 1.4177305579996755
+        }
+      ]
+    },
+    "platform_score": null,
+    "limitations": [
+      "No schema-valid configured LLM response was obtained; measured model results describe the built-in search."
+    ]
+  },
+  "llm_mode": "disabled_no_organizer_credentials",
+  "platform_score": null
+}

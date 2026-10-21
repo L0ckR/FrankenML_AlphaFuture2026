@@ -9,7 +9,7 @@ import math
 import os
 import re
 import warnings
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
@@ -17,7 +17,7 @@ import numpy as np
 import pandas as pd
 from sklearn.model_selection import GroupShuffleSplit, StratifiedGroupKFold, train_test_split
 
-from frankenml_metrics import CLASSIFICATION_METRICS, PROBABILITY_METRICS, normalize_metric
+from frankenml_metrics import CLASSIFICATION_METRICS, CLUSTERING_METRICS, PROBABILITY_METRICS, normalize_metric
 from frankenml_paths import resolve_input as _resolve_input, resolve_inputs, resolve_output_path, profile_input_path
 
 
@@ -30,18 +30,21 @@ class TaskData:
     test: pd.DataFrame
     dictionary: pd.DataFrame
     sample_submission: pd.DataFrame
-    target: str
+    target: str | None
     id_columns: list[str]
     task_type: str
     metric: str
     classes: list[Any]
     X: pd.DataFrame
-    y: np.ndarray
+    y: np.ndarray | None
     X_test: pd.DataFrame
     output_path: Path
     profile: dict[str, Any]
     output_kind: str = ""
     positive_class: Any = None
+    groups: np.ndarray | None = None
+    test_groups: np.ndarray | None = None
+    task_metadata: dict[str, Any] = field(default_factory=dict)
 
     @property
     def n_classes(self) -> int:
@@ -51,6 +54,8 @@ class TaskData:
 _CATEGORY_TYPES = {"category", "categorical", "string", "str", "object", "nominal", "категория", "категориальный"}
 _ID_ROLES = {"id", "identifier", "row_id", "sample_id", "key", "идентификатор"}
 _TARGET_ROLES = {"target", "label", "response", "outcome", "цель", "таргет", "целевая"}
+_TEXT_TYPES = {"text", "free_text", "freeform_text", "текст"}
+_GROUP_ROLES = {"query", "query_id", "query_group", "group", "group_id", "группа", "запрос"}
 
 
 def _safe(value: Any) -> Any:
@@ -104,6 +109,12 @@ def _dtype(meta: dict[str, str]) -> str:
 
 
 _METRIC_PATTERNS = [
+    ("ndcg", r"\bndcg(?:[\s_]*(?:@|at)[\s_]*\d+)?\b"),
+    ("silhouette", r"\bsilhouette(?:[ _]score)?\b|силуэт\w*"),
+    ("calinski_harabasz", r"\bcalinski[ _-]harabasz\b"),
+    ("davies_bouldin", r"\bdavies[ _-]bouldin\b"),
+    ("adjusted_rand", r"\badjusted[ _-]rand(?:[ _]index)?\b|\bari\b"),
+    ("normalized_mutual_info", r"\bnormalized[ _]mutual[ _]info(?:rmation)?\b|\bnmi\b"),
     ("rmsle", r"\brmsle\b|root\s+mean\s+squared?\s+log(?:arithmic)?\s+error"),
     ("rmse", r"\brmse\b|root\s+mean\s+squared?\s+error"),
     ("mae", r"\bmae\b|mean\s+absolute\s+error"),
@@ -170,7 +181,7 @@ def _infer_metric(description: str) -> str:
                 score = 20.0
             if re.search(r"дополнительн\w*|справочн\w*|secondary|additional|auxiliary", local) and not anchors:
                 score -= 30.0
-            candidates.append((score, name))
+            candidates.append((score, normalize_metric(match.group(0)) if name == "ndcg" else name))
     if not candidates:
         raise ValueError("No supported evaluation metric found in task.md; set FRANKEN_METRIC explicitly.")
     best_score = max(score for score, _ in candidates)
@@ -212,10 +223,12 @@ def _output_contract(
     id_columns: list[str], target: str, description: str, metadata: dict[str, dict[str, str]],
 ) -> tuple[str, Any, str]:
     outputs = [col for col in sample.columns if col not in id_columns]
-    if task_type == "regression":
+    if task_type in {"regression", "ranking", "clustering", "anomaly_detection"}:
         if len(outputs) != 1:
-            raise ValueError("Only one regression output column is supported.")
-        return "regression", None, "not_applicable"
+            raise ValueError("This task requires exactly one output column.")
+        kind = {"regression": "regression", "ranking": "ranking_scores", "clustering": "cluster_labels",
+                "anomaly_detection": "anomaly_scores"}[task_type]
+        return kind, None, "not_applicable"
     class_names = [str(label) for label in classes]
     if len(class_names) != len(set(class_names)):
         raise ValueError("Class labels have ambiguous string representations.")
@@ -223,7 +236,7 @@ def _output_contract(
     target_meta = metadata.get(target, {})
     explicit = target_meta.get("positive_class", target_meta.get("positive_label", "")).strip()
     if not explicit:
-        pattern = r"(?:positive[ _-]*(?:class|label)|положительн\w*\s+(?:класс\w*|метк\w*))\s*(?:is\b|это\b|:|=|—|-)\s*[`\"']?([\w.+-]+)"
+        pattern = r"(?:positive[ _-]*(?:class|label)|положительн\w*\s+(?:класс\w*|метк\w*))\s*(?:is\b|это\b|:|=|—|-)\s*[`\"']?([\w.<>=+-]+)"
         match = re.search(pattern, description, re.IGNORECASE)
         if match:
             explicit = match.group(1)
@@ -259,6 +272,48 @@ def _output_contract(
     return "labels", positive, source
 
 
+def _task_kind(description: str, metric: str) -> str:
+    """Explicit non-supervised intent takes precedence over an evaluation metric."""
+    text = description.lower()
+    if metric.startswith("ndcg_at_"):
+        return "ranking"
+    if metric in CLUSTERING_METRICS or re.search(r"task\s*type\s*:\s*(?:unsupervised\s+)?clustering|задач\w*\s+кластеризац", text):
+        if metric not in CLUSTERING_METRICS:
+            raise ValueError("Clustering needs an explicit clustering evaluation metric")
+        return "clustering"
+    if re.search(r"(?:unsupervised\s+)?anomaly\s+detection|outlier\s+detection|(?:поиск|обнаружение)\s+аномали", text):
+        if metric not in {"roc_auc", "pr_auc"}:
+            raise ValueError("Anomaly score output currently supports ROC AUC or average precision evaluation")
+        return "anomaly_detection"
+    return "classification" if metric in CLASSIFICATION_METRICS else "regression"
+
+
+def _special_metadata(description, metadata, task_type):
+    result = {}
+    if task_type == "ranking":
+        declared = [c for c, m in metadata.items() if _role(m) in _GROUP_ROLES]
+        if len(declared) != 1:
+            raise ValueError("Ranking requires exactly one dictionary query/group column")
+        result["group_column"] = declared[0]
+        if re.search(r"linear\s+gain|gain\s*[:=]\s*(?:linear|relevance)\b|линейн\w*\s+(?:gain|выигрыш)", description, re.I):
+            raise ValueError("Ranking currently supports exponential gain 2**relevance-1, not linear gain")
+        result["metric_contract"] = {"gain": "2**relevance - 1", "discount": "log2(rank+1)",
+                                     "zero_ideal_dcg": 1.0, "score_ties": "average"}
+    if task_type == "clustering":
+        patterns = (r"(?:n_clusters|number\s+of\s+clusters|число\s+кластеров)\s*[:=]\s*(\d+)",
+                    r"(?:exactly|ровно|fit)\s+(\d+)\s+(?:clusters|кластер)")
+        counts = {int(m.group(1)) for p in patterns for m in re.finditer(p, description, re.I)}
+        if len(counts) > 1 or any(k < 2 or k > 256 for k in counts):
+            raise ValueError("Ambiguous or out-of-range cluster count (expected 2..256)")
+        result["n_clusters"] = next(iter(counts), None)
+        result["evaluation_transform"] = ("log1p_standardize_train" if "log1p" in description.lower()
+                                           else "standardize_train")
+        result["evaluation_geometry_source"] = "declared_log1p" if "log1p" in description.lower() else "default_train_standardized"
+    if task_type == "anomaly_detection":
+        result.update(selection_kind="label_free_fixed_recipe", score_orientation="higher_is_more_anomalous")
+    return result
+
+
 def load_task(task_path: Path) -> TaskData:
     task_path = Path(task_path).resolve()
     if task_path.is_dir():
@@ -272,9 +327,12 @@ def load_task(task_path: Path) -> TaskData:
     headers = {name: _header(path) for name, path in paths.items()}
     dictionary = pd.read_csv(paths["data_dictionary.csv"], encoding="utf-8-sig", dtype=str, keep_default_na=False)
     metadata = _metadata(dictionary)
-    target = _infer_target(headers["train.csv"], headers["test.csv"], metadata)
     metric = _infer_metric(description)
-    task_type = "classification" if metric in CLASSIFICATION_METRICS else "regression"
+    task_type = _task_kind(description, metric)
+    unlabeled = task_type in {"clustering", "anomaly_detection"}
+    target = None if unlabeled else _infer_target(headers["train.csv"], headers["test.csv"], metadata)
+    task_metadata = _special_metadata(description, metadata, task_type)
+    group_column = task_metadata.get("group_column")
     if task_type == "regression" and _dtype(metadata.get(target, {})) in _CATEGORY_TYPES:
         raise ValueError("A categorical target conflicts with the declared regression metric.")
     declared_ids = [name for name, meta in metadata.items() if _role(meta) in _ID_ROLES and name in headers["test.csv"]]
@@ -282,24 +340,27 @@ def load_task(task_path: Path) -> TaskData:
     conventional_ids = [col for col in headers["test.csv"] if re.fullmatch(r"(?:id|row_?id|record_?id|sample_?id|index)", col, re.I)
                         and _role(metadata.get(col, {})) != "feature"]
     provisional_ids = list(dict.fromkeys(declared_ids + schema_ids + conventional_ids))
-    dtypes = {name: object for name, meta in metadata.items() if _dtype(meta) in _CATEGORY_TYPES and name not in provisional_ids}
+    lexical_ids = list(dict.fromkeys(provisional_ids + ([group_column] if group_column else [])))
+    dtypes = {name: object for name, meta in metadata.items() if _dtype(meta) in _CATEGORY_TYPES | _TEXT_TYPES and name not in lexical_ids}
     # Converters preserve lexical identifiers such as 001 and NA, including their order.
     train = pd.read_csv(paths["train.csv"], encoding="utf-8-sig", low_memory=False,
                         dtype={key: val for key, val in dtypes.items() if key in headers["train.csv"]},
-                        converters={key: str for key in provisional_ids if key in headers["train.csv"]})
+                        converters={key: str for key in lexical_ids if key in headers["train.csv"]})
     test = pd.read_csv(paths["test.csv"], encoding="utf-8-sig", low_memory=False,
                        dtype={key: val for key, val in dtypes.items() if key in headers["test.csv"]},
-                       converters={key: str for key in provisional_ids})
+                       converters={key: str for key in lexical_ids if key in headers["test.csv"]})
     sample = pd.read_csv(paths["sample_submission.csv"], encoding="utf-8-sig", low_memory=False,
                          converters={key: str for key in provisional_ids if key in headers["sample_submission.csv"]})
     if train.empty or test.empty:
         raise ValueError("Training and test data must both contain rows.")
     if len(sample) != len(test):
         raise ValueError("sample_submission and test have different row counts.")
-    raw_target = train[target]
-    if raw_target.isna().any():
+    raw_target = None if unlabeled else train[target]
+    if raw_target is not None and raw_target.isna().any():
         raise ValueError("Training targets contain missing values.")
-    if task_type == "classification":
+    if unlabeled:
+        y, classes = None, []
+    elif task_type == "classification":
         encoded, vocabulary = pd.factorize(raw_target, sort=True)
         classes = [_safe(label) for label in vocabulary.tolist()]
         if any(label is None for label in classes) or not classes:
@@ -314,10 +375,13 @@ def load_task(task_path: Path) -> TaskData:
             raise ValueError("Training targets contain infinity or NaN.")
         if metric == "rmsle" and (y < 0).any():
             raise ValueError("Negative target values are incompatible with RMSLE.")
+        if task_type == "ranking" and ((y < 0).any() or (y > 30).any() or not np.equal(y, np.floor(y)).all()):
+            raise ValueError("Ranking relevance must be integer gains in 0..30")
         classes = []
     class_columns = set(map(str, classes)) if task_type == "classification" else set()
     id_columns = list(dict.fromkeys(declared_ids + [name for name in schema_ids if name not in class_columns] + conventional_ids))
-    features = [col for col in train.columns if col != target and col not in id_columns]
+    ignored_labels = [name for name, meta in metadata.items() if _role(meta) in _TARGET_ROLES] if unlabeled else []
+    features = [col for col in train.columns if col != target and col != group_column and col not in id_columns and col not in ignored_labels]
     absent = [col for col in features if col not in test.columns]
     if absent:
         raise ValueError(f"Training features missing from test: {absent!r}.")
@@ -333,6 +397,19 @@ def load_task(task_path: Path) -> TaskData:
             # own train-only vocabulary and handles unseen test categories.
             X[col] = X[col].astype("category")
             X_test[col] = X_test[col].astype("category")
+    from frankenml_text import detect_text_columns
+    explicit_text = [c for c in features if _dtype(metadata.get(c, {})) in _TEXT_TYPES]
+    text_columns = detect_text_columns(X, explicit=explicit_text or None)
+    X.attrs["text_columns"] = X_test.attrs["text_columns"] = text_columns
+    task_metadata["text_columns"] = text_columns
+    groups, test_groups = None, None
+    if group_column:
+        if group_column not in train or group_column not in test:
+            raise ValueError("Ranking query/group column must exist in train and test")
+        if any(frame[group_column].isna().any() or frame[group_column].astype(str).str.strip().eq("").any()
+               for frame in (train, test)):
+            raise ValueError("Ranking query groups cannot be missing")
+        groups, test_groups = train[group_column].astype(str).to_numpy(), test[group_column].astype(str).to_numpy()
     output_ids = [col for col in sample.columns if col in id_columns]
     _check_ids(test, output_ids, "Test")
     _check_ids(sample, output_ids, "Sample submission")
@@ -351,7 +428,7 @@ def load_task(task_path: Path) -> TaskData:
         y = 1 - y
     task = TaskData(task_path, task_dir, description, train, test, dictionary, sample, target,
                     id_columns, task_type, metric, classes, X, y, X_test,
-                    output_path, {}, output_kind, positive_class)
+                    output_path, {}, output_kind, positive_class, groups, test_groups, task_metadata)
     task.profile = _build_profile(task, metadata)
     task.profile["positive_class_source"] = positive_source
     task.profile["input_files"] = {name: profile_input_path(path, task_dir) for name, path in paths.items()}
@@ -446,7 +523,8 @@ def _build_profile(task: TaskData, metadata: dict[str, dict[str, str]]) -> dict[
     train_hash, test_hash = _row_hashes(X), _row_hashes(test)
     unique_hashes, counts = np.unique(train_hash, return_counts=True)
     seen = np.isin(test_hash, unique_hashes)
-    conflict = pd.DataFrame({"group": train_hash, "target": task.y}).groupby("group")["target"].nunique()
+    conflict = (pd.DataFrame({"group": train_hash, "target": task.y}).groupby("group")["target"].nunique()
+                if task.y is not None else pd.Series(dtype=int))
     cats = [col for col in X if not pd.api.types.is_numeric_dtype(X[col]) or _dtype(metadata.get(col, {})) in _CATEGORY_TYPES]
     numeric_shift, categorical_shift = [], []
     for col in X:
@@ -472,9 +550,11 @@ def _build_profile(task: TaskData, metadata: dict[str, dict[str, str]]) -> dict[
         target_summary = {"type": task.task_type, "n_classes": len(task.classes), "class_counts": [
             {"class_index": i, "class_label": label, "count": int(counts_by_class[i])} for i, label in enumerate(task.classes)
         ]}
-    else:
+    elif task.y is not None:
         target_summary = {"type": task.task_type, "mean": float(task.y.mean()), "std": float(task.y.std()),
                           "quantiles": {str(q): float(np.quantile(task.y, q)) for q in (0, .01, .1, .5, .9, .99, 1)}}
+    else:
+        target_summary = {"type": task.task_type, "labels_available": False}
     sampled_columns = list(dict.fromkeys(cats[:4] + list(X.columns)))[:12]
     feature_samples = X.loc[:, sampled_columns].head(3).copy()
     for col in feature_samples:
@@ -501,6 +581,7 @@ def _build_profile(task: TaskData, metadata: dict[str, dict[str, str]]) -> dict[
         "dictionary": task.dictionary.to_dict("records"),
         "feature_sample_records": feature_samples.to_dict("records"),
         "output_kind": task.output_kind, "positive_class": task.positive_class,
+        "task_metadata": task.task_metadata, "text_columns": task.task_metadata.get("text_columns", []),
         "ignored_test_columns": [col for col in task.test if col not in X.columns and col not in task.id_columns],
     }
     return _safe(profile)
@@ -581,14 +662,24 @@ def make_split(
     """
     if not 0 < valid_fraction < .5:
         raise ValueError("valid_fraction must lie strictly between zero and 0.5.")
-    if len(task.X) != len(task.y) or len(task.y) < 3:
+    if (task.y is not None and len(task.X) != len(task.y)) or len(task.X) < 3:
         raise ValueError("At least three aligned training rows are needed for validation.")
     metadata = _metadata(task.dictionary)
     groups = _row_hashes(task.X)
     signals = _temporal_signals(task, metadata)
     selected = next((signal for signal in signals if signal["eligible"]), None)
     details: dict[str, Any] = {}
-    if selected is not None:
+    if task.task_type == "ranking":
+        if task.groups is None or len(np.unique(task.groups)) < 2:
+            raise ValueError("Ranking validation needs at least two distinct queries")
+        train_idx, valid_idx = next(GroupShuffleSplit(n_splits=1, test_size=valid_fraction,
+                                                      random_state=seed).split(task.X, groups=task.groups))
+        train_idx, valid_idx = np.sort(train_idx), np.sort(valid_idx)
+        kind = "query_group_holdout"
+        details.update(group_column=task.task_metadata["group_column"],
+                       train_queries=len(np.unique(task.groups[train_idx])), valid_queries=len(np.unique(task.groups[valid_idx])),
+                       query_overlap=len(np.intersect1d(task.groups[train_idx], task.groups[valid_idx])))
+    elif selected is not None:
         values, _ = _time_values(task.X[selected["column"]])
         finite = np.isfinite(values)
         if selected["moderate_cardinality"]:
@@ -617,12 +708,12 @@ def make_split(
         train_idx, valid_idx = _stratified_indices(task.y, valid_fraction, seed)
         kind = "stratified_random"
     else:
-        train_idx, valid_idx = train_test_split(np.arange(len(task.y)), test_size=valid_fraction, random_state=seed)
+        train_idx, valid_idx = train_test_split(np.arange(len(task.X)), test_size=valid_fraction, random_state=seed)
         train_idx, valid_idx = np.sort(train_idx), np.sort(valid_idx)
         kind = "random"
     train_idx, valid_idx = np.asarray(train_idx, dtype=np.int64), np.asarray(valid_idx, dtype=np.int64)
     duplicate_overlap = int(len(np.intersect1d(groups[train_idx], groups[valid_idx])))
-    if duplicate_overlap:
+    if duplicate_overlap and task.task_type != "ranking":
         raise RuntimeError("Validation has exact feature duplicates across its training boundary.")
     digest = hashlib.sha256()
     for array in (train_idx, valid_idx, groups):
@@ -630,9 +721,9 @@ def make_split(
     digest.update(json.dumps(list(task.X.columns), ensure_ascii=False).encode())
     info = {
         "kind": kind, "seed": int(seed), "requested_valid_fraction": float(valid_fraction),
-        "valid_fraction": float(len(valid_idx) / len(task.y)),
+        "valid_fraction": float(len(valid_idx) / len(task.X)),
         "n_train": int(len(train_idx)), "n_valid": int(len(valid_idx)),
-        "excluded_rows": int(len(task.y) - len(train_idx) - len(valid_idx)),
+        "excluded_rows": int(len(task.X) - len(train_idx) - len(valid_idx)),
         "split_hash": digest.hexdigest()[:24], "duplicate_overlap": duplicate_overlap,
         "details": details,
     }
@@ -642,7 +733,7 @@ def make_split(
         info["class_distributions"] = {"train": train_counts.tolist(), "validation": valid_counts.tolist()}
         info["missing_train_classes"] = np.flatnonzero(train_counts == 0).tolist()
         info["missing_validation_classes"] = np.flatnonzero(valid_counts == 0).tolist()
-    else:
+    elif task.y is not None:
         info["target_distribution"] = {
             part: {"mean": float(task.y[index].mean()), "std": float(task.y[index].std())}
             for part, index in (("train", train_idx), ("validation", valid_idx))

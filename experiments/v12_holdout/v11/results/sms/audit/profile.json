@@ -1,0 +1,115 @@
+{
+  "task_type": "classification",
+  "metric": "roc_auc",
+  "target": "is_spam",
+  "n_train": 4450,
+  "n_test": 1124,
+  "n_features": 1,
+  "rows": {
+    "train": 4450,
+    "test": 1124
+  },
+  "id_columns": [
+    "row_id"
+  ],
+  "columns": [
+    "message"
+  ],
+  "dtypes": {
+    "message": "object"
+  },
+  "categorical_columns": [
+    "message"
+  ],
+  "missing": {
+    "message": {
+      "train_fraction": 0.0,
+      "test_fraction": 0.0
+    }
+  },
+  "target_summary": {
+    "type": "classification",
+    "n_classes": 2,
+    "class_counts": [
+      {
+        "class_index": 0,
+        "class_label": 0,
+        "count": 3849
+      },
+      {
+        "class_index": 1,
+        "class_label": 1,
+        "count": 601
+      }
+    ]
+  },
+  "duplicates": {
+    "train_duplicate_rows": 314,
+    "train_rows_in_duplicate_groups": 540,
+    "unique_train_feature_rows": 4136,
+    "conflicting_target_groups": 0,
+    "test_seen_in_train_count": 0,
+    "test_seen_in_train_fraction": 0.0
+  },
+  "shift": {
+    "numeric": [],
+    "categorical": [
+      {
+        "column": "message",
+        "train_unique": 4136,
+        "test_unique": 1035,
+        "unseen_test_fraction": 1.0
+      }
+    ]
+  },
+  "temporal_signals": [],
+  "group_signals": [],
+  "dictionary": [
+    {
+      "feature": "row_id",
+      "role": "id",
+      "dtype": "string",
+      "description": "Stable output identifier; excluded from predictors"
+    },
+    {
+      "feature": "message",
+      "role": "feature",
+      "dtype": "text",
+      "description": "Raw message text; fit vocabulary and all supervised statistics on training rows only"
+    },
+    {
+      "feature": "is_spam",
+      "role": "target",
+      "dtype": "numeric",
+      "description": "Observed training label; absent from test inputs"
+    }
+  ],
+  "feature_sample_records": [
+    {
+      "message": "Go until jurong point, crazy.. Available only in bugis n great world la e buffet... Cine there got a"
+    },
+    {
+      "message": "Ok lar... Joking wif u oni..."
+    },
+    {
+      "message": "Free entry in 2 a wkly comp to win FA Cup final tkts 21st May 2005. Text FA to 87121 to receive entr"
+    }
+  ],
+  "output_kind": "binary_probability",
+  "positive_class": 1,
+  "ignored_test_columns": [],
+  "positive_class_source": "task_prose",
+  "input_files": {
+    "train.csv": "data/train.csv",
+    "test.csv": "data/test.csv",
+    "data_dictionary.csv": "data/data_dictionary.csv",
+    "sample_submission.csv": "data/sample_submission.csv"
+  },
+  "compound_history_features": {
+    "allowed": false,
+    "rule": "Observed marginal test categories, including missingness, must have training support; this does not guarantee support for category combinations; no test labels are used"
+  },
+  "temporal_history_hypothesis": {
+    "eligible": false
+  }
+}

@@ -1,0 +1,117 @@
+{
+  "case": "bank",
+  "metadata": {
+    "title": "Bank marketing response before call completion",
+    "task_type": "classification",
+    "metric": "roc_auc",
+    "target": "subscribed",
+    "output_column": "subscribed",
+    "output_kind": "positive_class_probability",
+    "split": {
+      "kind": "exact_feature_group_random",
+      "seed": 20261021,
+      "requested_test_group_fraction": 0.2,
+      "labels_used_for_split": false,
+      "seed_retries": 0,
+      "group_definition": "Exact values of every predictor before row_id is added; pandas hash_pandas_object(index=False)",
+      "source_rows": 41188,
+      "unique_feature_groups": 39167,
+      "exact_feature_group_overlap": 0,
+      "train_rows": 32946,
+      "test_rows": 8242
+    },
+    "transforms": [
+      "Use bank-additional-full.csv (41188 rows)",
+      "Drop duration before split because call duration is unavailable before call completion",
+      "Map no/yes to 0/1; preserve unknown category tokens and original remaining inputs"
+    ],
+    "limitations": [
+      "Random feature-group holdout is not a future-period test",
+      "Original client identity is absent; related repeat contacts may cross partitions",
+      "Prediction is conditional on supplied campaign context; this is not a causal marketing-effect estimate"
+    ],
+    "positive_class": 1,
+    "class_labels": [
+      "0",
+      "1"
+    ],
+    "name": "bank",
+    "provider": "UCI Machine Learning Repository",
+    "doi": "10.24432/C5K306",
+    "source_urls": [
+      "https://archive.ics.uci.edu/dataset/222/bank+marketing",
+      "https://archive.ics.uci.edu/static/public/222/bank+marketing.zip",
+      "https://doi.org/10.24432/C5K306"
+    ],
+    "source_sha256": {
+      "bank.zip": "e0bf5f5de5b846e2f18e9d90606637267d46dfa260e0f17bb12e605db5efbeb4"
+    },
+    "source_files": [
+      {
+        "url": "https://archive.ics.uci.edu/static/public/222/bank+marketing.zip",
+        "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/.local_setup/v12_holdout/raw/bank.zip",
+        "sha256": "e0bf5f5de5b846e2f18e9d90606637267d46dfa260e0f17bb12e605db5efbeb4",
+        "bytes": 1023843
+      }
+    ],
+    "license": {
+      "name": "CC BY 4.0",
+      "evidence_url": "https://archive.ics.uci.edu/dataset/222/bank+marketing",
+      "url": "https://creativecommons.org/licenses/by/4.0/"
+    },
+    "id_columns": [
+      "row_id"
+    ],
+    "data_dir": "data",
+    "output_columns": [
+      "row_id",
+      "subscribed"
+    ],
+    "train_rows": 32946,
+    "test_rows": 8242,
+    "n_rows": 41188,
+    "n_features": 19,
+    "text_columns": [],
+    "source_accessed": "2026-10-21",
+    "preparation_script_sha256": "ac3c06078dafdfcb9c95d1b15aae6e345007cf6436fef6b1de2be9a59e77cf6d",
+    "outer_labels_visible_to_agent": false,
+    "evaluator_labels_outside_task": true,
+    "frozen_before_any_model_run": true,
+    "split_fixed_before_agent_run": true,
+    "no_seed_or_parameter_selection": true,
+    "models_run_during_preparation": false,
+    "external_data_in_submission": false,
+    "comparable_published_score": null,
+    "evaluator_path": "/home/lockr/projects/FrankenML_AlphaFuture2026/.local_setup/v12_holdout/evaluator/bank.npz",
+    "evaluator_sha256": "fe486b507c60a645c54596f2cf399b84b5bdc58a73d26016f0b2e3d98bb431d3",
+    "task_sha256": "4f1ea4af037824b9d3393d864d0f0efbc51dc180dd45732f27b2328708de7b44",
+    "case_sha256": {
+      "data/data_dictionary.csv": "300ac0d16a0852dc75ccf3a99b481f585a27113b63edaae2caa9b4e389254992",
+      "data/sample_submission.csv": "83f5db0d56be9632d4c087e11e156b4d55d65c0639d68171c3fddba016bd4f0f",
+      "data/test.csv": "c14fc071bc424191ef7e424b6257668af5f90a57f0d51684357ef061a65debf3",
+      "data/train.csv": "150c00993842890a0e54b5ebd948baf79d29ea389189f2156eaa4899dd737a6d"
+    }
+  },
+  "archive": "/home/lockr/projects/FrankenML_AlphaFuture2026/submissions/frankenml_solution_v12_flat.zip",
+  "archive_sha256": "f67d6e6f37a69f82106a101729517d4d99ef18450be617aa66f6878d12f5d677",
+  "runner_sha256": "31652a086fba1cbf978e2a353b0941771327a336176935e9c007e833d4d2944d",
+  "settings": {
+    "seconds": 900,
+    "trials": 32,
+    "threads": 4,
+    "memory_mb": 8192,
+    "cpus": "0-3",
+    "llm": false,
+    "seed": 2026
+  },
+  "input_sha256": {
+    "data/data_dictionary.csv": "300ac0d16a0852dc75ccf3a99b481f585a27113b63edaae2caa9b4e389254992",
+    "data/sample_submission.csv": "83f5db0d56be9632d4c087e11e156b4d55d65c0639d68171c3fddba016bd4f0f",
+    "data/test.csv": "c14fc071bc424191ef7e424b6257668af5f90a57f0d51684357ef061a65debf3",
+    "data/train.csv": "150c00993842890a0e54b5ebd948baf79d29ea389189f2156eaa4899dd737a6d",
+    "metadata.json": "843554da25ca3f297c3a5e1705638bbee1104b956e3205dafd8e3630fcf8cf08",
+    "task.md": "4f1ea4af037824b9d3393d864d0f0efbc51dc180dd45732f27b2328708de7b44"
+  },
+  "test_labels_supplied_to_agent": false,
+  "frozen_before_agent_started": true
+}

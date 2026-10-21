@@ -1,0 +1,167 @@
+{
+  "case": "seeds",
+  "task_dir": {
+    "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v12_holdout/v11/runs/seeds/task"
+  },
+  "metadata": {
+    "title": "Wheat kernel geometry clustering",
+    "task_type": "clustering",
+    "metric": "silhouette",
+    "target": null,
+    "output_column": "cluster",
+    "output_kind": "cluster_labels",
+    "n_clusters": 3,
+    "evaluation_transform": "standardize_train",
+    "secondary_metrics": [
+      "adjusted_rand_index"
+    ],
+    "split": {
+      "kind": "exact_feature_group_random",
+      "seed": 20261021,
+      "requested_test_group_fraction": 0.2,
+      "labels_used_for_split": false,
+      "seed_retries": 0,
+      "group_definition": "Exact values of every predictor before row_id is added; pandas hash_pandas_object(index=False)",
+      "source_rows": 210,
+      "unique_feature_groups": 210,
+      "exact_feature_group_overlap": 0,
+      "train_rows": 168,
+      "test_rows": 42
+    },
+    "transforms": [
+      "Keep seven geometric measurements",
+      "Remove variety labels from both training and test inputs",
+      "Evaluation uses Euclidean distance after z-score scaling fitted only to training features"
+    ],
+    "metric_contract": {
+      "primary": "silhouette on all test assignments in train-standardized geometry",
+      "required_fitted_clusters": 3,
+      "label_range": [
+        0,
+        1,
+        2
+      ],
+      "auxiliary": "Adjusted Rand index against withheld varieties, never used for fitting/selection",
+      "undefined_if": "Fewer than 2 or at least n_test distinct predicted clusters"
+    },
+    "limitations": [
+      "Only42 heldout rows; silhouette is a geometric proxy, not agreement with biological varieties",
+      "Three clusters are declared from the public study design, not estimated from hidden labels"
+    ],
+    "name": "seeds",
+    "provider": "UCI Machine Learning Repository",
+    "doi": "10.24432/C5H30K",
+    "source_urls": [
+      "https://archive.ics.uci.edu/dataset/236/seeds",
+      "https://archive.ics.uci.edu/static/public/236/seeds.zip",
+      "https://doi.org/10.24432/C5H30K"
+    ],
+    "source_sha256": {
+      "seeds.zip": "5033bd71b24592fa70d9b3cc5be02332dc6d03d0b27e6655e6d553f39afab323"
+    },
+    "source_files": [
+      {
+        "url": "https://archive.ics.uci.edu/static/public/236/seeds.zip",
+        "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/.local_setup/v12_holdout/raw/seeds.zip",
+        "sha256": "5033bd71b24592fa70d9b3cc5be02332dc6d03d0b27e6655e6d553f39afab323",
+        "bytes": 9432
+      }
+    ],
+    "license": {
+      "name": "CC BY 4.0",
+      "evidence_url": "https://archive.ics.uci.edu/dataset/236/seeds",
+      "url": "https://creativecommons.org/licenses/by/4.0/"
+    },
+    "id_columns": [
+      "row_id"
+    ],
+    "data_dir": "data",
+    "output_columns": [
+      "row_id",
+      "cluster"
+    ],
+    "train_rows": 168,
+    "test_rows": 42,
+    "n_rows": 210,
+    "n_features": 7,
+    "text_columns": [],
+    "source_accessed": "2026-10-21",
+    "preparation_script_sha256": "ac3c06078dafdfcb9c95d1b15aae6e345007cf6436fef6b1de2be9a59e77cf6d",
+    "outer_labels_visible_to_agent": false,
+    "evaluator_labels_outside_task": true,
+    "frozen_before_any_model_run": true,
+    "split_fixed_before_agent_run": true,
+    "no_seed_or_parameter_selection": true,
+    "models_run_during_preparation": false,
+    "external_data_in_submission": false,
+    "comparable_published_score": null,
+    "evaluator_path": "/home/lockr/projects/FrankenML_AlphaFuture2026/.local_setup/v12_holdout/evaluator/seeds.npz",
+    "evaluator_sha256": "4d268602245cfc45c11b418c26af98c5d55058d07123a1b4f7fd35e4763bf044",
+    "task_sha256": "bde8a0946ba9e31fde1fb7de483a6796652a2e746d25e8485cc2d941d77e508e",
+    "case_sha256": {
+      "data/data_dictionary.csv": "a5a94ce38cf86842ee2ceed697fa6ab8f2ea18927d91c22a88b45e53e8b004d8",
+      "data/sample_submission.csv": "4921eb9768f6cb5ce670d6efeac615883b8ea7d120998e759ae5e6f014a8068d",
+      "data/test.csv": "c4f03022697e7242b53a81a355c13a9f5c236b49cf23abd5f67d34e5540b132a",
+      "data/train.csv": "7e4a38251dc5746923e0b1c13a91230799e03d2125a77dc9254566bc6a988c83"
+    }
+  },
+  "archive_sha256": "7cf98d5344281e56d4963a52c42d05e6337db05ba5d4a0ae0bf996e3e6599558",
+  "returncode": 1,
+  "wall_seconds": 0.922,
+  "checks": {
+    "exit_zero": false,
+    "source_hashes_match_archive": true,
+    "input_hashes_match_protocol": true,
+    "submission_verified": false,
+    "full_refit_complete": false,
+    "requested_task_type_matches": false,
+    "requested_metric_matches": false,
+    "test_target_absent": true,
+    "predictions_and_metric_valid": false
+  },
+  "passed": false,
+  "outer_metrics": {},
+  "train_prior_metrics": {},
+  "evaluation_error": "FileNotFoundError: [Errno 2] No such file or directory: '/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v12_holdout/v11/runs/seeds/task/submission.csv'",
+  "runtime": {
+    "status": "engine_error",
+    "returncode": 1,
+    "exit_code": 1,
+    "run_id": "20261021T134905_a1a1c097f3a44b76a19887d49b9572b6",
+    "output_path": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v12_holdout/v11/runs/seeds/task/submission.csv",
+    "submission_provenance": {
+      "verified": false,
+      "trained_prediction": false,
+      "submission_ready": false,
+      "reason": "FileNotFoundError: [Errno 2] No such file or directory: '/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v12_holdout/v11/runs/seeds/task/frankenml_runs/20261021T134905_a1a1c097f3a44b76a19887d49b9572b6/submission_state.json'",
+      "run_id": "20261021T134905_a1a1c097f3a44b76a19887d49b9572b6",
+      "source": null,
+      "selected_trial_ids": [],
+      "refits_successful": 0,
+      "full_refit_complete": false
+    },
+    "training": {
+      "trials_attempted": null,
+      "trials_successful": null,
+      "refits_attempted": null,
+      "refits_successful": null,
+      "trial_failures": []
+    },
+    "wall_seconds": 0.846,
+    "budget_seconds": 180,
+    "threads": 2,
+    "peak_process_tree_rss_mb": 190.65,
+    "cpu_seconds_lower_bound": 0.78,
+    "memory_monitor_available": true,
+    "submission_exists": false,
+    "submission_verified": false,
+    "memory_limit_mb": 8192,
+    "affinity_cpus": [
+      8,
+      9
+    ]
+  },
+  "report": {},
+  "llm_mode": "disabled_no_organizer_credentials",
+  "platform_score": null
+}

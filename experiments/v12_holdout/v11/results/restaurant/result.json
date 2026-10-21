@@ -1,0 +1,169 @@
+{
+  "case": "restaurant",
+  "task_dir": {
+    "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v12_holdout/v11/runs/restaurant/task"
+  },
+  "metadata": {
+    "title": "Restaurant preference ranking for unseen users",
+    "task_type": "ranking",
+    "metric": "ndcg_at_10",
+    "target": "relevance",
+    "output_column": "score",
+    "output_kind": "ranking_scores",
+    "group_column": "user_id",
+    "split": {
+      "kind": "query_user_profile_group_random",
+      "seed": 20261021,
+      "requested_test_profile_group_fraction": 0.2,
+      "labels_used_for_split": false,
+      "seed_retries": 0,
+      "source_rows": 1161,
+      "group_definition": "Whole users with identical observed user profiles are assigned together; all original ratings retained",
+      "source_user_profile_groups": 135,
+      "source_queries": 138,
+      "train_queries": 109,
+      "test_queries": 29,
+      "query_overlap": 0,
+      "exact_feature_group_overlap": 0,
+      "train_rows": 936,
+      "test_rows": 225
+    },
+    "transforms": [
+      "Use original overall ratings 0/1/2 as relevance judgments",
+      "Join original user and restaurant context by keys with many-to-one validation",
+      "Discard food_rating and service_rating; exclude user/place IDs and address/identity strings from predictive features",
+      "Keep complete users and identical user profiles together; test users have no training judgments",
+      "Convert source '?' missing tokens to missing cells; no learned imputation during preparation"
+    ],
+    "metric_contract": {
+      "cutoff": 10,
+      "gain": "2**relevance - 1",
+      "discount": "1/log2(rank+1), rank starts at1",
+      "aggregation": "Unweighted mean across all test users",
+      "zero_ideal_dcg": "1.0",
+      "singleton_query": "1.0",
+      "score_ties": "Average DCG over tied permutations"
+    },
+    "limitations": [
+      "Cold-user ranking among supplied observed candidate restaurants, not retrieval or full-catalog recall",
+      "Small fixed query holdout with selection-biased observed ratings",
+      "Restaurant items and their context can recur across users and partitions; user identity cannot",
+      "No directly comparable published score for this split and feature subset"
+    ],
+    "name": "restaurant",
+    "provider": "UCI Machine Learning Repository",
+    "doi": "10.24432/C5DP41",
+    "source_urls": [
+      "https://archive.ics.uci.edu/dataset/232/restaurant+consumer+data",
+      "https://archive.ics.uci.edu/static/public/232/restaurant+consumer+data.zip",
+      "https://doi.org/10.24432/C5DP41"
+    ],
+    "source_sha256": {
+      "restaurant.zip": "dc61ec3779db8d3bd2cde8d65abf87dc07e9b22ae94f9b9ad6375d57f627e333"
+    },
+    "source_files": [
+      {
+        "url": "https://archive.ics.uci.edu/static/public/232/restaurant+consumer+data.zip",
+        "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/.local_setup/v12_holdout/raw/restaurant.zip",
+        "sha256": "dc61ec3779db8d3bd2cde8d65abf87dc07e9b22ae94f9b9ad6375d57f627e333",
+        "bytes": 39674
+      }
+    ],
+    "license": {
+      "name": "CC BY 4.0",
+      "evidence_url": "https://archive.ics.uci.edu/dataset/232/restaurant+consumer+data",
+      "url": "https://creativecommons.org/licenses/by/4.0/"
+    },
+    "id_columns": [
+      "row_id"
+    ],
+    "data_dir": "data",
+    "output_columns": [
+      "row_id",
+      "score"
+    ],
+    "train_rows": 936,
+    "test_rows": 225,
+    "n_rows": 1161,
+    "n_features": 29,
+    "text_columns": [],
+    "source_accessed": "2026-10-21",
+    "preparation_script_sha256": "ac3c06078dafdfcb9c95d1b15aae6e345007cf6436fef6b1de2be9a59e77cf6d",
+    "outer_labels_visible_to_agent": false,
+    "evaluator_labels_outside_task": true,
+    "frozen_before_any_model_run": true,
+    "split_fixed_before_agent_run": true,
+    "no_seed_or_parameter_selection": true,
+    "models_run_during_preparation": false,
+    "external_data_in_submission": false,
+    "comparable_published_score": null,
+    "evaluator_path": "/home/lockr/projects/FrankenML_AlphaFuture2026/.local_setup/v12_holdout/evaluator/restaurant.npz",
+    "evaluator_sha256": "6a1e7dd218bbe1a76a275a3522222c2e7cf2f96543f27fd25516197595c46e8a",
+    "task_sha256": "ee9ad22ca799889130fe4af2674af47d85f4c2967a3ad12e4f9f86d9cffbfdfa",
+    "case_sha256": {
+      "data/data_dictionary.csv": "eaaeb0003db41d04b7b31541e4b058f7377d8edb5ecf9960cc93eddf56b64b4a",
+      "data/sample_submission.csv": "6c0fd442869813a494087e07f284d1a4fc5df8d08158864edf9b75d58fa10a73",
+      "data/test.csv": "b03b93131655bf938d8c5e1466d029c97bf8c8f26067051362490c47afcd07ce",
+      "data/train.csv": "e1c2c7c5a9fa117b546647d86b79eb3b6f12a77958a4d41931d8c05c0bf18015"
+    }
+  },
+  "archive_sha256": "7cf98d5344281e56d4963a52c42d05e6337db05ba5d4a0ae0bf996e3e6599558",
+  "returncode": 1,
+  "wall_seconds": 0.927,
+  "checks": {
+    "exit_zero": false,
+    "source_hashes_match_archive": true,
+    "input_hashes_match_protocol": true,
+    "submission_verified": false,
+    "full_refit_complete": false,
+    "requested_task_type_matches": false,
+    "requested_metric_matches": false,
+    "test_target_absent": true,
+    "predictions_and_metric_valid": false
+  },
+  "passed": false,
+  "outer_metrics": {},
+  "train_prior_metrics": {},
+  "evaluation_error": "FileNotFoundError: [Errno 2] No such file or directory: '/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v12_holdout/v11/runs/restaurant/task/submission.csv'",
+  "runtime": {
+    "status": "engine_error",
+    "returncode": 1,
+    "exit_code": 1,
+    "run_id": "20261021T134909_e580095366a64dec8a4457d9421ba6a0",
+    "output_path": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v12_holdout/v11/runs/restaurant/task/submission.csv",
+    "submission_provenance": {
+      "verified": false,
+      "trained_prediction": false,
+      "submission_ready": false,
+      "reason": "FileNotFoundError: [Errno 2] No such file or directory: '/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v12_holdout/v11/runs/restaurant/task/frankenml_runs/20261021T134909_e580095366a64dec8a4457d9421ba6a0/submission_state.json'",
+      "run_id": "20261021T134909_e580095366a64dec8a4457d9421ba6a0",
+      "source": null,
+      "selected_trial_ids": [],
+      "refits_successful": 0,
+      "full_refit_complete": false
+    },
+    "training": {
+      "trials_attempted": null,
+      "trials_successful": null,
+      "refits_attempted": null,
+      "refits_successful": null,
+      "trial_failures": []
+    },
+    "wall_seconds": 0.853,
+    "budget_seconds": 180,
+    "threads": 2,
+    "peak_process_tree_rss_mb": 187.06,
+    "cpu_seconds_lower_bound": 0.78,
+    "memory_monitor_available": true,
+    "submission_exists": false,
+    "submission_verified": false,
+    "memory_limit_mb": 8192,
+    "affinity_cpus": [
+      8,
+      9
+    ]
+  },
+  "report": {},
+  "llm_mode": "disabled_no_organizer_credentials",
+  "platform_score": null
+}

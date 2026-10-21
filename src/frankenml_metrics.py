@@ -25,6 +25,7 @@ CLASSIFICATION_METRICS = frozenset(
     {"macro_f1", "weighted_f1", "accuracy", "roc_auc", "log_loss", "pr_auc", "f1", "balanced_accuracy"}
 )
 PROBABILITY_METRICS = frozenset({"roc_auc", "log_loss", "pr_auc"})
+CLUSTERING_METRICS = frozenset({"silhouette", "calinski_harabasz", "davies_bouldin", "adjusted_rand", "normalized_mutual_info"})
 
 
 def normalize_metric(metric: str) -> str:
@@ -41,15 +42,24 @@ def normalize_metric(metric: str) -> str:
         "logloss": "log_loss", "cross_entropy": "log_loss", "binary_crossentropy": "log_loss",
         "auc_pr": "pr_auc", "auprc": "pr_auc", "average_precision": "pr_auc",
         "average_precision_score": "pr_auc", "f1_score": "f1", "binary_f1": "f1",
+        "silhouette_score": "silhouette", "ari": "adjusted_rand", "adjusted_rand_index": "adjusted_rand",
+        "nmi": "normalized_mutual_info", "davies_bouldin_score": "davies_bouldin",
+        "calinski_harabasz_score": "calinski_harabasz", "ndcg": "ndcg_at_10",
     }
     key = aliases.get(key, key)
-    if key not in REGRESSION_METRICS | CLASSIFICATION_METRICS:
+    ranking = re.fullmatch(r"ndcg(?:_*@_*|_*at_*|_+)(\d+)", key)
+    if ranking:
+        cutoff = int(ranking.group(1))
+        if not 1 <= cutoff <= 1000:
+            raise ValueError("NDCG cutoff must lie in 1..1000")
+        return f"ndcg_at_{cutoff}"
+    if key not in REGRESSION_METRICS | CLASSIFICATION_METRICS | CLUSTERING_METRICS:
         raise ValueError(f"Unsupported metric {metric!r}; specify an unambiguous supported metric.")
     return key
 
 
 def direction(metric: str) -> str:
-    return "minimize" if normalize_metric(metric) in {"rmse", "mae", "rmsle", "log_loss"} else "maximize"
+    return "minimize" if normalize_metric(metric) in {"rmse", "mae", "rmsle", "log_loss", "davies_bouldin"} else "maximize"
 
 
 def utility(score: float, metric: str) -> float:
@@ -76,11 +86,15 @@ def validate_predictions(
         raise ValueError(f"Expected {n_rows} prediction rows, got shape {arr.shape}.")
     if not np.isfinite(arr).all():
         raise ValueError("Predictions contain NaN or infinity.")
-    if task_type == "regression":
+    if task_type in {"regression", "ranking", "anomaly_detection", "clustering"}:
         if arr.ndim == 2:
             if arr.shape[1] != 1:
-                raise ValueError("A regression task requires exactly one prediction per row.")
+                raise ValueError("This task requires exactly one prediction per row.")
             arr = arr[:, 0]
+        if task_type == "clustering":
+            if not np.equal(arr, np.floor(arr)).all() or np.any(arr < 0):
+                raise ValueError("Cluster identifiers must be nonnegative integers")
+            arr = arr.astype(np.int64)
         return arr
     if task_type != "classification":
         raise ValueError(f"Unsupported task type {task_type!r}.")
@@ -158,7 +172,8 @@ def _classification_inputs(
     return truth, labels, probs, n_classes
 
 
-def score_predictions(y: Any, pred: Any, metric: str, n_classes: int | None = None) -> float:
+def score_predictions(y: Any, pred: Any, metric: str, n_classes: int | None = None,
+                      *, groups=None, geometry=None) -> float:
     """Compute a metric in its original direction and scale.
 
     ``pr_auc`` means average precision (macro one-vs-rest for multiclass).
@@ -166,6 +181,36 @@ def score_predictions(y: Any, pred: Any, metric: str, n_classes: int | None = No
     encoded class 1 positive; use macro_f1/weighted_f1 for multiclass tasks.
     """
     metric = normalize_metric(metric)
+    if metric.startswith("ndcg_at_"):
+        truth = np.asarray(y, dtype=float)
+        checked = validate_predictions(pred, len(truth), "ranking")
+        group = np.asarray(groups) if groups is not None else None
+        if (truth.ndim != 1 or not len(truth) or not np.isfinite(truth).all()
+                or (truth < 0).any() or (truth > 30).any()):
+            raise ValueError("Ranking relevance must be finite and in [0, 30]")
+        if group is None or group.ndim != 1 or len(group) != len(truth) or pd.isna(group).any():
+            raise ValueError("NDCG requires one nonmissing query group per row")
+        gain = np.exp2(truth) - 1
+        scores = []
+        for q in pd.unique(group):
+            ix = np.flatnonzero(group == q)
+            scores.append(1. if len(ix) == 1 or not np.any(gain[ix]) else
+                          float(skm.ndcg_score(gain[ix][None, :], checked[ix][None, :],
+                                              k=int(metric.rsplit('_', 1)[1]), ignore_ties=False)))
+        return float(np.mean(scores))
+    if metric in CLUSTERING_METRICS:
+        labels = validate_predictions(pred, len(pred), "clustering")
+        if metric == "adjusted_rand":
+            return float(skm.adjusted_rand_score(y, labels))
+        if metric == "normalized_mutual_info":
+            return float(skm.normalized_mutual_info_score(y, labels))
+        if geometry is None or len(geometry) != len(labels):
+            raise ValueError("Internal clustering metrics need aligned, train-fitted feature geometry")
+        if not 2 <= len(np.unique(labels)) < len(labels):
+            raise ValueError("Clustering metric requires 2..n_rows-1 nonempty clusters")
+        fn = {"silhouette": skm.silhouette_score, "calinski_harabasz": skm.calinski_harabasz_score,
+              "davies_bouldin": skm.davies_bouldin_score}[metric]
+        return float(fn(geometry, labels))
     if metric in REGRESSION_METRICS:
         truth = np.asarray(y, dtype=float)
         if truth.ndim != 1 or not len(truth) or not np.isfinite(truth).all():
@@ -345,7 +390,11 @@ def write_submission(task: TaskData, pred: Any, path: Path | str | None = None) 
                 result[column] = probs[:, names.index(column)]
         else:
             raise ValueError(f"Unsupported classification output contract {output_kind!r}.")
-    elif output_kind == "regression":
+    elif output_kind in {"regression", "ranking_scores", "anomaly_scores", "cluster_labels"}:
+        if output_kind == "cluster_labels":
+            maximum = getattr(task, "task_metadata", {}).get("n_clusters")
+            if maximum is not None and len(checked) and checked.max() >= maximum:
+                raise ValueError("Cluster labels exceed the declared cluster count")
         result[output_targets[0]] = checked
     else:
         raise ValueError(f"Unsupported regression output contract {output_kind!r}.")

@@ -10,7 +10,9 @@ import math
 import random
 from frankenml_journal import fingerprint
 
-FAMILIES = {"catboost", "lightgbm", "xgboost", "extra_trees", "linear", "histgb"}
+FAMILIES = {"catboost", "lightgbm", "xgboost", "extra_trees", "linear", "histgb", "text_linear",
+            "kmeans", "minibatch_kmeans", "gaussian_mixture", "anomaly_ensemble", "isolation_forest",
+            "ecod", "lof", "lightgbm_ranker", "catboost_ranker"}
 PARAMS = {
     "catboost": {"iterations", "n_estimators", "depth", "learning_rate", "l2_leaf_reg", "random_strength", "bagging_temperature", "border_count", "rsm", "subsample", "bootstrap_type", "grow_policy", "min_data_in_leaf", "max_leaves", "one_hot_max_size", "leaf_estimation_iterations", "model_size_reg", "early_stopping_rounds", "best_iteration"},
     "lightgbm": {"n_estimators", "iterations", "num_leaves", "learning_rate", "max_depth", "min_child_samples", "min_child_weight", "reg_alpha", "reg_lambda", "colsample_bytree", "subsample", "subsample_freq", "max_bin", "extra_trees", "path_smooth", "min_split_gain", "cat_smooth", "cat_l2", "max_cat_threshold", "max_cat_to_onehot", "min_data_in_bin", "linear_tree", "early_stopping_rounds", "best_iteration", "residual_loss"},
@@ -18,6 +20,15 @@ PARAMS = {
     "extra_trees": {"n_estimators", "max_depth", "max_features", "min_samples_leaf", "min_samples_split", "bootstrap", "max_samples", "criterion", "best_iteration"},
     "linear": {"C", "alpha", "max_iter", "tol", "solver", "penalty", "l1_ratio"},
     "histgb": {"max_iter", "n_estimators", "max_leaf_nodes", "learning_rate", "l2_regularization", "min_samples_leaf", "max_depth", "max_bins", "max_features", "early_stopping_rounds", "best_iteration"},
+    "text_linear": {"C", "alpha", "max_iter", "tol", "best_iteration"},
+    "kmeans": {"n_clusters", "n_init", "max_iter", "tol"},
+    "minibatch_kmeans": {"n_clusters", "n_init", "max_iter", "batch_size", "tol"},
+    "gaussian_mixture": {"n_clusters", "covariance_type", "reg_covar", "max_iter", "n_init", "tol"},
+    "anomaly_ensemble": {"n_estimators", "max_samples", "include_lof", "n_neighbors"},
+    "isolation_forest": {"n_estimators", "max_samples", "max_features"},
+    "ecod": set(), "lof": {"n_neighbors"},
+    "lightgbm_ranker": {"n_estimators", "num_leaves", "learning_rate", "max_depth", "min_child_samples", "reg_lambda", "reg_alpha", "colsample_bytree", "early_stopping_rounds", "best_iteration"},
+    "catboost_ranker": {"iterations", "depth", "learning_rate", "l2_leaf_reg", "early_stopping_rounds", "best_iteration"},
 }
 
 
@@ -73,6 +84,25 @@ def sanitize(candidate: dict, *, refit: bool = False) -> dict:
 
 
 def initial_portfolio(task_type: str, metric: str) -> list[dict]:
+    if task_type == "clustering":
+        recipes = []
+        for k in (2, 3, 5, 8):
+            for family, params in (("kmeans", {"n_init": 10, "max_iter": 200}),
+                                   ("gaussian_mixture", {"covariance_type": "diag", "max_iter": 150, "n_init": 2})):
+                recipes.append(sanitize({"family": family, "params": {**params, "n_clusters": k},
+                    "features": {"scaling": "standard"}, "hypothesis": "Inductive cluster assignment; compare in one fixed train-fitted metric geometry"}))
+        return recipes
+    if task_type == "anomaly_detection":
+        # There is no target with which to tune these weights or rank recipes.
+        return [sanitize({"family": "anomaly_ensemble", "params": {"n_estimators": 200, "max_samples": 256, "include_lof": False},
+                          "features": {}, "hypothesis": "Fixed equal-weight training-percentile ensemble of isolation and empirical-tail scores, without label-based selection"})]
+    if task_type == "ranking":
+        return [sanitize({"family": family, "params": params, "features": {}, "hypothesis": hypothesis})
+                for family, params, hypothesis in (
+                    ("lightgbm_ranker", {"n_estimators": 800, "learning_rate": .05, "num_leaves": 31, "min_child_samples": 20}, "LambdaRank with whole-query validation and early stopping"),
+                    ("catboost_ranker", {"iterations": 700, "learning_rate": .05, "depth": 6, "l2_leaf_reg": 5.}, "Query-aware ranking with categorical features"),
+                    ("lightgbm_ranker", {"n_estimators": 1000, "learning_rate": .035, "num_leaves": 15, "min_child_samples": 10, "reg_lambda": 5.}, "Regularized smaller ranking trees"),
+                    ("lightgbm_ranker", {"n_estimators": 1000, "learning_rate": .04, "num_leaves": 63, "min_child_samples": 30, "reg_lambda": 3.}, "Higher capacity ranking trees on the same query split"))]
     macro = metric in {"macro_f1", "balanced_accuracy", "f1"} and task_type == "classification"
     weight = .5 if macro else 0.
     recipes = [
@@ -106,7 +136,20 @@ def initial_portfolio(task_type: str, metric: str) -> list[dict]:
         extra = copy.deepcopy(results[0])
         extra.update(target_transform="log1p", hypothesis="Test a log target; select strictly by the original task metric", changed_component="target")
         results.append(extra)
+        if metric == "rmsle":
+            raw_control = copy.deepcopy(results[0])
+            for recipe in results:
+                recipe["target_transform"] = "log1p"
+                recipe["hypothesis"] += "; fit log1p target for RMSLE, evaluate after inversion"
+            results.append(raw_control)
     return results
+
+
+def text_portfolio() -> list[dict]:
+    return [sanitize({"family": "text_linear", "params": {"C": c, "alpha": alpha, "max_iter": 300, "tol": 1e-4},
+                      "features": {"text_char_ngrams": char, "text_max_features": 40000, "text_char_max_features": 30000},
+                      "hypothesis": "Train-only sparse word TF-IDF and structured columns" + (" plus character n-grams" if char else ""),
+                      "changed_component": "draft"}) for char, c, alpha in ((False, 4., 3.), (True, 4., 3.), (False, 1., 10.))]
 
 
 class ExperimentGraph:
@@ -187,7 +230,9 @@ class ExperimentGraph:
                  if r.get("candidate", {}).get("family") == c["family"] and r.get("elapsed_seconds", 0) > 0]
         if not times:
             return {"lightgbm": 35., "catboost": 110., "xgboost": 70.,
-                    "extra_trees": 65., "histgb": 60., "linear": 20.}[c["family"]]
+                    "extra_trees": 65., "histgb": 60., "linear": 20., "text_linear": 25.,
+                    "kmeans": 5., "minibatch_kmeans": 5., "gaussian_mixture": 10., "anomaly_ensemble": 15.,
+                    "isolation_forest": 10., "ecod": 5., "lof": 20., "lightgbm_ranker": 25., "catboost_ranker": 50.}[c["family"]]
         return sum(times[-3:]) / len(times[-3:])
 
     def _parent(self, ranked: list[dict], progress: float) -> dict:
@@ -207,6 +252,8 @@ class ExperimentGraph:
         return max(scored, key=lambda x: x[0])[1]
 
     def _mutations(self, parent: dict, ranked: list[dict]) -> list[dict]:
+        if self.task_type == "anomaly_detection":
+            return []
         base = parent["candidate"]
         variants = []
 
@@ -242,6 +289,25 @@ class ExperimentGraph:
 
         family = base["family"]
         p = base["params"]
+        if self.task_type == "clustering":
+            for scaling, log in (("robust", False), ("standard", True), ("robust", True)):
+                add("geometry", "Vary fitted model geometry while keeping the evaluator geometry fixed",
+                    features={**base.get("features", {}), "scaling": scaling, "log1p": log})
+            return variants
+        if self.task_type == "ranking":
+            if family == "lightgbm_ranker":
+                for leaves, child in ((15, 10), (31, 5), (63, 20)):
+                    add("capacity", "Ranking capacity measured on held-out complete queries", params={"num_leaves": leaves, "min_child_samples": child})
+            elif family == "catboost_ranker":
+                for depth in (4, 7):
+                    add("capacity", "Ranking tree depth measured on held-out queries", params={"depth": depth})
+            return variants
+        if family == "text_linear":
+            for strength in (.5, 2., 8.):
+                add("regularization", "Sparse text model regularization on the same inner split", params={"C": strength, "alpha": 1. / strength})
+            add("text_representation", "Compare word-only with word and character features",
+                features={**base.get("features", {}), "text_char_ngrams": not base.get("features", {}).get("text_char_ngrams", False)})
+            return variants
         if self.task_type == "classification" and self.metric in {"macro_f1", "f1", "balanced_accuracy"}:
             for power in (.35, .65, 0., 1.):
                 add("class_balance", "Change class-cost weighting; measure unweighted task metric", class_weight_power=power)

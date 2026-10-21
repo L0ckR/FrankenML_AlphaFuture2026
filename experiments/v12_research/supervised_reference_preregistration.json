@@ -1,0 +1,92 @@
+{
+  "method": "fixed_diverse_inner_selected_reference",
+  "not_sota_claim": true,
+  "numeric_recipes": [
+    {
+      "name": "lightgbm_31",
+      "family": "lightgbm",
+      "trees": 1000,
+      "num_leaves": 31
+    },
+    {
+      "name": "catboost_6",
+      "family": "catboost",
+      "trees": 1000,
+      "depth": 6
+    },
+    {
+      "name": "extra_trees",
+      "family": "extra_trees",
+      "trees": 400
+    },
+    {
+      "name": "lightgbm_63",
+      "family": "lightgbm",
+      "trees": 1000,
+      "num_leaves": 63
+    },
+    {
+      "name": "catboost_8",
+      "family": "catboost",
+      "trees": 1000,
+      "depth": 8
+    }
+  ],
+  "text_recipes": [
+    {
+      "name": "word_linear",
+      "family": "text",
+      "char": false,
+      "nb_ratio": false,
+      "C": 4.0
+    },
+    {
+      "name": "word_char_linear",
+      "family": "text",
+      "char": true,
+      "nb_ratio": false,
+      "C": 4.0
+    },
+    {
+      "name": "word_nb_svm",
+      "family": "text",
+      "char": false,
+      "nb_ratio": true,
+      "C": 4.0
+    }
+  ],
+  "seed": 2026,
+  "default_seconds": 600,
+  "default_threads": 2,
+  "numeric_defaults": {
+    "boosting_learning_rate": 0.05,
+    "early_stopping_rounds": 80,
+    "catboost_l2_leaf_reg": 3.0,
+    "lightgbm_min_child_samples": 20,
+    "extra_trees_min_samples_leaf": 1,
+    "extra_trees_max_features": 1.0
+  },
+  "text_defaults": {
+    "word_ngram_range": [
+      1,
+      2
+    ],
+    "char_analyzer": "char_wb",
+    "char_ngram_range": [
+      3,
+      5
+    ],
+    "max_features_each": 30000,
+    "min_df": 2,
+    "sublinear_tf": true,
+    "logistic_solver": "liblinear",
+    "logistic_max_iter": 1000,
+    "nb_ratio": "log of add-one normalized feature sums for positive versus negative inner-training rows"
+  },
+  "split": "One exact-feature-group random80/20 split of supplied training rows, seed2026; no seed retries",
+  "selection": "Single winner by original inner metric; exact ties use preregistered recipe order; no outer score read",
+  "preprocessing": "Fit categorical vocabularies, numeric imputers, one-hot encoders and text vocabularies on inner training only; rebuild on all training rows for final fit",
+  "time_allocation": "55% total for inner trials, equal shares of remaining inner budget; remaining time less5% output reserve for one full refit; hard per-process timeouts",
+  "failure_policy": "Record failed or time-limited candidates. A partial final refit is a failure; do not read outer labels or fall back to another model after final failure.",
+  "outer_evaluation": "Only after full-refit worker exit, prediction schema/hash/finite checks and serialization prediction consistency"
+}

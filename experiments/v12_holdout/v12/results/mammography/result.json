@@ -1,0 +1,347 @@
+{
+  "case": "mammography",
+  "task_dir": {
+    "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v12_holdout/v12/runs/mammography/task"
+  },
+  "metadata": {
+    "title": "Mammography unsupervised anomaly benchmark",
+    "task_type": "anomaly_detection",
+    "metric": "roc_auc",
+    "target": null,
+    "output_column": "anomaly_score",
+    "output_kind": "anomaly_scores",
+    "positive_class": 1,
+    "secondary_metrics": [
+      "average_precision"
+    ],
+    "split": {
+      "kind": "exact_feature_group_random",
+      "seed": 20261021,
+      "requested_test_group_fraction": 0.2,
+      "labels_used_for_split": false,
+      "seed_retries": 0,
+      "group_definition": "Exact values of every predictor before row_id is added; pandas hash_pandas_object(index=False)",
+      "source_rows": 11183,
+      "unique_feature_groups": 7848,
+      "exact_feature_group_overlap": 0,
+      "train_rows": 9606,
+      "test_rows": 1577
+    },
+    "transforms": [
+      "Use the official ADBench numeric matrix unchanged",
+      "Remove all labels from agent training and test inputs; retain natural training contamination",
+      "Split exact feature groups without labels"
+    ],
+    "metric_contract": {
+      "score_orientation": "Higher means more anomalous",
+      "probability_required": false,
+      "label_use": "External evaluator only after predictions are frozen"
+    },
+    "limitations": [
+      "No label-based contamination estimate or threshold is provided to the model",
+      "Public anomaly benchmark, not clinical validation",
+      "ODDS source page unavailable during review; downloaded bytes are from the official ADBench repository"
+    ],
+    "source_urls": [
+      "https://raw.githubusercontent.com/Minqi824/ADBench/3dac8221081e190f157d78e93bfa8867f90d0965/adbench/datasets/Classical/23_mammography.npz",
+      "https://github.com/Minqi824/ADBench",
+      "https://arxiv.org/abs/2206.09426",
+      "https://odds.cs.stonybrook.edu/mammography-dataset/"
+    ],
+    "source_sha256": {
+      "mammography.npz": "a0308ac9712d78321073b1c2dc98dc37665c0f35c1cc33019416fe8f8d7de7ea"
+    },
+    "source_files": [
+      {
+        "url": "https://raw.githubusercontent.com/Minqi824/ADBench/3dac8221081e190f157d78e93bfa8867f90d0965/adbench/datasets/Classical/23_mammography.npz",
+        "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/.local_setup/v12_holdout/raw/mammography.npz",
+        "sha256": "a0308ac9712d78321073b1c2dc98dc37665c0f35c1cc33019416fe8f8d7de7ea",
+        "bytes": 166764
+      }
+    ],
+    "source_commit": "3dac8221081e190f157d78e93bfa8867f90d0965",
+    "source_citation": "Han et al. ADBench: Anomaly Detection Benchmark. NeurIPS 2022.",
+    "license": {
+      "repository": "BSD-2-Clause",
+      "repository_license_url": "https://raw.githubusercontent.com/Minqi824/ADBench/3dac8221081e190f157d78e93bfa8867f90d0965/LICENSE",
+      "scope_note": "ADBench file has no separate per-dataset license; no new upstream license inferred. Raw data are local research-only and excluded from release."
+    },
+    "name": "mammography",
+    "id_columns": [
+      "row_id"
+    ],
+    "data_dir": "data",
+    "output_columns": [
+      "row_id",
+      "anomaly_score"
+    ],
+    "train_rows": 9606,
+    "test_rows": 1577,
+    "n_rows": 11183,
+    "n_features": 6,
+    "text_columns": [],
+    "source_accessed": "2026-10-21",
+    "preparation_script_sha256": "ac3c06078dafdfcb9c95d1b15aae6e345007cf6436fef6b1de2be9a59e77cf6d",
+    "outer_labels_visible_to_agent": false,
+    "evaluator_labels_outside_task": true,
+    "frozen_before_any_model_run": true,
+    "split_fixed_before_agent_run": true,
+    "no_seed_or_parameter_selection": true,
+    "models_run_during_preparation": false,
+    "external_data_in_submission": false,
+    "comparable_published_score": null,
+    "evaluator_path": "/home/lockr/projects/FrankenML_AlphaFuture2026/.local_setup/v12_holdout/evaluator/mammography.npz",
+    "evaluator_sha256": "53dfcc7561a9c01d63a4db1bda3478a056c3e766f518aa50304694a68aac9d51",
+    "task_sha256": "7e55592ec7af18c525686463c869929c2330fb53598b105ab6794232de40396b",
+    "case_sha256": {
+      "data/data_dictionary.csv": "026e33950b2edbf064efdac233dd58a20e9b2b680e16695c87fbf33e62541894",
+      "data/sample_submission.csv": "bead0655ebfe2ee20eaa961c1460aae9cf1d1a542a58548c3ae41b0dfda2ef1b",
+      "data/test.csv": "e5b5992a98af69ee40ecef2a834cff113fd871a2cfcf588db24e0deca9da8403",
+      "data/train.csv": "84fedea77b0187a2f352dc20294f6a1107c35c440957ce524aebd45715f82d84"
+    }
+  },
+  "archive_sha256": "f67d6e6f37a69f82106a101729517d4d99ef18450be617aa66f6878d12f5d677",
+  "returncode": 0,
+  "wall_seconds": 3.346,
+  "checks": {
+    "exit_zero": true,
+    "source_hashes_match_archive": true,
+    "input_hashes_match_protocol": true,
+    "submission_verified": true,
+    "full_refit_complete": true,
+    "requested_task_type_matches": true,
+    "requested_metric_matches": true,
+    "test_target_absent": true,
+    "columns": true,
+    "row_count": true,
+    "ids_and_order": true,
+    "predictions_and_metric_valid": true
+  },
+  "passed": true,
+  "outer_metrics": {
+    "roc_auc": 0.8890952366514053,
+    "average_precision": 0.368919761319682
+  },
+  "train_prior_metrics": {},
+  "evaluation_error": null,
+  "runtime": {
+    "status": "completed",
+    "returncode": 0,
+    "exit_code": 0,
+    "run_id": "20261021T134845_1ca2f35ed461468682d42e113acd5d8f",
+    "output_path": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v12_holdout/v12/runs/mammography/task/submission.csv",
+    "submission_provenance": {
+      "verified": true,
+      "trained_prediction": true,
+      "submission_ready": true,
+      "reason": "ok",
+      "run_id": "20261021T134845_1ca2f35ed461468682d42e113acd5d8f",
+      "source": "full_data_refit",
+      "selected_trial_ids": [
+        "t000_7427be3a"
+      ],
+      "refits_successful": 1,
+      "full_refit_complete": true,
+      "csv_sha256": "327c119d9f42affa851695062539f197b7728a0ea0e79dc7a28e777aec4d69c9",
+      "csv_bytes": 61356,
+      "selected_models": 1,
+      "artifact_path": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v12_holdout/v12/runs/mammography/task/submission.csv"
+    },
+    "training": {
+      "trials_attempted": 1,
+      "trials_successful": 1,
+      "refits_attempted": 1,
+      "refits_successful": 1,
+      "trial_failures": []
+    },
+    "wall_seconds": 3.27,
+    "budget_seconds": 180,
+    "threads": 2,
+    "peak_process_tree_rss_mb": 381.07,
+    "cpu_seconds_lower_bound": 2.96,
+    "memory_monitor_available": true,
+    "submission_exists": true,
+    "submission_verified": true,
+    "memory_limit_mb": 8192,
+    "affinity_cpus": [
+      8,
+      9
+    ]
+  },
+  "report": {
+    "run_directory": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v12_holdout/v12/runs/mammography/task/frankenml_runs/20261021T134845_1ca2f35ed461468682d42e113acd5d8f",
+    "run_id": "20261021T134845_1ca2f35ed461468682d42e113acd5d8f",
+    "status": "completed",
+    "task_type": "anomaly_detection",
+    "target": null,
+    "metric": "roc_auc",
+    "policy": "portfolio",
+    "llm_available": false,
+    "llm_enabled": false,
+    "llm_usage": {
+      "configured": false,
+      "enabled": false,
+      "available": false,
+      "calls": 0,
+      "api_format": "chat_completions",
+      "loop": "legacy",
+      "features_enabled": true,
+      "thinking_mode": "default",
+      "thinking_override_applied": false,
+      "sdk": "AsyncOpenAI",
+      "server_output_token_limit_overridden": false,
+      "proxy_enabled": true,
+      "session_id": "frankenml-25f34d9487fe606ee38096a9",
+      "provider_rejected_configuration": false,
+      "calls_attempted": 0,
+      "http_successful_calls": 0,
+      "successful_calls": 0,
+      "calls_by_purpose": {},
+      "proposals_accepted": 0,
+      "feature_codes_accepted": 0,
+      "repairs_accepted": 0,
+      "feature_codes_rejected": 0,
+      "features_disabled_rejections": 0,
+      "candidate_rejections_by_reason": {},
+      "prompt_tokens_observed": 0,
+      "completion_tokens_observed": 0,
+      "input_category_tokens_observed": 0,
+      "cache_read_input_tokens_observed": 0,
+      "cache_creation_input_tokens_observed": 0,
+      "wall_seconds": 0.0,
+      "json_parsed_calls": 0,
+      "schema_errors": 0,
+      "truncated_responses": 0,
+      "requested_model": null,
+      "model_requested": null,
+      "response_model": null,
+      "response_models_observed": [],
+      "calls_without_complete_usage": 0,
+      "output_budget_charged": 0,
+      "output_budget_policy": "Measured usage gates later calls; unknown usage is conservatively charged. The server controls each response's token limit.",
+      "max_calls": 12,
+      "max_output_tokens": 64000,
+      "consecutive_failures": 0
+    },
+    "llm_activity": {
+      "loop": "legacy",
+      "generated_features_enabled": true,
+      "coding_phase_attempted": false,
+      "coding_phase_outcome": "not_started",
+      "planning_rounds": 0,
+      "proposals_enqueued": 0,
+      "planning_skipped_pending": 0,
+      "pending_candidates_at_finish": 0,
+      "proposal_rejections_by_reason": {},
+      "llm_trials_attempted": 0,
+      "llm_trials_trained": 0,
+      "llm_trials_successful": 0,
+      "feature_requests": 0,
+      "feature_executed_trials": 0,
+      "feature_applied_trials": 0,
+      "llm_feature_trials_trained": 0,
+      "feature_rejected_without_training": 0
+    },
+    "llm_response_observed": false,
+    "evaluation_kind": "internal_validation_only",
+    "split": {
+      "kind": "group_random",
+      "seed": 2026,
+      "requested_valid_fraction": 0.2,
+      "valid_fraction": 0.13075161357484905,
+      "n_train": 8350,
+      "n_valid": 1256,
+      "excluded_rows": 0,
+      "split_hash": "d90d0a109f1a9df1f79d5228",
+      "duplicate_overlap": 0,
+      "details": {
+        "group_definition": "hash_of_all_non_identifier_features",
+        "n_groups": 6278
+      }
+    },
+    "selection_metric": null,
+    "selection_kind": "label_free_fixed_recipe",
+    "split_hash": "a544bb81b606204bf689770b685c75f8e455007e1b0495fb322803e04109f668",
+    "training_rows": 9606,
+    "validation_rows": 1256,
+    "test_rows": 1577,
+    "trials_attempted": 1,
+    "trials_successful": 1,
+    "refits_attempted": 1,
+    "refits_successful": 1,
+    "submission_provenance": {
+      "run_id": "20261021T134845_1ca2f35ed461468682d42e113acd5d8f",
+      "task_path": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v12_holdout/v12/runs/mammography/task/task.md",
+      "task_sha256": "7e55592ec7af18c525686463c869929c2330fb53598b105ab6794232de40396b",
+      "output_path": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v12_holdout/v12/runs/mammography/task/submission.csv",
+      "artifact_path": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v12_holdout/v12/runs/mammography/task/submission.csv",
+      "written_at_unix": 1792590528.183444,
+      "csv_sha256": "327c119d9f42affa851695062539f197b7728a0ea0e79dc7a28e777aec4d69c9",
+      "csv_bytes": 61356,
+      "rows": 1577,
+      "columns": [
+        "row_id",
+        "anomaly_score"
+      ],
+      "source": "full_data_refit",
+      "trained_prediction": true,
+      "members": [
+        {
+          "trial_id": "t000_7427be3a",
+          "weight": 1.0,
+          "full_data_refit": true,
+          "fit_evidence_sha256": "704a2b85d71b842ea0aca3899e9c108a953fadbb21b51bb1f8f6d721fed88d16"
+        }
+      ],
+      "refits_successful": 1,
+      "full_refit_complete": true,
+      "schema_version": 1,
+      "state_sha256": "9eabd6ecb3499566a371927515cac411c19e7c9cc396a4fb311eb9bcb3f2b182"
+    },
+    "first_submission_seconds": 1.9333487040003092,
+    "last_submission_seconds": 3.1282504580012755,
+    "engine_wall_seconds": 3.132122019000235,
+    "budget_seconds": 180,
+    "threads": 2,
+    "peak_worker_rss_mb": 186.2109375,
+    "selection": {
+      "weights": [
+        1.0
+      ],
+      "score": null,
+      "single_best_score": null,
+      "single_best_trial": "t000_7427be3a",
+      "postprocess": {
+        "kind": "identity"
+      },
+      "members": [
+        {
+          "trial_id": "t000_7427be3a",
+          "weight": 1.0,
+          "candidate": {
+            "family": "anomaly_ensemble",
+            "params": {
+              "n_estimators": 200,
+              "max_samples": 256,
+              "include_lof": false
+            },
+            "features": {},
+            "hypothesis": "Fixed equal-weight training-percentile ensemble of isolation and empirical-tail scores, without label-based selection",
+            "class_weight_power": 0.0,
+            "target_transform": "none",
+            "reference_ids": []
+          },
+          "best_iteration": null,
+          "trial_seconds": 1.1899311350007338
+        }
+      ]
+    },
+    "platform_score": null,
+    "limitations": [
+      "Anomaly recipes use a fixed label-free ensemble; no internal ROC AUC or AP is observable and no LLM quality selection was attempted.",
+      "No schema-valid configured LLM response was obtained; measured model results describe the built-in search."
+    ]
+  },
+  "llm_mode": "disabled_no_organizer_credentials",
+  "platform_score": null
+}

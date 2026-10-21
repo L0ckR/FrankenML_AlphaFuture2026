@@ -1,0 +1,397 @@
+{
+  "case": "sms",
+  "method": "fixed_diverse_inner_selected_reference",
+  "not_sota_claim": true,
+  "passed": true,
+  "trials": [
+    {
+      "recipe": "word_linear",
+      "returncode": 0,
+      "wall_seconds": 1.0193350650006323,
+      "budget_seconds": 109.99999956333279,
+      "completed": true,
+      "fit": {
+        "recipe": {
+          "name": "word_linear",
+          "family": "text",
+          "char": false,
+          "nb_ratio": false,
+          "C": 4.0
+        },
+        "params": {
+          "C": 4.0,
+          "solver": "liblinear",
+          "max_iter": 1000,
+          "random_state": 2026
+        },
+        "selected_trees": 0,
+        "fit_seconds": 0.15391039200039813,
+        "deadline_reached": false,
+        "full_refit_complete": false,
+        "outer_labels_loaded": false,
+        "release_model_imports": false,
+        "inner_metric": "roc_auc",
+        "inner_score": 0.9909549037343326,
+        "complete": true
+      }
+    },
+    {
+      "recipe": "word_char_linear",
+      "returncode": 0,
+      "wall_seconds": 1.4685675199998514,
+      "budget_seconds": 164.48896959749982,
+      "completed": true,
+      "fit": {
+        "recipe": {
+          "name": "word_char_linear",
+          "family": "text",
+          "char": true,
+          "nb_ratio": false,
+          "C": 4.0
+        },
+        "params": {
+          "C": 4.0,
+          "solver": "liblinear",
+          "max_iter": 1000,
+          "random_state": 2026
+        },
+        "selected_trees": 0,
+        "fit_seconds": 0.5180420159995265,
+        "deadline_reached": false,
+        "full_refit_complete": false,
+        "outer_labels_loaded": false,
+        "release_model_imports": false,
+        "inner_metric": "roc_auc",
+        "inner_score": 0.9908256880733944,
+        "complete": true
+      }
+    },
+    {
+      "recipe": "word_nb_svm",
+      "returncode": 0,
+      "wall_seconds": 1.0675086150004063,
+      "budget_seconds": 327.50847410799906,
+      "completed": true,
+      "fit": {
+        "recipe": {
+          "name": "word_nb_svm",
+          "family": "text",
+          "char": false,
+          "nb_ratio": true,
+          "C": 4.0
+        },
+        "params": {
+          "C": 4.0,
+          "solver": "liblinear",
+          "max_iter": 1000,
+          "random_state": 2026
+        },
+        "selected_trees": 0,
+        "fit_seconds": 0.17178632600007404,
+        "deadline_reached": false,
+        "full_refit_complete": false,
+        "outer_labels_loaded": false,
+        "release_model_imports": false,
+        "inner_metric": "roc_auc",
+        "inner_score": 0.982344441964548,
+        "complete": true
+      }
+    }
+  ],
+  "protocol": {
+    "method": "fixed_diverse_inner_selected_reference",
+    "not_sota_claim": true,
+    "numeric_recipes": [
+      {
+        "name": "lightgbm_31",
+        "family": "lightgbm",
+        "trees": 1000,
+        "num_leaves": 31
+      },
+      {
+        "name": "catboost_6",
+        "family": "catboost",
+        "trees": 1000,
+        "depth": 6
+      },
+      {
+        "name": "extra_trees",
+        "family": "extra_trees",
+        "trees": 400
+      },
+      {
+        "name": "lightgbm_63",
+        "family": "lightgbm",
+        "trees": 1000,
+        "num_leaves": 63
+      },
+      {
+        "name": "catboost_8",
+        "family": "catboost",
+        "trees": 1000,
+        "depth": 8
+      }
+    ],
+    "text_recipes": [
+      {
+        "name": "word_linear",
+        "family": "text",
+        "char": false,
+        "nb_ratio": false,
+        "C": 4.0
+      },
+      {
+        "name": "word_char_linear",
+        "family": "text",
+        "char": true,
+        "nb_ratio": false,
+        "C": 4.0
+      },
+      {
+        "name": "word_nb_svm",
+        "family": "text",
+        "char": false,
+        "nb_ratio": true,
+        "C": 4.0
+      }
+    ],
+    "seed": 2026,
+    "default_seconds": 600,
+    "default_threads": 2,
+    "numeric_defaults": {
+      "boosting_learning_rate": 0.05,
+      "early_stopping_rounds": 80,
+      "catboost_l2_leaf_reg": 3.0,
+      "lightgbm_min_child_samples": 20,
+      "extra_trees_min_samples_leaf": 1,
+      "extra_trees_max_features": 1.0
+    },
+    "text_defaults": {
+      "word_ngram_range": [
+        1,
+        2
+      ],
+      "char_analyzer": "char_wb",
+      "char_ngram_range": [
+        3,
+        5
+      ],
+      "max_features_each": 30000,
+      "min_df": 2,
+      "sublinear_tf": true,
+      "logistic_solver": "liblinear",
+      "logistic_max_iter": 1000,
+      "nb_ratio": "log of add-one normalized feature sums for positive versus negative inner-training rows"
+    },
+    "split": "One exact-feature-group random80/20 split of supplied training rows, seed2026; no seed retries",
+    "selection": "Single winner by original inner metric; exact ties use preregistered recipe order; no outer score read",
+    "preprocessing": "Fit categorical vocabularies, numeric imputers, one-hot encoders and text vocabularies on inner training only; rebuild on all training rows for final fit",
+    "time_allocation": "55% total for inner trials, equal shares of remaining inner budget; remaining time less5% output reserve for one full refit; hard per-process timeouts",
+    "failure_policy": "Record failed or time-limited candidates. A partial final refit is a failure; do not read outer labels or fall back to another model after final failure.",
+    "outer_evaluation": "Only after full-refit worker exit, prediction schema/hash/finite checks and serialization prediction consistency",
+    "case": "sms",
+    "metadata": {
+      "title": "SMS spam classification from raw message text",
+      "task_type": "classification",
+      "metric": "roc_auc",
+      "target": "is_spam",
+      "output_column": "is_spam",
+      "output_kind": "positive_class_probability",
+      "split": {
+        "kind": "exact_feature_group_random",
+        "seed": 20261021,
+        "requested_test_group_fraction": 0.2,
+        "labels_used_for_split": false,
+        "seed_retries": 0,
+        "group_definition": "Exact values of every predictor before row_id is added; pandas hash_pandas_object(index=False)",
+        "source_rows": 5574,
+        "unique_feature_groups": 5171,
+        "exact_feature_group_overlap": 0,
+        "train_rows": 4450,
+        "test_rows": 1124
+      },
+      "transforms": [
+        "Parse each source record at its first tab; retain raw text unchanged",
+        "Map ham/spam to 0/1",
+        "Keep identical messages together regardless of label; no target-based duplicate resolution"
+      ],
+      "limitations": [
+        "Exact-message grouping does not remove paraphrases, campaign templates or source-domain overlap",
+        "Historical English SMS collection does not establish performance on current messaging spam"
+      ],
+      "positive_class": 1,
+      "class_labels": [
+        "0",
+        "1"
+      ],
+      "name": "sms",
+      "provider": "UCI Machine Learning Repository",
+      "doi": "10.24432/C5CC84",
+      "source_urls": [
+        "https://archive.ics.uci.edu/dataset/228/sms+spam+collection",
+        "https://archive.ics.uci.edu/static/public/228/sms+spam+collection.zip",
+        "https://doi.org/10.24432/C5CC84"
+      ],
+      "source_sha256": {
+        "sms.zip": "1587ea43e58e82b14ff1f5425c88e17f8496bfcdb67a583dbff9eefaf9963ce3"
+      },
+      "source_files": [
+        {
+          "url": "https://archive.ics.uci.edu/static/public/228/sms+spam+collection.zip",
+          "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/.local_setup/v12_holdout/raw/sms.zip",
+          "sha256": "1587ea43e58e82b14ff1f5425c88e17f8496bfcdb67a583dbff9eefaf9963ce3",
+          "bytes": 203415
+        }
+      ],
+      "license": {
+        "name": "CC BY 4.0",
+        "evidence_url": "https://archive.ics.uci.edu/dataset/228/sms+spam+collection",
+        "url": "https://creativecommons.org/licenses/by/4.0/"
+      },
+      "id_columns": [
+        "row_id"
+      ],
+      "data_dir": "data",
+      "output_columns": [
+        "row_id",
+        "is_spam"
+      ],
+      "train_rows": 4450,
+      "test_rows": 1124,
+      "n_rows": 5574,
+      "n_features": 1,
+      "text_columns": [
+        "message"
+      ],
+      "source_accessed": "2026-10-21",
+      "preparation_script_sha256": "ac3c06078dafdfcb9c95d1b15aae6e345007cf6436fef6b1de2be9a59e77cf6d",
+      "outer_labels_visible_to_agent": false,
+      "evaluator_labels_outside_task": true,
+      "frozen_before_any_model_run": true,
+      "split_fixed_before_agent_run": true,
+      "no_seed_or_parameter_selection": true,
+      "models_run_during_preparation": false,
+      "external_data_in_submission": false,
+      "comparable_published_score": null,
+      "evaluator_path": "/home/lockr/projects/FrankenML_AlphaFuture2026/.local_setup/v12_holdout/evaluator/sms.npz",
+      "evaluator_sha256": "fff0610a370b1455809366eaa9f256ca7214d06505f542a051bab3bc9c3bff8d",
+      "task_sha256": "3d574e1f57a53259658c5a878b769e1f7a8ded9cba3bc09fbcaa618e49d334f7",
+      "case_sha256": {
+        "data/data_dictionary.csv": "8bd3f5675f45c0c4579e49acba291d4e13f948a1ea17b663de19eb752ba240e6",
+        "data/sample_submission.csv": "34267617f7a6c3ad6dd8fe6b019a3ebdd4c4c7cde27bbb110d5a4d03834d6fb5",
+        "data/test.csv": "1dcea1d105f07aafbdafb94eaea3b6423c66cd9a225ca82d35fcafd2cbebcd2b",
+        "data/train.csv": "9fd55f675a11b5ce07ea0d1569691e6f3406922e220b29f23c979fd15dac9498"
+      }
+    },
+    "recipes": [
+      {
+        "name": "word_linear",
+        "family": "text",
+        "char": false,
+        "nb_ratio": false,
+        "C": 4.0
+      },
+      {
+        "name": "word_char_linear",
+        "family": "text",
+        "char": true,
+        "nb_ratio": false,
+        "C": 4.0
+      },
+      {
+        "name": "word_nb_svm",
+        "family": "text",
+        "char": false,
+        "nb_ratio": true,
+        "C": 4.0
+      }
+    ],
+    "input_sha256": {
+      "data/data_dictionary.csv": "8bd3f5675f45c0c4579e49acba291d4e13f948a1ea17b663de19eb752ba240e6",
+      "data/sample_submission.csv": "34267617f7a6c3ad6dd8fe6b019a3ebdd4c4c7cde27bbb110d5a4d03834d6fb5",
+      "data/test.csv": "1dcea1d105f07aafbdafb94eaea3b6423c66cd9a225ca82d35fcafd2cbebcd2b",
+      "data/train.csv": "9fd55f675a11b5ce07ea0d1569691e6f3406922e220b29f23c979fd15dac9498",
+      "metadata.json": "9d169a57ffa80d197e8530bed2786bea9c4ab5e9807c7a92531d9ee14910746b",
+      "task.md": "3d574e1f57a53259658c5a878b769e1f7a8ded9cba3bc09fbcaa618e49d334f7"
+    },
+    "reference_runner_sha256": "3da6b6bbcf97700dab69c2c4f2e87352f2b57509d6a8a1a2d54a44fcf3c6a026",
+    "scorer_sha256": "31652a086fba1cbf978e2a353b0941771327a336176935e9c007e833d4d2944d",
+    "inner_split_sha256": "0a60b89086f650078ce964cf59ea94995faee49eed82a5b40f6289376c9bfd45",
+    "inner_rows": {
+      "train": 3560,
+      "valid": 890
+    },
+    "inner_feature_group_overlap": 0,
+    "hard_total_seconds": 600.0,
+    "threads": 2,
+    "cpus": "10,11",
+    "outer_labels_read_before_fit": false
+  },
+  "outer_metrics": {
+    "roc_auc": 0.9882413087934561,
+    "average_precision": 0.9745560454563139
+  },
+  "outer_labels_loaded_after_worker_exit": true,
+  "release_model_imports": false,
+  "winner": "word_linear",
+  "full": {
+    "recipe": "word_linear",
+    "returncode": 0,
+    "wall_seconds": 1.117660125999464,
+    "budget_seconds": 566.4399366069993,
+    "completed": true,
+    "fit": {
+      "recipe": {
+        "name": "word_linear",
+        "family": "text",
+        "char": false,
+        "nb_ratio": false,
+        "C": 4.0
+      },
+      "params": {
+        "C": 4.0,
+        "solver": "liblinear",
+        "max_iter": 1000,
+        "random_state": 2026
+      },
+      "selected_trees": 0,
+      "fit_seconds": 0.16438024700073584,
+      "deadline_reached": false,
+      "full_refit_complete": true,
+      "outer_labels_loaded": false,
+      "release_model_imports": false,
+      "serialization_prediction_consistent": true,
+      "complete": true,
+      "actual_training_rows": 4450,
+      "actual_test_rows": 1124
+    }
+  },
+  "returncode": 0,
+  "input_hashes_unchanged": true,
+  "training": {
+    "recipe": {
+      "name": "word_linear",
+      "family": "text",
+      "char": false,
+      "nb_ratio": false,
+      "C": 4.0
+    },
+    "params": {
+      "C": 4.0,
+      "solver": "liblinear",
+      "max_iter": 1000,
+      "random_state": 2026
+    },
+    "selected_trees": 0,
+    "fit_seconds": 0.16438024700073584,
+    "deadline_reached": false,
+    "full_refit_complete": true,
+    "outer_labels_loaded": false,
+    "release_model_imports": false,
+    "serialization_prediction_consistent": true,
+    "complete": true,
+    "actual_training_rows": 4450,
+    "actual_test_rows": 1124
+  },
+  "wall_seconds": 4.688160454001263
+}

@@ -1,0 +1,118 @@
+{
+  "case": "sms",
+  "metadata": {
+    "title": "SMS spam classification from raw message text",
+    "task_type": "classification",
+    "metric": "roc_auc",
+    "target": "is_spam",
+    "output_column": "is_spam",
+    "output_kind": "positive_class_probability",
+    "split": {
+      "kind": "exact_feature_group_random",
+      "seed": 20261021,
+      "requested_test_group_fraction": 0.2,
+      "labels_used_for_split": false,
+      "seed_retries": 0,
+      "group_definition": "Exact values of every predictor before row_id is added; pandas hash_pandas_object(index=False)",
+      "source_rows": 5574,
+      "unique_feature_groups": 5171,
+      "exact_feature_group_overlap": 0,
+      "train_rows": 4450,
+      "test_rows": 1124
+    },
+    "transforms": [
+      "Parse each source record at its first tab; retain raw text unchanged",
+      "Map ham/spam to 0/1",
+      "Keep identical messages together regardless of label; no target-based duplicate resolution"
+    ],
+    "limitations": [
+      "Exact-message grouping does not remove paraphrases, campaign templates or source-domain overlap",
+      "Historical English SMS collection does not establish performance on current messaging spam"
+    ],
+    "positive_class": 1,
+    "class_labels": [
+      "0",
+      "1"
+    ],
+    "name": "sms",
+    "provider": "UCI Machine Learning Repository",
+    "doi": "10.24432/C5CC84",
+    "source_urls": [
+      "https://archive.ics.uci.edu/dataset/228/sms+spam+collection",
+      "https://archive.ics.uci.edu/static/public/228/sms+spam+collection.zip",
+      "https://doi.org/10.24432/C5CC84"
+    ],
+    "source_sha256": {
+      "sms.zip": "1587ea43e58e82b14ff1f5425c88e17f8496bfcdb67a583dbff9eefaf9963ce3"
+    },
+    "source_files": [
+      {
+        "url": "https://archive.ics.uci.edu/static/public/228/sms+spam+collection.zip",
+        "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/.local_setup/v12_holdout/raw/sms.zip",
+        "sha256": "1587ea43e58e82b14ff1f5425c88e17f8496bfcdb67a583dbff9eefaf9963ce3",
+        "bytes": 203415
+      }
+    ],
+    "license": {
+      "name": "CC BY 4.0",
+      "evidence_url": "https://archive.ics.uci.edu/dataset/228/sms+spam+collection",
+      "url": "https://creativecommons.org/licenses/by/4.0/"
+    },
+    "id_columns": [
+      "row_id"
+    ],
+    "data_dir": "data",
+    "output_columns": [
+      "row_id",
+      "is_spam"
+    ],
+    "train_rows": 4450,
+    "test_rows": 1124,
+    "n_rows": 5574,
+    "n_features": 1,
+    "text_columns": [
+      "message"
+    ],
+    "source_accessed": "2026-10-21",
+    "preparation_script_sha256": "ac3c06078dafdfcb9c95d1b15aae6e345007cf6436fef6b1de2be9a59e77cf6d",
+    "outer_labels_visible_to_agent": false,
+    "evaluator_labels_outside_task": true,
+    "frozen_before_any_model_run": true,
+    "split_fixed_before_agent_run": true,
+    "no_seed_or_parameter_selection": true,
+    "models_run_during_preparation": false,
+    "external_data_in_submission": false,
+    "comparable_published_score": null,
+    "evaluator_path": "/home/lockr/projects/FrankenML_AlphaFuture2026/.local_setup/v12_holdout/evaluator/sms.npz",
+    "evaluator_sha256": "fff0610a370b1455809366eaa9f256ca7214d06505f542a051bab3bc9c3bff8d",
+    "task_sha256": "3d574e1f57a53259658c5a878b769e1f7a8ded9cba3bc09fbcaa618e49d334f7",
+    "case_sha256": {
+      "data/data_dictionary.csv": "8bd3f5675f45c0c4579e49acba291d4e13f948a1ea17b663de19eb752ba240e6",
+      "data/sample_submission.csv": "34267617f7a6c3ad6dd8fe6b019a3ebdd4c4c7cde27bbb110d5a4d03834d6fb5",
+      "data/test.csv": "1dcea1d105f07aafbdafb94eaea3b6423c66cd9a225ca82d35fcafd2cbebcd2b",
+      "data/train.csv": "9fd55f675a11b5ce07ea0d1569691e6f3406922e220b29f23c979fd15dac9498"
+    }
+  },
+  "archive": "/home/lockr/projects/FrankenML_AlphaFuture2026/submissions/frankenml_solution_v12_flat.zip",
+  "archive_sha256": "f67d6e6f37a69f82106a101729517d4d99ef18450be617aa66f6878d12f5d677",
+  "runner_sha256": "31652a086fba1cbf978e2a353b0941771327a336176935e9c007e833d4d2944d",
+  "settings": {
+    "seconds": 900,
+    "trials": 32,
+    "threads": 4,
+    "memory_mb": 8192,
+    "cpus": "0-3",
+    "llm": false,
+    "seed": 2026
+  },
+  "input_sha256": {
+    "data/data_dictionary.csv": "8bd3f5675f45c0c4579e49acba291d4e13f948a1ea17b663de19eb752ba240e6",
+    "data/sample_submission.csv": "34267617f7a6c3ad6dd8fe6b019a3ebdd4c4c7cde27bbb110d5a4d03834d6fb5",
+    "data/test.csv": "1dcea1d105f07aafbdafb94eaea3b6423c66cd9a225ca82d35fcafd2cbebcd2b",
+    "data/train.csv": "9fd55f675a11b5ce07ea0d1569691e6f3406922e220b29f23c979fd15dac9498",
+    "metadata.json": "9d169a57ffa80d197e8530bed2786bea9c4ab5e9807c7a92531d9ee14910746b",
+    "task.md": "3d574e1f57a53259658c5a878b769e1f7a8ded9cba3bc09fbcaa618e49d334f7"
+  },
+  "test_labels_supplied_to_agent": false,
+  "frozen_before_agent_started": true
+}

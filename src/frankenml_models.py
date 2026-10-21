@@ -50,6 +50,7 @@ _ALLOWED = {
         "max_features", "bootstrap", "max_samples", "criterion", "best_iteration",
     },
     "linear": {"C", "alpha", "max_iter", "tol", "solver", "penalty", "l1_ratio"},
+    "text_linear": {"C", "alpha", "max_iter", "tol", "best_iteration"},
     "histgb": {
         "max_iter", "n_estimators", "learning_rate", "max_leaf_nodes", "max_depth",
         "min_samples_leaf", "l2_regularization", "max_bins", "max_features",
@@ -339,6 +340,7 @@ class ModelBundle:
     family: str = ""
     supervised_features: Any = None
     target_baseline: str = ""
+    nonnegative_output: bool = False
 
 
 def _predict_transformed(bundle: ModelBundle, X: pd.DataFrame, target_offset: np.ndarray | None = None) -> np.ndarray:
@@ -357,11 +359,15 @@ def _predict_transformed(bundle: ModelBundle, X: pd.DataFrame, target_offset: np
         if target_offset is None or len(target_offset) != len(prediction):
             raise ValueError("Residual prediction requires an aligned historical baseline")
         prediction = prediction + np.asarray(target_offset, dtype=np.float64)
+    if getattr(bundle, "nonnegative_output", False):
+        prediction = np.maximum(prediction, 0.)
     return prediction
 
 
 def predict_bundle(bundle: ModelBundle, X: pd.DataFrame) -> np.ndarray:
     """Apply the stored train-fitted transformation and restore global class order."""
+    if bundle.task_type in {"clustering", "anomaly_detection", "ranking"}:
+        return bundle.predict(X)
     offset = None
     if bundle.supervised_features is not None:
         X = bundle.supervised_features.transform(X)
@@ -460,6 +466,9 @@ def fit_predict(
     threads: int,
     max_seconds: float,
     y_valid: np.ndarray | None = None,
+    groups_train: np.ndarray | None = None,
+    groups_valid: np.ndarray | None = None,
+    task_metadata: dict | None = None,
 ) -> dict:
     """Fit one hypothesis and return validation/test predictions and its bundle.
 
@@ -469,6 +478,13 @@ def fit_predict(
     ``max_seconds`` is a cooperative wall-clock limit; the caller must enforce
     a process deadline for feature construction or a long individual tree.
     """
+    if task_type in {"clustering", "anomaly_detection", "ranking"}:
+        from frankenml_special_models import fit_predict_special
+        return fit_predict_special(
+            X_train, y_train, X_valid, X_test, task_type=task_type, metric=metric,
+            n_classes=n_classes, candidate=candidate, seed=seed, threads=threads,
+            max_seconds=max_seconds, y_valid=y_valid, groups_train=groups_train,
+            groups_valid=groups_valid, task_metadata=task_metadata)
     started = time.monotonic()
     if task_type not in {"classification", "regression"}:
         raise ValueError("Unsupported task_type")
@@ -518,7 +534,11 @@ def fit_predict(
             offset_test = history_encoder.prediction_baseline(X_test, target_baseline)
     if family == "histgb":
         feature_config["max_categories"] = min(int(feature_config.get("max_categories", 252)), int(params.get("max_bins", 255)) - 3)
-    builder = FeatureBuilder(feature_config, family=family)
+    if family == "text_linear":
+        from frankenml_text import TextFrameBuilder
+        builder = TextFrameBuilder(feature_config)
+    else:
+        builder = FeatureBuilder(feature_config, family=family)
     train = builder.fit_transform(X_train)
     valid = builder.transform(X_valid) if X_valid is not None else None
     test = builder.transform(X_test)
@@ -736,6 +756,16 @@ def fit_predict(
                     break
                 estimator.set_params(n_estimators=min(best_iteration + 32, count))
             estimator.set_params(warm_start=False)
+        elif family == "text_linear":
+            from frankenml_text import SparseTextEncoder, fit_sparse_linear
+
+            preprocessor = SparseTextEncoder(feature_config, deadline=deadline)
+            encoded_train = preprocessor.fit_transform(train)
+            estimator, best_iteration, solver_metadata = fit_sparse_linear(
+                encoded_train, fit_y, task_type=task_type, params=params,
+                weights=weights, seed=seed, deadline=deadline)
+            metadata["text_encoding"] = preprocessor.metadata()
+            metadata["text_solver"] = solver_metadata
         elif family == "linear":
             from sklearn.compose import ColumnTransformer
             from sklearn.linear_model import LogisticRegression, Ridge
@@ -802,7 +832,8 @@ def fit_predict(
             estimator.set_params(warm_start=False)
 
         fit_seconds = time.monotonic() - started
-        bundle = ModelBundle(builder, estimator, task_type, int(n_classes), classes_seen, transform, preprocessor, family, history_encoder, target_baseline)
+        bundle = ModelBundle(builder, estimator, task_type, int(n_classes), classes_seen, transform, preprocessor, family, history_encoder, target_baseline,
+                             nonnegative_output=task_type == "regression" and metric == "rmsle")
         valid_pred = _predict_transformed(bundle, valid, offset_valid) if valid is not None else None
         test_pred = _predict_transformed(bundle, test, offset_test)
         importance = _importance(bundle)

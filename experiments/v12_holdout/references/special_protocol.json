@@ -1,0 +1,128 @@
+{
+  "version": 1,
+  "purpose": "Independent preregistered references; not agent predictions or SOTA claims",
+  "script_sha256": "cd74dfff30fc78dd13482ff309717d30c8c53cae8b2747ae6dc800f9a3b5f65c",
+  "metric_evaluator_sha256": "31652a086fba1cbf978e2a353b0941771327a336176935e9c007e833d4d2944d",
+  "seed": 2026,
+  "inner_validation_fraction": 0.25,
+  "external_label_policy": "Open only after all case methods fit and predictions are frozen; never choose primary using outer scores",
+  "cases": {
+    "seeds": {
+      "primary_selection": "Highest inner silhouette; ties keep declared order",
+      "candidates": [
+        {
+          "name": "kmeans_standard",
+          "family": "kmeans",
+          "scaling": "standard",
+          "log1p": false
+        },
+        {
+          "name": "kmeans_robust",
+          "family": "kmeans",
+          "scaling": "robust",
+          "log1p": false
+        },
+        {
+          "name": "kmeans_log_standard",
+          "family": "kmeans",
+          "scaling": "standard",
+          "log1p": true
+        },
+        {
+          "name": "gmm_diag_standard",
+          "family": "gmm",
+          "scaling": "standard",
+          "covariance_type": "diag"
+        },
+        {
+          "name": "gmm_full_standard",
+          "family": "gmm",
+          "scaling": "standard",
+          "covariance_type": "full"
+        }
+      ],
+      "n_clusters": 3,
+      "kmeans_n_init": 20,
+      "gmm_n_init": 5,
+      "max_iter": 500,
+      "split": "Seeded exact-feature-group 75/25 split, no labels",
+      "selection_geometry": "Common StandardScaler fitted on inner training only",
+      "refit": "All candidates on complete provided train; primary frozen by inner selection"
+    },
+    "mammography": {
+      "primary_method": "if_lof_rank",
+      "selection": "none; no anomaly labels in task",
+      "methods": [
+        "isolation_forest",
+        "lof",
+        "ecod_inductive",
+        "if_lof_rank",
+        "if_lof_ecod_rank"
+      ],
+      "parameters": {
+        "if_trees": 200,
+        "if_max_samples": 256,
+        "contamination": "auto",
+        "lof_neighbors": 35,
+        "lof_novelty": true,
+        "preprocessing": "Train-fitted StandardScaler",
+        "ensemble_weights": "equal; training reference midpercentiles only",
+        "ecod": "Inductive empirical marginal tails, training CDF and skew fixed"
+      }
+    },
+    "restaurant": {
+      "primary_selection": "Highest original inner query-mean NDCG@10, average ties; tie picks LightGBM",
+      "split": "Seeded whole-query 75/25 split; no external labels",
+      "gain": "2**relevance-1",
+      "discount": "log2(rank+1)",
+      "lightgbm": {
+        "n_estimators": 1000,
+        "learning_rate": 0.05,
+        "num_leaves": 31,
+        "min_child_samples": 20
+      },
+      "catboost": {
+        "iterations": 800,
+        "learning_rate": 0.05,
+        "depth": 6,
+        "l2_leaf_reg": 3.0,
+        "objective": "YetiRank NDCG mode with Exp gain and LogPosition discount"
+      },
+      "early_stopping_rounds": 80,
+      "refit": "Both on all train, exact inner effective tree count",
+      "features": "Original predictors; no IDs/group/target; train-only categorical vocabularies for LightGBM"
+    }
+  },
+  "input_sha256": {
+    "seeds": {
+      "metadata.json": "3779ef97f9efffe2c49f2216722511bcba71d44639479f860112b2d18c7290dd",
+      "task.md": "bde8a0946ba9e31fde1fb7de483a6796652a2e746d25e8485cc2d941d77e508e",
+      "data/train.csv": "7e4a38251dc5746923e0b1c13a91230799e03d2125a77dc9254566bc6a988c83",
+      "data/test.csv": "c4f03022697e7242b53a81a355c13a9f5c236b49cf23abd5f67d34e5540b132a",
+      "data/data_dictionary.csv": "a5a94ce38cf86842ee2ceed697fa6ab8f2ea18927d91c22a88b45e53e8b004d8",
+      "data/sample_submission.csv": "4921eb9768f6cb5ce670d6efeac615883b8ea7d120998e759ae5e6f014a8068d"
+    },
+    "mammography": {
+      "metadata.json": "82b13cefe7d790e330302d5526e637e0707a4799bba85234ccaa1385ac933445",
+      "task.md": "7e55592ec7af18c525686463c869929c2330fb53598b105ab6794232de40396b",
+      "data/train.csv": "84fedea77b0187a2f352dc20294f6a1107c35c440957ce524aebd45715f82d84",
+      "data/test.csv": "e5b5992a98af69ee40ecef2a834cff113fd871a2cfcf588db24e0deca9da8403",
+      "data/data_dictionary.csv": "026e33950b2edbf064efdac233dd58a20e9b2b680e16695c87fbf33e62541894",
+      "data/sample_submission.csv": "bead0655ebfe2ee20eaa961c1460aae9cf1d1a542a58548c3ae41b0dfda2ef1b"
+    },
+    "restaurant": {
+      "metadata.json": "c969b4220f2211f3a14e20a5daf7897f25f11c1368c87cc4fa690de820da8a71",
+      "task.md": "ee9ad22ca799889130fe4af2674af47d85f4c2967a3ad12e4f9f86d9cffbfdfa",
+      "data/train.csv": "e1c2c7c5a9fa117b546647d86b79eb3b6f12a77958a4d41931d8c05c0bf18015",
+      "data/test.csv": "b03b93131655bf938d8c5e1466d029c97bf8c8f26067051362490c47afcd07ce",
+      "data/data_dictionary.csv": "eaaeb0003db41d04b7b31541e4b058f7377d8edb5ecf9960cc93eddf56b64b4a",
+      "data/sample_submission.csv": "6c0fd442869813a494087e07f284d1a4fc5df8d08158864edf9b75d58fa10a73"
+    }
+  },
+  "limitations": [
+    "One fixed external split; no claim of statistical significance",
+    "Secondary method scores are descriptive, not another selected primary",
+    "No protocol changes after external labels are opened",
+    "References use no LLM and no agent code; equal task data, distinct fixed recipes and search budgets"
+  ]
+}

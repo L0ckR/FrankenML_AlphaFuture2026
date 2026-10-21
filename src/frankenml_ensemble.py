@@ -6,8 +6,8 @@ from sklearn.model_selection import train_test_split, StratifiedGroupKFold
 from frankenml_metrics import score_predictions, direction
 
 
-def _utility(y, p, metric):
-    s = float(score_predictions(y, p, metric))
+def _utility(y, p, metric, groups=None):
+    s = float(score_predictions(y, p, metric, groups=groups))
     return -s if direction(metric) == "minimize" else s
 
 
@@ -19,13 +19,13 @@ def _blend(predictions, weights):
     return result
 
 
-def convex_ensemble(y, predictions: list, metric: str, max_models: int = 3) -> dict:
+def convex_ensemble(y, predictions: list, metric: str, max_models: int = 3, *, groups=None) -> dict:
     """Greedy sparse convex selection; single best is always a feasible solution.
 
     Predictions must cover exactly the same held-out rows. No metrics from smoke
     runs or a different split can be passed into this function by the engine.
     """
-    utilities = [_utility(y, p, metric) for p in predictions]
+    utilities = [_utility(y, p, metric, groups) for p in predictions]
     best = int(np.argmax(utilities))
     weights = np.zeros(len(predictions), dtype=float)
     weights[best] = 1.
@@ -39,7 +39,7 @@ def convex_ensemble(y, predictions: list, metric: str, max_models: int = 3) -> d
                 continue
             for alpha in (.1, .2, .35, .5, .65):
                 proposed = current * (1 - alpha) + np.asarray(p) * alpha
-                value = _utility(y, proposed, metric)
+                value = _utility(y, proposed, metric, groups)
                 if value > best_utility + max(1e-7, abs(best_utility) * 1e-5):
                     move = (i, alpha, proposed, value)
                     best_utility = value
@@ -52,9 +52,19 @@ def convex_ensemble(y, predictions: list, metric: str, max_models: int = 3) -> d
     weights /= weights.sum()
     current = _blend(predictions, weights)
     return {"weights": weights, "prediction": current,
-            "score": float(score_predictions(y, current, metric)),
+            "score": float(score_predictions(y, current, metric, groups=groups)),
             "single_best_index": best,
-            "single_best_score": float(score_predictions(y, predictions[best], metric))}
+            "single_best_score": float(score_predictions(y, predictions[best], metric, groups=groups))}
+
+
+def query_rank_normalize(prediction, groups):
+    """Monotone per-query percentile ranks make different ranker scales comparable."""
+    import pandas as pd
+    p = np.asarray(prediction, dtype=float).reshape(-1)
+    if groups is None or len(groups) != len(p):
+        raise ValueError("Query normalization requires aligned groups")
+    table = pd.DataFrame({"query": np.asarray(groups), "score": p})
+    return table.groupby("query", sort=False)["score"].rank(method="average", pct=True).to_numpy()
 
 
 def apply_postprocess(pred, state: dict | None):
