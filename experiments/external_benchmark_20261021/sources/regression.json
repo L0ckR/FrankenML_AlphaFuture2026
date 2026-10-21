@@ -1,0 +1,240 @@
+{
+  "evaluation": "Frozen external regression benchmark preparation",
+  "seed": 20261021,
+  "cases": {
+    "bike": {
+      "source": {
+        "reviewed_date": "2026-10-21",
+        "benchmark_only": true,
+        "included_in_submission": false,
+        "kaggle_rules_accepted": false,
+        "comparable_published_score": null,
+        "comparison_note": "No verified published result uses this exact frozen outer split; external solutions are reference only.",
+        "dataset": "UCI Bike Sharing hourly",
+        "uci_id": 275,
+        "source_urls": [
+          "https://archive.ics.uci.edu/dataset/275/bike+sharing+dataset",
+          "https://archive.ics.uci.edu/static/public/275/bike+sharing+dataset.zip",
+          "https://www.kaggle.com/c/bike-sharing-demand/data/"
+        ],
+        "license": {
+          "name": "Creative Commons Attribution 4.0 International",
+          "spdx": "CC-BY-4.0",
+          "url": "https://creativecommons.org/licenses/by/4.0/"
+        },
+        "citation": "Fanaee-T, H. (2013). Bike Sharing [Dataset]. UCI Machine Learning Repository. https://doi.org/10.24432/C5W894",
+        "competition_metric": "RMSLE: sqrt(mean((ln(1+prediction)-ln(1+count))**2))",
+        "kaggle_relationship": "Same Capital Bikeshare city/system and 2011-2012 hourly-demand problem; UCI files and category/normalization conventions are retained, not asserted byte-identical to Kaggle.",
+        "kaggle_split": "First 19 days of every month are training; days 20 through month-end are test.",
+        "uci_landing_page_rows": 17389,
+        "references": [
+          {
+            "title": "Forecasting Bike Sharing Demand",
+            "author": "Damien RJ / EFAVDB",
+            "year": 2015,
+            "url": "https://www.efavdb.com/bike-share-forecasting",
+            "type": "Author solution report with code",
+            "methods": [
+              "gradient-boosted trees",
+              "log-count targets",
+              "calendar features",
+              "separate casual/registered models"
+            ],
+            "use": "reference_only",
+            "numeric_score": null,
+            "verified_sota": false,
+            "limitation": "Author uses Kaggle monthly split and extra component targets; our chronological holdout and available targets differ."
+          }
+        ],
+        "download_url": "https://archive.ics.uci.edu/static/public/275/bike+sharing+dataset.zip",
+        "downloaded_sha256": "b70182d0d0508e9abbb79306ce5c0cec34869000f8220175ac83d11dbe845401",
+        "actual_hour_csv_rows": 17379,
+        "actual_hour_csv_columns": 17,
+        "hour_csv_sha256": "e03de4ee4ef4dc376ac6e04bf829673c6269e8eba5c60fa121640fa2f829504f",
+        "size_note": "The landing page lists 17389, but the downloaded hour.csv has 17379 observations."
+      },
+      "case_directory": "/home/lockr/projects/FrankenML_AlphaFuture2026/.local_setup/external_benchmark/cases/bike",
+      "metadata": {
+        "title": "UCI hourly bike demand \u2014 chronological external holdout",
+        "metric": "rmsle",
+        "split": {
+          "kind": "chronological_last_20_percent",
+          "seed": 20261021,
+          "seed_used": false,
+          "cut_position": 13903,
+          "train_time_max": "2012-08-07 11:00:00",
+          "test_time_min": "2012-08-07 12:00:00",
+          "test_time_max": "2012-12-31 23:00:00",
+          "ordering": "Ascending dteday+hr, stable; all original observed hours retained; no grid imputation"
+        },
+        "source_urls": [
+          "https://archive.ics.uci.edu/dataset/275/bike+sharing+dataset",
+          "https://archive.ics.uci.edu/static/public/275/bike+sharing+dataset.zip",
+          "https://www.kaggle.com/c/bike-sharing-demand/data/"
+        ],
+        "source_sha256": {
+          "bike_uci_275.zip": "b70182d0d0508e9abbb79306ce5c0cec34869000f8220175ac83d11dbe845401"
+        },
+        "transforms": [
+          "Drop casual and registered from all model inputs (their sum equals cnt)",
+          "Replace dteday with observation_time=dteday+hr; retain original calendar/weather features",
+          "Rename instant to row_id and use only as output identifier; target cnt unchanged"
+        ],
+        "limitations": [
+          "Different split from Kaggle; leaderboard scores are not directly comparable",
+          "Future measured weather is supplied; this is not a strict ex-ante weather-forecasting benchmark",
+          "One fixed time block does not measure all seasonal or geographic transfer"
+        ],
+        "name": "bike",
+        "task_type": "regression",
+        "target": "cnt",
+        "id_columns": [
+          "row_id"
+        ],
+        "output_kind": "regression",
+        "data_dir": "data",
+        "n_rows": 17379,
+        "n_train": 13903,
+        "n_test": 3476,
+        "n_features": 13,
+        "data_sha256": {
+          "test.csv": "cbb54edb4f1f1d315beb9e0ff0fb3829a296f6f15ac2f3a2c87fef3ba3f83591",
+          "train.csv": "e19066ef779a7b732521b502217ff537115369661577efce3a36fc4036cf4719",
+          "data_dictionary.csv": "ee3314c3f1ede90edabceb587fc91bc20a8b0f695e3b5985bcb640614be3b735",
+          "sample_submission.csv": "e7575caf3b5d8b53ad56a6d2410a7cab108283895821fa0c52d5951097fd9119"
+        },
+        "task_sha256": "2529932d8065e6d5f279a284db66e603323f9deda7c285657efd5f818e035117",
+        "evaluator_sha256": "7b0a40aa667e8f37c3a5e0dec1adbc836449869b900819b7dd5c2e814dfb91db",
+        "evaluator_path": "/home/lockr/projects/FrankenML_AlphaFuture2026/.local_setup/external_benchmark/evaluator/bike.npz",
+        "outer_labels_visible_to_agent": false,
+        "split_fixed_before_agent_run": true,
+        "no_seed_or_parameter_selection": true
+      }
+    },
+    "ames": {
+      "source": {
+        "reviewed_date": "2026-10-21",
+        "benchmark_only": true,
+        "included_in_submission": false,
+        "kaggle_rules_accepted": false,
+        "comparable_published_score": null,
+        "comparison_note": "No verified published result uses this exact frozen outer split; external solutions are reference only.",
+        "dataset": "Ames Housing / Kaggle House Prices",
+        "openml_data_id": 42165,
+        "openml_name": "house_prices",
+        "openml_version": 1,
+        "source_urls": [
+          "https://www.openml.org/api/v1/json/data/42165",
+          "https://openml.org/data/v1/download/21754539/house_prices.arff",
+          "https://www.kaggle.com/competitions/house-prices-advanced-regression-techniques",
+          "https://jse.amstat.org/v19n3/decock.pdf",
+          "https://jse.amstat.org/v19n3/decock/AmesHousing.txt",
+          "https://github.com/topepo/AmesHousing",
+          "https://raw.githubusercontent.com/topepo/AmesHousing/master/data/ames_raw.rda",
+          "https://raw.githubusercontent.com/topepo/AmesHousing/master/DESCRIPTION"
+        ],
+        "license": {
+          "package_declared_license": "GPL-2",
+          "package_author": "Max Kuhn",
+          "license_source": "https://raw.githubusercontent.com/topepo/AmesHousing/master/DESCRIPTION",
+          "note": "The raw dataset is distributed within this package; the original De Cock article is a separate publication."
+        },
+        "dataset_paper": {
+          "authors": "Dean De Cock",
+          "year": 2011,
+          "title": "Ames, Iowa: Alternative to the Boston Housing Data as an End of Semester Regression Project",
+          "doi": "10.1080/10691898.2011.11889627",
+          "url": "https://jse.amstat.org/v19n3/decock.pdf"
+        },
+        "competition_metric": "RMSE between natural logarithms of predicted and observed positive sale prices",
+        "references": [
+          {
+            "title": "Stacked Regressions: Top 4% on LeaderBoard",
+            "author": "Serigne",
+            "url": "https://www.kaggle.com/code/serigne/stacked-regressions-top-4-on-leaderboard",
+            "type": "Author competition notebook",
+            "use": "reference_only",
+            "numeric_score": null,
+            "verified_sota": false,
+            "limitation": "Notebook title is a historical author claim; Kaggle test and validation protocol differ from this benchmark."
+          }
+        ],
+        "metadata_warning": "OpenML creator field is inconsistent with the original dataset paper; cite De Cock for original provenance.",
+        "download_url": "https://raw.githubusercontent.com/topepo/AmesHousing/master/data/ames_raw.rda",
+        "downloaded_sha256": "ca0a3c2e6d35f9bef9ebcb1c5926154853f9ff68843d83eb53ab57255367247c",
+        "downloaded_variant": "Original 2930-row Ames raw data distributed by Max Kuhn's AmesHousing R package; not the Kaggle training subset",
+        "actual_rows": 2930,
+        "raw_columns": 82,
+        "openml_reference_only": true,
+        "alternate_source_reason": "Anonymous OpenML and JSE downloads timed out in this environment; no authentication or access control was bypassed.",
+        "decoder": {
+          "rdata": "0.11.2",
+          "xarray": "2024.3.0",
+          "install_scope": ".local_setup/localpythonlibs only"
+        }
+      },
+      "case_directory": "/home/lockr/projects/FrankenML_AlphaFuture2026/.local_setup/external_benchmark/cases/ames",
+      "metadata": {
+        "title": "Ames house sale prices \u2014 frozen random external holdout",
+        "metric": "rmse",
+        "split": {
+          "kind": "random_20_percent",
+          "seed": 20261021,
+          "rng": "numpy.default_rng PCG64",
+          "membership": "First ceil(0.2*n) positions of the permutation are test; CSVs retain source row order"
+        },
+        "source_urls": [
+          "https://www.openml.org/api/v1/json/data/42165",
+          "https://openml.org/data/v1/download/21754539/house_prices.arff",
+          "https://www.kaggle.com/competitions/house-prices-advanced-regression-techniques",
+          "https://jse.amstat.org/v19n3/decock.pdf",
+          "https://jse.amstat.org/v19n3/decock/AmesHousing.txt",
+          "https://github.com/topepo/AmesHousing",
+          "https://raw.githubusercontent.com/topepo/AmesHousing/master/data/ames_raw.rda",
+          "https://raw.githubusercontent.com/topepo/AmesHousing/master/DESCRIPTION"
+        ],
+        "source_sha256": {
+          "ames_raw.rda": "ca0a3c2e6d35f9bef9ebcb1c5926154853f9ff68843d83eb53ab57255367247c"
+        },
+        "source_variant": "Original 2930-row Ames raw data distributed by Max Kuhn's AmesHousing R package; not the Kaggle training subset",
+        "transforms": [
+          "log_sale_price=natural_log(SalePrice), applied independently per row; original SalePrice removed",
+          "RMSE on log_sale_price equals competition RMSE between natural log prices",
+          "Source row index used only as row_id; no outlier removal, target-based selection or feature fitting before split",
+          "Remove source PID parcel identifier"
+        ],
+        "limitations": [
+          "Custom holdout of publicly labeled data, not Kaggle's hidden competition test",
+          "Published leaderboard or cross-validation numbers do not use this exact split",
+          "One fixed small holdout has substantial sampling uncertainty",
+          "Full 2930-row original dataset differs from the 1460-row Kaggle training subset"
+        ],
+        "name": "ames",
+        "task_type": "regression",
+        "target": "log_sale_price",
+        "id_columns": [
+          "row_id"
+        ],
+        "output_kind": "regression",
+        "data_dir": "data",
+        "n_rows": 2930,
+        "n_train": 2344,
+        "n_test": 586,
+        "n_features": 79,
+        "data_sha256": {
+          "test.csv": "bfe4b58b01627ce6e5966f5d74943e47ff23266bef7f387d742a397492efddd9",
+          "train.csv": "2100de0b1524cdf7d7b3d287ca6a342866149af0fede9d061643ea04d54f166a",
+          "data_dictionary.csv": "6468c647b5b818e8b791714f5c2b0145497d03960c22fd539afa317fa52ec629",
+          "sample_submission.csv": "4727be25271f5434565695786596f0f6cdb9fe507af0d81e6f98548a6a21f836"
+        },
+        "task_sha256": "a77c6d211115634cccd6afbb76b185dbfc869e970ce8b0cbaabedae75dba4e3b",
+        "evaluator_sha256": "63626ec55dbaff957374d4f817903d91a125cfee19d6f1b74021943efac8d66b",
+        "evaluator_path": "/home/lockr/projects/FrankenML_AlphaFuture2026/.local_setup/external_benchmark/evaluator/ames.npz",
+        "outer_labels_visible_to_agent": false,
+        "split_fixed_before_agent_run": true,
+        "no_seed_or_parameter_selection": true
+      }
+    }
+  },
+  "preparation_script_sha256": "4b352d091a524105abf46f88bccf8968582961a756f14ebdcfa3f185f2d86a44"
+}

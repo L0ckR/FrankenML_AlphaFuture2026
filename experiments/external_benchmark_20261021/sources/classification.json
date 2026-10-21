@@ -1,0 +1,241 @@
+{
+  "prepared_at": "2026-10-21",
+  "seed": 20261021,
+  "purpose": "External frozen-release benchmarking only; never included in ZIP",
+  "cases": [
+    {
+      "split": {
+        "kind": "official_uci_test_with_feature_group_purge",
+        "seed": 20261021,
+        "official_train_rows": 32561,
+        "official_test_rows": 16281,
+        "removed_train_rows": 28,
+        "cross_boundary_groups_before_purge": 26,
+        "rule": "Keep every official test row; purge all training rows matching a test feature group, without inspecting their labels"
+      },
+      "source_groups": {
+        "rows": 48842,
+        "unique_feature_groups": 48785,
+        "extra_duplicate_feature_rows": 57,
+        "conflicting_label_groups": 5,
+        "rows_in_conflicting_label_groups": 10,
+        "conflicting_label_policy": "Keep original labels and keep every feature group on one side; no majority-label replacement"
+      },
+      "transforms": [
+        "Parse UCI comma-space separator",
+        "Treat '?' as missing",
+        "Remove final full stop from official test income labels",
+        "Purge cross-boundary train feature duplicates",
+        "Add feature-excluded stable row IDs"
+      ],
+      "limitations": [
+        "Training differs from the original UCI split by the feature-duplicate purge",
+        "The public benchmark is well-known, not evidence of unseen-task SOTA",
+        "Published TabM results use different training/validation preparation, metric selection and seeds; reference only"
+      ],
+      "name": "adult",
+      "task_type": "classification",
+      "metric": "roc_auc",
+      "target": "income",
+      "id_columns": [
+        "id"
+      ],
+      "output_kind": "binary_probability",
+      "positive_class": ">50K",
+      "class_labels": [
+        "<=50K",
+        ">50K"
+      ],
+      "output_columns": [
+        "id",
+        "income"
+      ],
+      "train_rows": 32533,
+      "test_rows": 16281,
+      "n_features": 14,
+      "train_class_counts": {
+        "<=50K": 24697,
+        ">50K": 7836
+      },
+      "exact_feature_group_overlap": 0,
+      "source_urls": [
+        "https://archive.ics.uci.edu/dataset/2/adult",
+        "https://archive.ics.uci.edu/static/public/2/adult.zip"
+      ],
+      "source_sha256": {
+        "adult.zip": "7537312dd56c2b98035880805ce99e68183a30ee468aa5329d6df0fbb3cc21bb"
+      },
+      "source_citation": "Becker, B. & Kohavi, R. (1996). Adult. UCI. DOI:10.24432/C5XW20",
+      "license": "CC BY 4.0, as stated by UCI",
+      "source_accessed": "2026-10-21",
+      "preparation_script_sha256": "e4eb032337c199b1f76e49cfe47e5323679acf62fff543249ede71c80305ea80",
+      "frozen_before_any_model_run": true,
+      "evaluator_labels_outside_task": true,
+      "external_data_in_submission": false,
+      "case_sha256": {
+        "data/data_dictionary.csv": "40c76dcc0b431515469c3ec360c3130eeced3363a2b598a7e328397c3ace9873",
+        "data/sample_submission.csv": "d4dec3343ea3864e2c3b2407f76f77b01371d30ec7d6de87e1e7b08ae5a94de0",
+        "data/test.csv": "2147391c7ddbb0762c68516d9841f6fe45cf9627ca575823624c8f5c7b0dabaf",
+        "data/train.csv": "ba62af6a51a6a1dfa655c73e78e8924d1f255416a98d844926fd58620d9e9eff",
+        "task.md": "bab3fc24240d5a32138822287a93e5987f13a7feac7c3070ff99eaef360b6955"
+      },
+      "evaluator_sha256": "05ac3583f9fde7a10461154efe8c8cd890200dfdaead3f02860bd6e8454cd655",
+      "split_sha256": "3ad61dd64e1a4b4c4a63913813a32b6ebc8a4f264fbb63f92013495d877af102"
+    },
+    {
+      "split": {
+        "kind": "fixed_group_stratified_subsample_then_80_20",
+        "seed": 20261021,
+        "source_rows": 581012,
+        "selected_rows": 60000,
+        "maximum_rows": 60000,
+        "group_stratification": "Original label of first source row in each exact-feature group; conflicting rows stay grouped and unmodified",
+        "selection_frozen_before_results": true
+      },
+      "source_groups": {
+        "rows": 581012,
+        "unique_feature_groups": 581012,
+        "extra_duplicate_feature_rows": 0,
+        "conflicting_label_groups": 0,
+        "rows_in_conflicting_label_groups": 0,
+        "conflicting_label_policy": "Keep original labels and keep every feature group on one side; no majority-label replacement"
+      },
+      "selected_groups": {
+        "rows": 60000,
+        "unique_feature_groups": 60000,
+        "extra_duplicate_feature_rows": 0,
+        "conflicting_label_groups": 0,
+        "rows_in_conflicting_label_groups": 0,
+        "conflicting_label_policy": "Keep original labels and keep every feature group on one side; no majority-label replacement"
+      },
+      "transforms": [
+        "Parse original integer features",
+        "Keep all54 original predictors, including44binary indicators",
+        "Stratified sample of whole exact-feature groups capped at60000rows",
+        "80/20 stratified group split",
+        "Preserve original1..7 class labels as strings",
+        "Add feature-excluded stable row IDs"
+      ],
+      "limitations": [
+        "60k-row benchmark subset, not full581012-row UCI evaluation",
+        "Local80/20 split and log_loss differ from Kaggle Forest Cover Type competition data and accuracy metric",
+        "Nearby geographic observations may remain correlated; group separation only addresses exact duplicates",
+        "Published TabM covtype2 results are a different prepared dataset/split and are reference only"
+      ],
+      "kaggle_reference": "https://www.kaggle.com/competitions/forest-cover-type-prediction",
+      "otto_replacement_reason": "OpenML Otto dataset45548 API endpoints www.openml.org,openml.org,api.openml.org failed bounded TLS connection attempts; no credentials or access-barrier bypass used",
+      "name": "covertype",
+      "task_type": "classification",
+      "metric": "log_loss",
+      "target": "Cover_Type",
+      "id_columns": [
+        "id"
+      ],
+      "output_kind": "class_probabilities",
+      "positive_class": null,
+      "class_labels": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7"
+      ],
+      "output_columns": [
+        "id",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7"
+      ],
+      "train_rows": 48000,
+      "test_rows": 12000,
+      "n_features": 54,
+      "train_class_counts": {
+        "1": 17501,
+        "2": 23405,
+        "3": 2954,
+        "4": 227,
+        "5": 784,
+        "6": 1435,
+        "7": 1694
+      },
+      "exact_feature_group_overlap": 0,
+      "source_urls": [
+        "https://archive.ics.uci.edu/dataset/31/covertype",
+        "https://archive.ics.uci.edu/static/public/31/covertype.zip"
+      ],
+      "source_sha256": {
+        "covertype.zip": "89a975c2457cd48e824238ae43c5a3cb762e42c4b4078d9b44a4514055105f6d"
+      },
+      "source_citation": "Blackard, J. (1998). Covertype. UCI. DOI:10.24432/C50K5N",
+      "license": "CC BY 4.0, as stated by UCI",
+      "source_accessed": "2026-10-21",
+      "preparation_script_sha256": "e4eb032337c199b1f76e49cfe47e5323679acf62fff543249ede71c80305ea80",
+      "frozen_before_any_model_run": true,
+      "evaluator_labels_outside_task": true,
+      "external_data_in_submission": false,
+      "case_sha256": {
+        "data/data_dictionary.csv": "f43d88fb3c3a12baa4e06354e17f97f2fa3bc6c8238cbfea091958b663c5abf9",
+        "data/sample_submission.csv": "26ed73bab0ee2075ade83e86fea5663b303ebe3aeaafb301d2a11fb82a84fb6f",
+        "data/test.csv": "ef9392f2532b6fc4cf38dde07644ef6f1ad44a1aded35269f949085afc97639f",
+        "data/train.csv": "57d540db743318efd794880f5bcfafc775b98751e2cd2b3da1678d8c9ace1660",
+        "task.md": "695ea3f75277cade4c9b4fa8bb7576d9bccb344e44f1f44f4e5b924f8e21d9f1"
+      },
+      "evaluator_sha256": "a49bd664a760a2150e13a7c25a186d5b09859b452341463d15c155f01510c99d",
+      "split_sha256": "095615db37276cccf2dcb9e176159bd8d13c161555c65d32f354396071783f3d"
+    }
+  ],
+  "published_reference_results_not_matched": [
+    {
+      "model": "TabM",
+      "dataset": "adult",
+      "published_seed": 0,
+      "metric": "roc-auc",
+      "value": 0.910816380383402,
+      "train_rows": 26048,
+      "validation_rows": 6513,
+      "test_rows": 16281,
+      "url": "https://github.com/yandex-research/tabm/blob/main/paper/exp/tabm/adult/0-evaluation/0/report.json",
+      "downloaded_report_sha256": "09999d18eb1578c9971e1ad2517bbc1d78fab4ee5992897d11596a086893c026",
+      "comparison": "A single published run of a strong method, not a current SOTA claim; different split/preparation/sample size and accuracy-based model selection. Do not compare as matched performance."
+    },
+    {
+      "model": "TabM",
+      "dataset": "covtype2",
+      "published_seed": 0,
+      "metric": "cross-entropy",
+      "value": 0.06941809569647131,
+      "train_rows": 371847,
+      "validation_rows": 92962,
+      "test_rows": 116203,
+      "url": "https://github.com/yandex-research/tabm/blob/main/paper/exp/tabm/covtype2/0-evaluation/0/report.json",
+      "downloaded_report_sha256": "060d6e610355e561ee7b5d55eb6c1857e9247994631f1b6ba0bc6bda17ea6b4e",
+      "comparison": "A single published run of a strong method, not a current SOTA claim; different split/preparation/sample size and accuracy-based model selection. Do not compare as matched performance."
+    }
+  ],
+  "method_references": [
+    {
+      "name": "TabM original paper and published experiment results",
+      "paper": "https://arxiv.org/abs/2410.24210",
+      "repository": "https://github.com/yandex-research/tabm",
+      "metrics": "https://github.com/yandex-research/tabm/blob/main/paper/README.md",
+      "comparison": "Reference only: published protocols, splits, selection metrics and training budgets differ"
+    },
+    {
+      "name": "TabPFN Nature2025",
+      "paper": "https://www.nature.com/articles/s41586-024-08328-6",
+      "comparison": "Reference only: paper primary evaluation covers datasets up to10000rows, unlike these full train sets; no pretrained model is downloaded or used"
+    },
+    {
+      "name": "Otto original Kaggle competition",
+      "url": "https://www.kaggle.com/competitions/otto-group-product-classification-challenge",
+      "openml_mirror": "https://www.openml.org/d/45548",
+      "status": "OpenML download unavailable; authorized UCI Covertype fallback used"
+    }
+  ]
+}

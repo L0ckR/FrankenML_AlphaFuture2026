@@ -6,7 +6,8 @@
 
 | Материалы | Расположение | Что подтверждают |
 | --- | --- | --- |
-| Последний плоский агент v7 | [`../src/`](../src/), [`../submissions/`](../submissions/) | Код и готовый архив для root-only загрузчика |
+| Актуальный плоский агент v11 | [`../src/`](../src/), [`../submissions/`](../submissions/) | Код и готовый архив для root-only загрузчика |
+| Восемь внешних задач, v11 | [Отчёт](EXTERNAL_BENCHMARK_20261021.md), [артефакты](../experiments/external_benchmark_20261021/) | 5/8 успешных задач; сравнение с фиксированными базами, текст, кластеризация, аномалии, ранжирование; без LLM |
 | Полный отчёт проверки v7 | [`../experiments/v7/verification_v7.json`](../experiments/v7/verification_v7.json) | Состав ZIP, исходные хеши, механический перенос модулей, локальные запуски |
 | Локальные прогоны v7 | [`../experiments/v7/reproduction/v7_platform_integration_local/`](../experiments/v7/reproduction/v7_platform_integration_local/) | Реальное обучение, предсказания и полное переобучение; ответы LLM заданы локальной заглушкой |
 | Воспроизведение ошибки упаковки v6 | [`../experiments/v7/reproduction/v6_root_only/result.json`](../experiments/v7/reproduction/v6_root_only/result.json) | Вложенный пакет теряется при копировании только корневых файлов |

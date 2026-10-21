@@ -1,0 +1,104 @@
+{
+  "case": "adult",
+  "metadata": {
+    "split": {
+      "kind": "official_uci_test_with_feature_group_purge",
+      "seed": 20261021,
+      "official_train_rows": 32561,
+      "official_test_rows": 16281,
+      "removed_train_rows": 28,
+      "cross_boundary_groups_before_purge": 26,
+      "rule": "Keep every official test row; purge all training rows matching a test feature group, without inspecting their labels"
+    },
+    "source_groups": {
+      "rows": 48842,
+      "unique_feature_groups": 48785,
+      "extra_duplicate_feature_rows": 57,
+      "conflicting_label_groups": 5,
+      "rows_in_conflicting_label_groups": 10,
+      "conflicting_label_policy": "Keep original labels and keep every feature group on one side; no majority-label replacement"
+    },
+    "transforms": [
+      "Parse UCI comma-space separator",
+      "Treat '?' as missing",
+      "Remove final full stop from official test income labels",
+      "Purge cross-boundary train feature duplicates",
+      "Add feature-excluded stable row IDs"
+    ],
+    "limitations": [
+      "Training differs from the original UCI split by the feature-duplicate purge",
+      "The public benchmark is well-known, not evidence of unseen-task SOTA",
+      "Published TabM results use different training/validation preparation, metric selection and seeds; reference only"
+    ],
+    "name": "adult",
+    "task_type": "classification",
+    "metric": "roc_auc",
+    "target": "income",
+    "id_columns": [
+      "id"
+    ],
+    "output_kind": "binary_probability",
+    "positive_class": ">50K",
+    "class_labels": [
+      "<=50K",
+      ">50K"
+    ],
+    "output_columns": [
+      "id",
+      "income"
+    ],
+    "train_rows": 32533,
+    "test_rows": 16281,
+    "n_features": 14,
+    "train_class_counts": {
+      "<=50K": 24697,
+      ">50K": 7836
+    },
+    "exact_feature_group_overlap": 0,
+    "source_urls": [
+      "https://archive.ics.uci.edu/dataset/2/adult",
+      "https://archive.ics.uci.edu/static/public/2/adult.zip"
+    ],
+    "source_sha256": {
+      "adult.zip": "7537312dd56c2b98035880805ce99e68183a30ee468aa5329d6df0fbb3cc21bb"
+    },
+    "source_citation": "Becker, B. & Kohavi, R. (1996). Adult. UCI. DOI:10.24432/C5XW20",
+    "license": "CC BY 4.0, as stated by UCI",
+    "source_accessed": "2026-10-21",
+    "preparation_script_sha256": "e4eb032337c199b1f76e49cfe47e5323679acf62fff543249ede71c80305ea80",
+    "frozen_before_any_model_run": true,
+    "evaluator_labels_outside_task": true,
+    "external_data_in_submission": false,
+    "case_sha256": {
+      "data/data_dictionary.csv": "40c76dcc0b431515469c3ec360c3130eeced3363a2b598a7e328397c3ace9873",
+      "data/sample_submission.csv": "d4dec3343ea3864e2c3b2407f76f77b01371d30ec7d6de87e1e7b08ae5a94de0",
+      "data/test.csv": "2147391c7ddbb0762c68516d9841f6fe45cf9627ca575823624c8f5c7b0dabaf",
+      "data/train.csv": "ba62af6a51a6a1dfa655c73e78e8924d1f255416a98d844926fd58620d9e9eff",
+      "task.md": "bab3fc24240d5a32138822287a93e5987f13a7feac7c3070ff99eaef360b6955"
+    },
+    "evaluator_sha256": "05ac3583f9fde7a10461154efe8c8cd890200dfdaead3f02860bd6e8454cd655",
+    "split_sha256": "3ad61dd64e1a4b4c4a63913813a32b6ebc8a4f264fbb63f92013495d877af102"
+  },
+  "archive": "/home/lockr/projects/FrankenML_AlphaFuture2026/submissions/frankenml_solution_v11_flat.zip",
+  "archive_sha256": "7cf98d5344281e56d4963a52c42d05e6337db05ba5d4a0ae0bf996e3e6599558",
+  "runner_sha256": "07947a3beed11e2a137c5afad87b2ae5ace55765cb891048230d182f12216dea",
+  "settings": {
+    "seconds": 900,
+    "trials": 32,
+    "threads": 4,
+    "memory_mb": 8192,
+    "cpus": "4-7",
+    "llm": false,
+    "seed": 2026
+  },
+  "input_sha256": {
+    "data/data_dictionary.csv": "40c76dcc0b431515469c3ec360c3130eeced3363a2b598a7e328397c3ace9873",
+    "data/sample_submission.csv": "d4dec3343ea3864e2c3b2407f76f77b01371d30ec7d6de87e1e7b08ae5a94de0",
+    "data/test.csv": "2147391c7ddbb0762c68516d9841f6fe45cf9627ca575823624c8f5c7b0dabaf",
+    "data/train.csv": "ba62af6a51a6a1dfa655c73e78e8924d1f255416a98d844926fd58620d9e9eff",
+    "metadata.json": "f4561ba72cd023a9f8035987fe8e1f3b81113474ae02aeea1e707da8e9c80dc2",
+    "task.md": "bab3fc24240d5a32138822287a93e5987f13a7feac7c3070ff99eaef360b6955"
+  },
+  "test_labels_supplied_to_agent": false,
+  "frozen_before_agent_started": true
+}

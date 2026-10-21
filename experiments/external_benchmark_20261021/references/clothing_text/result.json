@@ -1,0 +1,126 @@
+{
+  "case": "clothing_text",
+  "method": "fixed_logistic_text_table_ablation",
+  "primary_method": "tfidf_tabular",
+  "returncode": 0,
+  "passed": true,
+  "not_sota_claim": true,
+  "wall_seconds": 5.712478250999993,
+  "outer_metrics": {
+    "roc_auc": 0.9566408553122911,
+    "average_precision": 0.9899453014668602
+  },
+  "protocol": {
+    "case": "clothing_text",
+    "method": "fixed_logistic_text_table_ablation",
+    "primary_method": "tfidf_tabular",
+    "comparison_method": "tabular_only",
+    "fixed_before_outer_evaluation": true,
+    "not_sota_claim": true,
+    "parameter_search": false,
+    "outer_labels_read_before_fit": false,
+    "threads": 2,
+    "cpus": "12-13",
+    "hard_timeout_seconds": 600,
+    "script_sha256": "8b84e97d90bea3a7cc18f9f658a8963f9dee68ab76fa44753133d7bde96972d5",
+    "helper_sha256": "c9fb58b2709ba7bbf19aae71bd1cd6dfffb214489f6fd7f6f302b5ea29f2b733",
+    "input_sha256": {
+      "data/data_dictionary.csv": "848cfed617dc366c5382ced3c54895001bc5028c3e42c1339c39a50af38e5c5a",
+      "data/sample_submission.csv": "d59edbe78b0bef2c71afb29f67fb242c330cdf450f59fd3cdceb55690bc034ee",
+      "data/test.csv": "0eed19ee258e988ddb0aee347b082e758766d807dff7e2c3b7c199c764fe4c36",
+      "data/train.csv": "6093bce51b335c5c7c63a60afa6b9b5840b1aa48b82ac34eb2ad6cbce1d10ae3",
+      "metadata.json": "f10020035419cecdd34af2e1b13619d2ebc35a2ddfbda90a87fb19c147774f6a",
+      "task.md": "69151ebabb054eed29e007ecb982b1f7ff33fd56232452a1629c75924cbefeea"
+    }
+  },
+  "comparison_metrics": {
+    "tfidf_tabular": {
+      "roc_auc": 0.9566408553122911,
+      "average_precision": 0.9899453014668602
+    },
+    "tabular_only": {
+      "roc_auc": 0.5778227074407452,
+      "average_precision": 0.8524890208919913
+    }
+  },
+  "training": {
+    "tfidf_tabular": {
+      "method": "tfidf_tabular",
+      "fixed_params": {
+        "C": 4.0,
+        "solver": "liblinear",
+        "max_iter": 1000,
+        "random_state": 2026
+      },
+      "text_params": {
+        "ngram_range": [
+          1,
+          2
+        ],
+        "max_features": 30000,
+        "min_df": 2,
+        "sublinear_tf": true,
+        "strip_accents": "unicode"
+      },
+      "text_vocabulary_size": 30000,
+      "numeric_columns": [
+        "age"
+      ],
+      "categorical_columns": [
+        "clothing_id",
+        "division",
+        "department",
+        "product_class"
+      ],
+      "text_columns": [
+        "title",
+        "review_text"
+      ],
+      "fit_rows": 18112,
+      "test_rows": 4529,
+      "n_iterations": [
+        18
+      ],
+      "convergence_warnings": [],
+      "seconds": 3.055724994999764,
+      "outer_labels_used": false,
+      "feature_fitting": "TF-IDF vocabulary/IDF, numeric imputation/scaling and one-hot categories learned only from training rows",
+      "hyperparameter_search": false,
+      "fit_protocol": "Fixed settings; full training partition, no model selection"
+    },
+    "tabular_only": {
+      "method": "tabular_only",
+      "fixed_params": {
+        "C": 4.0,
+        "solver": "liblinear",
+        "max_iter": 1000,
+        "random_state": 2026
+      },
+      "text_params": null,
+      "text_vocabulary_size": 0,
+      "numeric_columns": [
+        "age"
+      ],
+      "categorical_columns": [
+        "clothing_id",
+        "division",
+        "department",
+        "product_class"
+      ],
+      "text_columns": [],
+      "fit_rows": 18112,
+      "test_rows": 4529,
+      "n_iterations": [
+        20
+      ],
+      "convergence_warnings": [],
+      "seconds": 0.09769758400034334,
+      "outer_labels_used": false,
+      "feature_fitting": "TF-IDF vocabulary/IDF, numeric imputation/scaling and one-hot categories learned only from training rows",
+      "hyperparameter_search": false,
+      "fit_protocol": "Fixed settings; full training partition, no model selection"
+    }
+  },
+  "outer_labels_loaded_after_both_fits": true,
+  "no_selection_based_on_outer_scores": true
+}

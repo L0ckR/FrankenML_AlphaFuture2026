@@ -1,0 +1,89 @@
+{
+  "case": "clothing_text",
+  "metadata": {
+    "name": "clothing_text",
+    "title": "Kaggle clothing reviews: text and structured inputs",
+    "task_type": "classification",
+    "metric": "roc_auc",
+    "target": "recommended",
+    "id_columns": [
+      "row_id"
+    ],
+    "output_kind": "binary_probability",
+    "positive_class": 1,
+    "class_labels": [
+      0,
+      1
+    ],
+    "text_columns": [
+      "title",
+      "review_text"
+    ],
+    "data_dir": "data",
+    "split": {
+      "kind": "stratified_group_holdout",
+      "seed": 20261021,
+      "fold": 0,
+      "n_splits": 5,
+      "group_definition": "lowercased whitespace-normalized review body",
+      "text_group_overlap": 0
+    },
+    "source_urls": [
+      "https://www.kaggle.com/datasets/nicapotato/womens-ecommerce-clothing-reviews",
+      "https://raw.githubusercontent.com/AFAgarap/ecommerce-reviews-analysis/master/Womens%20Clothing%20E-Commerce%20Reviews.csv"
+    ],
+    "source_sha256": {
+      "clothing_reviews.csv": "bd93cc515747ad1f87b8bc863c9e40da758509e6db6506a96d06976e61e36ee0"
+    },
+    "source_license": "CC0, as stated by Kaggle dataset publisher",
+    "n_original_rows": 23486,
+    "n_rows": 22641,
+    "n_train": 18112,
+    "n_test": 4529,
+    "n_features": 7,
+    "transforms": [
+      "Exclude missing/empty review bodies before splitting",
+      "Drop Rating to avoid an almost direct proxy of the recommendation",
+      "Drop Positive Feedback Count, which is measured after review publication",
+      "Rename columns; keep title/review text and structured product/reviewer features"
+    ],
+    "limitations": [
+      "Random reviews, not unseen-product or chronological generalization",
+      "Public GitHub distribution; exact byte equivalence to inaccessible Kaggle download was not verified",
+      "Reference models are local baselines, not a reproduced leaderboard or SOTA result"
+    ],
+    "data_sha256": {
+      "test.csv": "0eed19ee258e988ddb0aee347b082e758766d807dff7e2c3b7c199c764fe4c36",
+      "train.csv": "6093bce51b335c5c7c63a60afa6b9b5840b1aa48b82ac34eb2ad6cbce1d10ae3",
+      "data_dictionary.csv": "848cfed617dc366c5382ced3c54895001bc5028c3e42c1339c39a50af38e5c5a",
+      "sample_submission.csv": "d59edbe78b0bef2c71afb29f67fb242c330cdf450f59fd3cdceb55690bc034ee"
+    },
+    "task_sha256": "69151ebabb054eed29e007ecb982b1f7ff33fd56232452a1629c75924cbefeea",
+    "evaluator_sha256": "9006dfcd64941cac5c3cae3463b903332f4260e4fc6bd638ce4afe0d6337cef0",
+    "outer_labels_visible_to_agent": false,
+    "split_fixed_before_agent_run": true,
+    "no_seed_or_parameter_selection": true
+  },
+  "archive": "/home/lockr/projects/FrankenML_AlphaFuture2026/submissions/frankenml_solution_v11_flat.zip",
+  "archive_sha256": "7cf98d5344281e56d4963a52c42d05e6337db05ba5d4a0ae0bf996e3e6599558",
+  "runner_sha256": "e6b98a80d4bcef83b78338ff20fc6cca026f536f95df0f2a7c23b7e9fa56ce17",
+  "settings": {
+    "seconds": 900,
+    "trials": 32,
+    "threads": 4,
+    "memory_mb": 8192,
+    "cpus": "0-3",
+    "llm": false,
+    "seed": 2026
+  },
+  "input_sha256": {
+    "data/data_dictionary.csv": "848cfed617dc366c5382ced3c54895001bc5028c3e42c1339c39a50af38e5c5a",
+    "data/sample_submission.csv": "d59edbe78b0bef2c71afb29f67fb242c330cdf450f59fd3cdceb55690bc034ee",
+    "data/test.csv": "0eed19ee258e988ddb0aee347b082e758766d807dff7e2c3b7c199c764fe4c36",
+    "data/train.csv": "6093bce51b335c5c7c63a60afa6b9b5840b1aa48b82ac34eb2ad6cbce1d10ae3",
+    "metadata.json": "f10020035419cecdd34af2e1b13619d2ebc35a2ddfbda90a87fb19c147774f6a",
+    "task.md": "69151ebabb054eed29e007ecb982b1f7ff33fd56232452a1629c75924cbefeea"
+  },
+  "test_labels_supplied_to_agent": false,
+  "frozen_before_agent_started": true
+}

@@ -1,0 +1,153 @@
+{
+  "case": "wholesale",
+  "task_dir": {
+    "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/external_benchmark_20261021/runs/wholesale/task"
+  },
+  "metadata": {
+    "title": "UCI Wholesale customer segmentation",
+    "task_type": "clustering",
+    "metric": "silhouette",
+    "target": null,
+    "output_kind": "cluster_labels",
+    "output_column": "cluster",
+    "n_clusters": 3,
+    "evaluation_transform": "log1p_standardize_train",
+    "split": {
+      "kind": "feature_group_random_without_labels",
+      "seed": 20261021,
+      "requested_test_group_fraction": 0.25,
+      "labels_used_for_split": false,
+      "group_definition": "Exact values of every predictor; hash_pandas_object(index=False)",
+      "source_rows": 440,
+      "unique_feature_groups": 440,
+      "exact_feature_group_overlap": 0,
+      "train_rows": 330,
+      "test_rows": 110
+    },
+    "source_urls": [
+      "https://archive.ics.uci.edu/static/public/292/wholesale+customers.zip",
+      "https://archive.ics.uci.edu/dataset/292/wholesale+customers"
+    ],
+    "source_citation": "Cardoso, M. (2013). Wholesale customers. UCI. https://doi.org/10.24432/C5030X",
+    "license": {
+      "name": "CC BY 4.0",
+      "url": "https://creativecommons.org/licenses/by/4.0/",
+      "evidence_url": "https://archive.ics.uci.edu/dataset/292/wholesale+customers"
+    },
+    "transforms": [
+      "Select six observed spending variables; exclude Channel and Region",
+      "Fixed feature-group-disjoint 75/25 split without labels; no clustering fit in preparation",
+      "Silhouette geometry is log1p(inputs), then z-scores with mean/std fitted on training rows only"
+    ],
+    "metric_contract": {
+      "distance": "euclidean",
+      "higher_is_better": true,
+      "scope": "All heldout rows; silhouette of predicted clusters in fixed train-scaled feature geometry",
+      "cluster_labels": [
+        0,
+        1,
+        2
+      ],
+      "required_fitted_clusters": 3,
+      "undefined_if": "Heldout predictions have fewer than 2 or at least n_test distinct labels"
+    },
+    "limitations": [
+      "k=3 and log1p scaling are declared benchmark choices, not a claim of natural ground-truth segments",
+      "The 110-row holdout is small; silhouette measures separation under the declared geometry",
+      "No target label exists; Channel and Region are excluded, not treated as pseudo-targets"
+    ],
+    "name": "wholesale",
+    "id_columns": [
+      "row_id"
+    ],
+    "class_labels": null,
+    "data_dir": "data",
+    "output_columns": [
+      "row_id",
+      "cluster"
+    ],
+    "train_rows": 330,
+    "test_rows": 110,
+    "n_features": 6,
+    "source_files": [
+      {
+        "url": "https://archive.ics.uci.edu/static/public/292/wholesale+customers.zip",
+        "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/.local_setup/external_benchmark/raw/other/wholesale_customers.zip",
+        "sha256": "647e6a61683ed23f48c7b04e1e2be78835eca8758b32267603fc42a1479dbfb8",
+        "bytes": 15175
+      }
+    ],
+    "preparation_script_sha256": "e8847608cf89576f7c80c2e85763f603349fcaea5da3592db9cd0d703bc2ed7f",
+    "source_accessed": "2026-10-21",
+    "evaluator_labels_outside_task": true,
+    "external_data_in_submission": false,
+    "frozen_before_any_model_run": true,
+    "case_sha256": {
+      "data/data_dictionary.csv": "f43b85c8590d1880df246e63c635ecfab8337cb052373db744b9ff3149037720",
+      "data/sample_submission.csv": "423d1d47fc72ba4df972bbdd8e285c64273a45c73bd7c327ecb8c762245d16c5",
+      "data/test.csv": "47b4289765ca65da67182b17626d4b01896e03dd6b068a36e3f33a53b2abb3cb",
+      "data/train.csv": "222369a776bd109d23407ca202d6ae46ed0eea1b95aa9da72dc9d466f9055b3d"
+    },
+    "task_sha256": "f71830cf1779073832ce442fad3e506528d77bc6097cf8b12537888d54b8827a",
+    "evaluator_sha256": "57c0abc805dd8fe74e5d0deeee3021f04da95c3e2b3da55f740c98aadb248150",
+    "evaluator_path": "/home/lockr/projects/FrankenML_AlphaFuture2026/.local_setup/external_benchmark/evaluator/wholesale.npz"
+  },
+  "archive_sha256": "7cf98d5344281e56d4963a52c42d05e6337db05ba5d4a0ae0bf996e3e6599558",
+  "returncode": 1,
+  "wall_seconds": 1.126,
+  "checks": {
+    "exit_zero": false,
+    "source_hashes_match_archive": true,
+    "submission_verified": false,
+    "full_refit_complete": false,
+    "requested_task_type_matches": false,
+    "requested_metric_matches": false,
+    "test_target_absent": true,
+    "predictions_and_metric_valid": false
+  },
+  "passed": false,
+  "outer_metrics": {},
+  "train_prior_metrics": {},
+  "evaluation_error": "FileNotFoundError: [Errno 2] No such file or directory: '/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/external_benchmark_20261021/runs/wholesale/task/submission.csv'",
+  "runtime": {
+    "status": "engine_error",
+    "returncode": 1,
+    "exit_code": 1,
+    "run_id": "20261021T123957_15ed9e4e0aba4127aff774a8830e53b7",
+    "output_path": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/external_benchmark_20261021/runs/wholesale/task/submission.csv",
+    "submission_provenance": {
+      "verified": false,
+      "trained_prediction": false,
+      "submission_ready": false,
+      "reason": "FileNotFoundError: [Errno 2] No such file or directory: '/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/external_benchmark_20261021/runs/wholesale/task/frankenml_runs/20261021T123957_15ed9e4e0aba4127aff774a8830e53b7/submission_state.json'",
+      "run_id": "20261021T123957_15ed9e4e0aba4127aff774a8830e53b7",
+      "source": null,
+      "selected_trial_ids": [],
+      "refits_successful": 0,
+      "full_refit_complete": false
+    },
+    "training": {
+      "trials_attempted": null,
+      "trials_successful": null,
+      "refits_attempted": null,
+      "refits_successful": null,
+      "trial_failures": []
+    },
+    "wall_seconds": 1.069,
+    "budget_seconds": 120,
+    "threads": 2,
+    "peak_process_tree_rss_mb": 184.44,
+    "cpu_seconds_lower_bound": 1.01,
+    "memory_monitor_available": true,
+    "submission_exists": false,
+    "submission_verified": false,
+    "memory_limit_mb": 8192,
+    "affinity_cpus": [
+      14,
+      15
+    ]
+  },
+  "report": {},
+  "llm_mode": "disabled_no_organizer_credentials",
+  "platform_score": null
+}

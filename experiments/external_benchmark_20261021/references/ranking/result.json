@@ -1,0 +1,64 @@
+{
+  "case": "ranking",
+  "reference_only": true,
+  "frozen_agent_result": false,
+  "recipe": {
+    "model": "LGBMRanker",
+    "objective": "lambdarank",
+    "n_estimators": 300,
+    "num_leaves": 31,
+    "learning_rate": 0.05,
+    "label_gain": [
+      0.0,
+      1.0,
+      3.0,
+      7.0,
+      15.0
+    ],
+    "random_state": 2026,
+    "n_jobs": 2,
+    "verbosity": -1,
+    "validation": "none; fixed iteration count, no early stopping or test labels"
+  },
+  "parameters_selected_using_holdout": false,
+  "holdout_labels_loaded_after_fit_and_predict": true,
+  "training_rows": 3005,
+  "test_rows": 768,
+  "predictor_count": 300,
+  "fit_seconds": 0.9971397579993209,
+  "predict_seconds": 0.010087384000144084,
+  "total_seconds": 1.0373556569993525,
+  "threads": 2,
+  "affinity_cpus": [
+    14,
+    15
+  ],
+  "seed": 2026,
+  "outer_metrics": {
+    "ndcg_at_10": 0.7403874423712885,
+    "evaluated_queries": 50,
+    "ndcg_convention": "gain=2**relevance-1, average ties, zero ideal and singleton queries score 1"
+  },
+  "diagnostics": {
+    "training_queries": 201,
+    "fitted_iterations": 300
+  },
+  "input_sha256": {
+    "metadata.json": "adbeef79f170763e025a8f9002f2cba3a4beb82b7a74bf98e4c1dcc76e742290",
+    "data/train.csv": "0a9ab3d6ac228c23931a406d310f7a73cb5e1f61a28c7666ae2117c173b80184",
+    "data/test.csv": "543da4953e933bfab0c37190bd1c6382019941b713c6d993718653c56d328054",
+    "task.md": "07c8e62bea12c95bf5ede8ba6bdf380d98aea323312df0f33765d4d059f59bc4"
+  },
+  "evaluator_truth_sha256": "59c5eb9af3173c2035006d160e797b00713caa3c2de2b64b0e2b4b06e8496db0",
+  "prediction_sha256": "ad882782fc9b7a10a424536349c22c3e0a9956a12fbb25f64b992b6adb95ed25",
+  "reference_script_sha256": "00e1b24736231c1742c0fd5daf30e85f9f9c35851d55310501c3ce58a43e6add",
+  "metric_evaluator_sha256": "e6b98a80d4bcef83b78338ff20fc6cca026f536f95df0f2a7c23b7e9fa56ce17",
+  "limitations": [
+    "Original real-world collection is not identified in the example README; treat as ranking coverage, not a verified real-world quality benchmark",
+    "Original query identifiers are absent; only supplied train/test group boundaries can be preserved, not cross-file identity independently verified",
+    "Small official example; no comparable published SOTA score is claimed",
+    "The official example uses rank.test as validation, but this evaluator withholds every rank.test relevance label from agent fitting and selection",
+    "Single fixed seed and recipe; this is a reference baseline, not SOTA or an agent improvement",
+    "Reference predictions and models are not included in the submission archive"
+  ]
+}

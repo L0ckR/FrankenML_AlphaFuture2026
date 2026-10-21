@@ -1,0 +1,469 @@
+{
+  "benchmark": "external_benchmark_20261021",
+  "release": "v11",
+  "archive_sha256": "7cf98d5344281e56d4963a52c42d05e6337db05ba5d4a0ae0bf996e3e6599558",
+  "cases_completed": 8,
+  "cases_passed": 5,
+  "trials_successful": 136,
+  "trials_attempted": 137,
+  "refits_successful": 14,
+  "refits_attempted": 14,
+  "llm_enabled": false,
+  "platform_score": null,
+  "cases": [
+    {
+      "case": "ames",
+      "task_type": "regression",
+      "metric": "rmse",
+      "direction": "lower",
+      "agent_passed": true,
+      "agent_metrics": {
+        "rmse": 0.12697046425459685
+      },
+      "reference_metrics": {
+        "rmse": 0.12626057190682927
+      },
+      "train_prior_metrics": {
+        "rmse": 0.4286255838225701
+      },
+      "agent_minus_reference": 0.0007098923477675823,
+      "relative_error_increase": 0.00562243887419922,
+      "agent_wall_seconds": 316.788,
+      "settings": {
+        "seconds": 900,
+        "trials": 32,
+        "threads": 4,
+        "memory_mb": 8192,
+        "cpus": "0-3",
+        "llm": false,
+        "seed": 2026
+      },
+      "trials_successful": 23,
+      "trials_attempted": 23,
+      "refits_successful": 3,
+      "refits_attempted": 3,
+      "agent_internal_score": 0.10859290001520565,
+      "agent_inner_split": "random",
+      "outer_split": {
+        "kind": "random_20_percent",
+        "seed": 20261021,
+        "rng": "numpy.default_rng PCG64",
+        "membership": "First ceil(0.2*n) positions of the permutation are test; CSVs retain source row order"
+      },
+      "source_hashes_match_archive": true,
+      "result": "results/ames/result.json",
+      "result_sha256": "17a2ff07d491829e0b05a40fb9e0c44315bd3fb2a930105f05a189a9c3947e92",
+      "reference": "references/ames/result.json",
+      "reference_sha256": "a8c1a3b7959cd553176552a92eaff7d6be20163580427934d7fea6d24deab9bc",
+      "reference_method": "fixed_strong_catboost_baseline"
+    },
+    {
+      "case": "bike",
+      "task_type": "regression",
+      "metric": "rmsle",
+      "direction": "lower",
+      "agent_passed": true,
+      "agent_metrics": {
+        "rmsle": 0.45764059300137444
+      },
+      "reference_metrics": {
+        "rmsle": 0.373675917548384
+      },
+      "train_prior_metrics": {
+        "rmsle": 1.4543286068399095
+      },
+      "agent_minus_reference": 0.08396467545299047,
+      "relative_error_increase": 0.22469918854783733,
+      "agent_wall_seconds": 61.678,
+      "settings": {
+        "seconds": 900,
+        "trials": 32,
+        "threads": 4,
+        "memory_mb": 8192,
+        "cpus": "0-3",
+        "llm": false,
+        "seed": 2026
+      },
+      "trials_successful": 31,
+      "trials_attempted": 32,
+      "refits_successful": 3,
+      "refits_attempted": 3,
+      "agent_internal_score": 0.2989435187587058,
+      "agent_inner_split": "temporal_holdout",
+      "outer_split": {
+        "kind": "chronological_last_20_percent",
+        "seed": 20261021,
+        "seed_used": false,
+        "cut_position": 13903,
+        "train_time_max": "2012-08-07 11:00:00",
+        "test_time_min": "2012-08-07 12:00:00",
+        "test_time_max": "2012-12-31 23:00:00",
+        "ordering": "Ascending dteday+hr, stable; all original observed hours retained; no grid imputation"
+      },
+      "source_hashes_match_archive": true,
+      "result": "results/bike/result.json",
+      "result_sha256": "2ae1332106067220ea5146e4846fb07aed7e0ed9f359226fab92574da5a72c1f",
+      "reference": "references/bike/result.json",
+      "reference_sha256": "b59276e83e44e7b390e1ead8ea6f44d4c176a24d842d8fd42415d2704f2cd5d4",
+      "reference_method": "fixed_strong_catboost_baseline"
+    },
+    {
+      "case": "adult",
+      "task_type": "classification",
+      "metric": "roc_auc",
+      "direction": "higher",
+      "agent_passed": true,
+      "agent_metrics": {
+        "roc_auc": 0.9286178926047272,
+        "average_precision": 0.8275102700833862
+      },
+      "reference_metrics": {
+        "roc_auc": 0.9283740766598899,
+        "average_precision": 0.8274235506060716
+      },
+      "train_prior_metrics": {
+        "roc_auc": 0.5,
+        "average_precision": 0.23622627602727106
+      },
+      "agent_minus_reference": 0.00024381594483724456,
+      "relative_error_increase": null,
+      "agent_wall_seconds": 346.239,
+      "settings": {
+        "seconds": 900,
+        "trials": 32,
+        "threads": 4,
+        "memory_mb": 8192,
+        "cpus": "4-7",
+        "llm": false,
+        "seed": 2026
+      },
+      "trials_successful": 32,
+      "trials_attempted": 32,
+      "refits_successful": 3,
+      "refits_attempted": 3,
+      "agent_internal_score": 0.9306288522637218,
+      "agent_inner_split": "stratified_group",
+      "outer_split": {
+        "kind": "official_uci_test_with_feature_group_purge",
+        "seed": 20261021,
+        "official_train_rows": 32561,
+        "official_test_rows": 16281,
+        "removed_train_rows": 28,
+        "cross_boundary_groups_before_purge": 26,
+        "rule": "Keep every official test row; purge all training rows matching a test feature group, without inspecting their labels"
+      },
+      "source_hashes_match_archive": true,
+      "result": "results/adult/result.json",
+      "result_sha256": "f45e817c4f20965710431f939421b9723a38b3fed38da9d9a77aced039761cda",
+      "reference": "references/adult/result.json",
+      "reference_sha256": "55b090cbb41b273c29369268652dccd475131d31fb1479690e85465162c46d3e",
+      "reference_method": "fixed_strong_catboost_baseline"
+    },
+    {
+      "case": "covertype",
+      "task_type": "classification",
+      "metric": "log_loss",
+      "direction": "lower",
+      "agent_passed": true,
+      "agent_metrics": {
+        "log_loss": 0.23936757559362923
+      },
+      "reference_metrics": {
+        "log_loss": 0.41025355128833607
+      },
+      "train_prior_metrics": {
+        "log_loss": 1.2053185705044218
+      },
+      "agent_minus_reference": -0.17088597569470684,
+      "relative_error_increase": -0.41653746849495055,
+      "agent_wall_seconds": 735.7,
+      "settings": {
+        "seconds": 900,
+        "trials": 32,
+        "threads": 4,
+        "memory_mb": 8192,
+        "cpus": "8-11",
+        "llm": false,
+        "seed": 2026
+      },
+      "trials_successful": 21,
+      "trials_attempted": 21,
+      "refits_successful": 3,
+      "refits_attempted": 3,
+      "agent_internal_score": 0.26082374137223163,
+      "agent_inner_split": "stratified_random",
+      "outer_split": {
+        "kind": "fixed_group_stratified_subsample_then_80_20",
+        "seed": 20261021,
+        "source_rows": 581012,
+        "selected_rows": 60000,
+        "maximum_rows": 60000,
+        "group_stratification": "Original label of first source row in each exact-feature group; conflicting rows stay grouped and unmodified",
+        "selection_frozen_before_results": true
+      },
+      "source_hashes_match_archive": true,
+      "result": "results/covertype/result.json",
+      "result_sha256": "9f03d32a8a9efc842a8a6d4d69f36c8f48bbe95fb56a09899813f491cbee16e5",
+      "reference": "references/covertype/result.json",
+      "reference_sha256": "01886503ed23f11677be8e7f2b570a1287937413fabd0ec584513e6432485d5c",
+      "reference_method": "fixed_strong_catboost_baseline"
+    },
+    {
+      "case": "clothing_text",
+      "task_type": "classification",
+      "metric": "roc_auc",
+      "direction": "higher",
+      "agent_passed": true,
+      "agent_metrics": {
+        "roc_auc": 0.7284013338050128,
+        "average_precision": 0.9246124340212314
+      },
+      "reference_metrics": {
+        "roc_auc": 0.9566408553122911,
+        "average_precision": 0.9899453014668602
+      },
+      "train_prior_metrics": {
+        "roc_auc": 0.5,
+        "average_precision": 0.8180613822035769
+      },
+      "agent_minus_reference": -0.22823952150727833,
+      "relative_error_increase": null,
+      "agent_wall_seconds": 92.723,
+      "settings": {
+        "seconds": 900,
+        "trials": 32,
+        "threads": 4,
+        "memory_mb": 8192,
+        "cpus": "0-3",
+        "llm": false,
+        "seed": 2026
+      },
+      "trials_successful": 29,
+      "trials_attempted": 29,
+      "refits_successful": 2,
+      "refits_attempted": 2,
+      "agent_internal_score": 0.7190559766847561,
+      "agent_inner_split": "stratified_group",
+      "outer_split": {
+        "kind": "stratified_group_holdout",
+        "seed": 20261021,
+        "fold": 0,
+        "n_splits": 5,
+        "group_definition": "lowercased whitespace-normalized review body",
+        "text_group_overlap": 0
+      },
+      "source_hashes_match_archive": true,
+      "result": "results/clothing_text/result.json",
+      "result_sha256": "4dc44f9e17295332ccf2a7fc09d3952d2d9ddc5da871e6b00f41df05ee440d91",
+      "reference": "references/clothing_text/result.json",
+      "reference_sha256": "f209c147231f8b4394b091a3af4766421eacbc87cd01e5323463db36e0916dcc",
+      "reference_method": "fixed_logistic_text_table_ablation"
+    },
+    {
+      "case": "wholesale",
+      "task_type": "clustering",
+      "metric": "silhouette",
+      "direction": "higher",
+      "agent_passed": false,
+      "agent_metrics": {},
+      "reference_metrics": {
+        "silhouette": 0.25459738354933975
+      },
+      "train_prior_metrics": {},
+      "agent_minus_reference": null,
+      "relative_error_increase": null,
+      "agent_wall_seconds": 1.126,
+      "settings": {
+        "seconds": 120,
+        "trials": 8,
+        "threads": 2,
+        "memory_mb": 8192,
+        "cpus": "14-15",
+        "llm": false,
+        "seed": 2026
+      },
+      "trials_successful": 0,
+      "trials_attempted": 0,
+      "refits_successful": 0,
+      "refits_attempted": 0,
+      "agent_internal_score": null,
+      "agent_inner_split": null,
+      "outer_split": {
+        "kind": "feature_group_random_without_labels",
+        "seed": 20261021,
+        "requested_test_group_fraction": 0.25,
+        "labels_used_for_split": false,
+        "group_definition": "Exact values of every predictor; hash_pandas_object(index=False)",
+        "source_rows": 440,
+        "unique_feature_groups": 440,
+        "exact_feature_group_overlap": 0,
+        "train_rows": 330,
+        "test_rows": 110
+      },
+      "source_hashes_match_archive": true,
+      "result": "results/wholesale/result.json",
+      "result_sha256": "f3622dc2edb36f2e30249d77a00d110928105cf0c5abd4b060daca64bbb92024",
+      "reference": "references/wholesale/result.json",
+      "reference_sha256": "0c4b1ff40b179077774f5333bdf1c4900dc696a316713fb5cd1c31872cdb6ef3",
+      "reference_method": {
+        "model": "KMeans",
+        "n_clusters": 3,
+        "n_init": 20,
+        "random_state": 2026,
+        "preprocessing": "log1p then StandardScaler fitted on training features only"
+      }
+    },
+    {
+      "case": "annthyroid",
+      "task_type": "anomaly_detection",
+      "metric": "roc_auc",
+      "direction": "higher",
+      "agent_passed": false,
+      "agent_metrics": {},
+      "reference_metrics": {
+        "roc_auc": 0.8536623855265904,
+        "average_precision": 0.38505635115290837
+      },
+      "train_prior_metrics": {},
+      "agent_minus_reference": null,
+      "relative_error_increase": null,
+      "agent_wall_seconds": 1.338,
+      "settings": {
+        "seconds": 120,
+        "trials": 8,
+        "threads": 2,
+        "memory_mb": 8192,
+        "cpus": "14-15",
+        "llm": false,
+        "seed": 2026
+      },
+      "trials_successful": 0,
+      "trials_attempted": 0,
+      "refits_successful": 0,
+      "refits_attempted": 0,
+      "agent_internal_score": null,
+      "agent_inner_split": null,
+      "outer_split": {
+        "kind": "feature_group_random_without_labels",
+        "seed": 20261021,
+        "requested_test_group_fraction": 0.25,
+        "labels_used_for_split": false,
+        "group_definition": "Exact values of every predictor; hash_pandas_object(index=False)",
+        "source_rows": 7200,
+        "unique_feature_groups": 7062,
+        "exact_feature_group_overlap": 0,
+        "train_rows": 5404,
+        "test_rows": 1796
+      },
+      "source_hashes_match_archive": true,
+      "result": "results/annthyroid/result.json",
+      "result_sha256": "85eae856b1e56a6e34c7264823635b7a625feb0151e51e92fc635d64ba44664b",
+      "reference": "references/annthyroid/result.json",
+      "reference_sha256": "5fe348e31a9217aa79879d822f22546379a456333212e7b6fbf093c6a2cc9a05",
+      "reference_method": {
+        "model": "IsolationForest",
+        "n_estimators": 200,
+        "random_state": 2026,
+        "contamination": "auto",
+        "n_jobs": 2,
+        "max_samples": "auto",
+        "preprocessing": "none",
+        "score": "negative decision_function"
+      }
+    },
+    {
+      "case": "ranking",
+      "task_type": "ranking",
+      "metric": "ndcg_at_10",
+      "direction": "higher",
+      "agent_passed": false,
+      "agent_metrics": {},
+      "reference_metrics": {
+        "ndcg_at_10": 0.7403874423712885,
+        "evaluated_queries": 50,
+        "ndcg_convention": "gain=2**relevance-1, average ties, zero ideal and singleton queries score 1"
+      },
+      "train_prior_metrics": {},
+      "agent_minus_reference": null,
+      "relative_error_increase": null,
+      "agent_wall_seconds": 1.277,
+      "settings": {
+        "seconds": 120,
+        "trials": 8,
+        "threads": 2,
+        "memory_mb": 8192,
+        "cpus": "14-15",
+        "llm": false,
+        "seed": 2026
+      },
+      "trials_successful": 0,
+      "trials_attempted": 0,
+      "refits_successful": 0,
+      "refits_attempted": 0,
+      "agent_internal_score": null,
+      "agent_inner_split": null,
+      "outer_split": {
+        "kind": "official_repository_query_split_with_feature_overlap_purge",
+        "seed": null,
+        "source_train_rows": 3005,
+        "source_test_rows": 768,
+        "source_train_queries": 201,
+        "source_test_queries": 50,
+        "removed_training_queries": 0,
+        "removed_training_rows": 0,
+        "training_queries": 201,
+        "test_queries": 50,
+        "exact_feature_group_overlap": 0,
+        "labels_used_for_split": false,
+        "group_boundary_source": "Consecutive query lengths in original .query files",
+        "train_rows": 3005,
+        "test_rows": 768
+      },
+      "source_hashes_match_archive": true,
+      "result": "results/ranking/result.json",
+      "result_sha256": "778115b62f1b4a920ab5cf1272dbde8192d13d002a7a4b0344b67827b4fee3c9",
+      "reference": "references/ranking/result.json",
+      "reference_sha256": "da255eb56246222f9e994c2d6fd30fca074e1fe3f5715ee3166625ed87f4f629",
+      "reference_method": {
+        "model": "LGBMRanker",
+        "objective": "lambdarank",
+        "n_estimators": 300,
+        "num_leaves": 31,
+        "learning_rate": 0.05,
+        "label_gain": [
+          0.0,
+          1.0,
+          3.0,
+          7.0,
+          15.0
+        ],
+        "random_state": 2026,
+        "n_jobs": 2,
+        "verbosity": -1,
+        "validation": "none; fixed iteration count, no early stopping or test labels"
+      }
+    }
+  ],
+  "limitations": [
+    "One frozen split and one agent seed per case; no uncertainty or significance estimate",
+    "Strong fixed local references, not reproduced SOTA or comparable Kaggle leaderboard results",
+    "Budgets and number of fits differ between agent and references; timings are descriptive",
+    "Public datasets and adapted protocols; no claim of unknown-distribution performance",
+    "The official LightGBM ranking example has no verified underlying real-world corpus provenance",
+    "LLM hypothesis generation is not exercised; FRANKEN_LLM=0",
+    "These evaluated holdouts are now development evidence; future improvements need untouched tests"
+  ],
+  "environment": {
+    "python": "3.12.3",
+    "platform": "Linux-6.18.54.1-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+    "packages": {
+      "numpy": "1.26.4",
+      "pandas": "2.2.3",
+      "scipy": "1.12.0",
+      "scikit-learn": "1.5.2",
+      "catboost": "1.2.8",
+      "lightgbm": "4.6.0",
+      "xgboost": "2.1.4"
+    }
+  }
+}

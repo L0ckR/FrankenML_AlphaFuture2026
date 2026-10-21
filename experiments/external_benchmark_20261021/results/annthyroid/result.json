@@ -1,0 +1,163 @@
+{
+  "case": "annthyroid",
+  "task_dir": {
+    "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/external_benchmark_20261021/runs/annthyroid/task"
+  },
+  "metadata": {
+    "title": "Annthyroid unsupervised anomaly detection",
+    "task_type": "anomaly_detection",
+    "metric": "roc_auc",
+    "secondary_metrics": [
+      "average_precision"
+    ],
+    "target": null,
+    "positive_class": 1,
+    "output_kind": "anomaly_scores",
+    "output_column": "anomaly_score",
+    "split": {
+      "kind": "feature_group_random_without_labels",
+      "seed": 20261021,
+      "requested_test_group_fraction": 0.25,
+      "labels_used_for_split": false,
+      "group_definition": "Exact values of every predictor; hash_pandas_object(index=False)",
+      "source_rows": 7200,
+      "unique_feature_groups": 7062,
+      "exact_feature_group_overlap": 0,
+      "train_rows": 5404,
+      "test_rows": 1796
+    },
+    "source_urls": [
+      "https://raw.githubusercontent.com/Minqi824/ADBench/3dac8221081e190f157d78e93bfa8867f90d0965/adbench/datasets/Classical/2_annthyroid.npz",
+      "https://raw.githubusercontent.com/Minqi824/ADBench/3dac8221081e190f157d78e93bfa8867f90d0965/LICENSE",
+      "https://github.com/Minqi824/ADBench",
+      "https://arxiv.org/abs/2206.09426",
+      "https://odds.cs.stonybrook.edu/annthyroid-dataset/",
+      "https://archive.ics.uci.edu/dataset/102/thyroid+disease"
+    ],
+    "source_citation": "Han, S., Hu, X., Huang, H., Jiang, M., Zhao, Y. (2022). ADBench: Anomaly Detection Benchmark. NeurIPS.",
+    "source_commit": "3dac8221081e190f157d78e93bfa8867f90d0965",
+    "license": {
+      "repository": "BSD-2-Clause",
+      "repository_license_url": "https://raw.githubusercontent.com/Minqi824/ADBench/3dac8221081e190f157d78e93bfa8867f90d0965/LICENSE",
+      "upstream_uci": "Thyroid Disease landing page states CC BY 4.0",
+      "upstream_uci_url": "https://archive.ics.uci.edu/dataset/102/thyroid+disease",
+      "scope_note": "The ADBench NPZ has no separate per-file license declaration; repository and upstream statements recorded separately"
+    },
+    "transforms": [
+      "Use ADBench's six numeric inputs without relabeling",
+      "Fixed feature-group-disjoint split without reading labels for partition selection",
+      "Remove every anomaly label from both agent input tables; retain training contamination"
+    ],
+    "metric_contract": {
+      "score_orientation": "Larger means more anomalous",
+      "probability_required": false,
+      "primary": "ROC AUC against hidden binary anomaly labels",
+      "secondary": "Average precision (stepwise precision-recall integration), not trapezoidal PR AUC",
+      "heldout_labels_used_by_agent": false
+    },
+    "limitations": [
+      "Unsupervised fitting includes contaminated training data; anomaly labels are not available for tuning",
+      "This evaluates algorithmic detection on a public medical benchmark, not clinical diagnostic performance",
+      "ODDS landing page was unavailable during source review; bytes are from the official ADBench repository"
+    ],
+    "name": "annthyroid",
+    "id_columns": [
+      "row_id"
+    ],
+    "class_labels": null,
+    "data_dir": "data",
+    "output_columns": [
+      "row_id",
+      "anomaly_score"
+    ],
+    "train_rows": 5404,
+    "test_rows": 1796,
+    "n_features": 6,
+    "source_files": [
+      {
+        "url": "https://raw.githubusercontent.com/Minqi824/ADBench/3dac8221081e190f157d78e93bfa8867f90d0965/adbench/datasets/Classical/2_annthyroid.npz",
+        "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/.local_setup/external_benchmark/raw/other/2_annthyroid.npz",
+        "sha256": "e738f7c58a8740d2c4aac4c71ff49ce5e1d1aa16f44178135fc9c09df05fad1b",
+        "bytes": 66547
+      },
+      {
+        "url": "https://raw.githubusercontent.com/Minqi824/ADBench/3dac8221081e190f157d78e93bfa8867f90d0965/LICENSE",
+        "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/.local_setup/external_benchmark/raw/other/ADBench_LICENSE",
+        "sha256": "3d30bbd9a8473af8ea2cb23c0601403d8629135fbceac32a7685f2010285aee6",
+        "bytes": 1324
+      }
+    ],
+    "preparation_script_sha256": "e8847608cf89576f7c80c2e85763f603349fcaea5da3592db9cd0d703bc2ed7f",
+    "source_accessed": "2026-10-21",
+    "evaluator_labels_outside_task": true,
+    "external_data_in_submission": false,
+    "frozen_before_any_model_run": true,
+    "case_sha256": {
+      "data/data_dictionary.csv": "b3db2b2de59a187444f1a98fa9490fc69df3931091354df297177503fd483b9f",
+      "data/sample_submission.csv": "64afdaed3d2b8747030f259b36aa60021ab56bd0128b37200e742a046e2abb72",
+      "data/test.csv": "a81158ac8c5ad77877dbe3ec2c0e589733097dce370f2950066275bc335726e8",
+      "data/train.csv": "0ae96efc30e83ad5ad0ce9cfcdbc37dfd210ac7458261e83a905ee3aa2a25163"
+    },
+    "task_sha256": "2d3bca882efb0c10656b6bc70d53fbc986531ee155015de4b61120b1ca543c15",
+    "evaluator_sha256": "86359ac1930d7d288ed20360f268d5a62a68241dc3df77bfd65d94ed24ffdd45",
+    "evaluator_path": "/home/lockr/projects/FrankenML_AlphaFuture2026/.local_setup/external_benchmark/evaluator/annthyroid.npz"
+  },
+  "archive_sha256": "7cf98d5344281e56d4963a52c42d05e6337db05ba5d4a0ae0bf996e3e6599558",
+  "returncode": 1,
+  "wall_seconds": 1.338,
+  "checks": {
+    "exit_zero": false,
+    "source_hashes_match_archive": true,
+    "submission_verified": false,
+    "full_refit_complete": false,
+    "requested_task_type_matches": false,
+    "requested_metric_matches": false,
+    "test_target_absent": true,
+    "predictions_and_metric_valid": false
+  },
+  "passed": false,
+  "outer_metrics": {},
+  "train_prior_metrics": {},
+  "evaluation_error": "FileNotFoundError: [Errno 2] No such file or directory: '/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/external_benchmark_20261021/runs/annthyroid/task/submission.csv'",
+  "runtime": {
+    "status": "engine_error",
+    "returncode": 1,
+    "exit_code": 1,
+    "run_id": "20261021T123959_30e120372b1d4be697b620a5f1357e9e",
+    "output_path": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/external_benchmark_20261021/runs/annthyroid/task/submission.csv",
+    "submission_provenance": {
+      "verified": false,
+      "trained_prediction": false,
+      "submission_ready": false,
+      "reason": "FileNotFoundError: [Errno 2] No such file or directory: '/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/external_benchmark_20261021/runs/annthyroid/task/frankenml_runs/20261021T123959_30e120372b1d4be697b620a5f1357e9e/submission_state.json'",
+      "run_id": "20261021T123959_30e120372b1d4be697b620a5f1357e9e",
+      "source": null,
+      "selected_trial_ids": [],
+      "refits_successful": 0,
+      "full_refit_complete": false
+    },
+    "training": {
+      "trials_attempted": null,
+      "trials_successful": null,
+      "refits_attempted": null,
+      "refits_successful": null,
+      "trial_failures": []
+    },
+    "wall_seconds": 1.268,
+    "budget_seconds": 120,
+    "threads": 2,
+    "peak_process_tree_rss_mb": 176.77,
+    "cpu_seconds_lower_bound": 1.21,
+    "memory_monitor_available": true,
+    "submission_exists": false,
+    "submission_verified": false,
+    "memory_limit_mb": 8192,
+    "affinity_cpus": [
+      14,
+      15
+    ]
+  },
+  "report": {},
+  "llm_mode": "disabled_no_organizer_credentials",
+  "platform_score": null
+}

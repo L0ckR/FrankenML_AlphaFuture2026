@@ -1,0 +1,337 @@
+{
+  "prepared_at_utc": "2026-10-21T12:35:29.355852+00:00",
+  "seed": 20261021,
+  "training_performed": false,
+  "scope": "External coverage; no submission source modification",
+  "cases": {
+    "wholesale": {
+      "case_directory": "/home/lockr/projects/FrankenML_AlphaFuture2026/.local_setup/external_benchmark/cases/wholesale",
+      "metadata": {
+        "title": "UCI Wholesale customer segmentation",
+        "task_type": "clustering",
+        "metric": "silhouette",
+        "target": null,
+        "output_kind": "cluster_labels",
+        "output_column": "cluster",
+        "n_clusters": 3,
+        "evaluation_transform": "log1p_standardize_train",
+        "split": {
+          "kind": "feature_group_random_without_labels",
+          "seed": 20261021,
+          "requested_test_group_fraction": 0.25,
+          "labels_used_for_split": false,
+          "group_definition": "Exact values of every predictor; hash_pandas_object(index=False)",
+          "source_rows": 440,
+          "unique_feature_groups": 440,
+          "exact_feature_group_overlap": 0,
+          "train_rows": 330,
+          "test_rows": 110
+        },
+        "source_urls": [
+          "https://archive.ics.uci.edu/static/public/292/wholesale+customers.zip",
+          "https://archive.ics.uci.edu/dataset/292/wholesale+customers"
+        ],
+        "source_citation": "Cardoso, M. (2013). Wholesale customers. UCI. https://doi.org/10.24432/C5030X",
+        "license": {
+          "name": "CC BY 4.0",
+          "url": "https://creativecommons.org/licenses/by/4.0/",
+          "evidence_url": "https://archive.ics.uci.edu/dataset/292/wholesale+customers"
+        },
+        "transforms": [
+          "Select six observed spending variables; exclude Channel and Region",
+          "Fixed feature-group-disjoint 75/25 split without labels; no clustering fit in preparation",
+          "Silhouette geometry is log1p(inputs), then z-scores with mean/std fitted on training rows only"
+        ],
+        "metric_contract": {
+          "distance": "euclidean",
+          "higher_is_better": true,
+          "scope": "All heldout rows; silhouette of predicted clusters in fixed train-scaled feature geometry",
+          "cluster_labels": [
+            0,
+            1,
+            2
+          ],
+          "required_fitted_clusters": 3,
+          "undefined_if": "Heldout predictions have fewer than 2 or at least n_test distinct labels"
+        },
+        "limitations": [
+          "k=3 and log1p scaling are declared benchmark choices, not a claim of natural ground-truth segments",
+          "The 110-row holdout is small; silhouette measures separation under the declared geometry",
+          "No target label exists; Channel and Region are excluded, not treated as pseudo-targets"
+        ],
+        "name": "wholesale",
+        "id_columns": [
+          "row_id"
+        ],
+        "class_labels": null,
+        "data_dir": "data",
+        "output_columns": [
+          "row_id",
+          "cluster"
+        ],
+        "train_rows": 330,
+        "test_rows": 110,
+        "n_features": 6,
+        "source_files": [
+          {
+            "url": "https://archive.ics.uci.edu/static/public/292/wholesale+customers.zip",
+            "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/.local_setup/external_benchmark/raw/other/wholesale_customers.zip",
+            "sha256": "647e6a61683ed23f48c7b04e1e2be78835eca8758b32267603fc42a1479dbfb8",
+            "bytes": 15175
+          }
+        ],
+        "preparation_script_sha256": "e8847608cf89576f7c80c2e85763f603349fcaea5da3592db9cd0d703bc2ed7f",
+        "source_accessed": "2026-10-21",
+        "evaluator_labels_outside_task": true,
+        "external_data_in_submission": false,
+        "frozen_before_any_model_run": true,
+        "case_sha256": {
+          "data/data_dictionary.csv": "f43b85c8590d1880df246e63c635ecfab8337cb052373db744b9ff3149037720",
+          "data/sample_submission.csv": "423d1d47fc72ba4df972bbdd8e285c64273a45c73bd7c327ecb8c762245d16c5",
+          "data/test.csv": "47b4289765ca65da67182b17626d4b01896e03dd6b068a36e3f33a53b2abb3cb",
+          "data/train.csv": "222369a776bd109d23407ca202d6ae46ed0eea1b95aa9da72dc9d466f9055b3d"
+        },
+        "task_sha256": "f71830cf1779073832ce442fad3e506528d77bc6097cf8b12537888d54b8827a",
+        "evaluator_sha256": "57c0abc805dd8fe74e5d0deeee3021f04da95c3e2b3da55f740c98aadb248150",
+        "evaluator_path": "/home/lockr/projects/FrankenML_AlphaFuture2026/.local_setup/external_benchmark/evaluator/wholesale.npz"
+      }
+    },
+    "annthyroid": {
+      "case_directory": "/home/lockr/projects/FrankenML_AlphaFuture2026/.local_setup/external_benchmark/cases/annthyroid",
+      "metadata": {
+        "title": "Annthyroid unsupervised anomaly detection",
+        "task_type": "anomaly_detection",
+        "metric": "roc_auc",
+        "secondary_metrics": [
+          "average_precision"
+        ],
+        "target": null,
+        "positive_class": 1,
+        "output_kind": "anomaly_scores",
+        "output_column": "anomaly_score",
+        "split": {
+          "kind": "feature_group_random_without_labels",
+          "seed": 20261021,
+          "requested_test_group_fraction": 0.25,
+          "labels_used_for_split": false,
+          "group_definition": "Exact values of every predictor; hash_pandas_object(index=False)",
+          "source_rows": 7200,
+          "unique_feature_groups": 7062,
+          "exact_feature_group_overlap": 0,
+          "train_rows": 5404,
+          "test_rows": 1796
+        },
+        "source_urls": [
+          "https://raw.githubusercontent.com/Minqi824/ADBench/3dac8221081e190f157d78e93bfa8867f90d0965/adbench/datasets/Classical/2_annthyroid.npz",
+          "https://raw.githubusercontent.com/Minqi824/ADBench/3dac8221081e190f157d78e93bfa8867f90d0965/LICENSE",
+          "https://github.com/Minqi824/ADBench",
+          "https://arxiv.org/abs/2206.09426",
+          "https://odds.cs.stonybrook.edu/annthyroid-dataset/",
+          "https://archive.ics.uci.edu/dataset/102/thyroid+disease"
+        ],
+        "source_citation": "Han, S., Hu, X., Huang, H., Jiang, M., Zhao, Y. (2022). ADBench: Anomaly Detection Benchmark. NeurIPS.",
+        "source_commit": "3dac8221081e190f157d78e93bfa8867f90d0965",
+        "license": {
+          "repository": "BSD-2-Clause",
+          "repository_license_url": "https://raw.githubusercontent.com/Minqi824/ADBench/3dac8221081e190f157d78e93bfa8867f90d0965/LICENSE",
+          "upstream_uci": "Thyroid Disease landing page states CC BY 4.0",
+          "upstream_uci_url": "https://archive.ics.uci.edu/dataset/102/thyroid+disease",
+          "scope_note": "The ADBench NPZ has no separate per-file license declaration; repository and upstream statements recorded separately"
+        },
+        "transforms": [
+          "Use ADBench's six numeric inputs without relabeling",
+          "Fixed feature-group-disjoint split without reading labels for partition selection",
+          "Remove every anomaly label from both agent input tables; retain training contamination"
+        ],
+        "metric_contract": {
+          "score_orientation": "Larger means more anomalous",
+          "probability_required": false,
+          "primary": "ROC AUC against hidden binary anomaly labels",
+          "secondary": "Average precision (stepwise precision-recall integration), not trapezoidal PR AUC",
+          "heldout_labels_used_by_agent": false
+        },
+        "limitations": [
+          "Unsupervised fitting includes contaminated training data; anomaly labels are not available for tuning",
+          "This evaluates algorithmic detection on a public medical benchmark, not clinical diagnostic performance",
+          "ODDS landing page was unavailable during source review; bytes are from the official ADBench repository"
+        ],
+        "name": "annthyroid",
+        "id_columns": [
+          "row_id"
+        ],
+        "class_labels": null,
+        "data_dir": "data",
+        "output_columns": [
+          "row_id",
+          "anomaly_score"
+        ],
+        "train_rows": 5404,
+        "test_rows": 1796,
+        "n_features": 6,
+        "source_files": [
+          {
+            "url": "https://raw.githubusercontent.com/Minqi824/ADBench/3dac8221081e190f157d78e93bfa8867f90d0965/adbench/datasets/Classical/2_annthyroid.npz",
+            "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/.local_setup/external_benchmark/raw/other/2_annthyroid.npz",
+            "sha256": "e738f7c58a8740d2c4aac4c71ff49ce5e1d1aa16f44178135fc9c09df05fad1b",
+            "bytes": 66547
+          },
+          {
+            "url": "https://raw.githubusercontent.com/Minqi824/ADBench/3dac8221081e190f157d78e93bfa8867f90d0965/LICENSE",
+            "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/.local_setup/external_benchmark/raw/other/ADBench_LICENSE",
+            "sha256": "3d30bbd9a8473af8ea2cb23c0601403d8629135fbceac32a7685f2010285aee6",
+            "bytes": 1324
+          }
+        ],
+        "preparation_script_sha256": "e8847608cf89576f7c80c2e85763f603349fcaea5da3592db9cd0d703bc2ed7f",
+        "source_accessed": "2026-10-21",
+        "evaluator_labels_outside_task": true,
+        "external_data_in_submission": false,
+        "frozen_before_any_model_run": true,
+        "case_sha256": {
+          "data/data_dictionary.csv": "b3db2b2de59a187444f1a98fa9490fc69df3931091354df297177503fd483b9f",
+          "data/sample_submission.csv": "64afdaed3d2b8747030f259b36aa60021ab56bd0128b37200e742a046e2abb72",
+          "data/test.csv": "a81158ac8c5ad77877dbe3ec2c0e589733097dce370f2950066275bc335726e8",
+          "data/train.csv": "0ae96efc30e83ad5ad0ce9cfcdbc37dfd210ac7458261e83a905ee3aa2a25163"
+        },
+        "task_sha256": "2d3bca882efb0c10656b6bc70d53fbc986531ee155015de4b61120b1ca543c15",
+        "evaluator_sha256": "86359ac1930d7d288ed20360f268d5a62a68241dc3df77bfd65d94ed24ffdd45",
+        "evaluator_path": "/home/lockr/projects/FrankenML_AlphaFuture2026/.local_setup/external_benchmark/evaluator/annthyroid.npz"
+      }
+    },
+    "ranking": {
+      "case_directory": "/home/lockr/projects/FrankenML_AlphaFuture2026/.local_setup/external_benchmark/cases/ranking",
+      "metadata": {
+        "title": "Official LightGBM LambdaRank example coverage",
+        "task_type": "ranking",
+        "metric": "ndcg_at_10",
+        "target": "relevance",
+        "output_kind": "ranking_scores",
+        "output_column": "score",
+        "group_column": "query_id",
+        "split": {
+          "kind": "official_repository_query_split_with_feature_overlap_purge",
+          "seed": null,
+          "source_train_rows": 3005,
+          "source_test_rows": 768,
+          "source_train_queries": 201,
+          "source_test_queries": 50,
+          "removed_training_queries": 0,
+          "removed_training_rows": 0,
+          "training_queries": 201,
+          "test_queries": 50,
+          "exact_feature_group_overlap": 0,
+          "labels_used_for_split": false,
+          "group_boundary_source": "Consecutive query lengths in original .query files",
+          "train_rows": 3005,
+          "test_rows": 768
+        },
+        "source_urls": [
+          "https://raw.githubusercontent.com/lightgbm-org/LightGBM/c6ef24fa680ecd12e74d67282914c60528d3ece4/examples/lambdarank/rank.train",
+          "https://raw.githubusercontent.com/lightgbm-org/LightGBM/c6ef24fa680ecd12e74d67282914c60528d3ece4/examples/lambdarank/rank.train.query",
+          "https://raw.githubusercontent.com/lightgbm-org/LightGBM/c6ef24fa680ecd12e74d67282914c60528d3ece4/examples/lambdarank/rank.test",
+          "https://raw.githubusercontent.com/lightgbm-org/LightGBM/c6ef24fa680ecd12e74d67282914c60528d3ece4/examples/lambdarank/rank.test.query",
+          "https://raw.githubusercontent.com/lightgbm-org/LightGBM/c6ef24fa680ecd12e74d67282914c60528d3ece4/examples/lambdarank/README.md",
+          "https://raw.githubusercontent.com/lightgbm-org/LightGBM/c6ef24fa680ecd12e74d67282914c60528d3ece4/LICENSE",
+          "https://github.com/lightgbm-org/LightGBM/tree/main/examples/lambdarank",
+          "https://lightgbm.readthedocs.io/en/latest/Parameters.html#query-data",
+          "https://lightgbm.readthedocs.io/en/latest/Parameters.html#label_gain"
+        ],
+        "source_commit": "c6ef24fa680ecd12e74d67282914c60528d3ece4",
+        "source_citation": "LightGBM developers. Official LambdaRank example and query-group files.",
+        "license": {
+          "repository": "MIT",
+          "url": "https://raw.githubusercontent.com/lightgbm-org/LightGBM/c6ef24fa680ecd12e74d67282914c60528d3ece4/LICENSE",
+          "scope_note": "Repository license retained; original underlying corpus and separate data license are not named in the example README"
+        },
+        "real_world_origin_verified": false,
+        "transforms": [
+          "Parse original sparse SVMlight records; implicit zero features become explicit numeric zeros",
+          "Preserve original query group boundaries; prefix train/test query IDs to avoid local-number collisions",
+          "Purge whole training queries if any member's feature vector matches an external test feature vector",
+          "Remove heldout relevance labels from agent test.csv; fit queries retain original relevance judgments"
+        ],
+        "metric_contract": {
+          "higher_is_better": true,
+          "cutoff": 10,
+          "gain": "2**relevance - 1",
+          "discount": "1/log2(rank+1), rank starts at 1",
+          "aggregation": "Unweighted mean across test queries",
+          "zero_ideal_dcg": "Assign 1.0, consistent with LightGBM",
+          "score_ties": "Average DCG over tied score permutations",
+          "scope": "Rank only within a query; do not compute global row-wise NDCG"
+        },
+        "limitations": [
+          "Original real-world collection is not identified in the example README; treat as ranking coverage, not a verified real-world quality benchmark",
+          "Original query identifiers are absent; only supplied train/test group boundaries can be preserved, not cross-file identity independently verified",
+          "Small official example; no comparable published SOTA score is claimed",
+          "The official example uses rank.test as validation, but this evaluator withholds every rank.test relevance label from agent fitting and selection"
+        ],
+        "name": "ranking",
+        "id_columns": [
+          "row_id"
+        ],
+        "class_labels": null,
+        "data_dir": "data",
+        "output_columns": [
+          "row_id",
+          "score"
+        ],
+        "train_rows": 3005,
+        "test_rows": 768,
+        "n_features": 300,
+        "source_files": [
+          {
+            "url": "https://raw.githubusercontent.com/lightgbm-org/LightGBM/c6ef24fa680ecd12e74d67282914c60528d3ece4/examples/lambdarank/rank.train",
+            "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/.local_setup/external_benchmark/raw/other/lightgbm_rank/rank.train",
+            "sha256": "a0c7201c89120879c14a5059e091f441cbf2a29b8aaef363885ccb1a530448df",
+            "bytes": 2479271
+          },
+          {
+            "url": "https://raw.githubusercontent.com/lightgbm-org/LightGBM/c6ef24fa680ecd12e74d67282914c60528d3ece4/examples/lambdarank/rank.train.query",
+            "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/.local_setup/external_benchmark/raw/other/lightgbm_rank/rank.train.query",
+            "sha256": "40cb5fef637229311cd30fab13cb7fb633b023e86a87ff04ec55db420143d6af",
+            "bytes": 580
+          },
+          {
+            "url": "https://raw.githubusercontent.com/lightgbm-org/LightGBM/c6ef24fa680ecd12e74d67282914c60528d3ece4/examples/lambdarank/rank.test",
+            "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/.local_setup/external_benchmark/raw/other/lightgbm_rank/rank.test",
+            "sha256": "3b1219ce117a0a36d2f76c02de7e7831c1d79af0d40f5195c03178bbe26c824b",
+            "bytes": 649930
+          },
+          {
+            "url": "https://raw.githubusercontent.com/lightgbm-org/LightGBM/c6ef24fa680ecd12e74d67282914c60528d3ece4/examples/lambdarank/rank.test.query",
+            "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/.local_setup/external_benchmark/raw/other/lightgbm_rank/rank.test.query",
+            "sha256": "36dca82ba3bf99201bac3987b00a8fbf6fe5f563e9fa6d0da90e783710a32df4",
+            "bytes": 146
+          },
+          {
+            "url": "https://raw.githubusercontent.com/lightgbm-org/LightGBM/c6ef24fa680ecd12e74d67282914c60528d3ece4/examples/lambdarank/README.md",
+            "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/.local_setup/external_benchmark/raw/other/lightgbm_rank/README.md",
+            "sha256": "3d4dce2f8f85161dd805be00ef8b323332dce9a300912c638c874b8923f6af74",
+            "bytes": 783
+          },
+          {
+            "url": "https://raw.githubusercontent.com/lightgbm-org/LightGBM/c6ef24fa680ecd12e74d67282914c60528d3ece4/LICENSE",
+            "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/.local_setup/external_benchmark/raw/other/LightGBM_LICENSE",
+            "sha256": "ca70f15d841f7e76c8bbd284d25300cd4ae2ef1035e7e5252b13b73449464305",
+            "bytes": 1121
+          }
+        ],
+        "preparation_script_sha256": "e8847608cf89576f7c80c2e85763f603349fcaea5da3592db9cd0d703bc2ed7f",
+        "source_accessed": "2026-10-21",
+        "evaluator_labels_outside_task": true,
+        "external_data_in_submission": false,
+        "frozen_before_any_model_run": true,
+        "case_sha256": {
+          "data/data_dictionary.csv": "ae61354f42ff69b3478a302fdc032dbcadccadf04854eca1cd823cab097a8f03",
+          "data/sample_submission.csv": "06ae8bea7cc5a8e2f8fcdca4bf9083bb587fd36486eaae4034b6cfce40157d30",
+          "data/test.csv": "543da4953e933bfab0c37190bd1c6382019941b713c6d993718653c56d328054",
+          "data/train.csv": "0a9ab3d6ac228c23931a406d310f7a73cb5e1f61a28c7666ae2117c173b80184"
+        },
+        "task_sha256": "07c8e62bea12c95bf5ede8ba6bdf380d98aea323312df0f33765d4d059f59bc4",
+        "evaluator_sha256": "59c5eb9af3173c2035006d160e797b00713caa3c2de2b64b0e2b4b06e8496db0",
+        "evaluator_path": "/home/lockr/projects/FrankenML_AlphaFuture2026/.local_setup/external_benchmark/evaluator/ranking.npz"
+      }
+    }
+  }
+}
