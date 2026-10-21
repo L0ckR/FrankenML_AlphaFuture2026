@@ -210,6 +210,10 @@ def text_portfolio() -> list[dict]:
 
 
 class ExperimentGraph:
+    # The engine accepts at most 200 primary search iterations. Expansion is a
+    # finite scan of observed parents, never an unbounded proposal/retry loop.
+    EXPANSION_PARENT_LIMIT = 200
+
     def __init__(self, task_type: str, metric: str, policy: str, seed: int, llm_loop: str = "legacy",
                  allow_compound_history_features: bool = False, task_metadata: dict | None = None):
         self.task_type, self.metric, self.policy = task_type, metric, policy
@@ -226,6 +230,10 @@ class ExperimentGraph:
         self.last_enqueue_rejections: list[dict] = []
         self.task_metadata = dict(task_metadata or {})
         self._semantic_seen: set[str] = set()
+        self._expansion_scans = 0
+        self._expansion_selected = 0
+        self._expansion_family_selections: dict[str, int] = {}
+        self._last_expansion_scan: dict | None = None
 
     def semantic_fingerprint(self, candidate: dict) -> str:
         return semantic_fingerprint(candidate, task_type=self.task_type, metric=self.metric,
@@ -469,6 +477,73 @@ class ExperimentGraph:
         variants.sort(key=lambda c: last_categories.count(c.get("changed_component")))
         return variants
 
+    def expansion_summary(self) -> dict:
+        """Bounded search diagnostics, not a claim of global convergence."""
+        return {"policy": "family_then_ranked_observed_parents",
+                "max_parents_per_scan": self.EXPANSION_PARENT_LIMIT,
+                "scans": self._expansion_scans, "selected": self._expansion_selected,
+                "family_selections": dict(self._expansion_family_selections),
+                "last_scan": copy.deepcopy(self._last_expansion_scan)}
+
+    def _expansion_parents(self, ranked: list[dict]) -> list[dict]:
+        """Try each remaining family's strongest parent before deeper branches."""
+        primary_ids = {row["trial_id"] for row in ranked[:5]}
+        primary_families = {row["candidate"]["family"] for row in ranked[:5]}
+        candidates = [row for row in ranked if row["trial_id"] not in primary_ids]
+        representatives = {}
+        for rank, row in enumerate(candidates):
+            representatives.setdefault(row["candidate"]["family"], (rank, row))
+        first = sorted(representatives.values(), key=lambda pair: (
+            pair[1]["candidate"]["family"] in primary_families,
+            self._expansion_family_selections.get(pair[1]["candidate"]["family"], 0),
+            pair[0]))
+        first_ids = {row["trial_id"] for _, row in first}
+        return [row for _, row in first] + [row for row in candidates if row["trial_id"] not in first_ids]
+
+    def _expand(self, ranked: list[dict], remaining: float) -> dict | None:
+        """Search beyond the local top five only after the normal queue fails."""
+        parents = self._expansion_parents(ranked)
+        self._expansion_scans += 1
+        scan = {"reason": "no_affordable_unseen_primary_candidate",
+                "observed_records": len(self.records), "available_parent_count": len(parents),
+                "parent_limit": self.EXPANSION_PARENT_LIMIT, "parents_considered": 0,
+                "parents_skipped_cost": 0, "variants_considered": 0,
+                "seen_variants": 0, "cost_skipped_variants": 0,
+                "status": "no_affordable_unseen_mutation"}
+        self._last_expansion_scan = scan
+        for parent in parents[:self.EXPANSION_PARENT_LIMIT]:
+            scan["parents_considered"] += 1
+            # Every built-in mutation retains the parent's model family, so
+            # the same measured family estimate applies before generation.
+            if self.expected_cost(parent["candidate"]) > .8 * remaining:
+                scan["parents_skipped_cost"] += 1
+                continue
+            for candidate in self._mutations(parent, ranked):
+                scan["variants_considered"] += 1
+                if self.is_seen(candidate):
+                    scan["seen_variants"] += 1
+                    continue
+                if self.expected_cost(candidate) > .8 * remaining:
+                    scan["cost_skipped_variants"] += 1
+                    continue
+                key = self.semantic_fingerprint(candidate)
+                self.mark_seen(candidate)
+                self.external = [c for c in self.external if self.semantic_fingerprint(c) != key]
+                family = candidate["family"]
+                self._expansion_selected += 1
+                self._expansion_family_selections[family] = self._expansion_family_selections.get(family, 0) + 1
+                scan.update(status="selected", parent_trial_id=parent["trial_id"],
+                            family=family, semantic_fingerprint=key,
+                            parent_origin=parent.get("origin", parent["candidate"].get("origin", "builtin")),
+                            expected_cost_seconds=self.expected_cost(candidate),
+                            cost_limit_seconds=.8 * remaining)
+                return candidate
+        if not parents:
+            scan["status"] = "no_additional_observed_parents"
+        elif len(parents) > self.EXPANSION_PARENT_LIMIT:
+            scan["status"] = "parent_scan_limit_reached"
+        return None
+
     def next(self, progress: float, remaining: float) -> dict | None:
         ranked = self.ranked()
         pool = []
@@ -516,5 +591,7 @@ class ExperimentGraph:
             self.mark_seen(c)
             self.external = [queued for queued in self.external if self.semantic_fingerprint(queued) != key]
             return c
+        if self.policy == "portfolio" and ranked:
+            return self._expand(ranked, remaining)
         return None
 

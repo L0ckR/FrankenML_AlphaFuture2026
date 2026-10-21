@@ -43,7 +43,7 @@ class RefitBudgetTests(unittest.TestCase):
             engine.successes.append((record, valid, np.full(3, 100. + i)))
             members.append({"trial_id": trial, "candidate": candidate, "weight": 1 / len(families),
                             "best_iteration": 20, "trial_seconds": cost})
-        engine.best_state = {"members": members, "score": 9., "weights": np.full(len(members), 1 / len(members)),
+        engine.best_state = {"members": members, "score": 1. if ranking else 9., "weights": np.full(len(members), 1 / len(members)),
                              "postprocess": {"kind": "identity"},
                              "selection_guard": {"baseline_trial_id": "t0"} if ranking else {}}
         initial = copy.deepcopy(engine.best_state)

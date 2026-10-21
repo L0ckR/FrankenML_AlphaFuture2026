@@ -290,6 +290,12 @@ def _task_kind(description: str, metric: str) -> str:
 
 def _special_metadata(description, metadata, task_type):
     result = {}
+    if task_type in {"regression", "classification"}:
+        declared = [c for c, m in metadata.items() if _role(m) in _GROUP_ROLES]
+        if len(declared) > 1:
+            raise ValueError("Supervised validation supports exactly one declared group column; combine group constraints first")
+        if declared:
+            result["group_column"] = declared[0]
     if task_type == "ranking":
         declared = [c for c, m in metadata.items() if _role(m) in _GROUP_ROLES]
         if len(declared) != 1:
@@ -405,10 +411,10 @@ def load_task(task_path: Path) -> TaskData:
     groups, test_groups = None, None
     if group_column:
         if group_column not in train or group_column not in test:
-            raise ValueError("Ranking query/group column must exist in train and test")
+            raise ValueError("Declared query/group column must exist in train and test")
         if any(frame[group_column].isna().any() or frame[group_column].astype(str).str.strip().eq("").any()
                for frame in (train, test)):
-            raise ValueError("Ranking query groups cannot be missing")
+            raise ValueError("Declared query/group values cannot be missing")
         groups, test_groups = train[group_column].astype(str).to_numpy(), test[group_column].astype(str).to_numpy()
     output_ids = [col for col in sample.columns if col in id_columns]
     _check_ids(test, output_ids, "Test")
@@ -654,11 +660,14 @@ def _group_split(task: TaskData, groups: np.ndarray, fraction: float, seed: int)
 def make_split(
     task: TaskData, seed: int = 2026, valid_fraction: float = .2,
 ) -> tuple[np.ndarray, np.ndarray, dict[str, Any]]:
-    """Prefer proven forward-time shift, then duplicate groups, then random split.
+    """Prefer forward-time shift, then declared/duplicate groups, then random split.
 
     Temporal boundaries are never weakened to restore class balance. For a very
     large final period, validation is sampled within that period and remaining
     late rows are explicitly excluded, never put into the earlier training set.
+    Declared supervised groups are excluded from predictors. Their transitive
+    union with duplicate rows stays intact; temporal splits purge earlier rows
+    connected to validation groups instead of replacing the temporal boundary.
     """
     if not 0 < valid_fraction < .5:
         raise ValueError("valid_fraction must lie strictly between zero and 0.5.")
@@ -666,6 +675,12 @@ def make_split(
         raise ValueError("At least three aligned training rows are needed for validation.")
     metadata = _metadata(task.dictionary)
     groups = _row_hashes(task.X)
+    declared_components = None
+    if task.task_type in {"regression", "classification"} and task.groups is not None:
+        if len(task.groups) != len(task.X):
+            raise ValueError("Declared group values must align with training rows")
+        from frankenml_validation import _components
+        declared_components, _ = _components(task.X, task.groups)
     signals = _temporal_signals(task, metadata)
     selected = next((signal for signal in signals if signal["eligible"]), None)
     details: dict[str, Any] = {}
@@ -697,9 +712,21 @@ def make_split(
             details["validation_capped_within_future_period"] = True
         if not len(train_idx) or not len(valid_idx):
             raise ValueError("The detected temporal boundary does not leave both train and validation rows.")
+        if declared_components is not None:
+            overlap = np.isin(declared_components[train_idx], np.unique(declared_components[valid_idx]))
+            details["training_rows_purged_for_declared_groups"] = int(overlap.sum())
+            train_idx = train_idx[~overlap]
+            if not len(train_idx):
+                raise ValueError("Temporal boundary leaves no declared-group-disjoint training rows; no random fallback")
         details.update({"column": selected["column"], "cutoff": cutoff,
                         "signal": selected, "train_time_max": float(values[train_idx].max()),
                         "valid_time_min": float(values[valid_idx].min())})
+    elif declared_components is not None:
+        if len(np.unique(declared_components)) < 2:
+            raise ValueError("Declared groups and feature duplicates form one component; no group-disjoint validation is possible")
+        train_idx, valid_idx, strategy = _group_split(task, declared_components, valid_fraction, seed)
+        kind = "declared_group_holdout"
+        details["split_strategy"] = strategy
     elif len(np.unique(groups)) < len(groups):
         train_idx, valid_idx, kind = _group_split(task, groups, valid_fraction, seed)
         details["group_definition"] = "hash_of_all_non_identifier_features"
@@ -712,12 +739,25 @@ def make_split(
         train_idx, valid_idx = np.sort(train_idx), np.sort(valid_idx)
         kind = "random"
     train_idx, valid_idx = np.asarray(train_idx, dtype=np.int64), np.asarray(valid_idx, dtype=np.int64)
+    if declared_components is not None:
+        group_overlap = int(len(np.intersect1d(task.groups[train_idx], task.groups[valid_idx])))
+        component_overlap = int(len(np.intersect1d(declared_components[train_idx], declared_components[valid_idx])))
+        if group_overlap or component_overlap:
+            raise RuntimeError("Validation violates declared group/duplicate boundaries")
+        details.update(group_column=task.task_metadata["group_column"],
+                       group_definition="connected_components_of_declared_group_and_exact_predictor_duplicates",
+                       n_components=int(len(np.unique(declared_components))),
+                       train_groups=int(len(np.unique(task.groups[train_idx]))),
+                       valid_groups=int(len(np.unique(task.groups[valid_idx]))),
+                       group_overlap=group_overlap, component_overlap=component_overlap)
     duplicate_overlap = int(len(np.intersect1d(groups[train_idx], groups[valid_idx])))
     if duplicate_overlap and task.task_type != "ranking":
         raise RuntimeError("Validation has exact feature duplicates across its training boundary.")
     digest = hashlib.sha256()
     for array in (train_idx, valid_idx, groups):
         digest.update(np.ascontiguousarray(array).tobytes())
+    if declared_components is not None:
+        digest.update(np.ascontiguousarray(declared_components).tobytes())
     digest.update(json.dumps(list(task.X.columns), ensure_ascii=False).encode())
     info = {
         "kind": kind, "seed": int(seed), "requested_valid_fraction": float(valid_fraction),

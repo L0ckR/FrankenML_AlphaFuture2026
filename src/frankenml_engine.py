@@ -5,6 +5,7 @@ import copy
 from contextlib import contextmanager
 import hashlib
 import json
+import math
 import os
 import pickle
 from pathlib import Path
@@ -733,6 +734,16 @@ class Engine:
             baseline = max(baseline, measured + 15.)
         return baseline
 
+    def _review_wall_reserve(self):
+        planner = getattr(self, "planner", None)
+        if (planner is None or not hasattr(planner, "_can_call")
+                or not planner._review_call_reserve() or not planner._can_call("review")):
+            return 0.
+        return min(180., self.config.seconds * .08)
+
+    def _search_reserve(self):
+        return self.reserve() + self._review_wall_reserve()
+
     def _llm_allowance(self, candidate=None, maximum=180.):
         if candidate is not None:
             expected_fit = self.graph.expected_cost(candidate)
@@ -742,11 +753,19 @@ class Engine:
         # The completion call, including all retries, must leave the current
         # refit reserve and enough time for an actual follow-up model trial.
         fit_reserve = max(10., min(180., 1.15 * expected_fit))
-        return max(0., min(maximum, self.remaining() - self.reserve() - fit_reserve - 8.))
+        return max(0., min(maximum, self.remaining() - self._search_reserve() - fit_reserve - 8.))
 
     @contextmanager
     def _preserve_llm_calls(self, reserved):
         """Apply the reservation to retries as well as the first HTTP request."""
+        if hasattr(self.planner, "_extra_reserved_calls"):
+            previous = self.planner._extra_reserved_calls
+            self.planner._extra_reserved_calls += reserved
+            try:
+                yield
+            finally:
+                self.planner._extra_reserved_calls = previous
+            return
         total_limit = self.planner.max_calls
         self.planner.max_calls = max(self.planner.calls, total_limit - reserved)
         try:
@@ -797,7 +816,7 @@ class Engine:
                     max_folds=2, groups=self.task.groups)
                 result["validation_plan"] = metadata
                 evaluations = {"candidate": [], "baseline": []}
-                budget = min(600., self.config.seconds * .20, self.remaining() - self.reserve() - 10.)
+                budget = min(600., self.config.seconds * .20, self.remaining() - self._search_reserve() - 10.)
                 estimated_pair = max(10., float(current.get("elapsed_seconds", 0))
                                      + float(baseline.get("elapsed_seconds", 0)))
                 if not folds:
@@ -815,7 +834,7 @@ class Engine:
                             break
                         for side, record in (("baseline", baseline), ("candidate", current)):
                             available = min(tool_deadline - time.monotonic(),
-                                            self.remaining() - self.reserve() - 5.)
+                                            self.remaining() - self._search_reserve() - 5.)
                             fit_id = f"{result['trial_id']}_f{fold_index}_{side}"
                             if available < per_fit_cap - .5:
                                 item = {"status": "unavailable", "score": None}
@@ -841,6 +860,17 @@ class Engine:
         self.journal.emit("research_action_complete", result=result)
         return True
 
+    def _baseline_ready(self):
+        """Give planning measured portfolio coverage before spending API calls."""
+        initial = getattr(self, "initial_recipe_keys", set())
+        needed = min(len(initial), max(3, self.config.max_trials // 3)) if initial else 3
+        if len(self.records) < 3:
+            return False
+        if len(self.records) >= needed or not self.graph.has_unseen_drafts:
+            return True
+        # A short wall budget can justify planning before the whole portfolio.
+        return self.remaining() - self.reserve() < 360.
+
     def _ask(self, *, idle=False):
         if not self.planner.available:
             return False
@@ -853,6 +883,8 @@ class Engine:
         if slots <= 0:
             return False
         if self.config.llm_loop == "adaptive":
+            if not idle and not self._baseline_ready():
+                return False
             if len(self.records) < 3:
                 return False
             if self.graph.pending_count:
@@ -880,6 +912,7 @@ class Engine:
                 proposed = self.planner.propose(self.task.profile, self.records, parents, allowance,
                     context={"remaining_wall_seconds": round(self.remaining(), 2),
                              "refit_reserve_seconds": round(self.reserve(), 2),
+                             "review_reserve_seconds": round(self._review_wall_reserve(), 2),
                              "trial_slots_remaining": slots, "max_new_candidates": min(slots, 1 if self.config.llm_loop == "adaptive" else 3),
                              "pending_candidates": self.graph.pending_count,
                              "recent_proposal_rejections": self.graph.last_enqueue_rejections[-3:],
@@ -909,6 +942,8 @@ class Engine:
         if (self._coding_phase_attempted or not self.config.llm_features
                 or len(self.records) < 3 or not self.successes):
             return None
+        if self.config.llm_loop == "adaptive" and not self._baseline_ready():
+            return None
         if any(record.get("feature_applied") for record in self.records):
             self._coding_phase_attempted = True
             self._coding_phase_outcome = "already_executed_in_search"
@@ -917,7 +952,12 @@ class Engine:
             return None
         parent = self.graph.ranked()[0]
         allowance = self._llm_allowance(parent["candidate"], maximum=180.)
-        if allowance < 40 or self.planner.max_calls - self.planner.calls < 2:
+        reserved = (self.planner.budget_status()["calls_reserved_for_review"]
+                    if hasattr(self.planner, "budget_status") else 0)
+        if allowance < 40 or self.planner.max_calls - self.planner.calls < 2 + reserved:
+            return None
+        if (hasattr(self.planner, "budget_status")
+                and not self.planner.budget_status()["can_start_codegen"]):
             return None
         self._coding_phase_attempted = True
         self._coding_phase_outcome = "proposal_requested"
@@ -933,6 +973,10 @@ class Engine:
                 self._coding_phase_outcome = "no_hypothesis_selected"
                 self.journal.emit("coding_phase_skipped", reason=self._coding_phase_outcome)
                 return None
+            if not self.planner.available:
+                self._coding_phase_outcome = "coder_budget_unavailable_after_hypothesis"
+                self.journal.emit("coding_phase_skipped", reason=self._coding_phase_outcome)
+                return None
             candidate = sanitize(candidate)
             if not candidate.get("feature_request"):
                 raise ValueError("Coding hypothesis did not include feature_request")
@@ -945,6 +989,26 @@ class Engine:
             self._coding_phase_outcome = "proposal_failed"
             self.journal.emit("coding_phase_failed", error=type(exc).__name__)
             return None
+
+    def _final_review(self):
+        if not getattr(self.config, "llm", False) or self.config.llm_loop != "adaptive" or not self.records:
+            return
+        allowance = max(0., min(180., self.remaining() - self.reserve() - 8.))
+        if allowance < 20:
+            self.journal.emit("llm_review_skipped", reason="refit_and_publication_reserve")
+            return
+        parents = self.graph.ranked()[:1]
+        last_llm = next((r for r in reversed(self.records) if r.get("origin") == "llm"), None)
+        if last_llm and last_llm not in parents:
+            parents.append(last_llm)
+        try:
+            outcome = self.planner.review(self.task.profile, self.records, parents, allowance,
+                                           research_results=self.research_results[-2:])
+            atomic_json(self.directory / "llm_final_review.json", outcome)
+            self.journal.emit("llm_final_review", status=outcome.get("status"),
+                              time_allowance_seconds=round(allowance, 3))
+        except Exception as exc:
+            self.journal.emit("llm_review_failed", error=type(exc).__name__)
 
     def finalize(self):
         state = self.select(final=True)
@@ -962,7 +1026,7 @@ class Engine:
                 "requested_trial_ids": [m["trial_id"] for m in ordered],
                 "estimated_seconds": {m["trial_id"]: costs[m["trial_id"]] for m in ordered},
                 "budget_excluded": [], "completed_trial_ids": [], "incomplete_trial_ids": [],
-                "published_trial_ids": [], "status": "planned"}
+                "published_trial_ids": [], "rejected_publications": [], "status": "planned"}
 
         def as_member(record):
             return {"trial_id": record["trial_id"], "weight": 1., "candidate": record["candidate"],
@@ -1036,6 +1100,25 @@ class Engine:
                     groups=self.task.groups[self.valid_idx] if ranking else None))
             else:
                 score = original.get("score")
+                if changed:
+                    rejection = {"reason": "unsupervised_selection_changed_without_quality_confirmation",
+                        "trial_ids": [m["trial_id"] for m in selected],
+                        "scope": "Keep the selected cluster model or bounded anomaly blend until its complete refit"}
+                    plan["rejected_publications"].append(rejection)
+                    self.journal.emit("refit_publication_rejected", **rejection)
+                    return
+            incumbent_score = (self.best_state or original).get("score")
+            if self.task.task_type in {"classification", "regression", "ranking"}:
+                sign = -1. if direction(self.task.metric) == "minimize" else 1.
+                if (incumbent_score is not None and math.isfinite(float(incumbent_score))
+                        and (not math.isfinite(score) or sign * (score - incumbent_score) < -1e-12)):
+                    rejection = {"reason": "inferior_inner_quality_after_member_removal",
+                        "trial_ids": [m["trial_id"] for m in selected],
+                        "candidate_inner_score": score, "incumbent_inner_score": incumbent_score,
+                        "scope": "Unchanged inner predictions, not measured full-refit test quality"}
+                    plan["rejected_publications"].append(rejection)
+                    self.journal.emit("refit_publication_rejected", **rejection)
+                    return
             updated.update(weights=weights, members=selected, postprocess=postprocess, score=score,
                            pre_refit_score=original.get("score"),
                            score_scope="inner_predictions_of_original_fits_not_full_refit_quality",
@@ -1136,22 +1219,22 @@ class Engine:
             if coding_candidate is None and self.config.llm_loop == "adaptive":
                 self._ask()
             remaining = self.remaining()
-            reserve = self.reserve()
+            reserve = self._search_reserve()
             if remaining <= reserve + 8:
                 break
             allowance = min(self.config.trial_seconds, max(5., remaining - reserve))
             candidate = coding_candidate or self.graph.next(1 - remaining / self.config.seconds, allowance)
             if candidate is None and self.config.llm_loop == "adaptive" and self._ask(idle=True):
                 remaining = self.remaining()
-                if remaining > self.reserve() + 8:
-                    allowance = min(self.config.trial_seconds, max(5., remaining - self.reserve()))
+                if remaining > self._search_reserve() + 8:
+                    allowance = min(self.config.trial_seconds, max(5., remaining - self._search_reserve()))
                     candidate = self.graph.next(1 - remaining / self.config.seconds, allowance)
             if candidate is None:
                 if len(self.research_results) > research_before and self.planner.available:
                     # Feed the tool result back even when the built-in queue is
                     # exhausted. The finite trial/API/deadline budgets still apply.
                     continue
-                self.journal.emit("search_exhausted")
+                self.journal.emit("search_exhausted", expansion=self.graph.expansion_summary())
                 break
             if (candidate.get("feature_request") and not candidate.get("feature_code")
                     and self.config.llm_features and self.planner.available):
@@ -1184,7 +1267,7 @@ class Engine:
                 self.graph.mark_seen(candidate)
             # Coder wall time belongs to this run. Recompute the fit allowance
             # so a slow completion cannot spend the previously reserved refit.
-            allowance = min(self.config.trial_seconds, max(0., self.remaining() - self.reserve() - 3.))
+            allowance = min(self.config.trial_seconds, max(0., self.remaining() - self._search_reserve() - 3.))
             if allowance <= 1:
                 break
             trial_id = f"t{index:03d}_{fingerprint(candidate)[:8]}"
@@ -1210,6 +1293,7 @@ class Engine:
             atomic_json(self.directory / "experiment_ledger.json", experiment_ledger(self.records))
             if self.config.llm_loop == "legacy" and self.planner.available and (index + 1) % 3 == 0:
                 self._ask()
+        self._final_review()
         self.finalize()
         usage = self.planner.summary()
         llm_records = [record for record in self.records if record.get("origin") == "llm"]
@@ -1251,6 +1335,7 @@ class Engine:
             "llm_available": self.llm_initially_available, "llm_enabled": self.config.llm,
             "llm_usage": usage,
             "llm_activity": activity,
+            "search_expansion": self.graph.expansion_summary(),
             "research_tools": {"actions_completed": len(self.research_results),
                                "results": self.research_results,
                                "secondary_fits_enter_ensemble": False},
