@@ -1,0 +1,1732 @@
+[
+  {
+    "trial_id": "t000_36f2877b",
+    "candidate": {
+      "family": "lightgbm_ranker",
+      "params": {
+        "n_estimators": 800,
+        "learning_rate": 0.05,
+        "num_leaves": 31,
+        "min_child_samples": 20
+      },
+      "features": {},
+      "hypothesis": "LambdaRank with whole-query validation and early stopping",
+      "class_weight_power": 0.0,
+      "target_transform": "none",
+      "reference_ids": []
+    },
+    "fingerprint": "36f2877b478d70be",
+    "split_hash": "bff3af874186f37b8e2158831b746d993c2f39e2bdd6883ccaaf922014039e45",
+    "status": "ok",
+    "score": 0.6864031292797941,
+    "utility": 0.6864031292797941,
+    "origin": "builtin",
+    "feature_requested": false,
+    "feature_execution_attempted": false,
+    "feature_executed": false,
+    "feature_applied": false,
+    "feature_cached": false,
+    "training_started": true,
+    "training_completed": true,
+    "worker_started": true,
+    "prediction_transform": "per_query_average_percentile_rank",
+    "best_iteration": 29,
+    "feature_importance": {
+      "user_age": 288.0,
+      "genre_unknown": 0.0,
+      "genre_action": 16.0,
+      "genre_adventure": 7.0,
+      "genre_animation": 22.0,
+      "genre_children": 7.0,
+      "genre_comedy": 20.0,
+      "genre_crime": 21.0,
+      "genre_documentary": 0.0,
+      "genre_drama": 30.0,
+      "genre_fantasy": 0.0,
+      "genre_film_noir": 4.0,
+      "genre_horror": 1.0,
+      "genre_musical": 1.0,
+      "genre_mystery": 4.0,
+      "genre_romance": 19.0,
+      "genre_sci_fi": 20.0,
+      "genre_thriller": 31.0,
+      "genre_war": 25.0,
+      "genre_western": 0.0,
+      "release_year": 135.0,
+      "user_gender": 39.0,
+      "user_occupation": 8.0,
+      "movie_catalog": 172.0
+    },
+    "metadata": {
+      "family": "lightgbm_ranker",
+      "ignored_parameters": [],
+      "threads": 4,
+      "train_rows": 21729,
+      "test_features_used_for_fit": false,
+      "training_labels_used": true,
+      "training_queries": 194,
+      "validation_queries": 49,
+      "validation_query_overlap": 0,
+      "ndcg_cutoff": 10,
+      "ndcg_gain": "2**relevance - 1",
+      "ndcg_discount": "log2(rank+1)",
+      "early_stopping_metric": "LightGBM native NDCG ordering; final selection uses task metric"
+    },
+    "actual_training_rows": 21729,
+    "actual_training_target_rows": 21729,
+    "actual_validation_rows": 4864,
+    "actual_test_rows": 4930,
+    "diagnostics": {
+      "metric": "ndcg_at_10",
+      "validation_queries": 49,
+      "query_error_summary": {
+        "available": true,
+        "scope": "inner_validation_only",
+        "metric": "ndcg_at_10",
+        "queries": 49,
+        "zero_relevance_queries": 0,
+        "mean_ndcg": 0.6864031292797941,
+        "worst_quartile_ndcg": 0.6270238268890199,
+        "by_query_size": [
+          {
+            "query_size": "11..25",
+            "query_count": 5,
+            "mean_ndcg": 0.7639301405638627
+          },
+          {
+            "query_size": "26..inf",
+            "query_count": 44,
+            "mean_ndcg": 0.6775932416338771
+          }
+        ]
+      }
+    },
+    "elapsed_seconds": 1.4997522950015991
+  },
+  {
+    "trial_id": "t001_2475660d",
+    "candidate": {
+      "family": "catboost_ranker",
+      "params": {
+        "iterations": 700,
+        "learning_rate": 0.05,
+        "depth": 6,
+        "l2_leaf_reg": 5.0
+      },
+      "features": {},
+      "hypothesis": "Query-aware ranking with categorical features",
+      "class_weight_power": 0.0,
+      "target_transform": "none",
+      "reference_ids": []
+    },
+    "fingerprint": "2475660dffcd1709",
+    "split_hash": "bff3af874186f37b8e2158831b746d993c2f39e2bdd6883ccaaf922014039e45",
+    "status": "ok",
+    "score": 0.6907487329002223,
+    "utility": 0.6907487329002223,
+    "origin": "builtin",
+    "feature_requested": false,
+    "feature_execution_attempted": false,
+    "feature_executed": false,
+    "feature_applied": false,
+    "feature_cached": false,
+    "training_started": true,
+    "training_completed": true,
+    "worker_started": true,
+    "prediction_transform": "per_query_average_percentile_rank",
+    "best_iteration": 227,
+    "feature_importance": {},
+    "metadata": {
+      "family": "catboost_ranker",
+      "ignored_parameters": [],
+      "threads": 4,
+      "train_rows": 21729,
+      "test_features_used_for_fit": false,
+      "training_labels_used": true,
+      "training_queries": 194,
+      "validation_queries": 49,
+      "validation_query_overlap": 0,
+      "ndcg_cutoff": 10,
+      "ndcg_gain": "2**relevance - 1",
+      "ndcg_discount": "log2(rank+1)",
+      "early_stopping_metric": "CatBoost native NDCG pessimistic ties; final selection uses task metric"
+    },
+    "actual_training_rows": 21729,
+    "actual_training_target_rows": 21729,
+    "actual_validation_rows": 4864,
+    "actual_test_rows": 4930,
+    "diagnostics": {
+      "metric": "ndcg_at_10",
+      "validation_queries": 49,
+      "query_error_summary": {
+        "available": true,
+        "scope": "inner_validation_only",
+        "metric": "ndcg_at_10",
+        "queries": 49,
+        "zero_relevance_queries": 0,
+        "mean_ndcg": 0.6907487329002223,
+        "worst_quartile_ndcg": 0.6442612043063113,
+        "by_query_size": [
+          {
+            "query_size": "11..25",
+            "query_count": 5,
+            "mean_ndcg": 0.7236607772766722
+          },
+          {
+            "query_size": "26..inf",
+            "query_count": 44,
+            "mean_ndcg": 0.6870087278574438
+          }
+        ]
+      }
+    },
+    "elapsed_seconds": 8.847938286000499
+  },
+  {
+    "trial_id": "t002_19e77992",
+    "candidate": {
+      "family": "lightgbm_ranker",
+      "params": {
+        "n_estimators": 1000,
+        "learning_rate": 0.035,
+        "num_leaves": 15,
+        "min_child_samples": 10,
+        "reg_lambda": 5.0
+      },
+      "features": {},
+      "hypothesis": "Regularized smaller ranking trees",
+      "class_weight_power": 0.0,
+      "target_transform": "none",
+      "reference_ids": []
+    },
+    "fingerprint": "19e779925e7e57df",
+    "split_hash": "bff3af874186f37b8e2158831b746d993c2f39e2bdd6883ccaaf922014039e45",
+    "status": "ok",
+    "score": 0.6817264975883545,
+    "utility": 0.6817264975883545,
+    "origin": "builtin",
+    "feature_requested": false,
+    "feature_execution_attempted": false,
+    "feature_executed": false,
+    "feature_applied": false,
+    "feature_cached": false,
+    "training_started": true,
+    "training_completed": true,
+    "worker_started": true,
+    "prediction_transform": "per_query_average_percentile_rank",
+    "best_iteration": 9,
+    "feature_importance": {
+      "user_age": 10.0,
+      "genre_unknown": 0.0,
+      "genre_action": 0.0,
+      "genre_adventure": 0.0,
+      "genre_animation": 0.0,
+      "genre_children": 0.0,
+      "genre_comedy": 0.0,
+      "genre_crime": 1.0,
+      "genre_documentary": 0.0,
+      "genre_drama": 3.0,
+      "genre_fantasy": 0.0,
+      "genre_film_noir": 1.0,
+      "genre_horror": 0.0,
+      "genre_musical": 1.0,
+      "genre_mystery": 1.0,
+      "genre_romance": 0.0,
+      "genre_sci_fi": 5.0,
+      "genre_thriller": 0.0,
+      "genre_war": 2.0,
+      "genre_western": 0.0,
+      "release_year": 14.0,
+      "user_gender": 0.0,
+      "user_occupation": 1.0,
+      "movie_catalog": 61.0
+    },
+    "metadata": {
+      "family": "lightgbm_ranker",
+      "ignored_parameters": [],
+      "threads": 4,
+      "train_rows": 21729,
+      "test_features_used_for_fit": false,
+      "training_labels_used": true,
+      "training_queries": 194,
+      "validation_queries": 49,
+      "validation_query_overlap": 0,
+      "ndcg_cutoff": 10,
+      "ndcg_gain": "2**relevance - 1",
+      "ndcg_discount": "log2(rank+1)",
+      "early_stopping_metric": "LightGBM native NDCG ordering; final selection uses task metric"
+    },
+    "actual_training_rows": 21729,
+    "actual_training_target_rows": 21729,
+    "actual_validation_rows": 4864,
+    "actual_test_rows": 4930,
+    "diagnostics": {
+      "metric": "ndcg_at_10",
+      "validation_queries": 49,
+      "query_error_summary": {
+        "available": true,
+        "scope": "inner_validation_only",
+        "metric": "ndcg_at_10",
+        "queries": 49,
+        "zero_relevance_queries": 0,
+        "mean_ndcg": 0.6817264975883545,
+        "worst_quartile_ndcg": 0.5888707052364553,
+        "by_query_size": [
+          {
+            "query_size": "11..25",
+            "query_count": 5,
+            "mean_ndcg": 0.709786819507653
+          },
+          {
+            "query_size": "26..inf",
+            "query_count": 44,
+            "mean_ndcg": 0.6785378246429796
+          }
+        ]
+      }
+    },
+    "elapsed_seconds": 1.2506542760002048
+  },
+  {
+    "trial_id": "t003_dad79399",
+    "candidate": {
+      "family": "catboost_ranker",
+      "params": {
+        "iterations": 700,
+        "learning_rate": 0.05,
+        "depth": 6,
+        "l2_leaf_reg": 5.0
+      },
+      "features": {},
+      "target_transform": "none",
+      "class_weight_power": 0.0,
+      "hypothesis": "Ratings data of this MovieLens shape show a cohort/nostalgia effect: users favor titles released during their formative years (roughly ages 10-25) and rate pre-birth era films differently. That signal lives in the user_age x release_year interaction, which a depth-6 axis-aligned ranker can only approximate with many stacked splits along both axes; supplying the signed offset (user's age when the movie was released; negative = released before birth) gives the model the cohort diagonal directly. Because it is purely row-wise, it transfers to the unseen demographic profiles in test, and it targets the weakest segments of the measured parent (worst-quartile queries 0.644 NDCG, large queries 0.687 vs 0.691 overall), where better within-query ordering of era-matched candidates should lift NDCG@10.",
+      "parent_id": "t001_2475660d",
+      "reference_ids": [
+        "t001_2475660d"
+      ],
+      "origin": "llm",
+      "feature_request": "Add one row-wise numeric column age_at_release = user_age - (1998.0 - release_year), where 1998.0 is the documented train max release_year (collection-time reference); leave NaN where release_year is missing (3 train rows, 0 test rows).",
+      "changed_component": "generated_features",
+      "feature_code": "import numpy as np\nimport pandas as pd\n\n\ndef transform(X):\n    X = X.copy()\n    if \"release_year\" in X.columns and \"user_age\" in X.columns:\n        year = pd.to_numeric(X[\"release_year\"], errors=\"coerce\")\n        age = pd.to_numeric(X[\"user_age\"], errors=\"coerce\")\n        X[\"age_at_release\"] = age - (1998.0 - year)\n    else:\n        X[\"age_at_release\"] = np.nan\n    return X"
+    },
+    "fingerprint": "dad79399ec7f7034",
+    "split_hash": "bff3af874186f37b8e2158831b746d993c2f39e2bdd6883ccaaf922014039e45",
+    "status": "ok",
+    "score": 0.7060097103547283,
+    "utility": 0.7060097103547283,
+    "origin": "llm",
+    "feature_requested": true,
+    "feature_execution_attempted": true,
+    "feature_executed": true,
+    "feature_applied": true,
+    "feature_cached": false,
+    "training_started": true,
+    "training_completed": true,
+    "worker_started": true,
+    "feature_code_sha256": "907bb8dd6f59d3071696b569d6075c0f54f8ad3420b7a7b3a90d11b45bee1746",
+    "feature_delta": {
+      "added_columns": [
+        "age_at_release"
+      ],
+      "removed_columns": [],
+      "changed_original_columns": [],
+      "dtype_changed_columns": [
+        "user_occupation",
+        "movie_catalog"
+      ],
+      "changed": true,
+      "rows_checked": 2048,
+      "scope": "training_features_only_first_rows",
+      "numeric_rtol": 1e-12,
+      "numeric_atol": 1e-14,
+      "columns_before": 24,
+      "columns_after": 25
+    },
+    "prediction_transform": "per_query_average_percentile_rank",
+    "best_iteration": 171,
+    "feature_importance": {},
+    "metadata": {
+      "family": "catboost_ranker",
+      "ignored_parameters": [],
+      "threads": 4,
+      "train_rows": 21729,
+      "test_features_used_for_fit": false,
+      "training_labels_used": true,
+      "training_queries": 194,
+      "validation_queries": 49,
+      "validation_query_overlap": 0,
+      "ndcg_cutoff": 10,
+      "ndcg_gain": "2**relevance - 1",
+      "ndcg_discount": "log2(rank+1)",
+      "early_stopping_metric": "CatBoost native NDCG pessimistic ties; final selection uses task metric"
+    },
+    "actual_training_rows": 21729,
+    "actual_training_target_rows": 21729,
+    "actual_validation_rows": 4864,
+    "actual_test_rows": 4930,
+    "diagnostics": {
+      "metric": "ndcg_at_10",
+      "validation_queries": 49,
+      "query_error_summary": {
+        "available": true,
+        "scope": "inner_validation_only",
+        "metric": "ndcg_at_10",
+        "queries": 49,
+        "zero_relevance_queries": 0,
+        "mean_ndcg": 0.7060097103547283,
+        "worst_quartile_ndcg": 0.6391925020247909,
+        "by_query_size": [
+          {
+            "query_size": "11..25",
+            "query_count": 5,
+            "mean_ndcg": 0.6967019451942782
+          },
+          {
+            "query_size": "26..inf",
+            "query_count": 44,
+            "mean_ndcg": 0.7070674109411429
+          }
+        ]
+      }
+    },
+    "elapsed_seconds": 9.613067502999911
+  },
+  {
+    "trial_id": "t004_ef430cbc",
+    "candidate": {
+      "family": "catboost_ranker",
+      "params": {
+        "iterations": 700,
+        "learning_rate": 0.05,
+        "depth": 6,
+        "l2_leaf_reg": 5.0
+      },
+      "features": {
+        "pairwise": [
+          {
+            "left": "user_age",
+            "right": "genre_children",
+            "op": "product"
+          },
+          {
+            "left": "user_age",
+            "right": "genre_animation",
+            "op": "product"
+          },
+          {
+            "left": "user_age",
+            "right": "genre_sci_fi",
+            "op": "product"
+          },
+          {
+            "left": "user_age",
+            "right": "genre_action",
+            "op": "product"
+          },
+          {
+            "left": "user_age",
+            "right": "genre_adventure",
+            "op": "product"
+          },
+          {
+            "left": "user_age",
+            "right": "genre_drama",
+            "op": "product"
+          },
+          {
+            "left": "user_age",
+            "right": "genre_war",
+            "op": "product"
+          },
+          {
+            "left": "user_age",
+            "right": "genre_crime",
+            "op": "product"
+          },
+          {
+            "left": "user_age",
+            "right": "genre_film_noir",
+            "op": "product"
+          },
+          {
+            "left": "user_age",
+            "right": "genre_western",
+            "op": "product"
+          },
+          {
+            "left": "user_age",
+            "right": "genre_musical",
+            "op": "product"
+          },
+          {
+            "left": "user_age",
+            "right": "genre_horror",
+            "op": "product"
+          }
+        ],
+        "max_pairwise_features": 12
+      },
+      "target_transform": "none",
+      "class_weight_power": 0.0,
+      "hypothesis": "Measured parent t003 (NDCG@10 0.7060) proved the user_age x release_year formative-era interaction (+0.0153 over identical params in t001), and t002 importances show genre flags still carry signal after movie_catalog (sci_fi 5, drama 3, war 2, crime 1, film_noir 1). Observed weakness: the per-query tail (worst-quartile NDCG 0.639 vs mean 0.706) and the absence of any age x genre taste features, so a depth-6 symmetric tree must spend its levels re-deriving age-conditional genre preference. This child reuses t003's exact code bytes and catboost params unchanged and changes only features: add 12 explicit user_age x genre product features (user_age when the genre flag is 1, else 0) covering young-cohort markers (children, animation, sci_fi, action, adventure, horror) and older-cohort markers (drama, war, crime, film_noir, western, musical), letting the ranker express demographic taste directly alongside the proven era-match code. Refuted if inner NDCG@10 fails to beat 0.7060 or the worst-quartile NDCG does not improve; at ~10s per trial this is comfortably affordable within the remaining 812s wall clock.",
+      "parent_id": "t003_dad79399",
+      "reference_ids": [
+        "t003_dad79399",
+        "t001_2475660d",
+        "t002_19e77992"
+      ],
+      "origin": "llm",
+      "feature_code": "import numpy as np\nimport pandas as pd\n\n\ndef transform(X):\n    X = X.copy()\n    if \"release_year\" in X.columns and \"user_age\" in X.columns:\n        year = pd.to_numeric(X[\"release_year\"], errors=\"coerce\")\n        age = pd.to_numeric(X[\"user_age\"], errors=\"coerce\")\n        X[\"age_at_release\"] = age - (1998.0 - year)\n    else:\n        X[\"age_at_release\"] = np.nan\n    return X"
+    },
+    "fingerprint": "ef430cbcf2ee7576",
+    "split_hash": "bff3af874186f37b8e2158831b746d993c2f39e2bdd6883ccaaf922014039e45",
+    "status": "ok",
+    "score": 0.7032685693818376,
+    "utility": 0.7032685693818376,
+    "origin": "llm",
+    "feature_requested": true,
+    "feature_execution_attempted": false,
+    "feature_executed": false,
+    "feature_applied": true,
+    "feature_cached": true,
+    "training_started": true,
+    "training_completed": true,
+    "worker_started": true,
+    "feature_code_sha256": "907bb8dd6f59d3071696b569d6075c0f54f8ad3420b7a7b3a90d11b45bee1746",
+    "feature_delta": {
+      "added_columns": [
+        "age_at_release"
+      ],
+      "removed_columns": [],
+      "changed_original_columns": [],
+      "dtype_changed_columns": [
+        "user_occupation",
+        "movie_catalog"
+      ],
+      "changed": true,
+      "rows_checked": 2048,
+      "scope": "training_features_only_first_rows",
+      "numeric_rtol": 1e-12,
+      "numeric_atol": 1e-14,
+      "columns_before": 24,
+      "columns_after": 25
+    },
+    "prediction_transform": "per_query_average_percentile_rank",
+    "best_iteration": 100,
+    "feature_importance": {},
+    "metadata": {
+      "family": "catboost_ranker",
+      "ignored_parameters": [],
+      "threads": 4,
+      "train_rows": 21729,
+      "test_features_used_for_fit": false,
+      "training_labels_used": true,
+      "training_queries": 194,
+      "validation_queries": 49,
+      "validation_query_overlap": 0,
+      "ndcg_cutoff": 10,
+      "ndcg_gain": "2**relevance - 1",
+      "ndcg_discount": "log2(rank+1)",
+      "early_stopping_metric": "CatBoost native NDCG pessimistic ties; final selection uses task metric"
+    },
+    "actual_training_rows": 21729,
+    "actual_training_target_rows": 21729,
+    "actual_validation_rows": 4864,
+    "actual_test_rows": 4930,
+    "diagnostics": {
+      "metric": "ndcg_at_10",
+      "validation_queries": 49,
+      "query_error_summary": {
+        "available": true,
+        "scope": "inner_validation_only",
+        "metric": "ndcg_at_10",
+        "queries": 49,
+        "zero_relevance_queries": 0,
+        "mean_ndcg": 0.7032685693818376,
+        "worst_quartile_ndcg": 0.6349559971275163,
+        "by_query_size": [
+          {
+            "query_size": "11..25",
+            "query_count": 5,
+            "mean_ndcg": 0.6871796558608716
+          },
+          {
+            "query_size": "26..inf",
+            "query_count": 44,
+            "mean_ndcg": 0.7050968550092201
+          }
+        ]
+      }
+    },
+    "elapsed_seconds": 5.594213190999653
+  },
+  {
+    "trial_id": "t005_13f6a04b",
+    "candidate": {
+      "family": "lightgbm_ranker",
+      "params": {
+        "n_estimators": 1000,
+        "learning_rate": 0.04,
+        "num_leaves": 63,
+        "min_child_samples": 30,
+        "reg_lambda": 3.0
+      },
+      "features": {},
+      "hypothesis": "Higher capacity ranking trees on the same query split",
+      "class_weight_power": 0.0,
+      "target_transform": "none",
+      "reference_ids": []
+    },
+    "fingerprint": "13f6a04b94ed50b7",
+    "split_hash": "bff3af874186f37b8e2158831b746d993c2f39e2bdd6883ccaaf922014039e45",
+    "status": "ok",
+    "score": 0.6817774875571999,
+    "utility": 0.6817774875571999,
+    "origin": "builtin",
+    "feature_requested": false,
+    "feature_execution_attempted": false,
+    "feature_executed": false,
+    "feature_applied": false,
+    "feature_cached": false,
+    "training_started": true,
+    "training_completed": true,
+    "worker_started": true,
+    "prediction_transform": "per_query_average_percentile_rank",
+    "best_iteration": 47,
+    "feature_importance": {
+      "user_age": 1388.0,
+      "genre_unknown": 0.0,
+      "genre_action": 9.0,
+      "genre_adventure": 6.0,
+      "genre_animation": 1.0,
+      "genre_children": 1.0,
+      "genre_comedy": 9.0,
+      "genre_crime": 17.0,
+      "genre_documentary": 10.0,
+      "genre_drama": 31.0,
+      "genre_fantasy": 0.0,
+      "genre_film_noir": 9.0,
+      "genre_horror": 0.0,
+      "genre_musical": 0.0,
+      "genre_mystery": 2.0,
+      "genre_romance": 1.0,
+      "genre_sci_fi": 21.0,
+      "genre_thriller": 0.0,
+      "genre_war": 19.0,
+      "genre_western": 0.0,
+      "release_year": 323.0,
+      "user_gender": 6.0,
+      "user_occupation": 81.0,
+      "movie_catalog": 355.0
+    },
+    "metadata": {
+      "family": "lightgbm_ranker",
+      "ignored_parameters": [],
+      "threads": 4,
+      "train_rows": 21729,
+      "test_features_used_for_fit": false,
+      "training_labels_used": true,
+      "training_queries": 194,
+      "validation_queries": 49,
+      "validation_query_overlap": 0,
+      "ndcg_cutoff": 10,
+      "ndcg_gain": "2**relevance - 1",
+      "ndcg_discount": "log2(rank+1)",
+      "early_stopping_metric": "LightGBM native NDCG ordering; final selection uses task metric"
+    },
+    "actual_training_rows": 21729,
+    "actual_training_target_rows": 21729,
+    "actual_validation_rows": 4864,
+    "actual_test_rows": 4930,
+    "diagnostics": {
+      "metric": "ndcg_at_10",
+      "validation_queries": 49,
+      "query_error_summary": {
+        "available": true,
+        "scope": "inner_validation_only",
+        "metric": "ndcg_at_10",
+        "queries": 49,
+        "zero_relevance_queries": 0,
+        "mean_ndcg": 0.6817774875571999,
+        "worst_quartile_ndcg": 0.5983665908938002,
+        "by_query_size": [
+          {
+            "query_size": "11..25",
+            "query_count": 5,
+            "mean_ndcg": 0.7292297853626889
+          },
+          {
+            "query_size": "26..inf",
+            "query_count": 44,
+            "mean_ndcg": 0.6763851809883944
+          }
+        ]
+      }
+    },
+    "elapsed_seconds": 1.5285836780003592
+  },
+  {
+    "trial_id": "t006_4e2f70f8",
+    "candidate": {
+      "family": "catboost_ranker",
+      "params": {
+        "iterations": 700,
+        "learning_rate": 0.05,
+        "depth": 6,
+        "l2_leaf_reg": 5.0
+      },
+      "features": {
+        "frequency_encoding": true
+      },
+      "target_transform": "none",
+      "class_weight_power": 0.0,
+      "hypothesis": "Observed weakness: best parent t003 reaches mean NDCG@10 0.7060 but its worst-quartile queries sit at 0.6392 and 11..25-row queries average 0.6967 vs 0.7071 for larger queries, with the fit stopping at iteration 171 of 700. movie_catalog is the second-strongest raw signal (t005 gain 355) yet spans 1544 categories over only 194 training queries, so per-item rating-level information is hard for splits alone to exploit. Change exactly one component versus t003 (identical catboost_ranker params, same reused formative-era code via parent sha): enable train-only frequency_encoding, adding a smooth item-popularity prior (MovieLens popularity bias) for movie_catalog plus demographic frequency counts, deliberately distinct from the user-side age x genre products that measurably hurt in t004 (-0.0027). Inner result that refutes it: NDCG@10 at or below 0.7060, especially if the worst-quartile remains around 0.64, would show the popularity prior adds nothing.",
+      "parent_id": "t003_dad79399",
+      "reference_ids": [
+        "t003_dad79399",
+        "t004_ef430cbc",
+        "t005_13f6a04b"
+      ],
+      "origin": "llm",
+      "feature_code": "import numpy as np\nimport pandas as pd\n\n\ndef transform(X):\n    X = X.copy()\n    if \"release_year\" in X.columns and \"user_age\" in X.columns:\n        year = pd.to_numeric(X[\"release_year\"], errors=\"coerce\")\n        age = pd.to_numeric(X[\"user_age\"], errors=\"coerce\")\n        X[\"age_at_release\"] = age - (1998.0 - year)\n    else:\n        X[\"age_at_release\"] = np.nan\n    return X"
+    },
+    "fingerprint": "4e2f70f85ebf764d",
+    "split_hash": "bff3af874186f37b8e2158831b746d993c2f39e2bdd6883ccaaf922014039e45",
+    "status": "ok",
+    "score": 0.6972079331729745,
+    "utility": 0.6972079331729745,
+    "origin": "llm",
+    "feature_requested": true,
+    "feature_execution_attempted": false,
+    "feature_executed": false,
+    "feature_applied": true,
+    "feature_cached": true,
+    "training_started": true,
+    "training_completed": true,
+    "worker_started": true,
+    "feature_code_sha256": "907bb8dd6f59d3071696b569d6075c0f54f8ad3420b7a7b3a90d11b45bee1746",
+    "feature_delta": {
+      "added_columns": [
+        "age_at_release"
+      ],
+      "removed_columns": [],
+      "changed_original_columns": [],
+      "dtype_changed_columns": [
+        "user_occupation",
+        "movie_catalog"
+      ],
+      "changed": true,
+      "rows_checked": 2048,
+      "scope": "training_features_only_first_rows",
+      "numeric_rtol": 1e-12,
+      "numeric_atol": 1e-14,
+      "columns_before": 24,
+      "columns_after": 25
+    },
+    "prediction_transform": "per_query_average_percentile_rank",
+    "best_iteration": 30,
+    "feature_importance": {},
+    "metadata": {
+      "family": "catboost_ranker",
+      "ignored_parameters": [],
+      "threads": 4,
+      "train_rows": 21729,
+      "test_features_used_for_fit": false,
+      "training_labels_used": true,
+      "training_queries": 194,
+      "validation_queries": 49,
+      "validation_query_overlap": 0,
+      "ndcg_cutoff": 10,
+      "ndcg_gain": "2**relevance - 1",
+      "ndcg_discount": "log2(rank+1)",
+      "early_stopping_metric": "CatBoost native NDCG pessimistic ties; final selection uses task metric"
+    },
+    "actual_training_rows": 21729,
+    "actual_training_target_rows": 21729,
+    "actual_validation_rows": 4864,
+    "actual_test_rows": 4930,
+    "diagnostics": {
+      "metric": "ndcg_at_10",
+      "validation_queries": 49,
+      "query_error_summary": {
+        "available": true,
+        "scope": "inner_validation_only",
+        "metric": "ndcg_at_10",
+        "queries": 49,
+        "zero_relevance_queries": 0,
+        "mean_ndcg": 0.6972079331729745,
+        "worst_quartile_ndcg": 0.6445249799521166,
+        "by_query_size": [
+          {
+            "query_size": "11..25",
+            "query_count": 5,
+            "mean_ndcg": 0.7142339648902155
+          },
+          {
+            "query_size": "26..inf",
+            "query_count": 44,
+            "mean_ndcg": 0.69527315684147
+          }
+        ]
+      }
+    },
+    "elapsed_seconds": 3.561005063000266
+  },
+  {
+    "trial_id": "t007_10714af1",
+    "candidate": {
+      "family": "catboost_ranker",
+      "params": {
+        "iterations": 700,
+        "learning_rate": 0.05,
+        "depth": 4,
+        "l2_leaf_reg": 5.0
+      },
+      "features": {
+        "pairwise": [
+          {
+            "left": "user_age",
+            "right": "genre_children",
+            "op": "product"
+          },
+          {
+            "left": "user_age",
+            "right": "genre_animation",
+            "op": "product"
+          },
+          {
+            "left": "user_age",
+            "right": "genre_sci_fi",
+            "op": "product"
+          },
+          {
+            "left": "user_age",
+            "right": "genre_action",
+            "op": "product"
+          },
+          {
+            "left": "user_age",
+            "right": "genre_adventure",
+            "op": "product"
+          },
+          {
+            "left": "user_age",
+            "right": "genre_drama",
+            "op": "product"
+          },
+          {
+            "left": "user_age",
+            "right": "genre_war",
+            "op": "product"
+          },
+          {
+            "left": "user_age",
+            "right": "genre_crime",
+            "op": "product"
+          },
+          {
+            "left": "user_age",
+            "right": "genre_film_noir",
+            "op": "product"
+          },
+          {
+            "left": "user_age",
+            "right": "genre_western",
+            "op": "product"
+          },
+          {
+            "left": "user_age",
+            "right": "genre_musical",
+            "op": "product"
+          },
+          {
+            "left": "user_age",
+            "right": "genre_horror",
+            "op": "product"
+          }
+        ],
+        "max_pairwise_features": 12
+      },
+      "target_transform": "none",
+      "class_weight_power": 0.0,
+      "hypothesis": "Ranking tree depth measured on held-out queries",
+      "parent_id": "t004_ef430cbc",
+      "reference_ids": [],
+      "origin": "builtin",
+      "feature_code": "import numpy as np\nimport pandas as pd\n\n\ndef transform(X):\n    X = X.copy()\n    if \"release_year\" in X.columns and \"user_age\" in X.columns:\n        year = pd.to_numeric(X[\"release_year\"], errors=\"coerce\")\n        age = pd.to_numeric(X[\"user_age\"], errors=\"coerce\")\n        X[\"age_at_release\"] = age - (1998.0 - year)\n    else:\n        X[\"age_at_release\"] = np.nan\n    return X",
+      "changed_component": "capacity",
+      "parent_origin": "llm"
+    },
+    "fingerprint": "10714af1b17f521d",
+    "split_hash": "bff3af874186f37b8e2158831b746d993c2f39e2bdd6883ccaaf922014039e45",
+    "status": "ok",
+    "score": 0.6940183923914022,
+    "utility": 0.6940183923914022,
+    "origin": "builtin",
+    "feature_requested": true,
+    "feature_execution_attempted": false,
+    "feature_executed": false,
+    "feature_applied": true,
+    "feature_cached": true,
+    "training_started": true,
+    "training_completed": true,
+    "worker_started": true,
+    "feature_code_sha256": "907bb8dd6f59d3071696b569d6075c0f54f8ad3420b7a7b3a90d11b45bee1746",
+    "feature_delta": {
+      "added_columns": [
+        "age_at_release"
+      ],
+      "removed_columns": [],
+      "changed_original_columns": [],
+      "dtype_changed_columns": [
+        "user_occupation",
+        "movie_catalog"
+      ],
+      "changed": true,
+      "rows_checked": 2048,
+      "scope": "training_features_only_first_rows",
+      "numeric_rtol": 1e-12,
+      "numeric_atol": 1e-14,
+      "columns_before": 24,
+      "columns_after": 25
+    },
+    "prediction_transform": "per_query_average_percentile_rank",
+    "best_iteration": 292,
+    "feature_importance": {},
+    "metadata": {
+      "family": "catboost_ranker",
+      "ignored_parameters": [],
+      "threads": 4,
+      "train_rows": 21729,
+      "test_features_used_for_fit": false,
+      "training_labels_used": true,
+      "training_queries": 194,
+      "validation_queries": 49,
+      "validation_query_overlap": 0,
+      "ndcg_cutoff": 10,
+      "ndcg_gain": "2**relevance - 1",
+      "ndcg_discount": "log2(rank+1)",
+      "early_stopping_metric": "CatBoost native NDCG pessimistic ties; final selection uses task metric"
+    },
+    "actual_training_rows": 21729,
+    "actual_training_target_rows": 21729,
+    "actual_validation_rows": 4864,
+    "actual_test_rows": 4930,
+    "diagnostics": {
+      "metric": "ndcg_at_10",
+      "validation_queries": 49,
+      "query_error_summary": {
+        "available": true,
+        "scope": "inner_validation_only",
+        "metric": "ndcg_at_10",
+        "queries": 49,
+        "zero_relevance_queries": 0,
+        "mean_ndcg": 0.6940183923914022,
+        "worst_quartile_ndcg": 0.6332524086719203,
+        "by_query_size": [
+          {
+            "query_size": "11..25",
+            "query_count": 5,
+            "mean_ndcg": 0.687914601712964
+          },
+          {
+            "query_size": "26..inf",
+            "query_count": 44,
+            "mean_ndcg": 0.6947120049684975
+          }
+        ]
+      }
+    },
+    "elapsed_seconds": 10.373248616999263
+  },
+  {
+    "trial_id": "t008_850cc56e",
+    "candidate": {
+      "family": "catboost_ranker",
+      "params": {
+        "iterations": 700,
+        "learning_rate": 0.05,
+        "depth": 4,
+        "l2_leaf_reg": 5.0
+      },
+      "features": {},
+      "target_transform": "none",
+      "class_weight_power": 0.0,
+      "hypothesis": "Ranking tree depth measured on held-out queries",
+      "parent_id": "t003_dad79399",
+      "reference_ids": [],
+      "origin": "builtin",
+      "feature_request": "Add one row-wise numeric column age_at_release = user_age - (1998.0 - release_year), where 1998.0 is the documented train max release_year (collection-time reference); leave NaN where release_year is missing (3 train rows, 0 test rows).",
+      "changed_component": "capacity",
+      "feature_code": "import numpy as np\nimport pandas as pd\n\n\ndef transform(X):\n    X = X.copy()\n    if \"release_year\" in X.columns and \"user_age\" in X.columns:\n        year = pd.to_numeric(X[\"release_year\"], errors=\"coerce\")\n        age = pd.to_numeric(X[\"user_age\"], errors=\"coerce\")\n        X[\"age_at_release\"] = age - (1998.0 - year)\n    else:\n        X[\"age_at_release\"] = np.nan\n    return X",
+      "parent_origin": "llm"
+    },
+    "fingerprint": "850cc56e910a5c05",
+    "split_hash": "bff3af874186f37b8e2158831b746d993c2f39e2bdd6883ccaaf922014039e45",
+    "status": "ok",
+    "score": 0.7101481287055621,
+    "utility": 0.7101481287055621,
+    "origin": "builtin",
+    "feature_requested": true,
+    "feature_execution_attempted": false,
+    "feature_executed": false,
+    "feature_applied": true,
+    "feature_cached": true,
+    "training_started": true,
+    "training_completed": true,
+    "worker_started": true,
+    "feature_code_sha256": "907bb8dd6f59d3071696b569d6075c0f54f8ad3420b7a7b3a90d11b45bee1746",
+    "feature_delta": {
+      "added_columns": [
+        "age_at_release"
+      ],
+      "removed_columns": [],
+      "changed_original_columns": [],
+      "dtype_changed_columns": [
+        "user_occupation",
+        "movie_catalog"
+      ],
+      "changed": true,
+      "rows_checked": 2048,
+      "scope": "training_features_only_first_rows",
+      "numeric_rtol": 1e-12,
+      "numeric_atol": 1e-14,
+      "columns_before": 24,
+      "columns_after": 25
+    },
+    "prediction_transform": "per_query_average_percentile_rank",
+    "best_iteration": 477,
+    "feature_importance": {},
+    "metadata": {
+      "family": "catboost_ranker",
+      "ignored_parameters": [],
+      "threads": 4,
+      "train_rows": 21729,
+      "test_features_used_for_fit": false,
+      "training_labels_used": true,
+      "training_queries": 194,
+      "validation_queries": 49,
+      "validation_query_overlap": 0,
+      "ndcg_cutoff": 10,
+      "ndcg_gain": "2**relevance - 1",
+      "ndcg_discount": "log2(rank+1)",
+      "early_stopping_metric": "CatBoost native NDCG pessimistic ties; final selection uses task metric"
+    },
+    "actual_training_rows": 21729,
+    "actual_training_target_rows": 21729,
+    "actual_validation_rows": 4864,
+    "actual_test_rows": 4930,
+    "diagnostics": {
+      "metric": "ndcg_at_10",
+      "validation_queries": 49,
+      "query_error_summary": {
+        "available": true,
+        "scope": "inner_validation_only",
+        "metric": "ndcg_at_10",
+        "queries": 49,
+        "zero_relevance_queries": 0,
+        "mean_ndcg": 0.7101481287055621,
+        "worst_quartile_ndcg": 0.6309559487084122,
+        "by_query_size": [
+          {
+            "query_size": "11..25",
+            "query_count": 5,
+            "mean_ndcg": 0.709377293672491
+          },
+          {
+            "query_size": "26..inf",
+            "query_count": 44,
+            "mean_ndcg": 0.7102357235956838
+          }
+        ]
+      }
+    },
+    "elapsed_seconds": 13.957469468001364
+  },
+  {
+    "trial_id": "t009_3f20fc98",
+    "candidate": {
+      "family": "catboost_ranker",
+      "params": {
+        "iterations": 700,
+        "learning_rate": 0.05,
+        "depth": 7,
+        "l2_leaf_reg": 5.0
+      },
+      "features": {},
+      "target_transform": "none",
+      "class_weight_power": 0.0,
+      "hypothesis": "Ranking tree depth measured on held-out queries",
+      "parent_id": "t008_850cc56e",
+      "reference_ids": [],
+      "origin": "builtin",
+      "feature_request": "Add one row-wise numeric column age_at_release = user_age - (1998.0 - release_year), where 1998.0 is the documented train max release_year (collection-time reference); leave NaN where release_year is missing (3 train rows, 0 test rows).",
+      "changed_component": "capacity",
+      "feature_code": "import numpy as np\nimport pandas as pd\n\n\ndef transform(X):\n    X = X.copy()\n    if \"release_year\" in X.columns and \"user_age\" in X.columns:\n        year = pd.to_numeric(X[\"release_year\"], errors=\"coerce\")\n        age = pd.to_numeric(X[\"user_age\"], errors=\"coerce\")\n        X[\"age_at_release\"] = age - (1998.0 - year)\n    else:\n        X[\"age_at_release\"] = np.nan\n    return X",
+      "parent_origin": "builtin"
+    },
+    "fingerprint": "3f20fc98b843d7a4",
+    "split_hash": "bff3af874186f37b8e2158831b746d993c2f39e2bdd6883ccaaf922014039e45",
+    "status": "ok",
+    "score": 0.7018434840381957,
+    "utility": 0.7018434840381957,
+    "origin": "builtin",
+    "feature_requested": true,
+    "feature_execution_attempted": false,
+    "feature_executed": false,
+    "feature_applied": true,
+    "feature_cached": true,
+    "training_started": true,
+    "training_completed": true,
+    "worker_started": true,
+    "feature_code_sha256": "907bb8dd6f59d3071696b569d6075c0f54f8ad3420b7a7b3a90d11b45bee1746",
+    "feature_delta": {
+      "added_columns": [
+        "age_at_release"
+      ],
+      "removed_columns": [],
+      "changed_original_columns": [],
+      "dtype_changed_columns": [
+        "user_occupation",
+        "movie_catalog"
+      ],
+      "changed": true,
+      "rows_checked": 2048,
+      "scope": "training_features_only_first_rows",
+      "numeric_rtol": 1e-12,
+      "numeric_atol": 1e-14,
+      "columns_before": 24,
+      "columns_after": 25
+    },
+    "prediction_transform": "per_query_average_percentile_rank",
+    "best_iteration": 94,
+    "feature_importance": {},
+    "metadata": {
+      "family": "catboost_ranker",
+      "ignored_parameters": [],
+      "threads": 4,
+      "train_rows": 21729,
+      "test_features_used_for_fit": false,
+      "training_labels_used": true,
+      "training_queries": 194,
+      "validation_queries": 49,
+      "validation_query_overlap": 0,
+      "ndcg_cutoff": 10,
+      "ndcg_gain": "2**relevance - 1",
+      "ndcg_discount": "log2(rank+1)",
+      "early_stopping_metric": "CatBoost native NDCG pessimistic ties; final selection uses task metric"
+    },
+    "actual_training_rows": 21729,
+    "actual_training_target_rows": 21729,
+    "actual_validation_rows": 4864,
+    "actual_test_rows": 4930,
+    "diagnostics": {
+      "metric": "ndcg_at_10",
+      "validation_queries": 49,
+      "query_error_summary": {
+        "available": true,
+        "scope": "inner_validation_only",
+        "metric": "ndcg_at_10",
+        "queries": 49,
+        "zero_relevance_queries": 0,
+        "mean_ndcg": 0.7018434840381957,
+        "worst_quartile_ndcg": 0.6442250531810588,
+        "by_query_size": [
+          {
+            "query_size": "11..25",
+            "query_count": 5,
+            "mean_ndcg": 0.7135923492231356
+          },
+          {
+            "query_size": "26..inf",
+            "query_count": 44,
+            "mean_ndcg": 0.7005083857217254
+          }
+        ]
+      }
+    },
+    "elapsed_seconds": 5.145614643000954
+  },
+  {
+    "trial_id": "t010_714eb6fc",
+    "candidate": {
+      "family": "catboost_ranker",
+      "params": {
+        "iterations": 700,
+        "learning_rate": 0.05,
+        "depth": 3,
+        "l2_leaf_reg": 5.0
+      },
+      "features": {},
+      "target_transform": "none",
+      "class_weight_power": 0.0,
+      "hypothesis": "Observed weakness: on the same 49 held-out queries, tree depth is monotone against generalization - depth 7 scored 0.7018, depth 6 scored 0.7060, and depth 4 scored 0.7101 (best parent, best_iteration 477/700). Deeper query trees overfit the 194 training queries, and the strongest signal (user_age x release_year cohort/nostalgia code, sha 907bb8dd...) plus the 19 sparse genre flags are smooth low-order effects that shallow symmetric trees capture with less variance; worst-quartile NDCG of 0.631 vs mean 0.710 indicates a generalization gap on the hardest held-out user profiles. Change exactly one component from t008: depth 4 -> 3, reusing the parent's exact feature code bytes and all other settings (lr 0.05, l2_leaf_reg 5.0, 700 iterations with early stopping). Affordable: prior catboost_ranker trials ran 5-14s against ~231s spendable after the refit reserve. Inner result that refutes it: depth 3 scoring below 0.7101 on the same inner split, which would mark depth 4 as the measured optimum and stop the shallower-depth trend.",
+      "parent_id": "t008_850cc56e",
+      "reference_ids": [
+        "t003_dad79399",
+        "t009_3f20fc98"
+      ],
+      "origin": "llm",
+      "feature_code": "import numpy as np\nimport pandas as pd\n\n\ndef transform(X):\n    X = X.copy()\n    if \"release_year\" in X.columns and \"user_age\" in X.columns:\n        year = pd.to_numeric(X[\"release_year\"], errors=\"coerce\")\n        age = pd.to_numeric(X[\"user_age\"], errors=\"coerce\")\n        X[\"age_at_release\"] = age - (1998.0 - year)\n    else:\n        X[\"age_at_release\"] = np.nan\n    return X"
+    },
+    "fingerprint": "714eb6fcd86e9eef",
+    "split_hash": "bff3af874186f37b8e2158831b746d993c2f39e2bdd6883ccaaf922014039e45",
+    "status": "ok",
+    "score": 0.7109310954889243,
+    "utility": 0.7109310954889243,
+    "origin": "llm",
+    "feature_requested": true,
+    "feature_execution_attempted": false,
+    "feature_executed": false,
+    "feature_applied": true,
+    "feature_cached": true,
+    "training_started": true,
+    "training_completed": true,
+    "worker_started": true,
+    "feature_code_sha256": "907bb8dd6f59d3071696b569d6075c0f54f8ad3420b7a7b3a90d11b45bee1746",
+    "feature_delta": {
+      "added_columns": [
+        "age_at_release"
+      ],
+      "removed_columns": [],
+      "changed_original_columns": [],
+      "dtype_changed_columns": [
+        "user_occupation",
+        "movie_catalog"
+      ],
+      "changed": true,
+      "rows_checked": 2048,
+      "scope": "training_features_only_first_rows",
+      "numeric_rtol": 1e-12,
+      "numeric_atol": 1e-14,
+      "columns_before": 24,
+      "columns_after": 25
+    },
+    "prediction_transform": "per_query_average_percentile_rank",
+    "best_iteration": 578,
+    "feature_importance": {},
+    "metadata": {
+      "family": "catboost_ranker",
+      "ignored_parameters": [],
+      "threads": 4,
+      "train_rows": 21729,
+      "test_features_used_for_fit": false,
+      "training_labels_used": true,
+      "training_queries": 194,
+      "validation_queries": 49,
+      "validation_query_overlap": 0,
+      "ndcg_cutoff": 10,
+      "ndcg_gain": "2**relevance - 1",
+      "ndcg_discount": "log2(rank+1)",
+      "early_stopping_metric": "CatBoost native NDCG pessimistic ties; final selection uses task metric"
+    },
+    "actual_training_rows": 21729,
+    "actual_training_target_rows": 21729,
+    "actual_validation_rows": 4864,
+    "actual_test_rows": 4930,
+    "diagnostics": {
+      "metric": "ndcg_at_10",
+      "validation_queries": 49,
+      "query_error_summary": {
+        "available": true,
+        "scope": "inner_validation_only",
+        "metric": "ndcg_at_10",
+        "queries": 49,
+        "zero_relevance_queries": 0,
+        "mean_ndcg": 0.7109310954889243,
+        "worst_quartile_ndcg": 0.6289655278423413,
+        "by_query_size": [
+          {
+            "query_size": "11..25",
+            "query_count": 5,
+            "mean_ndcg": 0.7024875466818955
+          },
+          {
+            "query_size": "26..inf",
+            "query_count": 44,
+            "mean_ndcg": 0.7118905896715412
+          }
+        ]
+      }
+    },
+    "elapsed_seconds": 16.100907195999753
+  },
+  {
+    "trial_id": "t011_2ab3218d",
+    "candidate": {
+      "family": "catboost_ranker",
+      "params": {
+        "iterations": 700,
+        "learning_rate": 0.05,
+        "depth": 7,
+        "l2_leaf_reg": 5.0
+      },
+      "features": {
+        "pairwise": [
+          {
+            "left": "user_age",
+            "right": "genre_children",
+            "op": "product"
+          },
+          {
+            "left": "user_age",
+            "right": "genre_animation",
+            "op": "product"
+          },
+          {
+            "left": "user_age",
+            "right": "genre_sci_fi",
+            "op": "product"
+          },
+          {
+            "left": "user_age",
+            "right": "genre_action",
+            "op": "product"
+          },
+          {
+            "left": "user_age",
+            "right": "genre_adventure",
+            "op": "product"
+          },
+          {
+            "left": "user_age",
+            "right": "genre_drama",
+            "op": "product"
+          },
+          {
+            "left": "user_age",
+            "right": "genre_war",
+            "op": "product"
+          },
+          {
+            "left": "user_age",
+            "right": "genre_crime",
+            "op": "product"
+          },
+          {
+            "left": "user_age",
+            "right": "genre_film_noir",
+            "op": "product"
+          },
+          {
+            "left": "user_age",
+            "right": "genre_western",
+            "op": "product"
+          },
+          {
+            "left": "user_age",
+            "right": "genre_musical",
+            "op": "product"
+          },
+          {
+            "left": "user_age",
+            "right": "genre_horror",
+            "op": "product"
+          }
+        ],
+        "max_pairwise_features": 12
+      },
+      "target_transform": "none",
+      "class_weight_power": 0.0,
+      "hypothesis": "Ranking tree depth measured on held-out queries",
+      "parent_id": "t004_ef430cbc",
+      "reference_ids": [],
+      "origin": "builtin",
+      "feature_code": "import numpy as np\nimport pandas as pd\n\n\ndef transform(X):\n    X = X.copy()\n    if \"release_year\" in X.columns and \"user_age\" in X.columns:\n        year = pd.to_numeric(X[\"release_year\"], errors=\"coerce\")\n        age = pd.to_numeric(X[\"user_age\"], errors=\"coerce\")\n        X[\"age_at_release\"] = age - (1998.0 - year)\n    else:\n        X[\"age_at_release\"] = np.nan\n    return X",
+      "changed_component": "capacity",
+      "parent_origin": "llm"
+    },
+    "fingerprint": "2ab3218d91c5cedf",
+    "split_hash": "bff3af874186f37b8e2158831b746d993c2f39e2bdd6883ccaaf922014039e45",
+    "status": "ok",
+    "score": 0.6971359402017933,
+    "utility": 0.6971359402017933,
+    "origin": "builtin",
+    "feature_requested": true,
+    "feature_execution_attempted": false,
+    "feature_executed": false,
+    "feature_applied": true,
+    "feature_cached": true,
+    "training_started": true,
+    "training_completed": true,
+    "worker_started": true,
+    "feature_code_sha256": "907bb8dd6f59d3071696b569d6075c0f54f8ad3420b7a7b3a90d11b45bee1746",
+    "feature_delta": {
+      "added_columns": [
+        "age_at_release"
+      ],
+      "removed_columns": [],
+      "changed_original_columns": [],
+      "dtype_changed_columns": [
+        "user_occupation",
+        "movie_catalog"
+      ],
+      "changed": true,
+      "rows_checked": 2048,
+      "scope": "training_features_only_first_rows",
+      "numeric_rtol": 1e-12,
+      "numeric_atol": 1e-14,
+      "columns_before": 24,
+      "columns_after": 25
+    },
+    "prediction_transform": "per_query_average_percentile_rank",
+    "best_iteration": 95,
+    "feature_importance": {},
+    "metadata": {
+      "family": "catboost_ranker",
+      "ignored_parameters": [],
+      "threads": 4,
+      "train_rows": 21729,
+      "test_features_used_for_fit": false,
+      "training_labels_used": true,
+      "training_queries": 194,
+      "validation_queries": 49,
+      "validation_query_overlap": 0,
+      "ndcg_cutoff": 10,
+      "ndcg_gain": "2**relevance - 1",
+      "ndcg_discount": "log2(rank+1)",
+      "early_stopping_metric": "CatBoost native NDCG pessimistic ties; final selection uses task metric"
+    },
+    "actual_training_rows": 21729,
+    "actual_training_target_rows": 21729,
+    "actual_validation_rows": 4864,
+    "actual_test_rows": 4930,
+    "diagnostics": {
+      "metric": "ndcg_at_10",
+      "validation_queries": 49,
+      "query_error_summary": {
+        "available": true,
+        "scope": "inner_validation_only",
+        "metric": "ndcg_at_10",
+        "queries": 49,
+        "zero_relevance_queries": 0,
+        "mean_ndcg": 0.6971359402017933,
+        "worst_quartile_ndcg": 0.6163895857560118,
+        "by_query_size": [
+          {
+            "query_size": "11..25",
+            "query_count": 5,
+            "mean_ndcg": 0.7032780459995207
+          },
+          {
+            "query_size": "26..inf",
+            "query_count": 44,
+            "mean_ndcg": 0.6964379736338696
+          }
+        ]
+      }
+    },
+    "elapsed_seconds": 5.570926202000919
+  },
+  {
+    "trial_id": "t012_62f2e4b7",
+    "candidate": {
+      "family": "catboost_ranker",
+      "params": {
+        "iterations": 1500,
+        "learning_rate": 0.05,
+        "depth": 2,
+        "l2_leaf_reg": 5.0
+      },
+      "features": {},
+      "target_transform": "none",
+      "class_weight_power": 0.0,
+      "hypothesis": "Observed weakness on the same 49 held-out queries: catboost_ranker validation NDCG@10 rises monotonically as depth falls (d7 0.7018, d6 0.7060, d4 0.7101, d3 0.7109 = best parent t010, best_iteration 578/700), so deep per-user query trees are overfitting the demographic/genre signal. Test the trend's limit by copying t010 exactly and shallowing to depth 2; iterations are raised 700 to 1500 so the weaker per-tree learner keeps enough boosting steps (parent nearly hit its 700 cap, which would otherwise confound an underfit result). Refuted if depth 2 scores below 0.7109 on the same inner split, which would mark depth 3 as the optimum and rule out further shallowing; the depth trend is measured on a single split, so treat this lesson as tentative until the child confirms it.",
+      "parent_id": "t010_714eb6fc",
+      "reference_ids": [
+        "t010_714eb6fc",
+        "t008_850cc56e"
+      ],
+      "origin": "llm",
+      "feature_code": "import numpy as np\nimport pandas as pd\n\n\ndef transform(X):\n    X = X.copy()\n    if \"release_year\" in X.columns and \"user_age\" in X.columns:\n        year = pd.to_numeric(X[\"release_year\"], errors=\"coerce\")\n        age = pd.to_numeric(X[\"user_age\"], errors=\"coerce\")\n        X[\"age_at_release\"] = age - (1998.0 - year)\n    else:\n        X[\"age_at_release\"] = np.nan\n    return X"
+    },
+    "fingerprint": "62f2e4b7ecc1e20c",
+    "split_hash": "bff3af874186f37b8e2158831b746d993c2f39e2bdd6883ccaaf922014039e45",
+    "status": "ok",
+    "score": 0.7121424608229138,
+    "utility": 0.7121424608229138,
+    "origin": "llm",
+    "feature_requested": true,
+    "feature_execution_attempted": false,
+    "feature_executed": false,
+    "feature_applied": true,
+    "feature_cached": true,
+    "training_started": true,
+    "training_completed": true,
+    "worker_started": true,
+    "feature_code_sha256": "907bb8dd6f59d3071696b569d6075c0f54f8ad3420b7a7b3a90d11b45bee1746",
+    "feature_delta": {
+      "added_columns": [
+        "age_at_release"
+      ],
+      "removed_columns": [],
+      "changed_original_columns": [],
+      "dtype_changed_columns": [
+        "user_occupation",
+        "movie_catalog"
+      ],
+      "changed": true,
+      "rows_checked": 2048,
+      "scope": "training_features_only_first_rows",
+      "numeric_rtol": 1e-12,
+      "numeric_atol": 1e-14,
+      "columns_before": 24,
+      "columns_after": 25
+    },
+    "prediction_transform": "per_query_average_percentile_rank",
+    "best_iteration": 401,
+    "feature_importance": {},
+    "metadata": {
+      "family": "catboost_ranker",
+      "ignored_parameters": [],
+      "threads": 4,
+      "train_rows": 21729,
+      "test_features_used_for_fit": false,
+      "training_labels_used": true,
+      "training_queries": 194,
+      "validation_queries": 49,
+      "validation_query_overlap": 0,
+      "ndcg_cutoff": 10,
+      "ndcg_gain": "2**relevance - 1",
+      "ndcg_discount": "log2(rank+1)",
+      "early_stopping_metric": "CatBoost native NDCG pessimistic ties; final selection uses task metric"
+    },
+    "actual_training_rows": 21729,
+    "actual_training_target_rows": 21729,
+    "actual_validation_rows": 4864,
+    "actual_test_rows": 4930,
+    "diagnostics": {
+      "metric": "ndcg_at_10",
+      "validation_queries": 49,
+      "query_error_summary": {
+        "available": true,
+        "scope": "inner_validation_only",
+        "metric": "ndcg_at_10",
+        "queries": 49,
+        "zero_relevance_queries": 0,
+        "mean_ndcg": 0.7121424608229138,
+        "worst_quartile_ndcg": 0.6329981123922961,
+        "by_query_size": [
+          {
+            "query_size": "11..25",
+            "query_count": 5,
+            "mean_ndcg": 0.6997082932820375
+          },
+          {
+            "query_size": "26..inf",
+            "query_count": 44,
+            "mean_ndcg": 0.713555434407104
+          }
+        ]
+      }
+    },
+    "elapsed_seconds": 11.758134333998896
+  },
+  {
+    "trial_id": "t013_a32ae74c",
+    "candidate": {
+      "family": "catboost_ranker",
+      "params": {
+        "iterations": 1500,
+        "learning_rate": 0.05,
+        "depth": 4,
+        "l2_leaf_reg": 5.0
+      },
+      "features": {},
+      "target_transform": "none",
+      "class_weight_power": 0.0,
+      "hypothesis": "Ranking tree depth measured on held-out queries",
+      "parent_id": "t012_62f2e4b7",
+      "reference_ids": [],
+      "origin": "builtin",
+      "feature_code": "import numpy as np\nimport pandas as pd\n\n\ndef transform(X):\n    X = X.copy()\n    if \"release_year\" in X.columns and \"user_age\" in X.columns:\n        year = pd.to_numeric(X[\"release_year\"], errors=\"coerce\")\n        age = pd.to_numeric(X[\"user_age\"], errors=\"coerce\")\n        X[\"age_at_release\"] = age - (1998.0 - year)\n    else:\n        X[\"age_at_release\"] = np.nan\n    return X",
+      "changed_component": "capacity",
+      "parent_origin": "llm"
+    },
+    "fingerprint": "a32ae74c4d92e48b",
+    "split_hash": "bff3af874186f37b8e2158831b746d993c2f39e2bdd6883ccaaf922014039e45",
+    "status": "ok",
+    "score": 0.7101481287055621,
+    "utility": 0.7101481287055621,
+    "origin": "builtin",
+    "feature_requested": true,
+    "feature_execution_attempted": false,
+    "feature_executed": false,
+    "feature_applied": true,
+    "feature_cached": true,
+    "training_started": true,
+    "training_completed": true,
+    "worker_started": true,
+    "feature_code_sha256": "907bb8dd6f59d3071696b569d6075c0f54f8ad3420b7a7b3a90d11b45bee1746",
+    "feature_delta": {
+      "added_columns": [
+        "age_at_release"
+      ],
+      "removed_columns": [],
+      "changed_original_columns": [],
+      "dtype_changed_columns": [
+        "user_occupation",
+        "movie_catalog"
+      ],
+      "changed": true,
+      "rows_checked": 2048,
+      "scope": "training_features_only_first_rows",
+      "numeric_rtol": 1e-12,
+      "numeric_atol": 1e-14,
+      "columns_before": 24,
+      "columns_after": 25
+    },
+    "prediction_transform": "per_query_average_percentile_rank",
+    "best_iteration": 477,
+    "feature_importance": {},
+    "metadata": {
+      "family": "catboost_ranker",
+      "ignored_parameters": [],
+      "threads": 4,
+      "train_rows": 21729,
+      "test_features_used_for_fit": false,
+      "training_labels_used": true,
+      "training_queries": 194,
+      "validation_queries": 49,
+      "validation_query_overlap": 0,
+      "ndcg_cutoff": 10,
+      "ndcg_gain": "2**relevance - 1",
+      "ndcg_discount": "log2(rank+1)",
+      "early_stopping_metric": "CatBoost native NDCG pessimistic ties; final selection uses task metric"
+    },
+    "actual_training_rows": 21729,
+    "actual_training_target_rows": 21729,
+    "actual_validation_rows": 4864,
+    "actual_test_rows": 4930,
+    "diagnostics": {
+      "metric": "ndcg_at_10",
+      "validation_queries": 49,
+      "query_error_summary": {
+        "available": true,
+        "scope": "inner_validation_only",
+        "metric": "ndcg_at_10",
+        "queries": 49,
+        "zero_relevance_queries": 0,
+        "mean_ndcg": 0.7101481287055621,
+        "worst_quartile_ndcg": 0.6309559487084122,
+        "by_query_size": [
+          {
+            "query_size": "11..25",
+            "query_count": 5,
+            "mean_ndcg": 0.709377293672491
+          },
+          {
+            "query_size": "26..inf",
+            "query_count": 44,
+            "mean_ndcg": 0.7102357235956838
+          }
+        ]
+      }
+    },
+    "elapsed_seconds": 15.412646167000275
+  },
+  {
+    "trial_id": "t014_447dc05a",
+    "candidate": {
+      "family": "catboost_ranker",
+      "params": {
+        "iterations": 1500,
+        "learning_rate": 0.05,
+        "depth": 7,
+        "l2_leaf_reg": 5.0
+      },
+      "features": {},
+      "target_transform": "none",
+      "class_weight_power": 0.0,
+      "hypothesis": "Ranking tree depth measured on held-out queries",
+      "parent_id": "t012_62f2e4b7",
+      "reference_ids": [],
+      "origin": "builtin",
+      "feature_code": "import numpy as np\nimport pandas as pd\n\n\ndef transform(X):\n    X = X.copy()\n    if \"release_year\" in X.columns and \"user_age\" in X.columns:\n        year = pd.to_numeric(X[\"release_year\"], errors=\"coerce\")\n        age = pd.to_numeric(X[\"user_age\"], errors=\"coerce\")\n        X[\"age_at_release\"] = age - (1998.0 - year)\n    else:\n        X[\"age_at_release\"] = np.nan\n    return X",
+      "changed_component": "capacity",
+      "parent_origin": "llm"
+    },
+    "fingerprint": "447dc05a1797bf30",
+    "split_hash": "bff3af874186f37b8e2158831b746d993c2f39e2bdd6883ccaaf922014039e45",
+    "status": "ok",
+    "score": 0.7018434840381957,
+    "utility": 0.7018434840381957,
+    "origin": "builtin",
+    "feature_requested": true,
+    "feature_execution_attempted": false,
+    "feature_executed": false,
+    "feature_applied": true,
+    "feature_cached": true,
+    "training_started": true,
+    "training_completed": true,
+    "worker_started": true,
+    "feature_code_sha256": "907bb8dd6f59d3071696b569d6075c0f54f8ad3420b7a7b3a90d11b45bee1746",
+    "feature_delta": {
+      "added_columns": [
+        "age_at_release"
+      ],
+      "removed_columns": [],
+      "changed_original_columns": [],
+      "dtype_changed_columns": [
+        "user_occupation",
+        "movie_catalog"
+      ],
+      "changed": true,
+      "rows_checked": 2048,
+      "scope": "training_features_only_first_rows",
+      "numeric_rtol": 1e-12,
+      "numeric_atol": 1e-14,
+      "columns_before": 24,
+      "columns_after": 25
+    },
+    "prediction_transform": "per_query_average_percentile_rank",
+    "best_iteration": 94,
+    "feature_importance": {},
+    "metadata": {
+      "family": "catboost_ranker",
+      "ignored_parameters": [],
+      "threads": 4,
+      "train_rows": 21729,
+      "test_features_used_for_fit": false,
+      "training_labels_used": true,
+      "training_queries": 194,
+      "validation_queries": 49,
+      "validation_query_overlap": 0,
+      "ndcg_cutoff": 10,
+      "ndcg_gain": "2**relevance - 1",
+      "ndcg_discount": "log2(rank+1)",
+      "early_stopping_metric": "CatBoost native NDCG pessimistic ties; final selection uses task metric"
+    },
+    "actual_training_rows": 21729,
+    "actual_training_target_rows": 21729,
+    "actual_validation_rows": 4864,
+    "actual_test_rows": 4930,
+    "diagnostics": {
+      "metric": "ndcg_at_10",
+      "validation_queries": 49,
+      "query_error_summary": {
+        "available": true,
+        "scope": "inner_validation_only",
+        "metric": "ndcg_at_10",
+        "queries": 49,
+        "zero_relevance_queries": 0,
+        "mean_ndcg": 0.7018434840381957,
+        "worst_quartile_ndcg": 0.6442250531810588,
+        "by_query_size": [
+          {
+            "query_size": "11..25",
+            "query_count": 5,
+            "mean_ndcg": 0.7135923492231356
+          },
+          {
+            "query_size": "26..inf",
+            "query_count": 44,
+            "mean_ndcg": 0.7005083857217254
+          }
+        ]
+      }
+    },
+    "elapsed_seconds": 5.884608021000531
+  }
+]

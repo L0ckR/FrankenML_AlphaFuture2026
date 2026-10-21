@@ -1,0 +1,885 @@
+[
+  {
+    "trial_id": "t000_36f2877b",
+    "candidate": {
+      "family": "lightgbm_ranker",
+      "params": {
+        "n_estimators": 800,
+        "learning_rate": 0.05,
+        "num_leaves": 31,
+        "min_child_samples": 20
+      },
+      "features": {},
+      "hypothesis": "LambdaRank with whole-query validation and early stopping",
+      "class_weight_power": 0.0,
+      "target_transform": "none",
+      "reference_ids": []
+    },
+    "fingerprint": "36f2877b478d70be",
+    "split_hash": "bff3af874186f37b8e2158831b746d993c2f39e2bdd6883ccaaf922014039e45",
+    "status": "ok",
+    "score": 0.6864031292797941,
+    "utility": 0.6864031292797941,
+    "origin": "builtin",
+    "feature_requested": false,
+    "feature_execution_attempted": false,
+    "feature_executed": false,
+    "feature_applied": false,
+    "feature_cached": false,
+    "training_started": true,
+    "training_completed": true,
+    "worker_started": true,
+    "prediction_transform": "per_query_average_percentile_rank",
+    "best_iteration": 29,
+    "feature_importance": {
+      "user_age": 288.0,
+      "genre_unknown": 0.0,
+      "genre_action": 16.0,
+      "genre_adventure": 7.0,
+      "genre_animation": 22.0,
+      "genre_children": 7.0,
+      "genre_comedy": 20.0,
+      "genre_crime": 21.0,
+      "genre_documentary": 0.0,
+      "genre_drama": 30.0,
+      "genre_fantasy": 0.0,
+      "genre_film_noir": 4.0,
+      "genre_horror": 1.0,
+      "genre_musical": 1.0,
+      "genre_mystery": 4.0,
+      "genre_romance": 19.0,
+      "genre_sci_fi": 20.0,
+      "genre_thriller": 31.0,
+      "genre_war": 25.0,
+      "genre_western": 0.0,
+      "release_year": 135.0,
+      "user_gender": 39.0,
+      "user_occupation": 8.0,
+      "movie_catalog": 172.0
+    },
+    "metadata": {
+      "family": "lightgbm_ranker",
+      "ignored_parameters": [],
+      "threads": 4,
+      "train_rows": 21729,
+      "test_features_used_for_fit": false,
+      "training_labels_used": true,
+      "training_queries": 194,
+      "validation_queries": 49,
+      "validation_query_overlap": 0,
+      "ndcg_cutoff": 10,
+      "ndcg_gain": "2**relevance - 1",
+      "ndcg_discount": "log2(rank+1)",
+      "early_stopping_metric": "LightGBM native NDCG ordering; final selection uses task metric"
+    },
+    "actual_training_rows": 21729,
+    "actual_training_target_rows": 21729,
+    "actual_validation_rows": 4864,
+    "actual_test_rows": 4930,
+    "diagnostics": {
+      "metric": "ndcg_at_10",
+      "validation_queries": 49,
+      "query_error_summary": {
+        "available": true,
+        "scope": "inner_validation_only",
+        "metric": "ndcg_at_10",
+        "queries": 49,
+        "zero_relevance_queries": 0,
+        "mean_ndcg": 0.6864031292797941,
+        "worst_quartile_ndcg": 0.6270238268890199,
+        "by_query_size": [
+          {
+            "query_size": "11..25",
+            "query_count": 5,
+            "mean_ndcg": 0.7639301405638627
+          },
+          {
+            "query_size": "26..inf",
+            "query_count": 44,
+            "mean_ndcg": 0.6775932416338771
+          }
+        ]
+      }
+    },
+    "elapsed_seconds": 1.4732226590003847
+  },
+  {
+    "trial_id": "t001_2475660d",
+    "candidate": {
+      "family": "catboost_ranker",
+      "params": {
+        "iterations": 700,
+        "learning_rate": 0.05,
+        "depth": 6,
+        "l2_leaf_reg": 5.0
+      },
+      "features": {},
+      "hypothesis": "Query-aware ranking with categorical features",
+      "class_weight_power": 0.0,
+      "target_transform": "none",
+      "reference_ids": []
+    },
+    "fingerprint": "2475660dffcd1709",
+    "split_hash": "bff3af874186f37b8e2158831b746d993c2f39e2bdd6883ccaaf922014039e45",
+    "status": "ok",
+    "score": 0.6907487329002223,
+    "utility": 0.6907487329002223,
+    "origin": "builtin",
+    "feature_requested": false,
+    "feature_execution_attempted": false,
+    "feature_executed": false,
+    "feature_applied": false,
+    "feature_cached": false,
+    "training_started": true,
+    "training_completed": true,
+    "worker_started": true,
+    "prediction_transform": "per_query_average_percentile_rank",
+    "best_iteration": 227,
+    "feature_importance": {},
+    "metadata": {
+      "family": "catboost_ranker",
+      "ignored_parameters": [],
+      "threads": 4,
+      "train_rows": 21729,
+      "test_features_used_for_fit": false,
+      "training_labels_used": true,
+      "training_queries": 194,
+      "validation_queries": 49,
+      "validation_query_overlap": 0,
+      "ndcg_cutoff": 10,
+      "ndcg_gain": "2**relevance - 1",
+      "ndcg_discount": "log2(rank+1)",
+      "early_stopping_metric": "CatBoost native NDCG pessimistic ties; final selection uses task metric"
+    },
+    "actual_training_rows": 21729,
+    "actual_training_target_rows": 21729,
+    "actual_validation_rows": 4864,
+    "actual_test_rows": 4930,
+    "diagnostics": {
+      "metric": "ndcg_at_10",
+      "validation_queries": 49,
+      "query_error_summary": {
+        "available": true,
+        "scope": "inner_validation_only",
+        "metric": "ndcg_at_10",
+        "queries": 49,
+        "zero_relevance_queries": 0,
+        "mean_ndcg": 0.6907487329002223,
+        "worst_quartile_ndcg": 0.6442612043063113,
+        "by_query_size": [
+          {
+            "query_size": "11..25",
+            "query_count": 5,
+            "mean_ndcg": 0.7236607772766722
+          },
+          {
+            "query_size": "26..inf",
+            "query_count": 44,
+            "mean_ndcg": 0.6870087278574438
+          }
+        ]
+      }
+    },
+    "elapsed_seconds": 9.339603996000733
+  },
+  {
+    "trial_id": "t002_19e77992",
+    "candidate": {
+      "family": "lightgbm_ranker",
+      "params": {
+        "n_estimators": 1000,
+        "learning_rate": 0.035,
+        "num_leaves": 15,
+        "min_child_samples": 10,
+        "reg_lambda": 5.0
+      },
+      "features": {},
+      "hypothesis": "Regularized smaller ranking trees",
+      "class_weight_power": 0.0,
+      "target_transform": "none",
+      "reference_ids": []
+    },
+    "fingerprint": "19e779925e7e57df",
+    "split_hash": "bff3af874186f37b8e2158831b746d993c2f39e2bdd6883ccaaf922014039e45",
+    "status": "ok",
+    "score": 0.6817264975883545,
+    "utility": 0.6817264975883545,
+    "origin": "builtin",
+    "feature_requested": false,
+    "feature_execution_attempted": false,
+    "feature_executed": false,
+    "feature_applied": false,
+    "feature_cached": false,
+    "training_started": true,
+    "training_completed": true,
+    "worker_started": true,
+    "prediction_transform": "per_query_average_percentile_rank",
+    "best_iteration": 9,
+    "feature_importance": {
+      "user_age": 10.0,
+      "genre_unknown": 0.0,
+      "genre_action": 0.0,
+      "genre_adventure": 0.0,
+      "genre_animation": 0.0,
+      "genre_children": 0.0,
+      "genre_comedy": 0.0,
+      "genre_crime": 1.0,
+      "genre_documentary": 0.0,
+      "genre_drama": 3.0,
+      "genre_fantasy": 0.0,
+      "genre_film_noir": 1.0,
+      "genre_horror": 0.0,
+      "genre_musical": 1.0,
+      "genre_mystery": 1.0,
+      "genre_romance": 0.0,
+      "genre_sci_fi": 5.0,
+      "genre_thriller": 0.0,
+      "genre_war": 2.0,
+      "genre_western": 0.0,
+      "release_year": 14.0,
+      "user_gender": 0.0,
+      "user_occupation": 1.0,
+      "movie_catalog": 61.0
+    },
+    "metadata": {
+      "family": "lightgbm_ranker",
+      "ignored_parameters": [],
+      "threads": 4,
+      "train_rows": 21729,
+      "test_features_used_for_fit": false,
+      "training_labels_used": true,
+      "training_queries": 194,
+      "validation_queries": 49,
+      "validation_query_overlap": 0,
+      "ndcg_cutoff": 10,
+      "ndcg_gain": "2**relevance - 1",
+      "ndcg_discount": "log2(rank+1)",
+      "early_stopping_metric": "LightGBM native NDCG ordering; final selection uses task metric"
+    },
+    "actual_training_rows": 21729,
+    "actual_training_target_rows": 21729,
+    "actual_validation_rows": 4864,
+    "actual_test_rows": 4930,
+    "diagnostics": {
+      "metric": "ndcg_at_10",
+      "validation_queries": 49,
+      "query_error_summary": {
+        "available": true,
+        "scope": "inner_validation_only",
+        "metric": "ndcg_at_10",
+        "queries": 49,
+        "zero_relevance_queries": 0,
+        "mean_ndcg": 0.6817264975883545,
+        "worst_quartile_ndcg": 0.5888707052364553,
+        "by_query_size": [
+          {
+            "query_size": "11..25",
+            "query_count": 5,
+            "mean_ndcg": 0.709786819507653
+          },
+          {
+            "query_size": "26..inf",
+            "query_count": 44,
+            "mean_ndcg": 0.6785378246429796
+          }
+        ]
+      }
+    },
+    "elapsed_seconds": 1.5646789340007672
+  },
+  {
+    "trial_id": "t003_13f6a04b",
+    "candidate": {
+      "family": "lightgbm_ranker",
+      "params": {
+        "n_estimators": 1000,
+        "learning_rate": 0.04,
+        "num_leaves": 63,
+        "min_child_samples": 30,
+        "reg_lambda": 3.0
+      },
+      "features": {},
+      "hypothesis": "Higher capacity ranking trees on the same query split",
+      "class_weight_power": 0.0,
+      "target_transform": "none",
+      "reference_ids": []
+    },
+    "fingerprint": "13f6a04b94ed50b7",
+    "split_hash": "bff3af874186f37b8e2158831b746d993c2f39e2bdd6883ccaaf922014039e45",
+    "status": "ok",
+    "score": 0.6817774875571999,
+    "utility": 0.6817774875571999,
+    "origin": "builtin",
+    "feature_requested": false,
+    "feature_execution_attempted": false,
+    "feature_executed": false,
+    "feature_applied": false,
+    "feature_cached": false,
+    "training_started": true,
+    "training_completed": true,
+    "worker_started": true,
+    "prediction_transform": "per_query_average_percentile_rank",
+    "best_iteration": 47,
+    "feature_importance": {
+      "user_age": 1388.0,
+      "genre_unknown": 0.0,
+      "genre_action": 9.0,
+      "genre_adventure": 6.0,
+      "genre_animation": 1.0,
+      "genre_children": 1.0,
+      "genre_comedy": 9.0,
+      "genre_crime": 17.0,
+      "genre_documentary": 10.0,
+      "genre_drama": 31.0,
+      "genre_fantasy": 0.0,
+      "genre_film_noir": 9.0,
+      "genre_horror": 0.0,
+      "genre_musical": 0.0,
+      "genre_mystery": 2.0,
+      "genre_romance": 1.0,
+      "genre_sci_fi": 21.0,
+      "genre_thriller": 0.0,
+      "genre_war": 19.0,
+      "genre_western": 0.0,
+      "release_year": 323.0,
+      "user_gender": 6.0,
+      "user_occupation": 81.0,
+      "movie_catalog": 355.0
+    },
+    "metadata": {
+      "family": "lightgbm_ranker",
+      "ignored_parameters": [],
+      "threads": 4,
+      "train_rows": 21729,
+      "test_features_used_for_fit": false,
+      "training_labels_used": true,
+      "training_queries": 194,
+      "validation_queries": 49,
+      "validation_query_overlap": 0,
+      "ndcg_cutoff": 10,
+      "ndcg_gain": "2**relevance - 1",
+      "ndcg_discount": "log2(rank+1)",
+      "early_stopping_metric": "LightGBM native NDCG ordering; final selection uses task metric"
+    },
+    "actual_training_rows": 21729,
+    "actual_training_target_rows": 21729,
+    "actual_validation_rows": 4864,
+    "actual_test_rows": 4930,
+    "diagnostics": {
+      "metric": "ndcg_at_10",
+      "validation_queries": 49,
+      "query_error_summary": {
+        "available": true,
+        "scope": "inner_validation_only",
+        "metric": "ndcg_at_10",
+        "queries": 49,
+        "zero_relevance_queries": 0,
+        "mean_ndcg": 0.6817774875571999,
+        "worst_quartile_ndcg": 0.5983665908938002,
+        "by_query_size": [
+          {
+            "query_size": "11..25",
+            "query_count": 5,
+            "mean_ndcg": 0.7292297853626889
+          },
+          {
+            "query_size": "26..inf",
+            "query_count": 44,
+            "mean_ndcg": 0.6763851809883944
+          }
+        ]
+      }
+    },
+    "elapsed_seconds": 1.570044711999799
+  },
+  {
+    "trial_id": "t004_a6299900",
+    "candidate": {
+      "family": "catboost_ranker",
+      "params": {
+        "iterations": 700,
+        "learning_rate": 0.05,
+        "depth": 4,
+        "l2_leaf_reg": 5.0
+      },
+      "features": {},
+      "hypothesis": "Ranking tree depth measured on held-out queries",
+      "class_weight_power": 0.0,
+      "target_transform": "none",
+      "reference_ids": [],
+      "parent_id": "t001_2475660d",
+      "changed_component": "capacity",
+      "origin": "builtin",
+      "parent_origin": "builtin"
+    },
+    "fingerprint": "a6299900870e4f02",
+    "split_hash": "bff3af874186f37b8e2158831b746d993c2f39e2bdd6883ccaaf922014039e45",
+    "status": "ok",
+    "score": 0.7077773921127747,
+    "utility": 0.7077773921127747,
+    "origin": "builtin",
+    "feature_requested": false,
+    "feature_execution_attempted": false,
+    "feature_executed": false,
+    "feature_applied": false,
+    "feature_cached": false,
+    "training_started": true,
+    "training_completed": true,
+    "worker_started": true,
+    "prediction_transform": "per_query_average_percentile_rank",
+    "best_iteration": 691,
+    "feature_importance": {},
+    "metadata": {
+      "family": "catboost_ranker",
+      "ignored_parameters": [],
+      "threads": 4,
+      "train_rows": 21729,
+      "test_features_used_for_fit": false,
+      "training_labels_used": true,
+      "training_queries": 194,
+      "validation_queries": 49,
+      "validation_query_overlap": 0,
+      "ndcg_cutoff": 10,
+      "ndcg_gain": "2**relevance - 1",
+      "ndcg_discount": "log2(rank+1)",
+      "early_stopping_metric": "CatBoost native NDCG pessimistic ties; final selection uses task metric"
+    },
+    "actual_training_rows": 21729,
+    "actual_training_target_rows": 21729,
+    "actual_validation_rows": 4864,
+    "actual_test_rows": 4930,
+    "diagnostics": {
+      "metric": "ndcg_at_10",
+      "validation_queries": 49,
+      "query_error_summary": {
+        "available": true,
+        "scope": "inner_validation_only",
+        "metric": "ndcg_at_10",
+        "queries": 49,
+        "zero_relevance_queries": 0,
+        "mean_ndcg": 0.7077773921127747,
+        "worst_quartile_ndcg": 0.6289655278423413,
+        "by_query_size": [
+          {
+            "query_size": "11..25",
+            "query_count": 5,
+            "mean_ndcg": 0.7032688907538067
+          },
+          {
+            "query_size": "26..inf",
+            "query_count": 44,
+            "mean_ndcg": 0.7082897218126573
+          }
+        ]
+      }
+    },
+    "elapsed_seconds": 18.034228325001095
+  },
+  {
+    "trial_id": "t005_4dfcb452",
+    "candidate": {
+      "family": "catboost_ranker",
+      "params": {
+        "iterations": 700,
+        "learning_rate": 0.05,
+        "depth": 7,
+        "l2_leaf_reg": 5.0
+      },
+      "features": {},
+      "hypothesis": "Ranking tree depth measured on held-out queries",
+      "class_weight_power": 0.0,
+      "target_transform": "none",
+      "reference_ids": [],
+      "parent_id": "t004_a6299900",
+      "changed_component": "capacity",
+      "origin": "builtin",
+      "parent_origin": "builtin"
+    },
+    "fingerprint": "4dfcb452575d4511",
+    "split_hash": "bff3af874186f37b8e2158831b746d993c2f39e2bdd6883ccaaf922014039e45",
+    "status": "ok",
+    "score": 0.6939499559729594,
+    "utility": 0.6939499559729594,
+    "origin": "builtin",
+    "feature_requested": false,
+    "feature_execution_attempted": false,
+    "feature_executed": false,
+    "feature_applied": false,
+    "feature_cached": false,
+    "training_started": true,
+    "training_completed": true,
+    "worker_started": true,
+    "prediction_transform": "per_query_average_percentile_rank",
+    "best_iteration": 232,
+    "feature_importance": {},
+    "metadata": {
+      "family": "catboost_ranker",
+      "ignored_parameters": [],
+      "threads": 4,
+      "train_rows": 21729,
+      "test_features_used_for_fit": false,
+      "training_labels_used": true,
+      "training_queries": 194,
+      "validation_queries": 49,
+      "validation_query_overlap": 0,
+      "ndcg_cutoff": 10,
+      "ndcg_gain": "2**relevance - 1",
+      "ndcg_discount": "log2(rank+1)",
+      "early_stopping_metric": "CatBoost native NDCG pessimistic ties; final selection uses task metric"
+    },
+    "actual_training_rows": 21729,
+    "actual_training_target_rows": 21729,
+    "actual_validation_rows": 4864,
+    "actual_test_rows": 4930,
+    "diagnostics": {
+      "metric": "ndcg_at_10",
+      "validation_queries": 49,
+      "query_error_summary": {
+        "available": true,
+        "scope": "inner_validation_only",
+        "metric": "ndcg_at_10",
+        "queries": 49,
+        "zero_relevance_queries": 0,
+        "mean_ndcg": 0.6939499559729594,
+        "worst_quartile_ndcg": 0.6272088040362044,
+        "by_query_size": [
+          {
+            "query_size": "11..25",
+            "query_count": 5,
+            "mean_ndcg": 0.7285413155183793
+          },
+          {
+            "query_size": "26..inf",
+            "query_count": 44,
+            "mean_ndcg": 0.69001911966098
+          }
+        ]
+      }
+    },
+    "elapsed_seconds": 9.054459552999106
+  },
+  {
+    "trial_id": "t006_907d77b0",
+    "candidate": {
+      "family": "lightgbm_ranker",
+      "params": {
+        "n_estimators": 800,
+        "learning_rate": 0.05,
+        "num_leaves": 15,
+        "min_child_samples": 10
+      },
+      "features": {},
+      "hypothesis": "Ranking capacity measured on held-out complete queries",
+      "class_weight_power": 0.0,
+      "target_transform": "none",
+      "reference_ids": [],
+      "parent_id": "t000_36f2877b",
+      "changed_component": "capacity",
+      "origin": "builtin",
+      "parent_origin": "builtin"
+    },
+    "fingerprint": "907d77b07f78009c",
+    "split_hash": "bff3af874186f37b8e2158831b746d993c2f39e2bdd6883ccaaf922014039e45",
+    "status": "ok",
+    "score": 0.6823326379674033,
+    "utility": 0.6823326379674033,
+    "origin": "builtin",
+    "feature_requested": false,
+    "feature_execution_attempted": false,
+    "feature_executed": false,
+    "feature_applied": false,
+    "feature_cached": false,
+    "training_started": true,
+    "training_completed": true,
+    "worker_started": true,
+    "prediction_transform": "per_query_average_percentile_rank",
+    "best_iteration": 30,
+    "feature_importance": {
+      "user_age": 106.0,
+      "genre_unknown": 0.0,
+      "genre_action": 11.0,
+      "genre_adventure": 2.0,
+      "genre_animation": 12.0,
+      "genre_children": 1.0,
+      "genre_comedy": 12.0,
+      "genre_crime": 12.0,
+      "genre_documentary": 0.0,
+      "genre_drama": 11.0,
+      "genre_fantasy": 0.0,
+      "genre_film_noir": 5.0,
+      "genre_horror": 0.0,
+      "genre_musical": 0.0,
+      "genre_mystery": 0.0,
+      "genre_romance": 12.0,
+      "genre_sci_fi": 2.0,
+      "genre_thriller": 5.0,
+      "genre_war": 3.0,
+      "genre_western": 0.0,
+      "release_year": 29.0,
+      "user_gender": 6.0,
+      "user_occupation": 5.0,
+      "movie_catalog": 186.0
+    },
+    "metadata": {
+      "family": "lightgbm_ranker",
+      "ignored_parameters": [],
+      "threads": 4,
+      "train_rows": 21729,
+      "test_features_used_for_fit": false,
+      "training_labels_used": true,
+      "training_queries": 194,
+      "validation_queries": 49,
+      "validation_query_overlap": 0,
+      "ndcg_cutoff": 10,
+      "ndcg_gain": "2**relevance - 1",
+      "ndcg_discount": "log2(rank+1)",
+      "early_stopping_metric": "LightGBM native NDCG ordering; final selection uses task metric"
+    },
+    "actual_training_rows": 21729,
+    "actual_training_target_rows": 21729,
+    "actual_validation_rows": 4864,
+    "actual_test_rows": 4930,
+    "diagnostics": {
+      "metric": "ndcg_at_10",
+      "validation_queries": 49,
+      "query_error_summary": {
+        "available": true,
+        "scope": "inner_validation_only",
+        "metric": "ndcg_at_10",
+        "queries": 49,
+        "zero_relevance_queries": 0,
+        "mean_ndcg": 0.6823326379674033,
+        "worst_quartile_ndcg": 0.600462371459928,
+        "by_query_size": [
+          {
+            "query_size": "11..25",
+            "query_count": 5,
+            "mean_ndcg": 0.7336587552262201
+          },
+          {
+            "query_size": "26..inf",
+            "query_count": 44,
+            "mean_ndcg": 0.6765001246425375
+          }
+        ]
+      }
+    },
+    "elapsed_seconds": 1.4172103820001212
+  },
+  {
+    "trial_id": "t007_51db3928",
+    "candidate": {
+      "family": "lightgbm_ranker",
+      "params": {
+        "n_estimators": 800,
+        "learning_rate": 0.05,
+        "num_leaves": 31,
+        "min_child_samples": 5
+      },
+      "features": {},
+      "hypothesis": "Ranking capacity measured on held-out complete queries",
+      "class_weight_power": 0.0,
+      "target_transform": "none",
+      "reference_ids": [],
+      "parent_id": "t000_36f2877b",
+      "changed_component": "capacity",
+      "origin": "builtin",
+      "parent_origin": "builtin"
+    },
+    "fingerprint": "51db3928eb30f27f",
+    "split_hash": "bff3af874186f37b8e2158831b746d993c2f39e2bdd6883ccaaf922014039e45",
+    "status": "ok",
+    "score": 0.6797349666095713,
+    "utility": 0.6797349666095713,
+    "origin": "builtin",
+    "feature_requested": false,
+    "feature_execution_attempted": false,
+    "feature_executed": false,
+    "feature_applied": false,
+    "feature_cached": false,
+    "training_started": true,
+    "training_completed": true,
+    "worker_started": true,
+    "prediction_transform": "per_query_average_percentile_rank",
+    "best_iteration": 168,
+    "feature_importance": {
+      "user_age": 1994.0,
+      "genre_unknown": 0.0,
+      "genre_action": 99.0,
+      "genre_adventure": 22.0,
+      "genre_animation": 57.0,
+      "genre_children": 42.0,
+      "genre_comedy": 99.0,
+      "genre_crime": 74.0,
+      "genre_documentary": 11.0,
+      "genre_drama": 131.0,
+      "genre_fantasy": 1.0,
+      "genre_film_noir": 23.0,
+      "genre_horror": 21.0,
+      "genre_musical": 19.0,
+      "genre_mystery": 39.0,
+      "genre_romance": 108.0,
+      "genre_sci_fi": 60.0,
+      "genre_thriller": 96.0,
+      "genre_war": 69.0,
+      "genre_western": 5.0,
+      "release_year": 696.0,
+      "user_gender": 222.0,
+      "user_occupation": 275.0,
+      "movie_catalog": 877.0
+    },
+    "metadata": {
+      "family": "lightgbm_ranker",
+      "ignored_parameters": [],
+      "threads": 4,
+      "train_rows": 21729,
+      "test_features_used_for_fit": false,
+      "training_labels_used": true,
+      "training_queries": 194,
+      "validation_queries": 49,
+      "validation_query_overlap": 0,
+      "ndcg_cutoff": 10,
+      "ndcg_gain": "2**relevance - 1",
+      "ndcg_discount": "log2(rank+1)",
+      "early_stopping_metric": "LightGBM native NDCG ordering; final selection uses task metric"
+    },
+    "actual_training_rows": 21729,
+    "actual_training_target_rows": 21729,
+    "actual_validation_rows": 4864,
+    "actual_test_rows": 4930,
+    "diagnostics": {
+      "metric": "ndcg_at_10",
+      "validation_queries": 49,
+      "query_error_summary": {
+        "available": true,
+        "scope": "inner_validation_only",
+        "metric": "ndcg_at_10",
+        "queries": 49,
+        "zero_relevance_queries": 0,
+        "mean_ndcg": 0.6797349666095713,
+        "worst_quartile_ndcg": 0.6422383558745587,
+        "by_query_size": [
+          {
+            "query_size": "11..25",
+            "query_count": 5,
+            "mean_ndcg": 0.7762038850495646
+          },
+          {
+            "query_size": "26..inf",
+            "query_count": 44,
+            "mean_ndcg": 0.6687725895141177
+          }
+        ]
+      }
+    },
+    "elapsed_seconds": 1.8424962739991315
+  },
+  {
+    "trial_id": "t008_8cc75dbe",
+    "candidate": {
+      "family": "lightgbm_ranker",
+      "params": {
+        "n_estimators": 800,
+        "learning_rate": 0.05,
+        "num_leaves": 63,
+        "min_child_samples": 20
+      },
+      "features": {},
+      "hypothesis": "Ranking capacity measured on held-out complete queries",
+      "class_weight_power": 0.0,
+      "target_transform": "none",
+      "reference_ids": [],
+      "parent_id": "t000_36f2877b",
+      "changed_component": "capacity",
+      "origin": "builtin",
+      "parent_origin": "builtin"
+    },
+    "fingerprint": "8cc75dbea9bae6bb",
+    "split_hash": "bff3af874186f37b8e2158831b746d993c2f39e2bdd6883ccaaf922014039e45",
+    "status": "ok",
+    "score": 0.6925273035077508,
+    "utility": 0.6925273035077508,
+    "origin": "builtin",
+    "feature_requested": false,
+    "feature_execution_attempted": false,
+    "feature_executed": false,
+    "feature_applied": false,
+    "feature_cached": false,
+    "training_started": true,
+    "training_completed": true,
+    "worker_started": true,
+    "prediction_transform": "per_query_average_percentile_rank",
+    "best_iteration": 72,
+    "feature_importance": {
+      "user_age": 1895.0,
+      "genre_unknown": 0.0,
+      "genre_action": 98.0,
+      "genre_adventure": 32.0,
+      "genre_animation": 41.0,
+      "genre_children": 21.0,
+      "genre_comedy": 95.0,
+      "genre_crime": 87.0,
+      "genre_documentary": 8.0,
+      "genre_drama": 151.0,
+      "genre_fantasy": 0.0,
+      "genre_film_noir": 15.0,
+      "genre_horror": 10.0,
+      "genre_musical": 22.0,
+      "genre_mystery": 35.0,
+      "genre_romance": 97.0,
+      "genre_sci_fi": 79.0,
+      "genre_thriller": 103.0,
+      "genre_war": 70.0,
+      "genre_western": 0.0,
+      "release_year": 718.0,
+      "user_gender": 219.0,
+      "user_occupation": 161.0,
+      "movie_catalog": 507.0
+    },
+    "metadata": {
+      "family": "lightgbm_ranker",
+      "ignored_parameters": [],
+      "threads": 4,
+      "train_rows": 21729,
+      "test_features_used_for_fit": false,
+      "training_labels_used": true,
+      "training_queries": 194,
+      "validation_queries": 49,
+      "validation_query_overlap": 0,
+      "ndcg_cutoff": 10,
+      "ndcg_gain": "2**relevance - 1",
+      "ndcg_discount": "log2(rank+1)",
+      "early_stopping_metric": "LightGBM native NDCG ordering; final selection uses task metric"
+    },
+    "actual_training_rows": 21729,
+    "actual_training_target_rows": 21729,
+    "actual_validation_rows": 4864,
+    "actual_test_rows": 4930,
+    "diagnostics": {
+      "metric": "ndcg_at_10",
+      "validation_queries": 49,
+      "query_error_summary": {
+        "available": true,
+        "scope": "inner_validation_only",
+        "metric": "ndcg_at_10",
+        "queries": 49,
+        "zero_relevance_queries": 0,
+        "mean_ndcg": 0.6925273035077508,
+        "worst_quartile_ndcg": 0.6420753875062234,
+        "by_query_size": [
+          {
+            "query_size": "11..25",
+            "query_count": 5,
+            "mean_ndcg": 0.7785002998913012
+          },
+          {
+            "query_size": "26..inf",
+            "query_count": 44,
+            "mean_ndcg": 0.6827576448278019
+          }
+        ]
+      }
+    },
+    "elapsed_seconds": 1.8198439000007056
+  }
+]

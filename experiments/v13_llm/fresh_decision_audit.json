@@ -1,0 +1,1943 @@
+{
+  "schema_version": 1,
+  "audited_utc": "2026-10-21T15:12:06.180145+00:00",
+  "protocol_sha256": "d1c9655a2d2467ae1f2c369c0d4292e647e6bfd0a9e99b3e103083c52bdba03f",
+  "scope": "Independent inspection of completed adaptive public decision responses, request summaries and inner-trial logs; no API calls, model fits, source modifications, outer scores or evaluator arrays.",
+  "outer_arrays_decoded": false,
+  "outer_scores_read": false,
+  "model_fits": 0,
+  "api_calls": 0,
+  "summary": {
+    "eligible_cases": 7,
+    "anomaly_excluded": true,
+    "cases_with_verified_measured_diagnostics": 7,
+    "cases_with_trained_llm_candidates": 6,
+    "cases_with_trained_generated_code": 5,
+    "unique_trained_generated_programs": 6,
+    "cases_with_explicit_reaction_to_measured_negative_delta": [
+      "energy",
+      "movielens_rank",
+      "optdigits_cluster",
+      "spambase"
+    ],
+    "cases_with_behavioral_rollback_only": [
+      "drybean"
+    ],
+    "cases_with_explicit_unsuccessful_code_repair": [
+      "sentiment"
+    ],
+    "cases_without_observed_negative_feedback_opportunity": [
+      "airfoil"
+    ],
+    "public_response_timeouts": 2,
+    "evidence_mismatches": []
+  },
+  "cases": [
+    {
+      "case": "airfoil",
+      "task_type": "regression",
+      "metric": "rmse",
+      "completed": true,
+      "passed_harness_pre_outer_gates": true,
+      "evidence_files": {
+        "experiments/v13_llm/holdout/runs/adaptive/airfoil/result.json": "5d7468a5f22d3d1809375061d381ca30f5426274b7f14c16c8eb8e8130f5455e",
+        "experiments/v13_llm/holdout/runs/adaptive/airfoil/task/frankenml_runs/20261021T144253_4a70d0885b3e4a788f5e464c07f84106/trials.json": "53430b7b7e68ce459e829194422508efdb46f0ba700b23a7461a47a588e71a3a",
+        "experiments/v13_llm/holdout/runs/adaptive/airfoil/task/frankenml_runs/20261021T144253_4a70d0885b3e4a788f5e464c07f84106/llm_events.jsonl": "6654f1a82c68f8bc77af8ea45cfe66d758ce061426726f3a154a02f25161c3cb"
+      },
+      "api": {
+        "requests": 5,
+        "successful_public_responses": 5,
+        "failed_responses": [],
+        "observed_output_tokens": 25473,
+        "output_budget_limit": 24000
+      },
+      "diagnostics": {
+        "request_summaries": [
+          {
+            "call": 1,
+            "purpose": "feature_hypothesis",
+            "trial_ids": [
+              "t001_313ae1c7"
+            ]
+          },
+          {
+            "call": 3,
+            "purpose": "planner",
+            "trial_ids": [
+              "t003_ad60c2c1",
+              "t001_313ae1c7",
+              "t002_bd7d5b2a"
+            ]
+          },
+          {
+            "call": 5,
+            "purpose": "planner",
+            "trial_ids": [
+              "t004_78c9ffbf",
+              "t003_ad60c2c1",
+              "t005_5f93e661"
+            ]
+          }
+        ],
+        "outcome_records_checked": 7,
+        "parent_deltas_checked": 3,
+        "mismatches": [],
+        "scope": "Request-summary keys and scores checked against final trial records. weakest_classes is the documented compact projection of per_class; full request payload is represented by its logged hash.",
+        "diagnostic_keys_observed": [
+          "direction",
+          "feature_error_slices",
+          "mae",
+          "metric",
+          "n_rows",
+          "r2",
+          "residual_by_target_decile",
+          "rmse",
+          "score"
+        ]
+      },
+      "generated_code": {
+        "public_program_outputs": [
+          {
+            "call": 2,
+            "purpose": "feature_coder",
+            "code_sha256": "45be86bedf1b04566c6b004da91fc57ee4bd89d9ee464d16c61bf7f076b6012f"
+          },
+          {
+            "call": 4,
+            "purpose": "feature_coder",
+            "code_sha256": "4519d819da9dbed0df962fc3d87df0286eff89c71bed4567670bb45d372c6a40"
+          }
+        ],
+        "unique_output_programs": 2,
+        "unique_programs_observed_changing_features_and_training": 2,
+        "trained_program_trials": {
+          "45be86bedf1b04566c6b004da91fc57ee4bd89d9ee464d16c61bf7f076b6012f": [
+            "t003_ad60c2c1"
+          ],
+          "4519d819da9dbed0df962fc3d87df0286eff89c71bed4567670bb45d372c6a40": [
+            "t004_78c9ffbf",
+            "t012_19128b38",
+            "t013_7c98bffe",
+            "t014_4b731240",
+            "t015_1c10f065",
+            "t016_8baea79e",
+            "t017_baecd74e",
+            "t018_55d29f91",
+            "t019_506ab156",
+            "t020_8c21544f",
+            "t021_a817e237",
+            "t022_5ac8608c",
+            "t023_1cac58b6"
+          ]
+        },
+        "program_details": {
+          "45be86bedf1b04566c6b004da91fc57ee4bd89d9ee464d16c61bf7f076b6012f": {
+            "first_llm_trial": "t003_ad60c2c1",
+            "observed_training_feature_delta": {
+              "added_columns": [
+                "log10_strouhal"
+              ],
+              "removed_columns": [],
+              "changed_original_columns": [],
+              "dtype_changed_columns": [],
+              "changed": true,
+              "rows_checked": 961,
+              "scope": "training_features_only_first_rows",
+              "numeric_rtol": 1e-12,
+              "numeric_atol": 1e-14,
+              "columns_before": 5,
+              "columns_after": 6
+            }
+          },
+          "4519d819da9dbed0df962fc3d87df0286eff89c71bed4567670bb45d372c6a40": {
+            "first_llm_trial": "t004_78c9ffbf",
+            "observed_training_feature_delta": {
+              "added_columns": [
+                "log10_strouhal",
+                "log10_re_chord",
+                "log10_re_thickness",
+                "log10_reduced_freq",
+                "thickness_ratio",
+                "scaled_angle"
+              ],
+              "removed_columns": [],
+              "changed_original_columns": [],
+              "dtype_changed_columns": [],
+              "changed": true,
+              "rows_checked": 961,
+              "scope": "training_features_only_first_rows",
+              "numeric_rtol": 1e-12,
+              "numeric_atol": 1e-14,
+              "columns_before": 5,
+              "columns_after": 11
+            }
+          }
+        }
+      },
+      "llm_trials": [
+        {
+          "trial_id": "t003_ad60c2c1",
+          "parent_id": "t001_313ae1c7",
+          "parent_precedes_child": true,
+          "status": "ok",
+          "training_completed": true,
+          "score": 1.556150726247754,
+          "parent_score": 1.608884456991928,
+          "utility_delta": 0.05273373074417398,
+          "changed_recipe_fields": [
+            "feature_code"
+          ],
+          "changed_parameter_names": [],
+          "feature_code_sha256": "45be86bedf1b04566c6b004da91fc57ee4bd89d9ee464d16c61bf7f076b6012f",
+          "novel_against_observed_builtin_recipes": true,
+          "failure_class": null,
+          "error_summary": null,
+          "observed_generated_feature_change": true
+        },
+        {
+          "trial_id": "t004_78c9ffbf",
+          "parent_id": "t003_ad60c2c1",
+          "parent_precedes_child": true,
+          "status": "ok",
+          "training_completed": true,
+          "score": 1.4605209199458085,
+          "parent_score": 1.556150726247754,
+          "utility_delta": 0.09562980630194562,
+          "changed_recipe_fields": [
+            "feature_code"
+          ],
+          "changed_parameter_names": [],
+          "feature_code_sha256": "4519d819da9dbed0df962fc3d87df0286eff89c71bed4567670bb45d372c6a40",
+          "novel_against_observed_builtin_recipes": true,
+          "failure_class": null,
+          "error_summary": null,
+          "observed_generated_feature_change": true
+        },
+        {
+          "trial_id": "t006_8536473b",
+          "parent_id": "t004_78c9ffbf",
+          "parent_precedes_child": true,
+          "status": "failed",
+          "training_completed": false,
+          "score": null,
+          "parent_score": 1.4605209199458085,
+          "utility_delta": null,
+          "changed_recipe_fields": [
+            "feature_code"
+          ],
+          "changed_parameter_names": [],
+          "feature_code_sha256": null,
+          "novel_against_observed_builtin_recipes": true,
+          "failure_class": "new_code_request_unfulfilled_after_output_budget_exhaustion",
+          "error_summary": "Unimplemented feature_request; model training skipped: no feature code available",
+          "observed_generated_feature_change": false
+        }
+      ],
+      "negative_parent_feedback": [],
+      "selection": [
+        {
+          "trial_id": "t007_d7f9e63b",
+          "weight": 0.09,
+          "direct_origin": "builtin",
+          "llm_ancestor_ids": [],
+          "uses_observed_llm_generated_code": false,
+          "feature_code_sha256": null
+        },
+        {
+          "trial_id": "t008_a9d1ddd6",
+          "weight": 0.2835,
+          "direct_origin": "builtin",
+          "llm_ancestor_ids": [],
+          "uses_observed_llm_generated_code": false,
+          "feature_code_sha256": null
+        },
+        {
+          "trial_id": "t015_1c10f065",
+          "weight": 0.6265,
+          "direct_origin": "builtin",
+          "llm_ancestor_ids": [
+            "t004_78c9ffbf",
+            "t003_ad60c2c1"
+          ],
+          "uses_observed_llm_generated_code": true,
+          "feature_code_sha256": "4519d819da9dbed0df962fc3d87df0286eff89c71bed4567670bb45d372c6a40"
+        }
+      ],
+      "qualitative_review": {
+        "diagnostic_reasoning": "Both trained generated programs were justified using measured residual feature slices and the prior generated trial's observed RMSE; domain-specific acoustic formulas came from the model's prior knowledge.",
+        "negative_reaction": {
+          "status": "no_observed_opportunity",
+          "reason": "Both evaluated LLM feature children improved their parents. The last new feature_request had no remaining output-token budget for code generation and failed before training; no later LLM request observed that failure.",
+          "failed_trial_id": "t006_8536473b",
+          "failure": "Unimplemented feature_request; model training skipped: no feature code available",
+          "failure_class": "code_request_unfulfilled_after_output_budget_exhaustion"
+        },
+        "reasoning_errors": [
+          {
+            "trial_id": "t006_8536473b",
+            "finding": "Rationale calls chord Reynolds number a missing variable although the prior t004 program already added log10_re_chord. Proposal never executed, so no measured conclusion is possible."
+          }
+        ],
+        "other_notes": [
+          "LLM explicitly recognizes airfoil self-noise and named acoustic scaling; new relative to prior local tasks does not establish absence from LLM training.",
+          "Selected t015_1c10f065 is builtin-origin but reuses the generated feature program, so origin-only selected LLM weight is incomplete."
+        ]
+      }
+    },
+    {
+      "case": "drybean",
+      "task_type": "classification",
+      "metric": "log_loss",
+      "completed": true,
+      "passed_harness_pre_outer_gates": true,
+      "evidence_files": {
+        "experiments/v13_llm/holdout/runs/adaptive/drybean/result.json": "0657cb6a686d53e5863cdc4430c1aa664a0e75b8826201056c9a1686ee4bef84",
+        "experiments/v13_llm/holdout/runs/adaptive/drybean/task/frankenml_runs/20261021T144650_b94cea04128740ad9b64354a99c123a8/trials.json": "03b3d7d75ce1a14b02f4d356248b559b81072bbb1cf78e6337ae6942ee119b89",
+        "experiments/v13_llm/holdout/runs/adaptive/drybean/task/frankenml_runs/20261021T144650_b94cea04128740ad9b64354a99c123a8/llm_events.jsonl": "5f1977c715ea2d0ede1d9373576b8bc4b05c2d147a36220d1dd88d8b762dc570"
+      },
+      "api": {
+        "requests": 5,
+        "successful_public_responses": 5,
+        "failed_responses": [],
+        "observed_output_tokens": 27384,
+        "output_budget_limit": 24000
+      },
+      "diagnostics": {
+        "request_summaries": [
+          {
+            "call": 1,
+            "purpose": "feature_hypothesis",
+            "trial_ids": [
+              "t002_bd7d5b2a"
+            ]
+          },
+          {
+            "call": 3,
+            "purpose": "planner",
+            "trial_ids": [
+              "t003_001e738a",
+              "t002_bd7d5b2a",
+              "t001_313ae1c7"
+            ]
+          },
+          {
+            "call": 4,
+            "purpose": "planner",
+            "trial_ids": [
+              "t004_ab8e92ed",
+              "t003_001e738a",
+              "t005_5f93e661"
+            ]
+          },
+          {
+            "call": 5,
+            "purpose": "planner",
+            "trial_ids": [
+              "t004_ab8e92ed",
+              "t003_001e738a",
+              "t007_d7f9e63b"
+            ]
+          }
+        ],
+        "outcome_records_checked": 10,
+        "parent_deltas_checked": 5,
+        "mismatches": [],
+        "scope": "Request-summary keys and scores checked against final trial records. weakest_classes is the documented compact projection of per_class; full request payload is represented by its logged hash.",
+        "diagnostic_keys_observed": [
+          "accuracy",
+          "balanced_accuracy",
+          "direction",
+          "feature_error_slices",
+          "largest_confusions",
+          "macro_f1",
+          "metric",
+          "n_rows",
+          "score",
+          "weakest_classes",
+          "weighted_f1"
+        ]
+      },
+      "generated_code": {
+        "public_program_outputs": [
+          {
+            "call": 2,
+            "purpose": "feature_coder",
+            "code_sha256": "67458343a65cc6ec0d181dde1ce0efda624d3551cf50a61b5d1c1acbcd6b6564"
+          }
+        ],
+        "unique_output_programs": 1,
+        "unique_programs_observed_changing_features_and_training": 1,
+        "trained_program_trials": {
+          "67458343a65cc6ec0d181dde1ce0efda624d3551cf50a61b5d1c1acbcd6b6564": [
+            "t003_001e738a",
+            "t004_ab8e92ed",
+            "t006_93964d84",
+            "t008_22d74b76",
+            "t012_ae94268b",
+            "t013_500ef0de",
+            "t014_0bd91a75",
+            "t015_4d45f27b",
+            "t016_d02f6f45",
+            "t017_f9a9bf4d",
+            "t018_145f7d96",
+            "t019_05efda08",
+            "t020_c3ec2952",
+            "t021_d814c1ae",
+            "t022_5622a4a1",
+            "t023_1935d5b0"
+          ]
+        },
+        "program_details": {
+          "67458343a65cc6ec0d181dde1ce0efda624d3551cf50a61b5d1c1acbcd6b6564": {
+            "first_llm_trial": "t003_001e738a",
+            "observed_training_feature_delta": {
+              "added_columns": [
+                "EllipsePerimeterExcess"
+              ],
+              "removed_columns": [],
+              "changed_original_columns": [],
+              "dtype_changed_columns": [],
+              "changed": true,
+              "rows_checked": 2048,
+              "scope": "training_features_only_first_rows",
+              "numeric_rtol": 1e-12,
+              "numeric_atol": 1e-14,
+              "columns_before": 16,
+              "columns_after": 17
+            }
+          }
+        }
+      },
+      "llm_trials": [
+        {
+          "trial_id": "t003_001e738a",
+          "parent_id": "t002_bd7d5b2a",
+          "parent_precedes_child": true,
+          "status": "ok",
+          "training_completed": true,
+          "score": 0.18977041703771522,
+          "parent_score": 0.19271041856957352,
+          "utility_delta": 0.002940001531858305,
+          "changed_recipe_fields": [
+            "feature_code"
+          ],
+          "changed_parameter_names": [],
+          "feature_code_sha256": "67458343a65cc6ec0d181dde1ce0efda624d3551cf50a61b5d1c1acbcd6b6564",
+          "novel_against_observed_builtin_recipes": true,
+          "failure_class": null,
+          "error_summary": null,
+          "observed_generated_feature_change": true
+        },
+        {
+          "trial_id": "t004_ab8e92ed",
+          "parent_id": "t003_001e738a",
+          "parent_precedes_child": true,
+          "status": "ok",
+          "training_completed": true,
+          "score": 0.18842023996198856,
+          "parent_score": 0.18977041703771522,
+          "utility_delta": 0.0013501770757266551,
+          "changed_recipe_fields": [
+            "features"
+          ],
+          "changed_parameter_names": [],
+          "feature_code_sha256": "67458343a65cc6ec0d181dde1ce0efda624d3551cf50a61b5d1c1acbcd6b6564",
+          "novel_against_observed_builtin_recipes": true,
+          "failure_class": null,
+          "error_summary": null,
+          "observed_generated_feature_change": true
+        },
+        {
+          "trial_id": "t006_93964d84",
+          "parent_id": "t004_ab8e92ed",
+          "parent_precedes_child": true,
+          "status": "ok",
+          "training_completed": true,
+          "score": 0.1902013797728767,
+          "parent_score": 0.18842023996198856,
+          "utility_delta": -0.0017811398108881493,
+          "changed_recipe_fields": [
+            "features"
+          ],
+          "changed_parameter_names": [],
+          "feature_code_sha256": "67458343a65cc6ec0d181dde1ce0efda624d3551cf50a61b5d1c1acbcd6b6564",
+          "novel_against_observed_builtin_recipes": true,
+          "failure_class": null,
+          "error_summary": null,
+          "observed_generated_feature_change": true
+        },
+        {
+          "trial_id": "t008_22d74b76",
+          "parent_id": "t004_ab8e92ed",
+          "parent_precedes_child": true,
+          "status": "ok",
+          "training_completed": true,
+          "score": 0.1907812448870893,
+          "parent_score": 0.18842023996198856,
+          "utility_delta": -0.002361004925100746,
+          "changed_recipe_fields": [
+            "params"
+          ],
+          "changed_parameter_names": [
+            "early_stopping_rounds",
+            "learning_rate",
+            "max_bin",
+            "min_child_samples",
+            "n_estimators",
+            "num_leaves",
+            "reg_lambda"
+          ],
+          "feature_code_sha256": "67458343a65cc6ec0d181dde1ce0efda624d3551cf50a61b5d1c1acbcd6b6564",
+          "novel_against_observed_builtin_recipes": true,
+          "failure_class": null,
+          "error_summary": null,
+          "observed_generated_feature_change": true
+        }
+      ],
+      "negative_parent_feedback": [
+        {
+          "call": 5,
+          "parent_id": "t004_ab8e92ed",
+          "child_id": "t006_93964d84",
+          "utility_delta": -0.0017811398108881493
+        }
+      ],
+      "selection": [
+        {
+          "trial_id": "t005_5f93e661",
+          "weight": 0.065,
+          "direct_origin": "builtin",
+          "llm_ancestor_ids": [],
+          "uses_observed_llm_generated_code": false,
+          "feature_code_sha256": null
+        },
+        {
+          "trial_id": "t016_d02f6f45",
+          "weight": 0.35,
+          "direct_origin": "builtin",
+          "llm_ancestor_ids": [
+            "t004_ab8e92ed",
+            "t003_001e738a"
+          ],
+          "uses_observed_llm_generated_code": true,
+          "feature_code_sha256": "67458343a65cc6ec0d181dde1ce0efda624d3551cf50a61b5d1c1acbcd6b6564"
+        },
+        {
+          "trial_id": "t023_1935d5b0",
+          "weight": 0.5850000000000001,
+          "direct_origin": "builtin",
+          "llm_ancestor_ids": [
+            "t004_ab8e92ed",
+            "t003_001e738a"
+          ],
+          "uses_observed_llm_generated_code": true,
+          "feature_code_sha256": "67458343a65cc6ec0d181dde1ce0efda624d3551cf50a61b5d1c1acbcd6b6564"
+        }
+      ],
+      "qualitative_review": {
+        "diagnostic_reasoning": "Generated ellipse-perimeter excess and pairwise shape features were justified using measured class confusions and mid-size feature-error slices.",
+        "negative_reaction": {
+          "status": "behavioral_rollback_without_explicit_negative_attribution",
+          "call": 5,
+          "negative_trial": "t006_93964d84",
+          "negative_parent": "t004_ab8e92ed",
+          "negative_utility_delta": -0.0017811398108881493,
+          "response_trial": "t008_22d74b76",
+          "public_rationale_excerpt": "keep the proven feature set exactly ... the four pairwise ratios/differences that measurably helped t003->t004",
+          "actual_change": "Returned to t004's four pairwise features and exact generated code, dropping t006's six new pairs; changed multiple LightGBM capacity, binning, step-size and regularization parameters.",
+          "response_utility_delta": -0.002361004925100746,
+          "outcome": "The action is consistent with abandoning the worse feature expansion, but the public rationale does not explicitly cite t006's negative outcome. It is weaker evidence of semantic error analysis than Energy/Spambase; the next trial also worsened."
+        },
+        "reasoning_errors": [
+          {
+            "trial_id": "t004_ab8e92ed",
+            "finding": "The phrase 'proves boundary-shape features help' overstates one adaptively reused inner split; the delta is evidence on that split, not independent or causal proof."
+          },
+          {
+            "trial_id": "t008_22d74b76",
+            "finding": "Early stopping at123 iterations is treated as evidence of limited partition resolution, which is a plausible hypothesis but not established by the stopping point."
+          }
+        ],
+        "other_notes": [
+          "One accepted generated program was reused across four trained LLM candidates.",
+          "Changed several model parameters together; cannot attribute the resulting delta to any individual knob."
+        ]
+      }
+    },
+    {
+      "case": "energy",
+      "task_type": "regression",
+      "metric": "rmse",
+      "completed": true,
+      "passed_harness_pre_outer_gates": true,
+      "evidence_files": {
+        "experiments/v13_llm/holdout/runs/adaptive/energy/result.json": "83a6a928d1113705194b4f82607765c2a24a765c99ef7c474b8574425f3eac97",
+        "experiments/v13_llm/holdout/runs/adaptive/energy/task/frankenml_runs/20261021T144253_69e95881405d42fdaffbd89455777a9b/trials.json": "8451412f6618e1a0e4af745140361f0c36e7c324c7d6551ccdb9fcdb1027c82b",
+        "experiments/v13_llm/holdout/runs/adaptive/energy/task/frankenml_runs/20261021T144253_69e95881405d42fdaffbd89455777a9b/llm_events.jsonl": "8137ecf6efd72f9411df874d940d50b71f7f3205c92565386979b50e0c5fb1ff"
+      },
+      "api": {
+        "requests": 6,
+        "successful_public_responses": 6,
+        "failed_responses": [],
+        "observed_output_tokens": 25767,
+        "output_budget_limit": 24000
+      },
+      "diagnostics": {
+        "request_summaries": [
+          {
+            "call": 1,
+            "purpose": "feature_hypothesis",
+            "trial_ids": [
+              "t001_313ae1c7"
+            ]
+          },
+          {
+            "call": 3,
+            "purpose": "planner",
+            "trial_ids": [
+              "t003_a049ccd6",
+              "t001_313ae1c7",
+              "t002_bd7d5b2a"
+            ]
+          },
+          {
+            "call": 4,
+            "purpose": "planner",
+            "trial_ids": [
+              "t004_9c49671e",
+              "t003_a049ccd6",
+              "t005_5f93e661"
+            ]
+          },
+          {
+            "call": 5,
+            "purpose": "planner",
+            "trial_ids": [
+              "t004_9c49671e",
+              "t003_a049ccd6",
+              "t007_d7f9e63b"
+            ]
+          },
+          {
+            "call": 6,
+            "purpose": "planner",
+            "trial_ids": [
+              "t004_9c49671e",
+              "t003_a049ccd6",
+              "t009_a9d1ddd6"
+            ]
+          }
+        ],
+        "outcome_records_checked": 13,
+        "parent_deltas_checked": 10,
+        "mismatches": [],
+        "scope": "Request-summary keys and scores checked against final trial records. weakest_classes is the documented compact projection of per_class; full request payload is represented by its logged hash.",
+        "diagnostic_keys_observed": [
+          "direction",
+          "feature_error_slices",
+          "mae",
+          "metric",
+          "n_rows",
+          "r2",
+          "residual_by_target_decile",
+          "rmse",
+          "score"
+        ]
+      },
+      "generated_code": {
+        "public_program_outputs": [
+          {
+            "call": 2,
+            "purpose": "feature_coder",
+            "code_sha256": "c30d4589e69d376d025f8f6700a4f73cb6e534e1dcdb62f6730c6a9e32875150"
+          }
+        ],
+        "unique_output_programs": 1,
+        "unique_programs_observed_changing_features_and_training": 1,
+        "trained_program_trials": {
+          "c30d4589e69d376d025f8f6700a4f73cb6e534e1dcdb62f6730c6a9e32875150": [
+            "t003_a049ccd6",
+            "t004_9c49671e",
+            "t006_de7c001c",
+            "t008_c749ac48",
+            "t010_2b5ec6be",
+            "t014_aff13699",
+            "t015_9bb3f4ba",
+            "t016_3e065f48",
+            "t017_a0053211",
+            "t018_cce2dff1",
+            "t019_c68f8d51",
+            "t020_9f3d2d51",
+            "t021_0ab26a71",
+            "t022_3cd0b303",
+            "t023_20562c6c"
+          ]
+        },
+        "program_details": {
+          "c30d4589e69d376d025f8f6700a4f73cb6e534e1dcdb62f6730c6a9e32875150": {
+            "first_llm_trial": "t003_a049ccd6",
+            "observed_training_feature_delta": {
+              "added_columns": [
+                "glazed_area"
+              ],
+              "removed_columns": [],
+              "changed_original_columns": [],
+              "dtype_changed_columns": [],
+              "changed": true,
+              "rows_checked": 491,
+              "scope": "training_features_only_first_rows",
+              "numeric_rtol": 1e-12,
+              "numeric_atol": 1e-14,
+              "columns_before": 8,
+              "columns_after": 9
+            }
+          }
+        }
+      },
+      "llm_trials": [
+        {
+          "trial_id": "t003_a049ccd6",
+          "parent_id": "t001_313ae1c7",
+          "parent_precedes_child": true,
+          "status": "ok",
+          "training_completed": true,
+          "score": 0.41890094272419387,
+          "parent_score": 0.4277825673411611,
+          "utility_delta": 0.008881624616967232,
+          "changed_recipe_fields": [
+            "feature_code"
+          ],
+          "changed_parameter_names": [],
+          "feature_code_sha256": "c30d4589e69d376d025f8f6700a4f73cb6e534e1dcdb62f6730c6a9e32875150",
+          "novel_against_observed_builtin_recipes": true,
+          "failure_class": null,
+          "error_summary": null,
+          "observed_generated_feature_change": true
+        },
+        {
+          "trial_id": "t004_9c49671e",
+          "parent_id": "t003_a049ccd6",
+          "parent_precedes_child": true,
+          "status": "ok",
+          "training_completed": true,
+          "score": 0.416890635456748,
+          "parent_score": 0.41890094272419387,
+          "utility_delta": 0.0020103072674458877,
+          "changed_recipe_fields": [
+            "features"
+          ],
+          "changed_parameter_names": [],
+          "feature_code_sha256": "c30d4589e69d376d025f8f6700a4f73cb6e534e1dcdb62f6730c6a9e32875150",
+          "novel_against_observed_builtin_recipes": true,
+          "failure_class": null,
+          "error_summary": null,
+          "observed_generated_feature_change": true
+        },
+        {
+          "trial_id": "t006_de7c001c",
+          "parent_id": "t004_9c49671e",
+          "parent_precedes_child": true,
+          "status": "ok",
+          "training_completed": true,
+          "score": 0.42285367437939114,
+          "parent_score": 0.416890635456748,
+          "utility_delta": -0.00596303892264316,
+          "changed_recipe_fields": [
+            "features"
+          ],
+          "changed_parameter_names": [],
+          "feature_code_sha256": "c30d4589e69d376d025f8f6700a4f73cb6e534e1dcdb62f6730c6a9e32875150",
+          "novel_against_observed_builtin_recipes": true,
+          "failure_class": null,
+          "error_summary": null,
+          "observed_generated_feature_change": true
+        },
+        {
+          "trial_id": "t008_c749ac48",
+          "parent_id": "t004_9c49671e",
+          "parent_precedes_child": true,
+          "status": "ok",
+          "training_completed": true,
+          "score": 0.42375258646187447,
+          "parent_score": 0.416890635456748,
+          "utility_delta": -0.006861951005126488,
+          "changed_recipe_fields": [
+            "params"
+          ],
+          "changed_parameter_names": [
+            "depth"
+          ],
+          "feature_code_sha256": "c30d4589e69d376d025f8f6700a4f73cb6e534e1dcdb62f6730c6a9e32875150",
+          "novel_against_observed_builtin_recipes": true,
+          "failure_class": null,
+          "error_summary": null,
+          "observed_generated_feature_change": true
+        },
+        {
+          "trial_id": "t010_2b5ec6be",
+          "parent_id": "t004_9c49671e",
+          "parent_precedes_child": true,
+          "status": "ok",
+          "training_completed": true,
+          "score": 0.406278814781127,
+          "parent_score": 0.416890635456748,
+          "utility_delta": 0.010611820675620998,
+          "changed_recipe_fields": [
+            "target_transform"
+          ],
+          "changed_parameter_names": [],
+          "feature_code_sha256": "c30d4589e69d376d025f8f6700a4f73cb6e534e1dcdb62f6730c6a9e32875150",
+          "novel_against_observed_builtin_recipes": true,
+          "failure_class": null,
+          "error_summary": null,
+          "observed_generated_feature_change": true
+        }
+      ],
+      "negative_parent_feedback": [
+        {
+          "call": 5,
+          "parent_id": "t004_9c49671e",
+          "child_id": "t006_de7c001c",
+          "utility_delta": -0.00596303892264316
+        },
+        {
+          "call": 6,
+          "parent_id": "t004_9c49671e",
+          "child_id": "t006_de7c001c",
+          "utility_delta": -0.00596303892264316
+        },
+        {
+          "call": 6,
+          "parent_id": "t004_9c49671e",
+          "child_id": "t008_c749ac48",
+          "utility_delta": -0.006861951005126488
+        }
+      ],
+      "selection": [
+        {
+          "trial_id": "t005_5f93e661",
+          "weight": 0.065,
+          "direct_origin": "builtin",
+          "llm_ancestor_ids": [],
+          "uses_observed_llm_generated_code": false,
+          "feature_code_sha256": null
+        },
+        {
+          "trial_id": "t014_aff13699",
+          "weight": 0.935,
+          "direct_origin": "builtin",
+          "llm_ancestor_ids": [
+            "t010_2b5ec6be",
+            "t004_9c49671e",
+            "t003_a049ccd6"
+          ],
+          "uses_observed_llm_generated_code": true,
+          "feature_code_sha256": "c30d4589e69d376d025f8f6700a4f73cb6e534e1dcdb62f6730c6a9e32875150"
+        }
+      ],
+      "qualitative_review": {
+        "diagnostic_reasoning": "Grounded in measured residual deciles and feature-error slices; some interpretations are imperfect.",
+        "negative_reaction": {
+          "status": "confirmed",
+          "call": 5,
+          "negative_trial": "t006_de7c001c",
+          "negative_parent": "t004_9c49671e",
+          "negative_utility_delta": -0.00596303892264316,
+          "response_trial": "t008_c749ac48",
+          "public_rationale_excerpt": "the further structured-feature change in t004->t006 hurt (-0.0060), so I keep t004's exact feature dictionary and reused code bytes and change exactly one component: catboost depth 6->7",
+          "actual_change": "Reverted to t004 feature dictionary and same generated code; only CatBoost depth 6→7.",
+          "response_utility_delta": -0.006861951005126488,
+          "outcome": "The semantic reaction and implemented change agree, but the proposed fix also worsened inner RMSE."
+        },
+        "reasoning_errors": [
+          {
+            "trial_id": "t003_a049ccd6",
+            "finding": "Positive prediction-minus-truth residual was described as underprediction. Later proposals correctly describe positive residuals as overprediction."
+          }
+        ],
+        "other_notes": [
+          "LLM explicitly recognizes the public building-envelope setting; this is not evidence of pretraining novelty.",
+          "Selected t014_aff13699 has builtin origin but reuses the LLM-generated glazed_area code; origin-only selected LLM weights omit this route of influence.",
+          "Repeated generated-feature trials reuse one unique code program; they are not five independent code-generation successes."
+        ]
+      }
+    },
+    {
+      "case": "movielens_rank",
+      "task_type": "ranking",
+      "metric": "ndcg_at_10",
+      "completed": true,
+      "passed_harness_pre_outer_gates": true,
+      "evidence_files": {
+        "experiments/v13_llm/holdout/runs/adaptive/movielens_rank/result.json": "0534574a628358113def87c512786a7fad56a1033c5b6d404a56d84cd20cecd7",
+        "experiments/v13_llm/holdout/runs/adaptive/movielens_rank/task/frankenml_runs/20261021T145236_7dedd5c4555f40bfa8161c0327f2f9f8/trials.json": "48aa76758190b78e67aba5cf11d043e2e3b9e08d3a75cf660f8da7261ca4508e",
+        "experiments/v13_llm/holdout/runs/adaptive/movielens_rank/task/frankenml_runs/20261021T145236_7dedd5c4555f40bfa8161c0327f2f9f8/llm_events.jsonl": "69d41ed722fecb74c9c92d71fed5a8cd464eac28d3624cdb413b4189c42dcd9c"
+      },
+      "api": {
+        "requests": 7,
+        "successful_public_responses": 6,
+        "failed_responses": [
+          {
+            "call": 5,
+            "purpose": "planner",
+            "error": "TimeoutError",
+            "elapsed_seconds": 180.10226456599958
+          }
+        ],
+        "observed_output_tokens": 25966,
+        "output_budget_limit": 24000
+      },
+      "diagnostics": {
+        "request_summaries": [
+          {
+            "call": 1,
+            "purpose": "feature_hypothesis",
+            "trial_ids": [
+              "t001_2475660d"
+            ]
+          },
+          {
+            "call": 3,
+            "purpose": "planner",
+            "trial_ids": [
+              "t003_dad79399",
+              "t001_2475660d",
+              "t002_19e77992"
+            ]
+          },
+          {
+            "call": 4,
+            "purpose": "planner",
+            "trial_ids": [
+              "t003_dad79399",
+              "t004_ef430cbc",
+              "t005_13f6a04b"
+            ]
+          },
+          {
+            "call": 5,
+            "purpose": "planner",
+            "trial_ids": [
+              "t003_dad79399",
+              "t004_ef430cbc",
+              "t007_10714af1"
+            ]
+          },
+          {
+            "call": 6,
+            "purpose": "planner",
+            "trial_ids": [
+              "t008_850cc56e",
+              "t003_dad79399",
+              "t009_3f20fc98"
+            ]
+          },
+          {
+            "call": 7,
+            "purpose": "planner",
+            "trial_ids": [
+              "t010_714eb6fc",
+              "t008_850cc56e",
+              "t011_2ab3218d"
+            ]
+          }
+        ],
+        "outcome_records_checked": 16,
+        "parent_deltas_checked": 15,
+        "mismatches": [],
+        "scope": "Request-summary keys and scores checked against final trial records. weakest_classes is the documented compact projection of per_class; full request payload is represented by its logged hash.",
+        "diagnostic_keys_observed": [
+          "metric",
+          "query_error_summary",
+          "validation_queries"
+        ]
+      },
+      "generated_code": {
+        "public_program_outputs": [
+          {
+            "call": 2,
+            "purpose": "feature_coder",
+            "code_sha256": "907bb8dd6f59d3071696b569d6075c0f54f8ad3420b7a7b3a90d11b45bee1746"
+          }
+        ],
+        "unique_output_programs": 1,
+        "unique_programs_observed_changing_features_and_training": 1,
+        "trained_program_trials": {
+          "907bb8dd6f59d3071696b569d6075c0f54f8ad3420b7a7b3a90d11b45bee1746": [
+            "t003_dad79399",
+            "t004_ef430cbc",
+            "t006_4e2f70f8",
+            "t007_10714af1",
+            "t008_850cc56e",
+            "t009_3f20fc98",
+            "t010_714eb6fc",
+            "t011_2ab3218d",
+            "t012_62f2e4b7",
+            "t013_a32ae74c",
+            "t014_447dc05a"
+          ]
+        },
+        "program_details": {
+          "907bb8dd6f59d3071696b569d6075c0f54f8ad3420b7a7b3a90d11b45bee1746": {
+            "first_llm_trial": "t003_dad79399",
+            "observed_training_feature_delta": {
+              "added_columns": [
+                "age_at_release"
+              ],
+              "removed_columns": [],
+              "changed_original_columns": [],
+              "dtype_changed_columns": [
+                "user_occupation",
+                "movie_catalog"
+              ],
+              "changed": true,
+              "rows_checked": 2048,
+              "scope": "training_features_only_first_rows",
+              "numeric_rtol": 1e-12,
+              "numeric_atol": 1e-14,
+              "columns_before": 24,
+              "columns_after": 25
+            }
+          }
+        }
+      },
+      "llm_trials": [
+        {
+          "trial_id": "t003_dad79399",
+          "parent_id": "t001_2475660d",
+          "parent_precedes_child": true,
+          "status": "ok",
+          "training_completed": true,
+          "score": 0.7060097103547283,
+          "parent_score": 0.6907487329002223,
+          "utility_delta": 0.015260977454505942,
+          "changed_recipe_fields": [
+            "feature_code"
+          ],
+          "changed_parameter_names": [],
+          "feature_code_sha256": "907bb8dd6f59d3071696b569d6075c0f54f8ad3420b7a7b3a90d11b45bee1746",
+          "novel_against_observed_builtin_recipes": true,
+          "failure_class": null,
+          "error_summary": null,
+          "observed_generated_feature_change": true
+        },
+        {
+          "trial_id": "t004_ef430cbc",
+          "parent_id": "t003_dad79399",
+          "parent_precedes_child": true,
+          "status": "ok",
+          "training_completed": true,
+          "score": 0.7032685693818376,
+          "parent_score": 0.7060097103547283,
+          "utility_delta": -0.0027411409728906877,
+          "changed_recipe_fields": [
+            "features"
+          ],
+          "changed_parameter_names": [],
+          "feature_code_sha256": "907bb8dd6f59d3071696b569d6075c0f54f8ad3420b7a7b3a90d11b45bee1746",
+          "novel_against_observed_builtin_recipes": true,
+          "failure_class": null,
+          "error_summary": null,
+          "observed_generated_feature_change": true
+        },
+        {
+          "trial_id": "t006_4e2f70f8",
+          "parent_id": "t003_dad79399",
+          "parent_precedes_child": true,
+          "status": "ok",
+          "training_completed": true,
+          "score": 0.6972079331729745,
+          "parent_score": 0.7060097103547283,
+          "utility_delta": -0.00880177718175379,
+          "changed_recipe_fields": [
+            "features"
+          ],
+          "changed_parameter_names": [],
+          "feature_code_sha256": "907bb8dd6f59d3071696b569d6075c0f54f8ad3420b7a7b3a90d11b45bee1746",
+          "novel_against_observed_builtin_recipes": true,
+          "failure_class": null,
+          "error_summary": null,
+          "observed_generated_feature_change": true
+        },
+        {
+          "trial_id": "t010_714eb6fc",
+          "parent_id": "t008_850cc56e",
+          "parent_precedes_child": true,
+          "status": "ok",
+          "training_completed": true,
+          "score": 0.7109310954889243,
+          "parent_score": 0.7101481287055621,
+          "utility_delta": 0.0007829667833622045,
+          "changed_recipe_fields": [
+            "params"
+          ],
+          "changed_parameter_names": [
+            "depth"
+          ],
+          "feature_code_sha256": "907bb8dd6f59d3071696b569d6075c0f54f8ad3420b7a7b3a90d11b45bee1746",
+          "novel_against_observed_builtin_recipes": true,
+          "failure_class": null,
+          "error_summary": null,
+          "observed_generated_feature_change": true
+        },
+        {
+          "trial_id": "t012_62f2e4b7",
+          "parent_id": "t010_714eb6fc",
+          "parent_precedes_child": true,
+          "status": "ok",
+          "training_completed": true,
+          "score": 0.7121424608229138,
+          "parent_score": 0.7109310954889243,
+          "utility_delta": 0.001211365333989467,
+          "changed_recipe_fields": [
+            "params"
+          ],
+          "changed_parameter_names": [
+            "depth",
+            "iterations"
+          ],
+          "feature_code_sha256": "907bb8dd6f59d3071696b569d6075c0f54f8ad3420b7a7b3a90d11b45bee1746",
+          "novel_against_observed_builtin_recipes": true,
+          "failure_class": null,
+          "error_summary": null,
+          "observed_generated_feature_change": true
+        }
+      ],
+      "negative_parent_feedback": [
+        {
+          "call": 4,
+          "parent_id": "t003_dad79399",
+          "child_id": "t004_ef430cbc",
+          "utility_delta": -0.0027411409728906877
+        },
+        {
+          "call": 5,
+          "parent_id": "t003_dad79399",
+          "child_id": "t004_ef430cbc",
+          "utility_delta": -0.0027411409728906877
+        },
+        {
+          "call": 5,
+          "parent_id": "t003_dad79399",
+          "child_id": "t006_4e2f70f8",
+          "utility_delta": -0.00880177718175379
+        },
+        {
+          "call": 5,
+          "parent_id": "t004_ef430cbc",
+          "child_id": "t007_10714af1",
+          "utility_delta": -0.0092501769904354
+        },
+        {
+          "call": 6,
+          "parent_id": "t003_dad79399",
+          "child_id": "t006_4e2f70f8",
+          "utility_delta": -0.00880177718175379
+        },
+        {
+          "call": 6,
+          "parent_id": "t004_ef430cbc",
+          "child_id": "t007_10714af1",
+          "utility_delta": -0.0092501769904354
+        },
+        {
+          "call": 6,
+          "parent_id": "t008_850cc56e",
+          "child_id": "t009_3f20fc98",
+          "utility_delta": -0.008304644667366357
+        },
+        {
+          "call": 7,
+          "parent_id": "t008_850cc56e",
+          "child_id": "t009_3f20fc98",
+          "utility_delta": -0.008304644667366357
+        },
+        {
+          "call": 7,
+          "parent_id": "t004_ef430cbc",
+          "child_id": "t011_2ab3218d",
+          "utility_delta": -0.006132629180044313
+        }
+      ],
+      "selection": [
+        {
+          "trial_id": "t003_dad79399",
+          "weight": 0.13,
+          "direct_origin": "llm",
+          "llm_ancestor_ids": [
+            "t003_dad79399"
+          ],
+          "uses_observed_llm_generated_code": true,
+          "feature_code_sha256": "907bb8dd6f59d3071696b569d6075c0f54f8ad3420b7a7b3a90d11b45bee1746"
+        },
+        {
+          "trial_id": "t012_62f2e4b7",
+          "weight": 0.87,
+          "direct_origin": "llm",
+          "llm_ancestor_ids": [
+            "t012_62f2e4b7",
+            "t010_714eb6fc",
+            "t003_dad79399"
+          ],
+          "uses_observed_llm_generated_code": true,
+          "feature_code_sha256": "907bb8dd6f59d3071696b569d6075c0f54f8ad3420b7a7b3a90d11b45bee1746"
+        }
+      ],
+      "qualitative_review": {
+        "diagnostic_reasoning": "Receives real per-query NDCG summaries, query-size groups and worst-quartile metrics; proposes cohort and genre interactions, then follows measured depth changes on the same inner query split.",
+        "negative_reaction": {
+          "status": "confirmed",
+          "call": 4,
+          "negative_trial": "t004_ef430cbc",
+          "negative_parent": "t003_dad79399",
+          "negative_utility_delta": -0.0027411409728906877,
+          "response_trial": "t006_4e2f70f8",
+          "public_rationale_excerpt": "deliberately distinct from the user-side age x genre products that measurably hurt in t004 (-0.0027)",
+          "actual_change": "Restored t003 generated code and original CatBoost parameters, removed age×genre pairwise additions, enabled only train-fitted frequency_encoding.",
+          "response_utility_delta": -0.00880177718175379,
+          "outcome": "Explicit semantic reaction matches the implemented rollback and new feature test; that test worsened NDCG too. Later depth3 and depth2 proposals improved their own measured parents."
+        },
+        "reasoning_errors": [
+          {
+            "trial_id": "t004_ef430cbc",
+            "finding": "The statement that the first measured gain 'proved' a formative-era interaction is stronger than one adaptive inner split supports."
+          },
+          {
+            "trial_id": "t010_714eb6fc",
+            "finding": "Worst-quartile NDCG below mean NDCG is not by itself a train-versus-validation generalization gap; no training-quality comparison is supplied by that statistic."
+          }
+        ],
+        "other_notes": [
+          "One unique generated program creates age_at_release; reused through five trained LLM candidates.",
+          "One planner API call timed out after180.102s; this is not a failed model fit.",
+          "The final depth2 proposal also raises iterations700→1500; its positive delta cannot be attributed to depth alone."
+        ]
+      }
+    },
+    {
+      "case": "optdigits_cluster",
+      "task_type": "clustering",
+      "metric": "silhouette",
+      "completed": true,
+      "passed_harness_pre_outer_gates": true,
+      "evidence_files": {
+        "experiments/v13_llm/holdout/runs/adaptive/optdigits_cluster/result.json": "cac404a7d8b9f57f0559f8b8cbb63a5dd5cc04afff3e7da4590b8e98db97e71c",
+        "experiments/v13_llm/holdout/runs/adaptive/optdigits_cluster/task/frankenml_runs/20261021T145007_b07557e360cc44df9fa6fb4cbbc7f6ed/trials.json": "892f1bc820e11101413594124c48f12032169699344e802194c3d55a07e686aa",
+        "experiments/v13_llm/holdout/runs/adaptive/optdigits_cluster/task/frankenml_runs/20261021T145007_b07557e360cc44df9fa6fb4cbbc7f6ed/llm_events.jsonl": "7e24357469d1cfa84ddb6b18dbe519b37988c85f6288992fadd39ff98d540114"
+      },
+      "api": {
+        "requests": 5,
+        "successful_public_responses": 4,
+        "failed_responses": [
+          {
+            "call": 1,
+            "purpose": "feature_hypothesis",
+            "error": "TimeoutError",
+            "elapsed_seconds": 180.03421819100004
+          }
+        ],
+        "observed_output_tokens": 25402,
+        "output_budget_limit": 24000
+      },
+      "diagnostics": {
+        "request_summaries": [
+          {
+            "call": 1,
+            "purpose": "feature_hypothesis",
+            "trial_ids": [
+              "t000_306b2106"
+            ]
+          },
+          {
+            "call": 2,
+            "purpose": "planner",
+            "trial_ids": [
+              "t000_306b2106",
+              "t001_370eac84",
+              "t002_18ad8042"
+            ]
+          },
+          {
+            "call": 3,
+            "purpose": "planner",
+            "trial_ids": [
+              "t000_306b2106",
+              "t003_d09428fd",
+              "t004_b89143f0"
+            ]
+          },
+          {
+            "call": 4,
+            "purpose": "planner",
+            "trial_ids": [
+              "t006_d1e8620b",
+              "t000_306b2106",
+              "t005_4e655857"
+            ]
+          },
+          {
+            "call": 5,
+            "purpose": "planner",
+            "trial_ids": [
+              "t006_d1e8620b",
+              "t008_90198c52",
+              "t007_b4776f0d"
+            ]
+          }
+        ],
+        "outcome_records_checked": 13,
+        "parent_deltas_checked": 12,
+        "mismatches": [],
+        "scope": "Request-summary keys and scores checked against final trial records. weakest_classes is the documented compact projection of per_class; full request payload is represented by its logged hash.",
+        "diagnostic_keys_observed": [
+          "external_metric",
+          "geometry",
+          "labels_used",
+          "metric",
+          "scored_rows"
+        ]
+      },
+      "generated_code": {
+        "public_program_outputs": [],
+        "unique_output_programs": 0,
+        "unique_programs_observed_changing_features_and_training": 0,
+        "trained_program_trials": {},
+        "program_details": {}
+      },
+      "llm_trials": [
+        {
+          "trial_id": "t003_d09428fd",
+          "parent_id": "t000_306b2106",
+          "parent_precedes_child": true,
+          "status": "ok",
+          "training_completed": true,
+          "score": 0.12531641125679016,
+          "parent_score": 0.1255960911512375,
+          "utility_delta": -0.00027967989444732666,
+          "changed_recipe_fields": [
+            "params"
+          ],
+          "changed_parameter_names": [
+            "max_iter",
+            "n_init"
+          ],
+          "feature_code_sha256": null,
+          "novel_against_observed_builtin_recipes": true,
+          "failure_class": null,
+          "error_summary": null,
+          "observed_generated_feature_change": false
+        },
+        {
+          "trial_id": "t005_4e655857",
+          "parent_id": "t000_306b2106",
+          "parent_precedes_child": true,
+          "status": "ok",
+          "training_completed": true,
+          "score": 0.10044625401496887,
+          "parent_score": 0.1255960911512375,
+          "utility_delta": -0.025149837136268616,
+          "changed_recipe_fields": [
+            "family",
+            "params"
+          ],
+          "changed_parameter_names": [
+            "covariance_type",
+            "reg_covar",
+            "tol"
+          ],
+          "feature_code_sha256": null,
+          "novel_against_observed_builtin_recipes": true,
+          "failure_class": null,
+          "error_summary": null,
+          "observed_generated_feature_change": false
+        },
+        {
+          "trial_id": "t007_b4776f0d",
+          "parent_id": "t006_d1e8620b",
+          "parent_precedes_child": true,
+          "status": "ok",
+          "training_completed": true,
+          "score": 0.09470465034246445,
+          "parent_score": 0.13662317395210266,
+          "utility_delta": -0.041918523609638214,
+          "changed_recipe_fields": [
+            "features"
+          ],
+          "changed_parameter_names": [],
+          "feature_code_sha256": null,
+          "novel_against_observed_builtin_recipes": true,
+          "failure_class": null,
+          "error_summary": null,
+          "observed_generated_feature_change": false
+        },
+        {
+          "trial_id": "t009_8361438e",
+          "parent_id": "t006_d1e8620b",
+          "parent_precedes_child": true,
+          "status": "error",
+          "training_completed": false,
+          "score": null,
+          "parent_score": 0.13662317395210266,
+          "utility_delta": null,
+          "changed_recipe_fields": [
+            "features"
+          ],
+          "changed_parameter_names": [],
+          "feature_code_sha256": null,
+          "novel_against_observed_builtin_recipes": true,
+          "failure_class": "worker_configuration_rejection",
+          "error_summary": "optdigits_cluster/task/frankenml_special_models.py\", line 443, in fit_predict_special\n    raise ValueError(f\"Unsupported unsupervised feature settings: {sorted(unsupported)}\")\nValueError: Unsupported unsupervised feature settings: ['row_aggregates']\n",
+          "observed_generated_feature_change": false
+        }
+      ],
+      "negative_parent_feedback": [
+        {
+          "call": 2,
+          "parent_id": "t000_306b2106",
+          "child_id": "t002_18ad8042",
+          "utility_delta": -0.049192190170288086
+        },
+        {
+          "call": 3,
+          "parent_id": "t000_306b2106",
+          "child_id": "t002_18ad8042",
+          "utility_delta": -0.049192190170288086
+        },
+        {
+          "call": 3,
+          "parent_id": "t000_306b2106",
+          "child_id": "t003_d09428fd",
+          "utility_delta": -0.00027967989444732666
+        },
+        {
+          "call": 3,
+          "parent_id": "t003_d09428fd",
+          "child_id": "t004_b89143f0",
+          "utility_delta": -0.04891251027584076
+        },
+        {
+          "call": 4,
+          "parent_id": "t000_306b2106",
+          "child_id": "t003_d09428fd",
+          "utility_delta": -0.00027967989444732666
+        },
+        {
+          "call": 4,
+          "parent_id": "t003_d09428fd",
+          "child_id": "t004_b89143f0",
+          "utility_delta": -0.04891251027584076
+        },
+        {
+          "call": 4,
+          "parent_id": "t000_306b2106",
+          "child_id": "t005_4e655857",
+          "utility_delta": -0.025149837136268616
+        },
+        {
+          "call": 5,
+          "parent_id": "t000_306b2106",
+          "child_id": "t005_4e655857",
+          "utility_delta": -0.025149837136268616
+        },
+        {
+          "call": 5,
+          "parent_id": "t006_d1e8620b",
+          "child_id": "t007_b4776f0d",
+          "utility_delta": -0.041918523609638214
+        }
+      ],
+      "selection": [
+        {
+          "trial_id": "t006_d1e8620b",
+          "weight": 1.0,
+          "direct_origin": "builtin",
+          "llm_ancestor_ids": [
+            "t003_d09428fd"
+          ],
+          "uses_observed_llm_generated_code": false,
+          "feature_code_sha256": null
+        }
+      ],
+      "qualitative_review": {
+        "diagnostic_reasoning": "Receives measured inner silhouette and parent deltas, plus geometry/scored_rows/labels_used metadata. No residuals, per-cluster error slices or semantic-class diagnostics are present; profile-driven geometry explanations are hypotheses.",
+        "negative_reaction": {
+          "status": "confirmed",
+          "call": 3,
+          "negative_trial": "t003_d09428fd",
+          "negative_parent": "t000_306b2106",
+          "negative_utility_delta": -0.00027967989444732666,
+          "response_trial": "t005_4e655857",
+          "public_rationale_excerpt": "extra restarts/iterations gave no gain (t003 0.12532, delta -0.00028, noise-level)",
+          "actual_change": "Returned to t000's standard geometry and replaced KMeans with diagonal Gaussian mixture using corresponding parameters.",
+          "response_utility_delta": -0.025149837136268616,
+          "outcome": "Explicitly acknowledged the prior negative outcome and changed direction, but the GMM proposal further reduced inner silhouette. Later acknowledgement of robust-scaling failure led to an unsupported row_aggregates proposal."
+        },
+        "reasoning_errors": [
+          {
+            "trial_id": "t003_d09428fd",
+            "finding": "Claims silhouette rises as within-cluster SSE falls in the same geometry; there is no monotonic guarantee between these objectives."
+          },
+          {
+            "trial_id": "t009_8361438e",
+            "finding": "Requested row_aggregates for the unsupervised route, but the worker does not support this feature setting. Trial failed during worker dispatch rather than testing the quality hypothesis."
+          }
+        ],
+        "other_notes": [
+          "Initial feature_hypothesis API request timed out after180.034s and produced no code; later successful planner calls changed structured recipes only.",
+          "Three LLM candidates trained successfully but none used generated feature code.",
+          "Selected builtin-origin t006 inherits its model parameters from LLM t003 via parent lineage; absence of direct selected LLM weight does not imply zero LLM influence."
+        ]
+      }
+    },
+    {
+      "case": "sentiment",
+      "task_type": "classification",
+      "metric": "roc_auc",
+      "completed": true,
+      "passed_harness_pre_outer_gates": false,
+      "evidence_files": {
+        "experiments/v13_llm/holdout/runs/adaptive/sentiment/result.json": "aaa0e86140a58be1b57112ee48d4d205b0918ace56a4dd8ac543760cf3c89e47",
+        "experiments/v13_llm/holdout/runs/adaptive/sentiment/task/frankenml_runs/20261021T144933_44c5ddd0d9aa48689d962fa52e7635f8/trials.json": "fd78eafe06f34b8cfdcbe5b79ff9ad41efe61aa96b41bef8eb650973948a0d55",
+        "experiments/v13_llm/holdout/runs/adaptive/sentiment/task/frankenml_runs/20261021T144933_44c5ddd0d9aa48689d962fa52e7635f8/llm_events.jsonl": "b22d995e3be8e8dcaf50d332aea1a4d9848ba5718af6b80925959ced7c3b190c"
+      },
+      "api": {
+        "requests": 5,
+        "successful_public_responses": 5,
+        "failed_responses": [],
+        "observed_output_tokens": 25842,
+        "output_budget_limit": 24000
+      },
+      "diagnostics": {
+        "request_summaries": [
+          {
+            "call": 1,
+            "purpose": "feature_hypothesis",
+            "trial_ids": [
+              "t001_f799a79d"
+            ]
+          },
+          {
+            "call": 4,
+            "purpose": "planner",
+            "trial_ids": [
+              "t001_f799a79d",
+              "t000_6d86b60f",
+              "t002_f548c4a0"
+            ]
+          }
+        ],
+        "outcome_records_checked": 5,
+        "parent_deltas_checked": 0,
+        "mismatches": [],
+        "scope": "Request-summary keys and scores checked against final trial records. weakest_classes is the documented compact projection of per_class; full request payload is represented by its logged hash.",
+        "diagnostic_keys_observed": [
+          "accuracy",
+          "balanced_accuracy",
+          "direction",
+          "feature_error_slices",
+          "largest_confusions",
+          "macro_f1",
+          "metric",
+          "n_rows",
+          "score",
+          "weakest_classes",
+          "weighted_f1"
+        ]
+      },
+      "generated_code": {
+        "public_program_outputs": [
+          {
+            "call": 2,
+            "purpose": "feature_coder",
+            "code_sha256": "5d298bfec9e050dbaf0748fd67fa9324b511f3932234c455cd3f07803a9f9881"
+          },
+          {
+            "call": 3,
+            "purpose": "feature_code_repair",
+            "code_sha256": "350b3fae1c86d43979a8a8e2fd50974d0f900f2bf1769b2c1a258fd17799780d"
+          },
+          {
+            "call": 5,
+            "purpose": "feature_coder",
+            "code_sha256": "cb64b3f75cebf46b05fa17969d1f84f718487d9042c1200ff265538228bf95db"
+          }
+        ],
+        "unique_output_programs": 3,
+        "unique_programs_observed_changing_features_and_training": 0,
+        "trained_program_trials": {},
+        "program_details": {}
+      },
+      "llm_trials": [
+        {
+          "trial_id": "t003_6f4ee150",
+          "parent_id": "t001_f799a79d",
+          "parent_precedes_child": true,
+          "status": "failed",
+          "training_completed": false,
+          "score": null,
+          "parent_score": 0.916916637600279,
+          "utility_delta": null,
+          "changed_recipe_fields": [],
+          "changed_parameter_names": [],
+          "feature_code_sha256": null,
+          "novel_against_observed_builtin_recipes": true,
+          "failure_class": "generated_code_rejected_before_model_training",
+          "error_summary": "Unimplemented feature_request; model training skipped: Unsupported attribute: join",
+          "observed_generated_feature_change": false
+        },
+        {
+          "trial_id": "t004_a4e339ae",
+          "parent_id": "t001_f799a79d",
+          "parent_precedes_child": true,
+          "status": "failed",
+          "training_completed": false,
+          "score": null,
+          "parent_score": 0.916916637600279,
+          "utility_delta": null,
+          "changed_recipe_fields": [],
+          "changed_parameter_names": [],
+          "feature_code_sha256": null,
+          "novel_against_observed_builtin_recipes": true,
+          "failure_class": "generated_code_rejected_before_model_training",
+          "error_summary": "Unimplemented feature_request; model training skipped: Reductions must be explicitly row-wise (axis=1)",
+          "observed_generated_feature_change": false
+        }
+      ],
+      "negative_parent_feedback": [],
+      "selection": [
+        {
+          "trial_id": "t005_626acf70",
+          "weight": 0.1,
+          "direct_origin": "builtin",
+          "llm_ancestor_ids": [],
+          "uses_observed_llm_generated_code": false,
+          "feature_code_sha256": null
+        },
+        {
+          "trial_id": "t016_5bb42494",
+          "weight": 0.9,
+          "direct_origin": "builtin",
+          "llm_ancestor_ids": [],
+          "uses_observed_llm_generated_code": false,
+          "feature_code_sha256": null
+        }
+      ],
+      "qualitative_review": {
+        "diagnostic_reasoning": "Correctly cites measured longer-review and IMDb-domain log-loss slices and class confusions; explanations about polarity dilution remain hypotheses.",
+        "negative_reaction": {
+          "status": "explicit_repair_attempt_without_successful_training",
+          "call": 4,
+          "failed_trial_id": "t003_6f4ee150",
+          "failure_class": "generated_code_validator_rejection",
+          "failure": "Unsupported attribute: join",
+          "response_trial": "t004_a4e339ae",
+          "public_rationale_excerpt": "t003 proposed this idea but never trained (code failed on the blocked 'join' attribute); this request changes the implementation to join-free vectorized str.count formulas, so the hypothesis is still untested.",
+          "actual_change": "New generated feature_request and new code output; second proposed implementation rejected by validator for reductions lacking explicit axis=1.",
+          "response_failure": "Reductions must be explicitly row-wise (axis=1)",
+          "outcome": "The public response accurately separates an implementation failure from a refuted quality hypothesis. Neither LLM candidate reached model training; no LLM feature-quality improvement is established."
+        },
+        "reasoning_errors": [],
+        "other_notes": [
+          "Actual API responses and generated text-feature code exist, but accepted/trained generated-program count is zero.",
+          "The independent audit must not count an attempted repair as a successful repair or as a negative measured quality delta.",
+          "Per-row diagnostic loss is log loss, whereas model selection uses ROC AUC."
+        ]
+      }
+    },
+    {
+      "case": "spambase",
+      "task_type": "classification",
+      "metric": "roc_auc",
+      "completed": true,
+      "passed_harness_pre_outer_gates": true,
+      "evidence_files": {
+        "experiments/v13_llm/holdout/runs/adaptive/spambase/result.json": "672d6963865a03aed9c5a39bf1576b621085ffcaac0bf57ae360c07dc18fcf49",
+        "experiments/v13_llm/holdout/runs/adaptive/spambase/task/frankenml_runs/20261021T144339_6c68b0ecda4e4c32aa03e86017b5b0ce/trials.json": "e27ae8df86d52d84ba3c24ddb8d50e7ccd33409d51e82af22bfe95b8b3e0d318",
+        "experiments/v13_llm/holdout/runs/adaptive/spambase/task/frankenml_runs/20261021T144339_6c68b0ecda4e4c32aa03e86017b5b0ce/llm_events.jsonl": "189ebc40480a2f1a5fc27e45729d4a6bf5dd4ec31ce7eabb5ebc77846a231053"
+      },
+      "api": {
+        "requests": 6,
+        "successful_public_responses": 6,
+        "failed_responses": [],
+        "observed_output_tokens": 28847,
+        "output_budget_limit": 24000
+      },
+      "diagnostics": {
+        "request_summaries": [
+          {
+            "call": 1,
+            "purpose": "feature_hypothesis",
+            "trial_ids": [
+              "t001_313ae1c7"
+            ]
+          },
+          {
+            "call": 4,
+            "purpose": "planner",
+            "trial_ids": [
+              "t003_c5e791ba",
+              "t001_313ae1c7",
+              "t002_bd7d5b2a"
+            ]
+          },
+          {
+            "call": 5,
+            "purpose": "planner",
+            "trial_ids": [
+              "t003_c5e791ba",
+              "t001_313ae1c7",
+              "t005_5f93e661"
+            ]
+          },
+          {
+            "call": 6,
+            "purpose": "planner",
+            "trial_ids": [
+              "t003_c5e791ba",
+              "t001_313ae1c7",
+              "t007_d7f9e63b"
+            ]
+          }
+        ],
+        "outcome_records_checked": 10,
+        "parent_deltas_checked": 5,
+        "mismatches": [],
+        "scope": "Request-summary keys and scores checked against final trial records. weakest_classes is the documented compact projection of per_class; full request payload is represented by its logged hash.",
+        "diagnostic_keys_observed": [
+          "accuracy",
+          "balanced_accuracy",
+          "direction",
+          "feature_error_slices",
+          "largest_confusions",
+          "macro_f1",
+          "metric",
+          "n_rows",
+          "score",
+          "weakest_classes",
+          "weighted_f1"
+        ]
+      },
+      "generated_code": {
+        "public_program_outputs": [
+          {
+            "call": 2,
+            "purpose": "feature_coder",
+            "code_sha256": "40891cf5aff5d33eee15c1ad77373db34fa0a5a3288fe1cf7966967822d17ec8"
+          },
+          {
+            "call": 3,
+            "purpose": "feature_code_repair",
+            "code_sha256": "4796da7d21b21491f6fa2f33186a7448178763f5dcbd5c62e1ffa24fcd945737"
+          }
+        ],
+        "unique_output_programs": 2,
+        "unique_programs_observed_changing_features_and_training": 1,
+        "trained_program_trials": {
+          "4796da7d21b21491f6fa2f33186a7448178763f5dcbd5c62e1ffa24fcd945737": [
+            "t003_c5e791ba",
+            "t004_452f27f8",
+            "t006_5c293c7f",
+            "t008_4ef068c9",
+            "t023_688dd84f"
+          ]
+        },
+        "program_details": {
+          "4796da7d21b21491f6fa2f33186a7448178763f5dcbd5c62e1ffa24fcd945737": {
+            "first_llm_trial": "t003_c5e791ba",
+            "observed_training_feature_delta": {
+              "added_columns": [
+                "lexicon_logodds"
+              ],
+              "removed_columns": [],
+              "changed_original_columns": [],
+              "dtype_changed_columns": [],
+              "changed": true,
+              "rows_checked": 2048,
+              "scope": "training_features_only_first_rows",
+              "numeric_rtol": 1e-12,
+              "numeric_atol": 1e-14,
+              "columns_before": 57,
+              "columns_after": 58
+            }
+          }
+        }
+      },
+      "llm_trials": [
+        {
+          "trial_id": "t003_c5e791ba",
+          "parent_id": "t001_313ae1c7",
+          "parent_precedes_child": true,
+          "status": "ok",
+          "training_completed": true,
+          "score": 0.9846633720752874,
+          "parent_score": 0.984373570055825,
+          "utility_delta": 0.0002898020194623818,
+          "changed_recipe_fields": [
+            "feature_code"
+          ],
+          "changed_parameter_names": [],
+          "feature_code_sha256": "4796da7d21b21491f6fa2f33186a7448178763f5dcbd5c62e1ffa24fcd945737",
+          "novel_against_observed_builtin_recipes": true,
+          "failure_class": null,
+          "error_summary": null,
+          "observed_generated_feature_change": true
+        },
+        {
+          "trial_id": "t004_452f27f8",
+          "parent_id": "t003_c5e791ba",
+          "parent_precedes_child": true,
+          "status": "ok",
+          "training_completed": true,
+          "score": 0.9824517250846527,
+          "parent_score": 0.9846633720752874,
+          "utility_delta": -0.002211646990634697,
+          "changed_recipe_fields": [
+            "features"
+          ],
+          "changed_parameter_names": [],
+          "feature_code_sha256": "4796da7d21b21491f6fa2f33186a7448178763f5dcbd5c62e1ffa24fcd945737",
+          "novel_against_observed_builtin_recipes": true,
+          "failure_class": null,
+          "error_summary": null,
+          "observed_generated_feature_change": true
+        },
+        {
+          "trial_id": "t006_5c293c7f",
+          "parent_id": "t003_c5e791ba",
+          "parent_precedes_child": true,
+          "status": "ok",
+          "training_completed": true,
+          "score": 0.9831152191818432,
+          "parent_score": 0.9846633720752874,
+          "utility_delta": -0.0015481528934442323,
+          "changed_recipe_fields": [
+            "family",
+            "params"
+          ],
+          "changed_parameter_names": [
+            "border_count",
+            "depth",
+            "early_stopping_rounds",
+            "iterations",
+            "l2_leaf_reg",
+            "learning_rate",
+            "max_bin",
+            "min_child_samples",
+            "n_estimators",
+            "num_leaves",
+            "reg_lambda"
+          ],
+          "feature_code_sha256": "4796da7d21b21491f6fa2f33186a7448178763f5dcbd5c62e1ffa24fcd945737",
+          "novel_against_observed_builtin_recipes": true,
+          "failure_class": null,
+          "error_summary": null,
+          "observed_generated_feature_change": true
+        },
+        {
+          "trial_id": "t008_4ef068c9",
+          "parent_id": "t003_c5e791ba",
+          "parent_precedes_child": true,
+          "status": "ok",
+          "training_completed": true,
+          "score": 0.9833440102498399,
+          "parent_score": 0.9846633720752874,
+          "utility_delta": -0.0013193618254475625,
+          "changed_recipe_fields": [
+            "params"
+          ],
+          "changed_parameter_names": [
+            "border_count",
+            "iterations",
+            "learning_rate"
+          ],
+          "feature_code_sha256": "4796da7d21b21491f6fa2f33186a7448178763f5dcbd5c62e1ffa24fcd945737",
+          "novel_against_observed_builtin_recipes": true,
+          "failure_class": null,
+          "error_summary": null,
+          "observed_generated_feature_change": true
+        }
+      ],
+      "negative_parent_feedback": [
+        {
+          "call": 5,
+          "parent_id": "t003_c5e791ba",
+          "child_id": "t004_452f27f8",
+          "utility_delta": -0.002211646990634697
+        },
+        {
+          "call": 6,
+          "parent_id": "t003_c5e791ba",
+          "child_id": "t004_452f27f8",
+          "utility_delta": -0.002211646990634697
+        },
+        {
+          "call": 6,
+          "parent_id": "t003_c5e791ba",
+          "child_id": "t006_5c293c7f",
+          "utility_delta": -0.0015481528934442323
+        }
+      ],
+      "selection": [
+        {
+          "trial_id": "t003_c5e791ba",
+          "weight": 0.5,
+          "direct_origin": "llm",
+          "llm_ancestor_ids": [
+            "t003_c5e791ba"
+          ],
+          "uses_observed_llm_generated_code": true,
+          "feature_code_sha256": "4796da7d21b21491f6fa2f33186a7448178763f5dcbd5c62e1ffa24fcd945737"
+        },
+        {
+          "trial_id": "t017_cbd079bf",
+          "weight": 0.5,
+          "direct_origin": "builtin",
+          "llm_ancestor_ids": [],
+          "uses_observed_llm_generated_code": false,
+          "feature_code_sha256": null
+        }
+      ],
+      "qualitative_review": {
+        "diagnostic_reasoning": "Uses actual inner-validation feature-error slices; diagnostic loss is per-row log loss while selection metric is ROC AUC.",
+        "negative_reaction": {
+          "status": "confirmed",
+          "call": 5,
+          "negative_trial": "t004_452f27f8",
+          "negative_parent": "t003_c5e791ba",
+          "negative_utility_delta": -0.002211646990634697,
+          "response_trial": "t006_5c293c7f",
+          "public_rationale_excerpt": "t004 showed that piling more structured features onto t003 hurt, -0.0022",
+          "actual_change": "Restored t003's empty structured-feature settings and exact generated lexicon code; switched CatBoost to LightGBM with corresponding model parameters.",
+          "response_utility_delta": -0.0015481528934442323,
+          "outcome": "Implemented rollback and family switch agree with the rationale; new trial still underperformed the parent. Call6 then explicitly acknowledges both negative children and proposes parameter refinement."
+        },
+        "repair_evidence": {
+          "call": 3,
+          "purpose": "feature_code_repair",
+          "error_sha256": "9fbbff5ef3d9eff9b3441b4708f6fdbfda50e56ac30e75234b2f587e66d13e21",
+          "generated_program_before": "40891cf5aff5d33eee15c1ad77373db34fa0a5a3288fe1cf7966967822d17ec8",
+          "generated_program_after": "4796da7d21b21491f6fa2f33186a7448178763f5dcbd5c62e1ffa24fcd945737",
+          "outcome": "The revised program successfully changed training features and trained; no claim about the exact execution error text from a hash alone."
+        },
+        "reasoning_errors": [
+          {
+            "trial_id": "t008_4ef068c9",
+            "finding": "Early stopping at iteration721 of1200 is described as evidence of remaining learning capacity; that conclusion is not established by the observation."
+          }
+        ],
+        "other_notes": [
+          "Log-loss error slices identify calibration/classification weaknesses, not pairwise AUC loss; improvement still requires direct AUC measurement.",
+          "One accepted code program is reused by four trained LLM trials. There were two code outputs because the first required repair; four trained trials are not four independent programs."
+        ]
+      }
+    }
+  ],
+  "limits": [
+    "Public hypotheses describe observed behavior, not private model reasoning. An explicit rationale can still contain factual or causal errors.",
+    "Inner adaptive parent deltas do not establish out-of-sample benefit; final paired outer evaluation is a separate task.",
+    "Generated programs are new relative to observed code in this run, not claims of scientific novelty or absence from LLM pretraining.",
+    "Selected builtin-origin models can inherit LLM code or parameter choices; direct-origin weight alone is incomplete attribution.",
+    "Anomaly detection was explicitly ineligible and is excluded from the seven-case claims.",
+    "Weakest-class diagnostics are a documented projection of per_class; no unexplained diagnostic-key mismatches remain."
+  ]
+}

@@ -1,0 +1,155 @@
+[
+  {
+    "trial_id": "refit_t012_62f2e4b7",
+    "candidate": {
+      "family": "catboost_ranker",
+      "params": {
+        "iterations": 401,
+        "learning_rate": 0.05,
+        "depth": 2,
+        "l2_leaf_reg": 5.0
+      },
+      "features": {},
+      "target_transform": "none",
+      "class_weight_power": 0.0,
+      "hypothesis": "Observed weakness on the same 49 held-out queries: catboost_ranker validation NDCG@10 rises monotonically as depth falls (d7 0.7018, d6 0.7060, d4 0.7101, d3 0.7109 = best parent t010, best_iteration 578/700), so deep per-user query trees are overfitting the demographic/genre signal. Test the trend's limit by copying t010 exactly and shallowing to depth 2; iterations are raised 700 to 1500 so the weaker per-tree learner keeps enough boosting steps (parent nearly hit its 700 cap, which would otherwise confound an underfit result). Refuted if depth 2 scores below 0.7109 on the same inner split, which would mark depth 3 as the optimum and rule out further shallowing; the depth trend is measured on a single split, so treat this lesson as tentative until the child confirms it.",
+      "parent_id": "t010_714eb6fc",
+      "reference_ids": [
+        "t010_714eb6fc",
+        "t008_850cc56e"
+      ],
+      "origin": "llm",
+      "feature_code": "import numpy as np\nimport pandas as pd\n\n\ndef transform(X):\n    X = X.copy()\n    if \"release_year\" in X.columns and \"user_age\" in X.columns:\n        year = pd.to_numeric(X[\"release_year\"], errors=\"coerce\")\n        age = pd.to_numeric(X[\"user_age\"], errors=\"coerce\")\n        X[\"age_at_release\"] = age - (1998.0 - year)\n    else:\n        X[\"age_at_release\"] = np.nan\n    return X"
+    },
+    "fingerprint": "3166a4a6b3c9189b",
+    "split_hash": "full_training",
+    "status": "ok",
+    "score": null,
+    "utility": null,
+    "origin": "llm",
+    "feature_requested": true,
+    "feature_execution_attempted": true,
+    "feature_executed": true,
+    "feature_applied": true,
+    "feature_cached": false,
+    "training_started": true,
+    "training_completed": true,
+    "worker_started": true,
+    "feature_code_sha256": "907bb8dd6f59d3071696b569d6075c0f54f8ad3420b7a7b3a90d11b45bee1746",
+    "feature_delta": {
+      "added_columns": [
+        "age_at_release"
+      ],
+      "removed_columns": [],
+      "changed_original_columns": [],
+      "dtype_changed_columns": [],
+      "changed": true,
+      "rows_checked": 2048,
+      "scope": "training_features_only_first_rows",
+      "numeric_rtol": 1e-12,
+      "numeric_atol": 1e-14,
+      "columns_before": 24,
+      "columns_after": 25
+    },
+    "prediction_transform": "per_query_average_percentile_rank",
+    "best_iteration": 401,
+    "feature_importance": {},
+    "metadata": {
+      "family": "catboost_ranker",
+      "ignored_parameters": [],
+      "threads": 4,
+      "train_rows": 26593,
+      "test_features_used_for_fit": false,
+      "training_labels_used": true,
+      "training_queries": 243,
+      "validation_queries": 0,
+      "validation_query_overlap": 0,
+      "ndcg_cutoff": 10,
+      "ndcg_gain": "2**relevance - 1",
+      "ndcg_discount": "log2(rank+1)",
+      "early_stopping_metric": "CatBoost native NDCG pessimistic ties; final selection uses task metric"
+    },
+    "actual_training_rows": 26593,
+    "actual_training_target_rows": 26593,
+    "actual_validation_rows": 0,
+    "actual_test_rows": 4930,
+    "elapsed_seconds": 12.601976610998463
+  },
+  {
+    "trial_id": "refit_t003_dad79399",
+    "candidate": {
+      "family": "catboost_ranker",
+      "params": {
+        "iterations": 171,
+        "learning_rate": 0.05,
+        "depth": 6,
+        "l2_leaf_reg": 5.0
+      },
+      "features": {},
+      "target_transform": "none",
+      "class_weight_power": 0.0,
+      "hypothesis": "Ratings data of this MovieLens shape show a cohort/nostalgia effect: users favor titles released during their formative years (roughly ages 10-25) and rate pre-birth era films differently. That signal lives in the user_age x release_year interaction, which a depth-6 axis-aligned ranker can only approximate with many stacked splits along both axes; supplying the signed offset (user's age when the movie was released; negative = released before birth) gives the model the cohort diagonal directly. Because it is purely row-wise, it transfers to the unseen demographic profiles in test, and it targets the weakest segments of the measured parent (worst-quartile queries 0.644 NDCG, large queries 0.687 vs 0.691 overall), where better within-query ordering of era-matched candidates should lift NDCG@10.",
+      "parent_id": "t001_2475660d",
+      "reference_ids": [
+        "t001_2475660d"
+      ],
+      "origin": "llm",
+      "feature_request": "Add one row-wise numeric column age_at_release = user_age - (1998.0 - release_year), where 1998.0 is the documented train max release_year (collection-time reference); leave NaN where release_year is missing (3 train rows, 0 test rows).",
+      "changed_component": "generated_features",
+      "feature_code": "import numpy as np\nimport pandas as pd\n\n\ndef transform(X):\n    X = X.copy()\n    if \"release_year\" in X.columns and \"user_age\" in X.columns:\n        year = pd.to_numeric(X[\"release_year\"], errors=\"coerce\")\n        age = pd.to_numeric(X[\"user_age\"], errors=\"coerce\")\n        X[\"age_at_release\"] = age - (1998.0 - year)\n    else:\n        X[\"age_at_release\"] = np.nan\n    return X"
+    },
+    "fingerprint": "7167610201ba466e",
+    "split_hash": "full_training",
+    "status": "ok",
+    "score": null,
+    "utility": null,
+    "origin": "llm",
+    "feature_requested": true,
+    "feature_execution_attempted": false,
+    "feature_executed": false,
+    "feature_applied": true,
+    "feature_cached": true,
+    "training_started": true,
+    "training_completed": true,
+    "worker_started": true,
+    "feature_code_sha256": "907bb8dd6f59d3071696b569d6075c0f54f8ad3420b7a7b3a90d11b45bee1746",
+    "feature_delta": {
+      "added_columns": [
+        "age_at_release"
+      ],
+      "removed_columns": [],
+      "changed_original_columns": [],
+      "dtype_changed_columns": [],
+      "changed": true,
+      "rows_checked": 2048,
+      "scope": "training_features_only_first_rows",
+      "numeric_rtol": 1e-12,
+      "numeric_atol": 1e-14,
+      "columns_before": 24,
+      "columns_after": 25
+    },
+    "prediction_transform": "per_query_average_percentile_rank",
+    "best_iteration": 171,
+    "feature_importance": {},
+    "metadata": {
+      "family": "catboost_ranker",
+      "ignored_parameters": [],
+      "threads": 4,
+      "train_rows": 26593,
+      "test_features_used_for_fit": false,
+      "training_labels_used": true,
+      "training_queries": 243,
+      "validation_queries": 0,
+      "validation_query_overlap": 0,
+      "ndcg_cutoff": 10,
+      "ndcg_gain": "2**relevance - 1",
+      "ndcg_discount": "log2(rank+1)",
+      "early_stopping_metric": "CatBoost native NDCG pessimistic ties; final selection uses task metric"
+    },
+    "actual_training_rows": 26593,
+    "actual_training_target_rows": 26593,
+    "actual_validation_rows": 0,
+    "actual_test_rows": 4930,
+    "elapsed_seconds": 5.670714150001004
+  }
+]

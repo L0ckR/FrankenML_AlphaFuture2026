@@ -1,0 +1,173 @@
+{
+  "schema_version": 1,
+  "created_utc": "2026-10-21T15:10:50.862203+00:00",
+  "archive": "/home/lockr/projects/FrankenML_AlphaFuture2026/submissions/frankenml_solution_v14_flat.zip",
+  "archive_sha256": "5278ad6e4a7b52d2a304b116fe55d8ab780f622dfe10f72a5079935a3fbf70ca",
+  "settings": {
+    "seconds": 900,
+    "trials": 24,
+    "threads": 4,
+    "memory_mb": 8192,
+    "seed": 20261023,
+    "llm_loop": "adaptive",
+    "llm_features": true,
+    "llm_max_calls": 8,
+    "llm_max_tokens": 24000,
+    "llm_context_chars": 18000,
+    "policy": "portfolio"
+  },
+  "provider": {
+    "model": "glm-5.3",
+    "base_url_sha256": "1d0c8dae4013f0dd0883ac7692d61535aa7cdbad5eab0302c57fa1d0f07fe77a",
+    "api_format": "chat_completions",
+    "provider_headers": "opencode_go"
+  },
+  "modes": [
+    "offline",
+    "adaptive"
+  ],
+  "cases": {
+    "youtube_spam": {
+      "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/.local_setup/v14_text_holdout/cases/youtube_spam",
+      "metadata": {
+        "title": "Comment spam classification with text and video-source context",
+        "task_type": "classification",
+        "metric": "roc_auc",
+        "target": "is_spam",
+        "output_column": "is_spam",
+        "output_kind": "positive_class_probability",
+        "positive_class": 1,
+        "class_labels": [
+          "0",
+          "1"
+        ],
+        "split": {
+          "kind": "predictor_group_random",
+          "seed": 20261023,
+          "requested_test_group_fraction": 0.2,
+          "labels_used_for_split": false,
+          "seed_retries": 0,
+          "group_definition": "Identical raw comment content stays together across all video sources; labels never used",
+          "source_rows": 1956,
+          "unique_split_groups": 1760,
+          "exact_feature_group_overlap": 0,
+          "split_group_overlap": 0,
+          "exact_text_overlap": 0,
+          "train_rows": 1592,
+          "test_rows": 364
+        },
+        "source_video_rows": {
+          "Psy": 350,
+          "KatyPerry": 350,
+          "LMFAO": 438,
+          "Eminem": 448,
+          "Shakira": 370
+        },
+        "transforms": [
+          "Retain all 1956 source comments and original binary labels without relabeling",
+          "Preserve literal comment content and add its original source-video category",
+          "Drop comment identifiers, author identifiers and dates before feature grouping",
+          "Keep exact raw comment duplicates on one side across videos",
+          "Do not add keyword, URL, length, polarity or other hand-engineered predictors"
+        ],
+        "limitations": [
+          "Historical comments from five popular videos; not a prospective modern-spam evaluation",
+          "Video sources recur across partitions; this does not test unseen-video transfer",
+          "Exact text grouping does not remove all paraphrases or near duplicates",
+          "Authors are not predictors or grouping keys; different comments by one author may span partitions",
+          "Public data may have appeared in LLM pretraining; freshness is relative to prior local tasks"
+        ],
+        "source_urls": [
+          "https://archive.ics.uci.edu/dataset/380/youtube+spam+collection",
+          "https://doi.org/10.24432/C58885",
+          "https://archive.ics.uci.edu/static/public/380/youtube+spam+collection.zip"
+        ],
+        "source_sha256": {
+          "youtube_spam.zip": "bd6182891adb3cfc8334b82c062176dfbebc563bf0ba07e31c2645f916865a0a"
+        },
+        "source_files": [
+          {
+            "url": "https://archive.ics.uci.edu/static/public/380/youtube+spam+collection.zip",
+            "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/.local_setup/v14_text_holdout/raw/youtube_spam.zip",
+            "sha256": "bd6182891adb3cfc8334b82c062176dfbebc563bf0ba07e31c2645f916865a0a",
+            "bytes": 163567
+          }
+        ],
+        "license": {
+          "name": "CC BY 4.0",
+          "evidence_url": "https://archive.ics.uci.edu/dataset/380/youtube+spam+collection",
+          "url": "https://creativecommons.org/licenses/by/4.0/"
+        },
+        "provider": "UCI Machine Learning Repository",
+        "doi": "10.24432/C58885",
+        "source_citation": "Alberto, T. & Lochter, J. (2015). YouTube Spam Collection. UCI Machine Learning Repository.",
+        "name": "youtube_spam",
+        "id_columns": [
+          "row_id"
+        ],
+        "data_dir": "data",
+        "output_columns": [
+          "row_id",
+          "is_spam"
+        ],
+        "train_rows": 1592,
+        "test_rows": 364,
+        "n_rows": 1956,
+        "n_features": 2,
+        "text_columns": [
+          "content"
+        ],
+        "source_accessed": "2026-10-21",
+        "preparation_script_sha256": "d21b28c10f3c4302076aada01ef6ed82bf19cc272f9ad2fe08286b8d571407da",
+        "outer_labels_visible_to_agent": false,
+        "evaluator_labels_outside_task": true,
+        "frozen_before_any_model_run": true,
+        "split_fixed_before_agent_run": true,
+        "no_seed_or_parameter_selection": true,
+        "models_run_during_preparation": false,
+        "external_data_in_submission": false,
+        "comparable_published_score": null,
+        "evaluator_path": "/home/lockr/projects/FrankenML_AlphaFuture2026/.local_setup/v14_text_holdout/evaluator/youtube_spam.npz",
+        "evaluator_sha256": "5fc90cbfd5ec44f2e2305ad6903a02943dd285bb3ff9b03b22e72d6abe676b96",
+        "task_sha256": "f91a53b0db8d3f35a1b0c48700eb5604aa7dacefc193898891a2d2ee2984e7f5",
+        "case_sha256": {
+          "data/data_dictionary.csv": "4421cfbd17953f7b68112af524db399fc325b4df2eca9ca10012967bfb318ec2",
+          "data/sample_submission.csv": "3b525e7090c1895bb86580c3d1e0f1e7cdaa7fa6a58528773ac3788dce1d8796",
+          "data/test.csv": "c881b8307b0441cfc187325905575dc634940d55876cce4f5f560c51866ecdfe",
+          "data/train.csv": "2032ced16abbb72ae21c4934a18cf0f7014222a3af3b8db5591c635a21888993"
+        },
+        "generic_helper_script_sha256": "f8c20337d7996b8af78f7b21715acdcf0182a521f42c3b8eece2e24a45ce5e76"
+      },
+      "input_sha256": {
+        "task.md": "f91a53b0db8d3f35a1b0c48700eb5604aa7dacefc193898891a2d2ee2984e7f5",
+        "data/train.csv": "2032ced16abbb72ae21c4934a18cf0f7014222a3af3b8db5591c635a21888993",
+        "data/test.csv": "c881b8307b0441cfc187325905575dc634940d55876cce4f5f560c51866ecdfe",
+        "data/data_dictionary.csv": "4421cfbd17953f7b68112af524db399fc325b4df2eca9ca10012967bfb318ec2",
+        "data/sample_submission.csv": "3b525e7090c1895bb86580c3d1e0f1e7cdaa7fa6a58528773ac3788dce1d8796",
+        "metadata.json": "e6b63fe5ce87a7299c42c4fa407ade40945581501d4aefaf6d9d0ad934d14aed"
+      },
+      "evaluator_path": "/home/lockr/projects/FrankenML_AlphaFuture2026/.local_setup/v14_text_holdout/evaluator/youtube_spam.npz",
+      "evaluator_sha256": "5fc90cbfd5ec44f2e2305ad6903a02943dd285bb3ff9b03b22e72d6abe676b96",
+      "llm_eligible": true
+    }
+  },
+  "runner_sha256": "6c718b1736ec32113697091cbd4232d2d6e1a95ca1b95b9e62a9bc4db8a6abb2",
+  "scorer_sha256": "31652a086fba1cbf978e2a353b0941771327a336176935e9c007e833d4d2944d",
+  "reference_script_sha256": {
+    "run_external_other_reference.py": "accddde0a022153c10955020025698a45d5180a6bc98543eda4f4bbfad4cdde7",
+    "run_external_reference.py": "c9fb58b2709ba7bbf19aae71bd1cd6dfffb214489f6fd7f6f302b5ea29f2b733",
+    "run_external_text_reference.py": "8b84e97d90bea3a7cc18f9f658a8963f9dee68ab76fa44753133d7bde96972d5",
+    "run_v12_special_reference.py": "cd74dfff30fc78dd13482ff309717d30c8c53cae8b2747ae6dc800f9a3b5f65c",
+    "run_v12_supervised_reference.py": "3da6b6bbcf97700dab69c2c4f2e87352f2b57509d6a8a1a2d54a44fcf3c6a026",
+    "run_v13_special_reference.py": "d03e4984c335028e9d68cef4f6ec5459baaf7fa5cf6e1e6220e405826d3bed6f",
+    "run_v13_supervised_reference.py": "05afe1348bdcb6f57d3f94a31fab41d35fea78a4b497f53a9bb98eb4f73a9c92"
+  },
+  "outer_label_policy": "No evaluator labels opened by run; evaluate only after both modes finish all cases",
+  "comparison": "Same immutable release, outer rows, inner seed, CPU threads, wall/trial limits; all LLM/API time counts toward wall budget",
+  "selection_rule": "No run mode, source, seed, feature or reference recipe is selected using outer scores",
+  "required_suite_evidence": "All eligible adaptive cases require real responses, novel trained LLM proposals and measured feedback; at least one generated-feature model with an observed training schema/value change must train across the suite",
+  "anomaly_limitation": "Current route uses a fixed label-free recipe; excluded from LLM agency gates and from claims of LLM-driven quality selection",
+  "token_policy": "Aggregate observed output budget gates later API calls; provider controls each response limit; missing usage remains unknown",
+  "test_labels_supplied_to_agent": false,
+  "credentials_saved": false
+}

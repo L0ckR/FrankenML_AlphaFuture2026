@@ -32,6 +32,7 @@ SOURCE_FILES = (
     "frankenml_submission_state.py", "frankenml_supervised_features.py",
     "frankenml_worker.py", "solution.py",
     "frankenml_text.py", "frankenml_special_models.py",
+    "frankenml_diagnostics.py",
 )
 
 
@@ -137,7 +138,7 @@ def build_submission(project_root: Path = PROJECT_ROOT, output: Path | None = No
                      max_bytes: int = MAX_ZIP_BYTES) -> dict[str, object]:
     project_root = Path(project_root).resolve()
     requested_output = Path(output) if output is not None else (
-        project_root / "dist" / "frankenml_solution_v12_flat.zip")
+        project_root / "dist" / "frankenml_solution_v14_flat.zip")
     if requested_output.is_symlink():
         raise BuildError("Refusing to overwrite a symlink output")
     output = requested_output.resolve()

@@ -1,0 +1,279 @@
+{
+  "eligible": true,
+  "gates": {
+    "responses_have_request_and_model_evidence": true,
+    "usage_confirms_real_schema_valid_responses": true,
+    "novel_llm_candidate_trained": true,
+    "measured_trial_feedback_observed": true,
+    "feedback_outcomes_match_trials": true,
+    "prior_execution_failure_feedback_when_applicable": true
+  },
+  "passed": true,
+  "real_responses": 5,
+  "llm_trials": 4,
+  "trained_llm_trials": 4,
+  "novel_relative_to_observed_builtin_trials": 4,
+  "generated_feature_trained_trials": 4,
+  "generated_feature_trial_ids": [
+    "t003_001e738a",
+    "t004_ab8e92ed",
+    "t006_93964d84",
+    "t008_22d74b76"
+  ],
+  "changed_generated_feature_trained_trials": 4,
+  "changed_generated_feature_trial_ids": [
+    "t003_001e738a",
+    "t004_ab8e92ed",
+    "t006_93964d84",
+    "t008_22d74b76"
+  ],
+  "feedback_evidence": [
+    {
+      "call": 1,
+      "purpose": "feature_hypothesis",
+      "trial_id": "t002_bd7d5b2a"
+    },
+    {
+      "call": 3,
+      "purpose": "planner",
+      "trial_id": "t003_001e738a"
+    },
+    {
+      "call": 3,
+      "purpose": "planner",
+      "trial_id": "t002_bd7d5b2a"
+    },
+    {
+      "call": 3,
+      "purpose": "planner",
+      "trial_id": "t001_313ae1c7"
+    },
+    {
+      "call": 4,
+      "purpose": "planner",
+      "trial_id": "t004_ab8e92ed"
+    },
+    {
+      "call": 4,
+      "purpose": "planner",
+      "trial_id": "t003_001e738a"
+    },
+    {
+      "call": 4,
+      "purpose": "planner",
+      "trial_id": "t005_5f93e661"
+    },
+    {
+      "call": 5,
+      "purpose": "planner",
+      "trial_id": "t004_ab8e92ed"
+    },
+    {
+      "call": 5,
+      "purpose": "planner",
+      "trial_id": "t003_001e738a"
+    },
+    {
+      "call": 5,
+      "purpose": "planner",
+      "trial_id": "t007_d7f9e63b"
+    }
+  ],
+  "feedback_mismatches": [],
+  "diagnostic_feedback_trial_ids": [
+    "t001_313ae1c7",
+    "t002_bd7d5b2a",
+    "t003_001e738a",
+    "t004_ab8e92ed",
+    "t005_5f93e661",
+    "t007_d7f9e63b"
+  ],
+  "prior_failed_trials_eligible_for_feedback": [],
+  "execution_failure_feedback_trial_ids": [],
+  "repair_error_feedback": [],
+  "lineage": [
+    {
+      "trial_id": "t003_001e738a",
+      "parent_id": "t002_bd7d5b2a",
+      "parent_precedes_child": true,
+      "changed_component": "generated_features",
+      "feature_code_sha256": "67458343a65cc6ec0d181dde1ce0efda624d3551cf50a61b5d1c1acbcd6b6564",
+      "feature_delta": {
+        "added_columns": [
+          "EllipsePerimeterExcess"
+        ],
+        "removed_columns": [],
+        "changed_original_columns": [],
+        "dtype_changed_columns": [],
+        "changed": true,
+        "rows_checked": 2048,
+        "scope": "training_features_only_first_rows",
+        "numeric_rtol": 1e-12,
+        "numeric_atol": 1e-14,
+        "columns_before": 16,
+        "columns_after": 17
+      },
+      "status": "ok",
+      "utility_delta_from_parent": 0.002940001531858305,
+      "hypothesis": "The highest-loss validation slices are the mid-size band (MajorAxisLength [252.93,296.38) at 2.15x baseline loss, Perimeter [702.47,792.62) at 1.95x, ConvexArea/Area mid-band at ~1.88x), which is exactly where the dominant confusions live (SIRA->DERMASON 34, DERMASON->SIRA 23, HOROZ->SIRA 10). In that band absolute size stops separating SIRA, DERMASON and HOROZ, so discrimination must come from shape, and the model already leans on shape (top features ShapeFactor4, roundness, Extent, Solidity). However, roundness (4*pi*Area/Perimeter^2) entangles size and elongation with perimeter, and Solidity only measures convex-hull concavity; neither isolates boundary irregularity. Dividing Perimeter by the perimeter of a smooth ellipse with the bean's identical major/minor axes cancels out both size and aspect ratio, leaving a pure boundary-roughness/indentation index (a smooth oval scores ~1.0, a kidney-shaped or indented outline scores higher). DERMASON's flatter, more indented outline versus SIRA's smoother oval should separate on this ratio, sharpening probabilities in the confused mid-size rows, where most of the current log-loss mass sits. All three inputs are complete and strictly positive on every train/test row, so the feature is finite and well-defined row-wise, uses no targets, aggregations, identifiers or external data.",
+      "reference_ids": [
+        "t002_bd7d5b2a"
+      ]
+    },
+    {
+      "trial_id": "t004_ab8e92ed",
+      "parent_id": "t003_001e738a",
+      "parent_precedes_child": true,
+      "changed_component": null,
+      "feature_code_sha256": "67458343a65cc6ec0d181dde1ce0efda624d3551cf50a61b5d1c1acbcd6b6564",
+      "feature_delta": {
+        "added_columns": [
+          "EllipsePerimeterExcess"
+        ],
+        "removed_columns": [],
+        "changed_original_columns": [],
+        "dtype_changed_columns": [],
+        "changed": true,
+        "rows_checked": 2048,
+        "scope": "training_features_only_first_rows",
+        "numeric_rtol": 1e-12,
+        "numeric_atol": 1e-14,
+        "columns_before": 16,
+        "columns_after": 17
+      },
+      "status": "ok",
+      "utility_delta_from_parent": 0.0013501770757266551,
+      "hypothesis": "Observed weakness: inner-validation loss concentrates in the mid-size band (MajorAxisLength [252.93,296.38) mean per-row loss 0.404, 2.13x baseline; Perimeter [702.47,792.62) 0.368, 1.94x), where similar-sized classes overlap; within that band size is nearly constant, so discrimination must come from scale-free shape geometry. The parent comparison proves boundary-shape features help (t003 +0.00294, with generated EllipsePerimeterExcess now the #2 importance feature), so this reuses t003's exact generated code bytes and identical lightgbm params, changing only the built-in feature component by adding four scale-free pairwise terms (Perimeter/EquivDiameter boundary-complexity ratio, Extent-Solidity, Extent*ShapeFactor4, Eccentricity-roundness) so splits can act on within-band shape contrasts rather than size. Refuted if inner log_loss fails to improve below t003's 0.18977 or the mid-size slices retain loss_ratio above 2.0; a worse child score would be evidence against these interaction terms.",
+      "reference_ids": [
+        "t003_001e738a",
+        "t002_bd7d5b2a"
+      ]
+    },
+    {
+      "trial_id": "t006_93964d84",
+      "parent_id": "t004_ab8e92ed",
+      "parent_precedes_child": true,
+      "changed_component": null,
+      "feature_code_sha256": "67458343a65cc6ec0d181dde1ce0efda624d3551cf50a61b5d1c1acbcd6b6564",
+      "feature_delta": {
+        "added_columns": [
+          "EllipsePerimeterExcess"
+        ],
+        "removed_columns": [],
+        "changed_original_columns": [],
+        "dtype_changed_columns": [],
+        "changed": true,
+        "rows_checked": 2048,
+        "scope": "training_features_only_first_rows",
+        "numeric_rtol": 1e-12,
+        "numeric_atol": 1e-14,
+        "columns_before": 16,
+        "columns_after": 17
+      },
+      "status": "ok",
+      "utility_delta_from_parent": -0.0017811398108881493,
+      "hypothesis": "Observed weakness: in the best parent t004 (0.18842), inner-validation per-row loss concentrates in the mid-size overlap band - MajorAxisLength [252.93,296.38) mean loss 0.4005 (2.13x baseline, 540 rows) and Perimeter [702.47,792.62) 0.3632 (1.93x, 534 rows) - i.e. the similarly sized DERMASON/SIRA/SEKER confusion where absolute size features cannot separate classes. The parent chain proves form-descriptor additions help on this split (generated code with EllipsePerimeterExcess: 0.19271->0.18977; then four pairwise pairs: ->0.18842), and top features are all shape descriptors (ShapeFactor4 0.120, EllipsePerimeterExcess 0.106, Solidity 0.090). Change exactly one component: the pairwise set - keep the four proven pairs and add six size-free form pairs (Solidity/ShapeFactor4, roundness-ShapeFactor4, Extent-ShapeFactor4 difference, MinorAxisLength/EquivDiameter, ShapeFactor3-ShapeFactor4, Solidity/Extent) so the model discriminates same-sized beans by form rather than scale; LightGBM params and the reused generated code bytes are copied unchanged from t004. Refutation: if validation log_loss is not below 0.18842, or the MajorAxisLength mid-band slice ratio stays at or above ~2.1x, shape pairs do not reduce the observed confusion band and this direction should be abandoned. Cost ~3s per trial, well inside the remaining 674s wall clock and 18 trial slots.",
+      "reference_ids": [
+        "t003_001e738a",
+        "t004_ab8e92ed"
+      ]
+    },
+    {
+      "trial_id": "t008_22d74b76",
+      "parent_id": "t004_ab8e92ed",
+      "parent_precedes_child": true,
+      "changed_component": null,
+      "feature_code_sha256": "67458343a65cc6ec0d181dde1ce0efda624d3551cf50a61b5d1c1acbcd6b6564",
+      "feature_delta": {
+        "added_columns": [
+          "EllipsePerimeterExcess"
+        ],
+        "removed_columns": [],
+        "changed_original_columns": [],
+        "dtype_changed_columns": [],
+        "changed": true,
+        "rows_checked": 2048,
+        "scope": "training_features_only_first_rows",
+        "numeric_rtol": 1e-12,
+        "numeric_atol": 1e-14,
+        "columns_before": 16,
+        "columns_after": 17
+      },
+      "status": "ok",
+      "utility_delta_from_parent": -0.002361004925100746,
+      "hypothesis": "Observed weakness: inner-validation loss is concentrated in the mid-size band where similar-sized beans overlap - MajorAxisLength [252.93,296.38) mean per-row loss 0.401 (2.13x baseline, 540 rows) and Perimeter [702.47,792.62) 0.363 (1.93x, 534 rows), stable across t003/t004/t007. t004 (best, 0.18842) converged early (best_iteration 123) at num_leaves 63 with default binning, suggesting its partition/threshold resolution limits how finely the overlapping SEKER/SIRA/HOROZ/DERMASON mid-band can be separated. Change: keep the proven feature set exactly (parent code bytes via sha256 plus the four pairwise ratios/differences that measurably helped t003->t004, +0.00135) and change only the lightgbm resolution/step configuration - num_leaves 63->127, min_child_samples 35->20, max_bin->400 for finer splits on ShapeFactor4/Solidity/EllipsePerimeterExcess, learning_rate 0.04->0.03 with n_estimators 2500 and patience 80 for slower, better-regularized additive steps, reg_lambda 8 to bound the added capacity. This could help by carving finer, better-stopped partitions inside the ambiguous mid-size band instead of blending it into coarse leaves. Refutation: if inner validation log loss is >= 0.18842, or the mid-band slice loss ratios (currently 2.13x/1.93x) do not fall, the finer-resolution hypothesis is rejected and capacity should be reduced rather than tuned further. Cost is small (parent ran in ~3s), well within the remaining wall-clock and refit reserve.",
+      "reference_ids": [
+        "t003_001e738a",
+        "t007_d7f9e63b"
+      ]
+    }
+  ],
+  "selected_llm_weight": 0,
+  "trained_llm_trials_with_prior_measured_parent": 4,
+  "selected_llm_trial_ids": [],
+  "usage": {
+    "configured": true,
+    "enabled": true,
+    "available": false,
+    "calls": 5,
+    "api_format": "chat_completions",
+    "loop": "adaptive",
+    "features_enabled": true,
+    "thinking_mode": "default",
+    "thinking_override_applied": false,
+    "sdk": "AsyncOpenAI",
+    "server_output_token_limit_overridden": false,
+    "proxy_enabled": true,
+    "session_id": "frankenml-d7b370fa2ca327ad1abfff48",
+    "provider_rejected_configuration": false,
+    "calls_attempted": 5,
+    "http_successful_calls": 5,
+    "successful_calls": 5,
+    "calls_by_purpose": {
+      "feature_hypothesis": {
+        "attempted": 1,
+        "http_successful": 1,
+        "parsed": 1
+      },
+      "feature_coder": {
+        "attempted": 1,
+        "http_successful": 1,
+        "parsed": 1
+      },
+      "planner": {
+        "attempted": 3,
+        "http_successful": 3,
+        "parsed": 3
+      }
+    },
+    "proposals_accepted": 4,
+    "feature_codes_accepted": 1,
+    "repairs_accepted": 0,
+    "feature_codes_rejected": 0,
+    "features_disabled_rejections": 0,
+    "candidate_rejections_by_reason": {},
+    "prompt_tokens_observed": 37683,
+    "completion_tokens_observed": 27384,
+    "input_category_tokens_observed": 37683,
+    "cache_read_input_tokens_observed": 14219,
+    "cache_creation_input_tokens_observed": 0,
+    "wall_seconds": 366.5346,
+    "json_parsed_calls": 5,
+    "schema_errors": 0,
+    "truncated_responses": 0,
+    "requested_model": "glm-5.3",
+    "model_requested": "glm-5.3",
+    "response_model": "glm-5.3",
+    "response_models_observed": [
+      "glm-5.3"
+    ],
+    "calls_without_complete_usage": 0,
+    "output_budget_charged": 27384,
+    "output_budget_policy": "Measured usage gates later calls; unknown usage is conservatively charged. The server controls each response's token limit.",
+    "max_calls": 8,
+    "max_output_tokens": 24000,
+    "consecutive_failures": 0
+  },
+  "novelty_limit": "Compared with built-in recipes actually observed in this run; source family names alone do not prove novelty",
+  "quality_claim": "Parent differences and selected weights are internal outcomes; paired outer evaluation estimates complete-mode quality"
+}

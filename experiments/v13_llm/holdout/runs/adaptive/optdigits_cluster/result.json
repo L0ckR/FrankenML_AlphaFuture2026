@@ -1,0 +1,530 @@
+{
+  "mode": "adaptive",
+  "case": "optdigits_cluster",
+  "completed": true,
+  "returncode": 0,
+  "protocol_sha256": "d1c9655a2d2467ae1f2c369c0d4292e647e6bfd0a9e99b3e103083c52bdba03f",
+  "archive_sha256": "6398329d5c931e528656257d1dc2f2d0b5913c928c08b23c780e63599b2e765e",
+  "wall_seconds": 534.681,
+  "checks": {
+    "exit_zero": true,
+    "wall_budget": true,
+    "source_hashes_match_archive": true,
+    "inputs_match_protocol": true,
+    "submission_verified": true,
+    "full_refit_complete": true,
+    "task_type_matches": true,
+    "metric_matches": true,
+    "llm_mode_evidence": true
+  },
+  "passed_pre_outer": true,
+  "llm_audit": {
+    "eligible": true,
+    "gates": {
+      "responses_have_request_and_model_evidence": true,
+      "usage_confirms_real_schema_valid_responses": true,
+      "novel_llm_candidate_trained": true,
+      "measured_trial_feedback_observed": true,
+      "feedback_outcomes_match_trials": true,
+      "prior_execution_failure_feedback_when_applicable": true
+    },
+    "passed": true,
+    "real_responses": 4,
+    "llm_trials": 4,
+    "trained_llm_trials": 3,
+    "novel_relative_to_observed_builtin_trials": 3,
+    "generated_feature_trained_trials": 0,
+    "generated_feature_trial_ids": [],
+    "changed_generated_feature_trained_trials": 0,
+    "changed_generated_feature_trial_ids": [],
+    "feedback_evidence": [
+      {
+        "call": 1,
+        "purpose": "feature_hypothesis",
+        "trial_id": "t000_306b2106"
+      },
+      {
+        "call": 2,
+        "purpose": "planner",
+        "trial_id": "t000_306b2106"
+      },
+      {
+        "call": 2,
+        "purpose": "planner",
+        "trial_id": "t001_370eac84"
+      },
+      {
+        "call": 2,
+        "purpose": "planner",
+        "trial_id": "t002_18ad8042"
+      },
+      {
+        "call": 3,
+        "purpose": "planner",
+        "trial_id": "t000_306b2106"
+      },
+      {
+        "call": 3,
+        "purpose": "planner",
+        "trial_id": "t003_d09428fd"
+      },
+      {
+        "call": 3,
+        "purpose": "planner",
+        "trial_id": "t004_b89143f0"
+      },
+      {
+        "call": 4,
+        "purpose": "planner",
+        "trial_id": "t006_d1e8620b"
+      },
+      {
+        "call": 4,
+        "purpose": "planner",
+        "trial_id": "t000_306b2106"
+      },
+      {
+        "call": 4,
+        "purpose": "planner",
+        "trial_id": "t005_4e655857"
+      },
+      {
+        "call": 5,
+        "purpose": "planner",
+        "trial_id": "t006_d1e8620b"
+      },
+      {
+        "call": 5,
+        "purpose": "planner",
+        "trial_id": "t008_90198c52"
+      },
+      {
+        "call": 5,
+        "purpose": "planner",
+        "trial_id": "t007_b4776f0d"
+      }
+    ],
+    "feedback_mismatches": [],
+    "diagnostic_feedback_trial_ids": [
+      "t000_306b2106",
+      "t001_370eac84",
+      "t002_18ad8042",
+      "t003_d09428fd",
+      "t004_b89143f0",
+      "t005_4e655857",
+      "t006_d1e8620b",
+      "t007_b4776f0d",
+      "t008_90198c52"
+    ],
+    "prior_failed_trials_eligible_for_feedback": [],
+    "execution_failure_feedback_trial_ids": [],
+    "repair_error_feedback": [],
+    "lineage": [
+      {
+        "trial_id": "t003_d09428fd",
+        "parent_id": "t000_306b2106",
+        "parent_precedes_child": true,
+        "changed_component": null,
+        "feature_code_sha256": null,
+        "feature_delta": null,
+        "status": "ok",
+        "utility_delta_from_parent": -0.00027967989444732666,
+        "hypothesis": "Observed evidence: kmeans in a standardized model geometry that matches the fixed z-scored evaluation geometry is the measured best (t000, silhouette 0.1256), while both deviations tested so far scored lower (robust geometry t002 0.0764, gaussian_mixture diag t001 0.0891). This makes the tentative lesson that geometry matching matters more than family novelty, and points to optimization quality as the remaining headroom: with only 10 restarts and max_iter=200 the kmeans fit can settle in a local optimum, and silhouette in this exact geometry rises as within-cluster SSE in that same geometry falls. The single change is to push restarts to the n_init cap (20) and allow fuller convergence (max_iter=1000) without altering the geometry, features, or cluster count. Cost is small (parent ran 1.76s; this stays a few seconds against 706s remaining, well inside the refit reserve). Refutation: if this child scores at or below 0.1256 on the same 900-row inner split despite doubled restarts, local-optimum quality is not the limiting factor and further kmeans tuning in this geometry should be abandoned in favor of feature-side ideas.",
+        "reference_ids": [
+          "t000_306b2106"
+        ]
+      },
+      {
+        "trial_id": "t005_4e655857",
+        "parent_id": "t000_306b2106",
+        "parent_precedes_child": true,
+        "changed_component": null,
+        "feature_code_sha256": null,
+        "feature_delta": null,
+        "status": "ok",
+        "utility_delta_from_parent": -0.025149837136268616,
+        "hypothesis": "Observed evidence: kmeans fit in the train-standardized geometry that matches the fixed evaluation geometry is the measured best (t000 silhouette 0.12560); extra restarts/iterations gave no gain (t003 0.12532, delta -0.00028, noise-level) and any geometry mismatch lost about -0.049 (robust scaling in t002/t004), so kmeans restart and model-geometry tuning is exhausted. Weakness targeted: in the fixed z-scored 64-block geometry, near-constant corner blocks (e.g. block_54 median 1, many blocks mostly 0) get inflated z-scores and dominate squared Euclidean distance uniformly, which caps kmeans cohesion/separation around 0.125. A diagonal-covariance Gaussian mixture fitted in the SAME train-standardized geometry can weight each block by per-cluster feature variance, potentially trading a little cohesion for better between-cluster separation while scoring assignments in the identical original train-fitted evaluation geometry on the same 900 rows. Inner result that would refute it: GMM diag validation silhouette <= 0.1256 (or degenerate/few-cluster assignments), showing elliptical variance weighting does not help and t000 stands as final. Cost is tens of seconds, well within the remaining budget after the refit reserve.",
+        "reference_ids": [
+          "t000_306b2106",
+          "t003_d09428fd"
+        ]
+      },
+      {
+        "trial_id": "t007_b4776f0d",
+        "parent_id": "t006_d1e8620b",
+        "parent_precedes_child": true,
+        "changed_component": null,
+        "feature_code_sha256": null,
+        "feature_delta": null,
+        "status": "ok",
+        "utility_delta_from_parent": -0.041918523609638214,
+        "hypothesis": "Measured state: best silhouette is t006 (kmeans, log1p+standard model geometry) at 0.13662 vs 0.12560 for plain standard geometry; extra restarts/iterations gave no gain (t003 delta -0.00028, noise-level), GMM diag was worse (t005 0.10045), and an earlier structured-feature change collapsed (t004 0.07640). So kmeans is converged and the only live lever is the model-fitting geometry. Targeted weakness: mean/std scaling amplifies rare border-pixel activations (zero-inflated 0-16 columns get z-scores of ~4+ for isolated ink) relative to the informative central ink columns, so centroids are pulled by border noise even after log1p compression. Single change from the measured parent: swap scaling standard->robust while keeping its exact params and log1p. Robust median/IQR scaling leaves mostly-zero border columns near their small raw log scale (IQR=0 degenerates to scale 1) and normalizes central columns, so Euclidean fitting distances emphasize the central ink structure that actually separates digits; the partition is then scored in the unchanged train-standardized evaluation geometry, matching how log1p already delivered +0.0113. Refutation: a silhouette at or below the t006 parent (<=0.13662) means border-pixel amplification is not the binding constraint and this geometry axis (robust+log1p) should be abandoned rather than re-tuned; a repeat of the t004-style collapse would additionally rule out further structured-feature additions for this task. Cost is ~2s like the parent, well within the remaining 553s budget with the 198s refit reserve untouched.",
+        "reference_ids": [
+          "t006_d1e8620b",
+          "t000_306b2106"
+        ]
+      },
+      {
+        "trial_id": "t009_8361438e",
+        "parent_id": "t006_d1e8620b",
+        "parent_precedes_child": true,
+        "changed_component": null,
+        "feature_code_sha256": null,
+        "feature_delta": null,
+        "status": "error",
+        "utility_delta_from_parent": null,
+        "hypothesis": "Measured state: kmeans fit in log1p+standard model geometry leads at 0.13662 (replicated +0.011 twice, t003->t006 and t000->t008), while robust scaling failed badly (t007, 0.09470), GMM diag failed (t005, 0.10045), and extra restarts/iterations are saturated (t006 vs t008 identical). Observed weakness: the winning partition is driven only by per-block intensities, so whole-row ink level and contrast (row mean/std/min/max) have no explicit axes in the fitting geometry; groups that differ mainly in total ink are only implicitly represented. Adding built-in row_aggregates (train-median/IQR-scaled row summaries) gives kmeans explicit row-level intensity/contrast directions, and clusters split along such row-level directions remain compact in the fixed train-standardized evaluation geometry, which is what silhouette measures. Refutation: an inner silhouette at or below the parent's 0.13662 on the same split means the added summaries did not improve geometric compactness, and since t007 showed geometry changes can hurt (tentative lesson, not proven cause), this idea should then be abandoned rather than re-tuned.",
+        "reference_ids": [
+          "t006_d1e8620b",
+          "t008_90198c52"
+        ]
+      }
+    ],
+    "selected_llm_weight": 0,
+    "trained_llm_trials_with_prior_measured_parent": 3,
+    "selected_llm_trial_ids": [],
+    "usage": {
+      "configured": true,
+      "enabled": true,
+      "available": false,
+      "calls": 5,
+      "api_format": "chat_completions",
+      "loop": "adaptive",
+      "features_enabled": true,
+      "thinking_mode": "default",
+      "thinking_override_applied": false,
+      "sdk": "AsyncOpenAI",
+      "server_output_token_limit_overridden": false,
+      "proxy_enabled": true,
+      "session_id": "frankenml-29ce613af193ba0c8823b13f",
+      "provider_rejected_configuration": false,
+      "calls_attempted": 5,
+      "http_successful_calls": 4,
+      "successful_calls": 4,
+      "calls_by_purpose": {
+        "feature_hypothesis": {
+          "attempted": 1,
+          "http_successful": 0,
+          "parsed": 0
+        },
+        "planner": {
+          "attempted": 4,
+          "http_successful": 4,
+          "parsed": 4
+        }
+      },
+      "proposals_accepted": 4,
+      "feature_codes_accepted": 0,
+      "repairs_accepted": 0,
+      "feature_codes_rejected": 0,
+      "features_disabled_rejections": 0,
+      "candidate_rejections_by_reason": {},
+      "prompt_tokens_observed": 39998,
+      "completion_tokens_observed": 22202,
+      "input_category_tokens_observed": 39998,
+      "cache_read_input_tokens_observed": 26454,
+      "cache_creation_input_tokens_observed": 0,
+      "wall_seconds": 503.2549,
+      "json_parsed_calls": 4,
+      "schema_errors": 0,
+      "truncated_responses": 0,
+      "requested_model": "glm-5.3",
+      "model_requested": "glm-5.3",
+      "response_model": "glm-5.3",
+      "response_models_observed": [
+        "glm-5.3"
+      ],
+      "calls_without_complete_usage": 1,
+      "output_budget_charged": 25402,
+      "output_budget_policy": "Measured usage gates later calls; unknown usage is conservatively charged. The server controls each response's token limit.",
+      "max_calls": 8,
+      "max_output_tokens": 24000,
+      "consecutive_failures": 0
+    },
+    "novelty_limit": "Compared with built-in recipes actually observed in this run; source family names alone do not prove novelty",
+    "quality_claim": "Parent differences and selected weights are internal outcomes; paired outer evaluation estimates complete-mode quality"
+  },
+  "runtime": {
+    "status": "completed",
+    "returncode": 0,
+    "exit_code": 0,
+    "run_id": "20261021T145007_b07557e360cc44df9fa6fb4cbbc7f6ed",
+    "output_path": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v13_llm/holdout/runs/adaptive/optdigits_cluster/task/submission.csv",
+    "submission_provenance": {
+      "verified": true,
+      "trained_prediction": true,
+      "submission_ready": true,
+      "reason": "ok",
+      "run_id": "20261021T145007_b07557e360cc44df9fa6fb4cbbc7f6ed",
+      "source": "full_data_refit",
+      "selected_trial_ids": [
+        "t006_d1e8620b"
+      ],
+      "refits_successful": 1,
+      "full_refit_complete": true,
+      "csv_sha256": "3b1ac4660575e14ee032172278bec40ec01897ecaeafed521cdc4bd41e58e28b",
+      "csv_bytes": 30363,
+      "selected_models": 1,
+      "artifact_path": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v13_llm/holdout/runs/adaptive/optdigits_cluster/task/submission.csv"
+    },
+    "training": {
+      "trials_attempted": 14,
+      "trials_successful": 13,
+      "refits_attempted": 1,
+      "refits_successful": 1,
+      "trial_failures": [
+        {
+          "trial_id": "t009_8361438e",
+          "family": "kmeans",
+          "status": "error",
+          "error": "d)}\")\nValueError: Unsupported unsupervised feature settings: ['row_aggregates']\nTraceback (most recent call last):\n  File \"<frozen runpy>\", line 198, in _run_module_as_main\n  File \"<frozen runpy>\", line 88, in _run_code\n  File \"/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v13_llm/holdout/runs/adaptive/optdigits_cluster/task/frankenml_worker.py\", line 70, in <module>\n    main(Path(sys.argv[1]))\n  File \"/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v13_llm/holdout/runs/adaptive/optdigits_cluster/task/frankenml_worker.py\", line 38, in main\n    result = fit_predict(\n             ^^^^^^^^^^^^\n  File \"/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v13_llm/holdout/runs/adaptive/optdigits_cluster/task/frankenml_models.py\", line 483, in fit_predict\n    return fit_predict_special(\n           ^^^^^^^^^^^^^^^^^^^^\n  File \"/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v13_llm/holdout/runs/adaptive/optdigits_cluster/task/frankenml_special_models.py\", line 443, in fit_predict_special\n    raise ValueError(f\"Unsupported unsupervised feature settings: {sorted(unsupported)}\")\nValueError: Unsupported unsupervised feature settings: ['row_aggregates']\n"
+        }
+      ]
+    },
+    "wall_seconds": 534.598,
+    "budget_seconds": 900,
+    "threads": 4,
+    "peak_process_tree_rss_mb": 432.01,
+    "cpu_seconds_lower_bound": 86.81,
+    "memory_monitor_available": true,
+    "submission_exists": true,
+    "submission_verified": true,
+    "memory_limit_mb": 8192,
+    "affinity_cpus": [
+      12,
+      13,
+      14,
+      15
+    ]
+  },
+  "report": {
+    "run_directory": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v13_llm/holdout/runs/adaptive/optdigits_cluster/task/frankenml_runs/20261021T145007_b07557e360cc44df9fa6fb4cbbc7f6ed",
+    "run_id": "20261021T145007_b07557e360cc44df9fa6fb4cbbc7f6ed",
+    "status": "completed",
+    "task_type": "clustering",
+    "target": null,
+    "metric": "silhouette",
+    "policy": "portfolio",
+    "llm_available": true,
+    "llm_enabled": true,
+    "llm_usage": {
+      "configured": true,
+      "enabled": true,
+      "available": false,
+      "calls": 5,
+      "api_format": "chat_completions",
+      "loop": "adaptive",
+      "features_enabled": true,
+      "thinking_mode": "default",
+      "thinking_override_applied": false,
+      "sdk": "AsyncOpenAI",
+      "server_output_token_limit_overridden": false,
+      "proxy_enabled": true,
+      "session_id": "frankenml-29ce613af193ba0c8823b13f",
+      "provider_rejected_configuration": false,
+      "calls_attempted": 5,
+      "http_successful_calls": 4,
+      "successful_calls": 4,
+      "calls_by_purpose": {
+        "feature_hypothesis": {
+          "attempted": 1,
+          "http_successful": 0,
+          "parsed": 0
+        },
+        "planner": {
+          "attempted": 4,
+          "http_successful": 4,
+          "parsed": 4
+        }
+      },
+      "proposals_accepted": 4,
+      "feature_codes_accepted": 0,
+      "repairs_accepted": 0,
+      "feature_codes_rejected": 0,
+      "features_disabled_rejections": 0,
+      "candidate_rejections_by_reason": {},
+      "prompt_tokens_observed": 39998,
+      "completion_tokens_observed": 22202,
+      "input_category_tokens_observed": 39998,
+      "cache_read_input_tokens_observed": 26454,
+      "cache_creation_input_tokens_observed": 0,
+      "wall_seconds": 503.2549,
+      "json_parsed_calls": 4,
+      "schema_errors": 0,
+      "truncated_responses": 0,
+      "requested_model": "glm-5.3",
+      "model_requested": "glm-5.3",
+      "response_model": "glm-5.3",
+      "response_models_observed": [
+        "glm-5.3"
+      ],
+      "calls_without_complete_usage": 1,
+      "output_budget_charged": 25402,
+      "output_budget_policy": "Measured usage gates later calls; unknown usage is conservatively charged. The server controls each response's token limit.",
+      "max_calls": 8,
+      "max_output_tokens": 24000,
+      "consecutive_failures": 0
+    },
+    "llm_activity": {
+      "loop": "adaptive",
+      "generated_features_enabled": true,
+      "coding_phase_attempted": true,
+      "coding_phase_outcome": "no_hypothesis_selected",
+      "planning_rounds": 4,
+      "proposals_enqueued": 4,
+      "planning_skipped_pending": 0,
+      "pending_candidates_at_finish": 0,
+      "proposal_rejections_by_reason": {},
+      "llm_trials_attempted": 4,
+      "llm_trials_trained": 3,
+      "llm_trials_successful": 3,
+      "feature_requests": 0,
+      "feature_executed_trials": 0,
+      "feature_applied_trials": 0,
+      "llm_feature_trials_trained": 0,
+      "feature_rejected_without_training": 0
+    },
+    "llm_response_observed": true,
+    "evaluation_kind": "internal_validation_only",
+    "split": {
+      "kind": "random",
+      "seed": 20261022,
+      "requested_valid_fraction": 0.2,
+      "valid_fraction": 0.2001779359430605,
+      "n_train": 3596,
+      "n_valid": 900,
+      "excluded_rows": 0,
+      "split_hash": "2af31306c82911dd31408bef",
+      "duplicate_overlap": 0,
+      "details": {}
+    },
+    "selection_metric": "silhouette",
+    "selection_kind": "fixed_geometry_validation",
+    "split_hash": "167e418d2532feb02c65c56e97c11b6a987b678c3904c0f2bf8ca9faabfb27fd",
+    "training_rows": 4496,
+    "validation_rows": 900,
+    "test_rows": 1124,
+    "trials_attempted": 14,
+    "trials_successful": 13,
+    "refits_attempted": 1,
+    "refits_successful": 1,
+    "submission_provenance": {
+      "run_id": "20261021T145007_b07557e360cc44df9fa6fb4cbbc7f6ed",
+      "task_path": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v13_llm/holdout/runs/adaptive/optdigits_cluster/task/task.md",
+      "task_sha256": "9fe26a5663b8686458d739ba5509de2807d5129f9292552d0cdf5f66209cfbc5",
+      "output_path": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v13_llm/holdout/runs/adaptive/optdigits_cluster/task/submission.csv",
+      "artifact_path": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v13_llm/holdout/runs/adaptive/optdigits_cluster/task/submission.csv",
+      "written_at_unix": 1792594742.206742,
+      "csv_sha256": "3b1ac4660575e14ee032172278bec40ec01897ecaeafed521cdc4bd41e58e28b",
+      "csv_bytes": 30363,
+      "rows": 1124,
+      "columns": [
+        "row_id",
+        "cluster"
+      ],
+      "source": "full_data_refit",
+      "trained_prediction": true,
+      "members": [
+        {
+          "trial_id": "t006_d1e8620b",
+          "weight": 1.0,
+          "full_data_refit": true,
+          "fit_evidence_sha256": "513cb912962232047e3aef70afd0b13f7774d16fbe4430882fe0a6637e410914"
+        }
+      ],
+      "refits_successful": 1,
+      "full_refit_complete": true,
+      "schema_version": 1,
+      "state_sha256": "0d8eec20a22d8a32ce235942a013abb7658f69459b8b5767837bfce8203c1791"
+    },
+    "first_submission_seconds": 2.6376873469998827,
+    "last_submission_seconds": 534.3805889720006,
+    "engine_wall_seconds": 534.3838877490016,
+    "budget_seconds": 900,
+    "threads": 4,
+    "peak_worker_rss_mb": 196.22265625,
+    "selection": {
+      "weights": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "score": 0.13662317395210266,
+      "single_best_score": 0.13662317395210266,
+      "single_best_trial": "t006_d1e8620b",
+      "postprocess": {
+        "kind": "identity"
+      },
+      "members": [
+        {
+          "trial_id": "t006_d1e8620b",
+          "weight": 1.0,
+          "candidate": {
+            "family": "kmeans",
+            "params": {
+              "n_clusters": 10,
+              "n_init": 20,
+              "max_iter": 1000
+            },
+            "features": {
+              "scaling": "standard",
+              "log1p": true
+            },
+            "target_transform": "none",
+            "class_weight_power": 0.0,
+            "hypothesis": "Vary fitted model geometry while keeping the evaluator geometry fixed",
+            "parent_id": "t003_d09428fd",
+            "reference_ids": [],
+            "origin": "builtin",
+            "changed_component": "geometry",
+            "parent_origin": "llm"
+          },
+          "best_iteration": null,
+          "trial_seconds": 2.250718916000551
+        }
+      ]
+    },
+    "platform_score": null,
+    "limitations": [
+      "Cluster selection uses a bounded sample in one fixed train-fitted geometry; cluster identifiers are not averaged. It does not establish semantic ground-truth clusters."
+    ]
+  },
+  "submission_sha256": "3b1ac4660575e14ee032172278bec40ec01897ecaeafed521cdc4bd41e58e28b",
+  "text_artifacts_additionally_redacted": 0,
+  "outer_labels_opened": false,
+  "failure_diagnostics": {
+    "failed_checks": [],
+    "failed_llm_gates": [],
+    "failed_trials": [
+      {
+        "trial_id": "t009_8361438e",
+        "origin": "llm",
+        "family": "kmeans",
+        "status": "error",
+        "feature_applied": false,
+        "training_completed": false,
+        "error": "digits_cluster/task/frankenml_worker.py\", line 70, in <module>\n    main(Path(sys.argv[1]))\n  File \"/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v13_llm/holdout/runs/adaptive/optdigits_cluster/task/frankenml_worker.py\", line 38, in main\n    result = fit_predict(\n             ^^^^^^^^^^^^\n  File \"/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v13_llm/holdout/runs/adaptive/optdigits_cluster/task/frankenml_models.py\", line 483, in fit_predict\n    return fit_predict_special(\n           ^^^^^^^^^^^^^^^^^^^^\n  File \"/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v13_llm/holdout/runs/adaptive/optdigits_cluster/task/frankenml_special_models.py\", line 443, in fit_predict_special\n    raise ValueError(f\"Unsupported unsupervised feature settings: {sorted(unsupported)}\")\nValueError: Unsupported unsupervised feature settings: ['row_aggregates']\nTraceback (most recent call last):\n  File \"<frozen runpy>\", line 198, in _run_module_as_main\n  File \"<frozen runpy>\", line 88, in _run_code\n  File \"/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v13_llm/holdout/runs/adaptive/optdigits_cluster/task/frankenml_worker.py\", line 70, in <module>\n    main(Path(sys.argv[1]))\n  File \"/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v13_llm/holdout/runs/adaptive/optdigits_cluster/task/frankenml_worker.py\", line 38, in main\n    result = fit_predict(\n             ^^^^^^^^^^^^\n  File \"/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v13_llm/holdout/runs/adaptive/optdigits_cluster/task/frankenml_models.py\", line 483, in fit_predict\n    return fit_predict_special(\n           ^^^^^^^^^^^^^^^^^^^^\n  File \"/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v13_llm/holdout/runs/adaptive/optdigits_cluster/task/frankenml_special_models.py\", line 443, in fit_predict_special\n    raise ValueError(f\"Unsupported unsupervised feature settings: {sorted(unsupported)}\")\nValueError: Unsupported unsupervised feature settings: ['row_aggregates']\n"
+      }
+    ],
+    "api_errors": [
+      {
+        "call": 1,
+        "purpose": "feature_hypothesis",
+        "http_status": null,
+        "exception_type": "TimeoutError",
+        "error": "TimeoutError",
+        "elapsed_seconds": 180.03421819100004
+      }
+    ]
+  }
+}

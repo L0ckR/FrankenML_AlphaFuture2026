@@ -26,6 +26,7 @@ from frankenml_sandbox import run_worker
 from frankenml_search import ExperimentGraph, sanitize, text_portfolio
 from frankenml_hypotheses import temporal_history_hypotheses
 from frankenml_submission_state import new_run_id, run_directory, file_sha256, write_state
+from frankenml_diagnostics import feature_delta, feature_error_slices, query_error_summary
 
 
 class Engine:
@@ -98,6 +99,7 @@ class Engine:
         self.planner = Planner(
             task={"description": self.task.description, "task_type": self.task.task_type,
                   "target": self.task.target, "metric": self.task.metric,
+                  "selection_metric": self.selection_metric, "task_metadata": self.task.task_metadata,
                   "classes": self.task.classes, "validation": self.split_info},
             work_dir=self.directory, deadline=self.deadline, enabled=self.config.llm,
             loop=self.config.llm_loop, features_enabled=self.config.llm_features,
@@ -290,6 +292,8 @@ class Engine:
             if code:
                 record["feature_executed"] = not record["feature_cached"]
                 record["feature_applied"] = True
+                original = self.task.X if full else self.task.X.iloc[self.train_idx]
+                record["feature_delta"] = feature_delta(original, frames[0])
             payload = {"X_train": frames[0],
                        "y_train": (None if self.task.y is None else self.task.y if full else self.task.y[self.train_idx]),
                        "X_valid": None if full else frames[1],
@@ -365,6 +369,18 @@ class Engine:
                     record.update(score=score, utility=-score if direction(self.task.metric) == "minimize" else score,
                                   diagnostics=metric_summary(self.y_valid, valid_pred, self.task.task_type,
                                                              self.task.metric, classes=self.task.classes))
+                try:
+                    if self.task.task_type in {"classification", "regression"}:
+                        record["diagnostics"]["feature_error_slices"] = feature_error_slices(
+                            self.task.X.iloc[self.train_idx], self.task.X.iloc[self.valid_idx],
+                            self.y_valid, valid_pred, task_type=self.task.task_type, metric=self.task.metric,
+                            text_columns=self.task.task_metadata.get("text_columns"),
+                            feature_importance=record.get("feature_importance"))
+                    elif self.task.task_type == "ranking":
+                        record["diagnostics"]["query_error_summary"] = query_error_summary(
+                            self.y_valid, valid_pred, self.task.groups[self.valid_idx], self.task.metric)
+                except (ValueError, TypeError, KeyError, ArithmeticError) as exc:
+                    record["diagnostics"]["feedback_unavailable"] = type(exc).__name__
             record["elapsed_seconds"] = time.monotonic() - started
             atomic_json(directory / "evidence.json", record)
             self.journal.emit("refit_complete" if full else "trial_complete", trial_id=trial_id,

@@ -1,0 +1,326 @@
+{
+  "eligible": true,
+  "gates": {
+    "responses_have_request_and_model_evidence": true,
+    "usage_confirms_real_schema_valid_responses": true,
+    "novel_llm_candidate_trained": true,
+    "measured_trial_feedback_observed": true,
+    "feedback_outcomes_match_trials": true,
+    "prior_execution_failure_feedback_when_applicable": true
+  },
+  "passed": true,
+  "real_responses": 6,
+  "llm_trials": 5,
+  "trained_llm_trials": 5,
+  "novel_relative_to_observed_builtin_trials": 5,
+  "generated_feature_trained_trials": 5,
+  "generated_feature_trial_ids": [
+    "t003_a049ccd6",
+    "t004_9c49671e",
+    "t006_de7c001c",
+    "t008_c749ac48",
+    "t010_2b5ec6be"
+  ],
+  "changed_generated_feature_trained_trials": 5,
+  "changed_generated_feature_trial_ids": [
+    "t003_a049ccd6",
+    "t004_9c49671e",
+    "t006_de7c001c",
+    "t008_c749ac48",
+    "t010_2b5ec6be"
+  ],
+  "feedback_evidence": [
+    {
+      "call": 1,
+      "purpose": "feature_hypothesis",
+      "trial_id": "t001_313ae1c7"
+    },
+    {
+      "call": 3,
+      "purpose": "planner",
+      "trial_id": "t003_a049ccd6"
+    },
+    {
+      "call": 3,
+      "purpose": "planner",
+      "trial_id": "t001_313ae1c7"
+    },
+    {
+      "call": 3,
+      "purpose": "planner",
+      "trial_id": "t002_bd7d5b2a"
+    },
+    {
+      "call": 4,
+      "purpose": "planner",
+      "trial_id": "t004_9c49671e"
+    },
+    {
+      "call": 4,
+      "purpose": "planner",
+      "trial_id": "t003_a049ccd6"
+    },
+    {
+      "call": 4,
+      "purpose": "planner",
+      "trial_id": "t005_5f93e661"
+    },
+    {
+      "call": 5,
+      "purpose": "planner",
+      "trial_id": "t004_9c49671e"
+    },
+    {
+      "call": 5,
+      "purpose": "planner",
+      "trial_id": "t003_a049ccd6"
+    },
+    {
+      "call": 5,
+      "purpose": "planner",
+      "trial_id": "t007_d7f9e63b"
+    },
+    {
+      "call": 6,
+      "purpose": "planner",
+      "trial_id": "t004_9c49671e"
+    },
+    {
+      "call": 6,
+      "purpose": "planner",
+      "trial_id": "t003_a049ccd6"
+    },
+    {
+      "call": 6,
+      "purpose": "planner",
+      "trial_id": "t009_a9d1ddd6"
+    }
+  ],
+  "feedback_mismatches": [],
+  "diagnostic_feedback_trial_ids": [
+    "t001_313ae1c7",
+    "t002_bd7d5b2a",
+    "t003_a049ccd6",
+    "t004_9c49671e",
+    "t005_5f93e661",
+    "t007_d7f9e63b",
+    "t009_a9d1ddd6"
+  ],
+  "prior_failed_trials_eligible_for_feedback": [],
+  "execution_failure_feedback_trial_ids": [],
+  "repair_error_feedback": [],
+  "lineage": [
+    {
+      "trial_id": "t003_a049ccd6",
+      "parent_id": "t001_313ae1c7",
+      "parent_precedes_child": true,
+      "changed_component": "generated_features",
+      "feature_code_sha256": "c30d4589e69d376d025f8f6700a4f73cb6e534e1dcdb62f6730c6a9e32875150",
+      "feature_delta": {
+        "added_columns": [
+          "glazed_area"
+        ],
+        "removed_columns": [],
+        "changed_original_columns": [],
+        "dtype_changed_columns": [],
+        "changed": true,
+        "rows_checked": 491,
+        "scope": "training_features_only_first_rows",
+        "numeric_rtol": 1e-12,
+        "numeric_atol": 1e-14,
+        "columns_before": 8,
+        "columns_after": 9
+      },
+      "status": "ok",
+      "utility_delta_from_parent": 0.008881624616967232,
+      "hypothesis": "This is the classic building-envelope dataset where the five geometry fields (height, roof_area, surface_area, relative_compactness, wall_area) jointly encode the discrete building shape and dominate the parent's splits, while the target responds to glazing in absolute physical terms. The parent's worst error slices are precisely the large, high-load buildings: glazing_area >= 0.4 (loss ratio 1.83), relative_compactness < 0.66 (1.75), and wall_area >= 343 (1.61), each with a positive mean residual, i.e. systematic underprediction of big, heavily glazed buildings. The product glazing_fraction x surface_area creates a single monotone row-wise scale of absolute window heat-loss area: low-compactness (large-surface) buildings with 0.4 glazing land at the top of this axis, exactly the subpopulation the depth-6 tree currently underestimates. A tree cannot cheaply reproduce this multiplicative interaction from raw columns (it needs many combined splits on surface_area and glazing_area), so exposing it as one feature lets a single split correct the bias in the worst slices. There is no missingness in any input (all train/test fractions 0.0) and all values are finite, so the product is safe and needs no imputation; it uses only each row's own values and literal constants.",
+      "reference_ids": [
+        "t001_313ae1c7"
+      ]
+    },
+    {
+      "trial_id": "t004_9c49671e",
+      "parent_id": "t003_a049ccd6",
+      "parent_precedes_child": true,
+      "changed_component": null,
+      "feature_code_sha256": "c30d4589e69d376d025f8f6700a4f73cb6e534e1dcdb62f6730c6a9e32875150",
+      "feature_delta": {
+        "added_columns": [
+          "glazed_area"
+        ],
+        "removed_columns": [],
+        "changed_original_columns": [],
+        "dtype_changed_columns": [],
+        "changed": true,
+        "rows_checked": 491,
+        "scope": "training_features_only_first_rows",
+        "numeric_rtol": 1e-12,
+        "numeric_atol": 1e-14,
+        "columns_before": 8,
+        "columns_after": 9
+      },
+      "status": "ok",
+      "utility_delta_from_parent": 0.0020103072674458877,
+      "hypothesis": "Best parent t003 (RMSE 0.4189) still concentrates error in the least-compact buildings: relative_compactness<0.66 slice loss ratio 1.78 with the low-target decile bin 0 over-predicted (bias +0.217), plus wall_area>=343 (1.75) and glazing_area>=0.4 (1.65) slices. These are envelope-proportion and glazing-interaction regions where depth-6 splits on raw columns must approximate products. Keep the proven parent model and reused glazed_area code identical, and add five explicit row-wise pairwise terms (surface_area/relative_compactness volume proxy, wall_area/surface_area, roof_area/surface_area, glazing_area*surface_area, height*roof_area) that directly encode those interactions. A child RMSE above 0.4189, or no reduction of the RC<0.66 / wall_area>=343 slice loss ratios, would refute the interaction hypothesis; cost is one ~1.3s catboost fit, well inside the remaining 825s budget.",
+      "reference_ids": [
+        "t003_a049ccd6",
+        "t001_313ae1c7"
+      ]
+    },
+    {
+      "trial_id": "t006_de7c001c",
+      "parent_id": "t004_9c49671e",
+      "parent_precedes_child": true,
+      "changed_component": null,
+      "feature_code_sha256": "c30d4589e69d376d025f8f6700a4f73cb6e534e1dcdb62f6730c6a9e32875150",
+      "feature_delta": {
+        "added_columns": [
+          "glazed_area"
+        ],
+        "removed_columns": [],
+        "changed_original_columns": [],
+        "dtype_changed_columns": [],
+        "changed": true,
+        "rows_checked": 491,
+        "scope": "training_features_only_first_rows",
+        "numeric_rtol": 1e-12,
+        "numeric_atol": 1e-14,
+        "columns_before": 8,
+        "columns_after": 9
+      },
+      "status": "ok",
+      "utility_delta_from_parent": -0.00596303892264316,
+      "hypothesis": "t004 (inner RMSE 0.4169) concentrates squared error in wall_area>=343 (loss ratio 1.97, mean residual +0.121), relative_compactness<0.66 (1.81, +0.129) and glazing_area>=0.4 (1.62, +0.163) - systematic over-prediction of large, heavily glazed, low-compactness buildings - yet its pairwise set contains no term combining glazing with wall_area or wall_area with compactness. Keeping the parent's params and reused generated code unchanged, I extend only the pairwise list with glazing_area*wall_area (glazed wall area), wall_area/relative_compactness and glazing_area*glazing_distribution, giving the trees direct interaction splits in exactly those over-predicted regions. The idea is refuted if inner RMSE does not improve on 0.4169, or if those slice loss ratios stay >=1.5 with positive mean residuals; a small improvement concentrated in the targeted slices would support it.",
+      "reference_ids": [
+        "t003_a049ccd6"
+      ]
+    },
+    {
+      "trial_id": "t008_c749ac48",
+      "parent_id": "t004_9c49671e",
+      "parent_precedes_child": true,
+      "changed_component": null,
+      "feature_code_sha256": "c30d4589e69d376d025f8f6700a4f73cb6e534e1dcdb62f6730c6a9e32875150",
+      "feature_delta": {
+        "added_columns": [
+          "glazed_area"
+        ],
+        "removed_columns": [],
+        "changed_original_columns": [],
+        "dtype_changed_columns": [],
+        "changed": true,
+        "rows_checked": 491,
+        "scope": "training_features_only_first_rows",
+        "numeric_rtol": 1e-12,
+        "numeric_atol": 1e-14,
+        "columns_before": 8,
+        "columns_after": 9
+      },
+      "status": "ok",
+      "utility_delta_from_parent": -0.006861951005126488,
+      "hypothesis": "Observed weakness in best parent t004 (inner RMSE 0.4169): 61% of squared loss sits in the wall_area>=343 slice (38/123 rows, loss_ratio 1.97, slice RMSE ~0.585) and 48% in glazing_area>=0.4 (loss_ratio 1.62) - large, highly glazed buildings whose combined height/roof/wall/glazing interactions need finer splits than depth 6 provides. Parent comparisons show the generated+pairwise feature set is the proven component (t003->t004 +0.0020) while the further structured-feature change in t004->t006 hurt (-0.0060), so I keep t004's exact feature dictionary and reused code bytes and change exactly one component: catboost depth 6->7 to add interaction capacity precisely in that high-loss regime. Refuted if inner RMSE fails to beat 0.4169 or the wall_area>=343 slice loss_ratio remains >=1.9; this is not the pending builtin depth-7 recipe, which runs plain features with different lr/l2/iterations.",
+      "reference_ids": [
+        "t004_9c49671e",
+        "t003_a049ccd6",
+        "t007_d7f9e63b"
+      ]
+    },
+    {
+      "trial_id": "t010_2b5ec6be",
+      "parent_id": "t004_9c49671e",
+      "parent_precedes_child": true,
+      "changed_component": null,
+      "feature_code_sha256": "c30d4589e69d376d025f8f6700a4f73cb6e534e1dcdb62f6730c6a9e32875150",
+      "feature_delta": {
+        "added_columns": [
+          "glazed_area"
+        ],
+        "removed_columns": [],
+        "changed_original_columns": [],
+        "dtype_changed_columns": [],
+        "changed": true,
+        "rows_checked": 491,
+        "scope": "training_features_only_first_rows",
+        "numeric_rtol": 1e-12,
+        "numeric_atol": 1e-14,
+        "columns_before": 8,
+        "columns_after": 9
+      },
+      "status": "ok",
+      "utility_delta_from_parent": 0.010611820675620998,
+      "hypothesis": "Best parent t004 (RMSE 0.41689) shows systematic over-prediction exactly where its squared-loss slices are worst: low-target decile bin 0 bias +0.186, and the top error slices all carry positive mean residuals (relative_compactness<0.66 +0.129, glazing_area>=0.4 +0.163, wall_area>=343 +0.121). Keep the winning catboost setup, generated code and pairwise features identical and only train on a log1p target (targets are nonnegative, min 6.01), which weights relative error and should pull down predictions on low-load, large/least-compact buildings; predictions are inverted before original-scale RMSE. Refuted if the bin-0 or relative_compactness<0.66 bias fails to shrink or overall validation RMSE worsens versus 0.41689. This is complementary to, not a duplicate of, the pending lightgbm log1p builtin recipe (different family, features and code).",
+      "reference_ids": [
+        "t004_9c49671e",
+        "t003_a049ccd6"
+      ]
+    }
+  ],
+  "selected_llm_weight": 0,
+  "trained_llm_trials_with_prior_measured_parent": 5,
+  "selected_llm_trial_ids": [],
+  "usage": {
+    "configured": true,
+    "enabled": true,
+    "available": false,
+    "calls": 6,
+    "api_format": "chat_completions",
+    "loop": "adaptive",
+    "features_enabled": true,
+    "thinking_mode": "default",
+    "thinking_override_applied": false,
+    "sdk": "AsyncOpenAI",
+    "server_output_token_limit_overridden": false,
+    "proxy_enabled": true,
+    "session_id": "frankenml-2539aaad80e5409eed157c2a",
+    "provider_rejected_configuration": false,
+    "calls_attempted": 6,
+    "http_successful_calls": 6,
+    "successful_calls": 6,
+    "calls_by_purpose": {
+      "feature_hypothesis": {
+        "attempted": 1,
+        "http_successful": 1,
+        "parsed": 1
+      },
+      "feature_coder": {
+        "attempted": 1,
+        "http_successful": 1,
+        "parsed": 1
+      },
+      "planner": {
+        "attempted": 4,
+        "http_successful": 4,
+        "parsed": 4
+      }
+    },
+    "proposals_accepted": 5,
+    "feature_codes_accepted": 1,
+    "repairs_accepted": 0,
+    "feature_codes_rejected": 0,
+    "features_disabled_rejections": 0,
+    "candidate_rejections_by_reason": {},
+    "prompt_tokens_observed": 51392,
+    "completion_tokens_observed": 25767,
+    "input_category_tokens_observed": 51392,
+    "cache_read_input_tokens_observed": 9571,
+    "cache_creation_input_tokens_observed": 0,
+    "wall_seconds": 348.4141,
+    "json_parsed_calls": 6,
+    "schema_errors": 0,
+    "truncated_responses": 0,
+    "requested_model": "glm-5.3",
+    "model_requested": "glm-5.3",
+    "response_model": "glm-5.3",
+    "response_models_observed": [
+      "glm-5.3"
+    ],
+    "calls_without_complete_usage": 0,
+    "output_budget_charged": 25767,
+    "output_budget_policy": "Measured usage gates later calls; unknown usage is conservatively charged. The server controls each response's token limit.",
+    "max_calls": 8,
+    "max_output_tokens": 24000,
+    "consecutive_failures": 0
+  },
+  "novelty_limit": "Compared with built-in recipes actually observed in this run; source family names alone do not prove novelty",
+  "quality_claim": "Parent differences and selected weights are internal outcomes; paired outer evaluation estimates complete-mode quality"
+}

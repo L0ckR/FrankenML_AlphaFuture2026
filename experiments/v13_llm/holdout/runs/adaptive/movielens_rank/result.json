@@ -1,0 +1,748 @@
+{
+  "mode": "adaptive",
+  "case": "movielens_rank",
+  "completed": true,
+  "returncode": 0,
+  "protocol_sha256": "d1c9655a2d2467ae1f2c369c0d4292e647e6bfd0a9e99b3e103083c52bdba03f",
+  "archive_sha256": "6398329d5c931e528656257d1dc2f2d0b5913c928c08b23c780e63599b2e765e",
+  "wall_seconds": 639.631,
+  "checks": {
+    "exit_zero": true,
+    "wall_budget": true,
+    "source_hashes_match_archive": true,
+    "inputs_match_protocol": true,
+    "submission_verified": true,
+    "full_refit_complete": true,
+    "task_type_matches": true,
+    "metric_matches": true,
+    "llm_mode_evidence": true
+  },
+  "passed_pre_outer": true,
+  "llm_audit": {
+    "eligible": true,
+    "gates": {
+      "responses_have_request_and_model_evidence": true,
+      "usage_confirms_real_schema_valid_responses": true,
+      "novel_llm_candidate_trained": true,
+      "measured_trial_feedback_observed": true,
+      "feedback_outcomes_match_trials": true,
+      "prior_execution_failure_feedback_when_applicable": true
+    },
+    "passed": true,
+    "real_responses": 6,
+    "llm_trials": 5,
+    "trained_llm_trials": 5,
+    "novel_relative_to_observed_builtin_trials": 5,
+    "generated_feature_trained_trials": 5,
+    "generated_feature_trial_ids": [
+      "t003_dad79399",
+      "t004_ef430cbc",
+      "t006_4e2f70f8",
+      "t010_714eb6fc",
+      "t012_62f2e4b7"
+    ],
+    "changed_generated_feature_trained_trials": 5,
+    "changed_generated_feature_trial_ids": [
+      "t003_dad79399",
+      "t004_ef430cbc",
+      "t006_4e2f70f8",
+      "t010_714eb6fc",
+      "t012_62f2e4b7"
+    ],
+    "feedback_evidence": [
+      {
+        "call": 1,
+        "purpose": "feature_hypothesis",
+        "trial_id": "t001_2475660d"
+      },
+      {
+        "call": 3,
+        "purpose": "planner",
+        "trial_id": "t003_dad79399"
+      },
+      {
+        "call": 3,
+        "purpose": "planner",
+        "trial_id": "t001_2475660d"
+      },
+      {
+        "call": 3,
+        "purpose": "planner",
+        "trial_id": "t002_19e77992"
+      },
+      {
+        "call": 4,
+        "purpose": "planner",
+        "trial_id": "t003_dad79399"
+      },
+      {
+        "call": 4,
+        "purpose": "planner",
+        "trial_id": "t004_ef430cbc"
+      },
+      {
+        "call": 4,
+        "purpose": "planner",
+        "trial_id": "t005_13f6a04b"
+      },
+      {
+        "call": 5,
+        "purpose": "planner",
+        "trial_id": "t003_dad79399"
+      },
+      {
+        "call": 5,
+        "purpose": "planner",
+        "trial_id": "t004_ef430cbc"
+      },
+      {
+        "call": 5,
+        "purpose": "planner",
+        "trial_id": "t007_10714af1"
+      },
+      {
+        "call": 6,
+        "purpose": "planner",
+        "trial_id": "t008_850cc56e"
+      },
+      {
+        "call": 6,
+        "purpose": "planner",
+        "trial_id": "t003_dad79399"
+      },
+      {
+        "call": 6,
+        "purpose": "planner",
+        "trial_id": "t009_3f20fc98"
+      },
+      {
+        "call": 7,
+        "purpose": "planner",
+        "trial_id": "t010_714eb6fc"
+      },
+      {
+        "call": 7,
+        "purpose": "planner",
+        "trial_id": "t008_850cc56e"
+      },
+      {
+        "call": 7,
+        "purpose": "planner",
+        "trial_id": "t011_2ab3218d"
+      }
+    ],
+    "feedback_mismatches": [],
+    "diagnostic_feedback_trial_ids": [
+      "t001_2475660d",
+      "t002_19e77992",
+      "t003_dad79399",
+      "t004_ef430cbc",
+      "t005_13f6a04b",
+      "t007_10714af1",
+      "t008_850cc56e",
+      "t009_3f20fc98",
+      "t010_714eb6fc",
+      "t011_2ab3218d"
+    ],
+    "prior_failed_trials_eligible_for_feedback": [],
+    "execution_failure_feedback_trial_ids": [],
+    "repair_error_feedback": [],
+    "lineage": [
+      {
+        "trial_id": "t003_dad79399",
+        "parent_id": "t001_2475660d",
+        "parent_precedes_child": true,
+        "changed_component": "generated_features",
+        "feature_code_sha256": "907bb8dd6f59d3071696b569d6075c0f54f8ad3420b7a7b3a90d11b45bee1746",
+        "feature_delta": {
+          "added_columns": [
+            "age_at_release"
+          ],
+          "removed_columns": [],
+          "changed_original_columns": [],
+          "dtype_changed_columns": [
+            "user_occupation",
+            "movie_catalog"
+          ],
+          "changed": true,
+          "rows_checked": 2048,
+          "scope": "training_features_only_first_rows",
+          "numeric_rtol": 1e-12,
+          "numeric_atol": 1e-14,
+          "columns_before": 24,
+          "columns_after": 25
+        },
+        "status": "ok",
+        "utility_delta_from_parent": 0.015260977454505942,
+        "hypothesis": "Ratings data of this MovieLens shape show a cohort/nostalgia effect: users favor titles released during their formative years (roughly ages 10-25) and rate pre-birth era films differently. That signal lives in the user_age x release_year interaction, which a depth-6 axis-aligned ranker can only approximate with many stacked splits along both axes; supplying the signed offset (user's age when the movie was released; negative = released before birth) gives the model the cohort diagonal directly. Because it is purely row-wise, it transfers to the unseen demographic profiles in test, and it targets the weakest segments of the measured parent (worst-quartile queries 0.644 NDCG, large queries 0.687 vs 0.691 overall), where better within-query ordering of era-matched candidates should lift NDCG@10.",
+        "reference_ids": [
+          "t001_2475660d"
+        ]
+      },
+      {
+        "trial_id": "t004_ef430cbc",
+        "parent_id": "t003_dad79399",
+        "parent_precedes_child": true,
+        "changed_component": null,
+        "feature_code_sha256": "907bb8dd6f59d3071696b569d6075c0f54f8ad3420b7a7b3a90d11b45bee1746",
+        "feature_delta": {
+          "added_columns": [
+            "age_at_release"
+          ],
+          "removed_columns": [],
+          "changed_original_columns": [],
+          "dtype_changed_columns": [
+            "user_occupation",
+            "movie_catalog"
+          ],
+          "changed": true,
+          "rows_checked": 2048,
+          "scope": "training_features_only_first_rows",
+          "numeric_rtol": 1e-12,
+          "numeric_atol": 1e-14,
+          "columns_before": 24,
+          "columns_after": 25
+        },
+        "status": "ok",
+        "utility_delta_from_parent": -0.0027411409728906877,
+        "hypothesis": "Measured parent t003 (NDCG@10 0.7060) proved the user_age x release_year formative-era interaction (+0.0153 over identical params in t001), and t002 importances show genre flags still carry signal after movie_catalog (sci_fi 5, drama 3, war 2, crime 1, film_noir 1). Observed weakness: the per-query tail (worst-quartile NDCG 0.639 vs mean 0.706) and the absence of any age x genre taste features, so a depth-6 symmetric tree must spend its levels re-deriving age-conditional genre preference. This child reuses t003's exact code bytes and catboost params unchanged and changes only features: add 12 explicit user_age x genre product features (user_age when the genre flag is 1, else 0) covering young-cohort markers (children, animation, sci_fi, action, adventure, horror) and older-cohort markers (drama, war, crime, film_noir, western, musical), letting the ranker express demographic taste directly alongside the proven era-match code. Refuted if inner NDCG@10 fails to beat 0.7060 or the worst-quartile NDCG does not improve; at ~10s per trial this is comfortably affordable within the remaining 812s wall clock.",
+        "reference_ids": [
+          "t003_dad79399",
+          "t001_2475660d",
+          "t002_19e77992"
+        ]
+      },
+      {
+        "trial_id": "t006_4e2f70f8",
+        "parent_id": "t003_dad79399",
+        "parent_precedes_child": true,
+        "changed_component": null,
+        "feature_code_sha256": "907bb8dd6f59d3071696b569d6075c0f54f8ad3420b7a7b3a90d11b45bee1746",
+        "feature_delta": {
+          "added_columns": [
+            "age_at_release"
+          ],
+          "removed_columns": [],
+          "changed_original_columns": [],
+          "dtype_changed_columns": [
+            "user_occupation",
+            "movie_catalog"
+          ],
+          "changed": true,
+          "rows_checked": 2048,
+          "scope": "training_features_only_first_rows",
+          "numeric_rtol": 1e-12,
+          "numeric_atol": 1e-14,
+          "columns_before": 24,
+          "columns_after": 25
+        },
+        "status": "ok",
+        "utility_delta_from_parent": -0.00880177718175379,
+        "hypothesis": "Observed weakness: best parent t003 reaches mean NDCG@10 0.7060 but its worst-quartile queries sit at 0.6392 and 11..25-row queries average 0.6967 vs 0.7071 for larger queries, with the fit stopping at iteration 171 of 700. movie_catalog is the second-strongest raw signal (t005 gain 355) yet spans 1544 categories over only 194 training queries, so per-item rating-level information is hard for splits alone to exploit. Change exactly one component versus t003 (identical catboost_ranker params, same reused formative-era code via parent sha): enable train-only frequency_encoding, adding a smooth item-popularity prior (MovieLens popularity bias) for movie_catalog plus demographic frequency counts, deliberately distinct from the user-side age x genre products that measurably hurt in t004 (-0.0027). Inner result that refutes it: NDCG@10 at or below 0.7060, especially if the worst-quartile remains around 0.64, would show the popularity prior adds nothing.",
+        "reference_ids": [
+          "t003_dad79399",
+          "t004_ef430cbc",
+          "t005_13f6a04b"
+        ]
+      },
+      {
+        "trial_id": "t010_714eb6fc",
+        "parent_id": "t008_850cc56e",
+        "parent_precedes_child": true,
+        "changed_component": null,
+        "feature_code_sha256": "907bb8dd6f59d3071696b569d6075c0f54f8ad3420b7a7b3a90d11b45bee1746",
+        "feature_delta": {
+          "added_columns": [
+            "age_at_release"
+          ],
+          "removed_columns": [],
+          "changed_original_columns": [],
+          "dtype_changed_columns": [
+            "user_occupation",
+            "movie_catalog"
+          ],
+          "changed": true,
+          "rows_checked": 2048,
+          "scope": "training_features_only_first_rows",
+          "numeric_rtol": 1e-12,
+          "numeric_atol": 1e-14,
+          "columns_before": 24,
+          "columns_after": 25
+        },
+        "status": "ok",
+        "utility_delta_from_parent": 0.0007829667833622045,
+        "hypothesis": "Observed weakness: on the same 49 held-out queries, tree depth is monotone against generalization - depth 7 scored 0.7018, depth 6 scored 0.7060, and depth 4 scored 0.7101 (best parent, best_iteration 477/700). Deeper query trees overfit the 194 training queries, and the strongest signal (user_age x release_year cohort/nostalgia code, sha 907bb8dd...) plus the 19 sparse genre flags are smooth low-order effects that shallow symmetric trees capture with less variance; worst-quartile NDCG of 0.631 vs mean 0.710 indicates a generalization gap on the hardest held-out user profiles. Change exactly one component from t008: depth 4 -> 3, reusing the parent's exact feature code bytes and all other settings (lr 0.05, l2_leaf_reg 5.0, 700 iterations with early stopping). Affordable: prior catboost_ranker trials ran 5-14s against ~231s spendable after the refit reserve. Inner result that refutes it: depth 3 scoring below 0.7101 on the same inner split, which would mark depth 4 as the measured optimum and stop the shallower-depth trend.",
+        "reference_ids": [
+          "t003_dad79399",
+          "t009_3f20fc98"
+        ]
+      },
+      {
+        "trial_id": "t012_62f2e4b7",
+        "parent_id": "t010_714eb6fc",
+        "parent_precedes_child": true,
+        "changed_component": null,
+        "feature_code_sha256": "907bb8dd6f59d3071696b569d6075c0f54f8ad3420b7a7b3a90d11b45bee1746",
+        "feature_delta": {
+          "added_columns": [
+            "age_at_release"
+          ],
+          "removed_columns": [],
+          "changed_original_columns": [],
+          "dtype_changed_columns": [
+            "user_occupation",
+            "movie_catalog"
+          ],
+          "changed": true,
+          "rows_checked": 2048,
+          "scope": "training_features_only_first_rows",
+          "numeric_rtol": 1e-12,
+          "numeric_atol": 1e-14,
+          "columns_before": 24,
+          "columns_after": 25
+        },
+        "status": "ok",
+        "utility_delta_from_parent": 0.001211365333989467,
+        "hypothesis": "Observed weakness on the same 49 held-out queries: catboost_ranker validation NDCG@10 rises monotonically as depth falls (d7 0.7018, d6 0.7060, d4 0.7101, d3 0.7109 = best parent t010, best_iteration 578/700), so deep per-user query trees are overfitting the demographic/genre signal. Test the trend's limit by copying t010 exactly and shallowing to depth 2; iterations are raised 700 to 1500 so the weaker per-tree learner keeps enough boosting steps (parent nearly hit its 700 cap, which would otherwise confound an underfit result). Refuted if depth 2 scores below 0.7109 on the same inner split, which would mark depth 3 as the optimum and rule out further shallowing; the depth trend is measured on a single split, so treat this lesson as tentative until the child confirms it.",
+        "reference_ids": [
+          "t010_714eb6fc",
+          "t008_850cc56e"
+        ]
+      }
+    ],
+    "selected_llm_weight": 1.0,
+    "trained_llm_trials_with_prior_measured_parent": 5,
+    "selected_llm_trial_ids": [
+      "t003_dad79399",
+      "t012_62f2e4b7"
+    ],
+    "usage": {
+      "configured": true,
+      "enabled": true,
+      "available": false,
+      "calls": 7,
+      "api_format": "chat_completions",
+      "loop": "adaptive",
+      "features_enabled": true,
+      "thinking_mode": "default",
+      "thinking_override_applied": false,
+      "sdk": "AsyncOpenAI",
+      "server_output_token_limit_overridden": false,
+      "proxy_enabled": true,
+      "session_id": "frankenml-bbb4a43874c7ecde360ef0ee",
+      "provider_rejected_configuration": false,
+      "calls_attempted": 7,
+      "http_successful_calls": 6,
+      "successful_calls": 6,
+      "calls_by_purpose": {
+        "feature_hypothesis": {
+          "attempted": 1,
+          "http_successful": 1,
+          "parsed": 1
+        },
+        "feature_coder": {
+          "attempted": 1,
+          "http_successful": 1,
+          "parsed": 1
+        },
+        "planner": {
+          "attempted": 5,
+          "http_successful": 4,
+          "parsed": 4
+        }
+      },
+      "proposals_accepted": 5,
+      "feature_codes_accepted": 1,
+      "repairs_accepted": 0,
+      "feature_codes_rejected": 0,
+      "features_disabled_rejections": 0,
+      "candidate_rejections_by_reason": {},
+      "prompt_tokens_observed": 48675,
+      "completion_tokens_observed": 22766,
+      "input_category_tokens_observed": 48675,
+      "cache_read_input_tokens_observed": 24746,
+      "cache_creation_input_tokens_observed": 0,
+      "wall_seconds": 496.9721,
+      "json_parsed_calls": 6,
+      "schema_errors": 0,
+      "truncated_responses": 0,
+      "requested_model": "glm-5.3",
+      "model_requested": "glm-5.3",
+      "response_model": "glm-5.3",
+      "response_models_observed": [
+        "glm-5.3"
+      ],
+      "calls_without_complete_usage": 1,
+      "output_budget_charged": 25966,
+      "output_budget_policy": "Measured usage gates later calls; unknown usage is conservatively charged. The server controls each response's token limit.",
+      "max_calls": 8,
+      "max_output_tokens": 24000,
+      "consecutive_failures": 0
+    },
+    "novelty_limit": "Compared with built-in recipes actually observed in this run; source family names alone do not prove novelty",
+    "quality_claim": "Parent differences and selected weights are internal outcomes; paired outer evaluation estimates complete-mode quality"
+  },
+  "runtime": {
+    "status": "completed",
+    "returncode": 0,
+    "exit_code": 0,
+    "run_id": "20261021T145236_7dedd5c4555f40bfa8161c0327f2f9f8",
+    "output_path": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v13_llm/holdout/runs/adaptive/movielens_rank/task/submission.csv",
+    "submission_provenance": {
+      "verified": true,
+      "trained_prediction": true,
+      "submission_ready": true,
+      "reason": "ok",
+      "run_id": "20261021T145236_7dedd5c4555f40bfa8161c0327f2f9f8",
+      "source": "full_data_refit",
+      "selected_trial_ids": [
+        "t003_dad79399",
+        "t012_62f2e4b7"
+      ],
+      "refits_successful": 2,
+      "full_refit_complete": true,
+      "csv_sha256": "3d2d68d737b86684ff331c050edf2b6db526eee0063f891063f23017bbea98bd",
+      "csv_bytes": 206089,
+      "selected_models": 2,
+      "artifact_path": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v13_llm/holdout/runs/adaptive/movielens_rank/task/submission.csv"
+    },
+    "training": {
+      "trials_attempted": 15,
+      "trials_successful": 15,
+      "refits_attempted": 2,
+      "refits_successful": 2,
+      "trial_failures": []
+    },
+    "wall_seconds": 639.559,
+    "budget_seconds": 900,
+    "threads": 4,
+    "peak_process_tree_rss_mb": 532.88,
+    "cpu_seconds_lower_bound": 478.14,
+    "memory_monitor_available": true,
+    "submission_exists": true,
+    "submission_verified": true,
+    "memory_limit_mb": 8192,
+    "affinity_cpus": [
+      0,
+      1,
+      2,
+      3
+    ]
+  },
+  "report": {
+    "run_directory": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v13_llm/holdout/runs/adaptive/movielens_rank/task/frankenml_runs/20261021T145236_7dedd5c4555f40bfa8161c0327f2f9f8",
+    "run_id": "20261021T145236_7dedd5c4555f40bfa8161c0327f2f9f8",
+    "status": "completed",
+    "task_type": "ranking",
+    "target": "relevance",
+    "metric": "ndcg_at_10",
+    "policy": "portfolio",
+    "llm_available": true,
+    "llm_enabled": true,
+    "llm_usage": {
+      "configured": true,
+      "enabled": true,
+      "available": false,
+      "calls": 7,
+      "api_format": "chat_completions",
+      "loop": "adaptive",
+      "features_enabled": true,
+      "thinking_mode": "default",
+      "thinking_override_applied": false,
+      "sdk": "AsyncOpenAI",
+      "server_output_token_limit_overridden": false,
+      "proxy_enabled": true,
+      "session_id": "frankenml-bbb4a43874c7ecde360ef0ee",
+      "provider_rejected_configuration": false,
+      "calls_attempted": 7,
+      "http_successful_calls": 6,
+      "successful_calls": 6,
+      "calls_by_purpose": {
+        "feature_hypothesis": {
+          "attempted": 1,
+          "http_successful": 1,
+          "parsed": 1
+        },
+        "feature_coder": {
+          "attempted": 1,
+          "http_successful": 1,
+          "parsed": 1
+        },
+        "planner": {
+          "attempted": 5,
+          "http_successful": 4,
+          "parsed": 4
+        }
+      },
+      "proposals_accepted": 5,
+      "feature_codes_accepted": 1,
+      "repairs_accepted": 0,
+      "feature_codes_rejected": 0,
+      "features_disabled_rejections": 0,
+      "candidate_rejections_by_reason": {},
+      "prompt_tokens_observed": 48675,
+      "completion_tokens_observed": 22766,
+      "input_category_tokens_observed": 48675,
+      "cache_read_input_tokens_observed": 24746,
+      "cache_creation_input_tokens_observed": 0,
+      "wall_seconds": 496.9721,
+      "json_parsed_calls": 6,
+      "schema_errors": 0,
+      "truncated_responses": 0,
+      "requested_model": "glm-5.3",
+      "model_requested": "glm-5.3",
+      "response_model": "glm-5.3",
+      "response_models_observed": [
+        "glm-5.3"
+      ],
+      "calls_without_complete_usage": 1,
+      "output_budget_charged": 25966,
+      "output_budget_policy": "Measured usage gates later calls; unknown usage is conservatively charged. The server controls each response's token limit.",
+      "max_calls": 8,
+      "max_output_tokens": 24000,
+      "consecutive_failures": 0
+    },
+    "llm_activity": {
+      "loop": "adaptive",
+      "generated_features_enabled": true,
+      "coding_phase_attempted": true,
+      "coding_phase_outcome": "scheduled",
+      "planning_rounds": 5,
+      "proposals_enqueued": 4,
+      "planning_skipped_pending": 0,
+      "pending_candidates_at_finish": 0,
+      "proposal_rejections_by_reason": {},
+      "llm_trials_attempted": 5,
+      "llm_trials_trained": 5,
+      "llm_trials_successful": 5,
+      "feature_requests": 11,
+      "feature_executed_trials": 1,
+      "feature_applied_trials": 11,
+      "llm_feature_trials_trained": 5,
+      "feature_rejected_without_training": 0
+    },
+    "llm_response_observed": true,
+    "evaluation_kind": "internal_validation_only",
+    "split": {
+      "kind": "query_group_holdout",
+      "seed": 20261022,
+      "requested_valid_fraction": 0.2,
+      "valid_fraction": 0.18290527582446509,
+      "n_train": 21729,
+      "n_valid": 4864,
+      "excluded_rows": 0,
+      "split_hash": "fe7e66ccaaa2a71e2819207f",
+      "duplicate_overlap": 566,
+      "details": {
+        "group_column": "user_id",
+        "train_queries": 194,
+        "valid_queries": 49,
+        "query_overlap": 0
+      },
+      "target_distribution": {
+        "train": {
+          "mean": 3.509641492935708,
+          "std": 1.1328974692104643
+        },
+        "validation": {
+          "mean": 3.4891036184210527,
+          "std": 1.1037300778079573
+        }
+      }
+    },
+    "selection_metric": "ndcg_at_10",
+    "selection_kind": "query_group_validation",
+    "split_hash": "bff3af874186f37b8e2158831b746d993c2f39e2bdd6883ccaaf922014039e45",
+    "training_rows": 26593,
+    "validation_rows": 4864,
+    "test_rows": 4930,
+    "trials_attempted": 15,
+    "trials_successful": 15,
+    "refits_attempted": 2,
+    "refits_successful": 2,
+    "submission_provenance": {
+      "run_id": "20261021T145236_7dedd5c4555f40bfa8161c0327f2f9f8",
+      "task_path": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v13_llm/holdout/runs/adaptive/movielens_rank/task/task.md",
+      "task_sha256": "f0eeeffbcb651dbb1ac4dfc3388729fd2770dce2234fe61a5c05dab35353dccf",
+      "output_path": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v13_llm/holdout/runs/adaptive/movielens_rank/task/submission.csv",
+      "artifact_path": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v13_llm/holdout/runs/adaptive/movielens_rank/task/submission.csv",
+      "written_at_unix": 1792594995.5607479,
+      "csv_sha256": "3d2d68d737b86684ff331c050edf2b6db526eee0063f891063f23017bbea98bd",
+      "csv_bytes": 206089,
+      "rows": 4930,
+      "columns": [
+        "row_id",
+        "score"
+      ],
+      "source": "full_data_refit",
+      "trained_prediction": true,
+      "members": [
+        {
+          "trial_id": "t003_dad79399",
+          "weight": 0.13,
+          "full_data_refit": true,
+          "fit_evidence_sha256": "8fb33200766e863809af6c44590bb2f9eec522a7a4d4d1342d8063147c2a2c4e"
+        },
+        {
+          "trial_id": "t012_62f2e4b7",
+          "weight": 0.87,
+          "full_data_refit": true,
+          "fit_evidence_sha256": "f6c9479fef9811eeb70d1e3a811648803c174f5b2a6ef962d82094d285fdb163"
+        }
+      ],
+      "refits_successful": 2,
+      "full_refit_complete": true,
+      "schema_version": 1,
+      "state_sha256": "0454682c5697265de64f2061ef5a3cb891ad4eb9627b086e96b710cececbcb1e"
+    },
+    "first_submission_seconds": 2.320569779001744,
+    "last_submission_seconds": 639.4004213200005,
+    "engine_wall_seconds": 639.4051769980015,
+    "budget_seconds": 900,
+    "threads": 4,
+    "peak_worker_rss_mb": 254.484375,
+    "selection": {
+      "weights": [
+        0.0,
+        0.0,
+        0.0,
+        0.13,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.87,
+        0.0,
+        0.0
+      ],
+      "score": 0.7138821405152038,
+      "single_best_score": 0.7121424608229138,
+      "single_best_trial": "t012_62f2e4b7",
+      "postprocess": {
+        "kind": "identity",
+        "accepted": false
+      },
+      "selection_guard": {
+        "kind": "final_only_builtin_pool_guard",
+        "chosen_pool": "all_origin",
+        "all_pool_score": 0.7138821405152038,
+        "builtin_pool_score": 0.7104929173964442,
+        "family_diverse_pool_score": 0.7138821405152038,
+        "incumbent_score": 0.7121424608229138,
+        "gain_vs_all_pool": 0.0,
+        "all_pool_trial_ids": [
+          "t012_62f2e4b7",
+          "t010_714eb6fc",
+          "t008_850cc56e",
+          "t013_a32ae74c",
+          "t003_dad79399",
+          "t004_ef430cbc",
+          "t009_3f20fc98",
+          "t014_447dc05a"
+        ],
+        "builtin_pool_trial_ids": [
+          "t008_850cc56e",
+          "t013_a32ae74c",
+          "t009_3f20fc98",
+          "t014_447dc05a",
+          "t011_2ab3218d",
+          "t007_10714af1",
+          "t001_2475660d",
+          "t000_36f2877b"
+        ],
+        "family_diverse_pool_trial_ids": [
+          "t012_62f2e4b7",
+          "t010_714eb6fc",
+          "t008_850cc56e",
+          "t013_a32ae74c",
+          "t003_dad79399",
+          "t004_ef430cbc",
+          "t009_3f20fc98",
+          "t014_447dc05a",
+          "t000_36f2877b"
+        ],
+        "builtin_pool_reused_all_pool": false,
+        "scope": "builtin_and_family_diverse_pools_and_materialized_incumbent_at_finalization"
+      },
+      "members": [
+        {
+          "trial_id": "t003_dad79399",
+          "weight": 0.13,
+          "candidate": {
+            "family": "catboost_ranker",
+            "params": {
+              "iterations": 700,
+              "learning_rate": 0.05,
+              "depth": 6,
+              "l2_leaf_reg": 5.0
+            },
+            "features": {},
+            "target_transform": "none",
+            "class_weight_power": 0.0,
+            "hypothesis": "Ratings data of this MovieLens shape show a cohort/nostalgia effect: users favor titles released during their formative years (roughly ages 10-25) and rate pre-birth era films differently. That signal lives in the user_age x release_year interaction, which a depth-6 axis-aligned ranker can only approximate with many stacked splits along both axes; supplying the signed offset (user's age when the movie was released; negative = released before birth) gives the model the cohort diagonal directly. Because it is purely row-wise, it transfers to the unseen demographic profiles in test, and it targets the weakest segments of the measured parent (worst-quartile queries 0.644 NDCG, large queries 0.687 vs 0.691 overall), where better within-query ordering of era-matched candidates should lift NDCG@10.",
+            "parent_id": "t001_2475660d",
+            "reference_ids": [
+              "t001_2475660d"
+            ],
+            "origin": "llm",
+            "feature_request": "Add one row-wise numeric column age_at_release = user_age - (1998.0 - release_year), where 1998.0 is the documented train max release_year (collection-time reference); leave NaN where release_year is missing (3 train rows, 0 test rows).",
+            "changed_component": "generated_features",
+            "feature_code": "import numpy as np\nimport pandas as pd\n\n\ndef transform(X):\n    X = X.copy()\n    if \"release_year\" in X.columns and \"user_age\" in X.columns:\n        year = pd.to_numeric(X[\"release_year\"], errors=\"coerce\")\n        age = pd.to_numeric(X[\"user_age\"], errors=\"coerce\")\n        X[\"age_at_release\"] = age - (1998.0 - year)\n    else:\n        X[\"age_at_release\"] = np.nan\n    return X"
+          },
+          "best_iteration": 171,
+          "trial_seconds": 9.613067502999911
+        },
+        {
+          "trial_id": "t012_62f2e4b7",
+          "weight": 0.87,
+          "candidate": {
+            "family": "catboost_ranker",
+            "params": {
+              "iterations": 1500,
+              "learning_rate": 0.05,
+              "depth": 2,
+              "l2_leaf_reg": 5.0
+            },
+            "features": {},
+            "target_transform": "none",
+            "class_weight_power": 0.0,
+            "hypothesis": "Observed weakness on the same 49 held-out queries: catboost_ranker validation NDCG@10 rises monotonically as depth falls (d7 0.7018, d6 0.7060, d4 0.7101, d3 0.7109 = best parent t010, best_iteration 578/700), so deep per-user query trees are overfitting the demographic/genre signal. Test the trend's limit by copying t010 exactly and shallowing to depth 2; iterations are raised 700 to 1500 so the weaker per-tree learner keeps enough boosting steps (parent nearly hit its 700 cap, which would otherwise confound an underfit result). Refuted if depth 2 scores below 0.7109 on the same inner split, which would mark depth 3 as the optimum and rule out further shallowing; the depth trend is measured on a single split, so treat this lesson as tentative until the child confirms it.",
+            "parent_id": "t010_714eb6fc",
+            "reference_ids": [
+              "t010_714eb6fc",
+              "t008_850cc56e"
+            ],
+            "origin": "llm",
+            "feature_code": "import numpy as np\nimport pandas as pd\n\n\ndef transform(X):\n    X = X.copy()\n    if \"release_year\" in X.columns and \"user_age\" in X.columns:\n        year = pd.to_numeric(X[\"release_year\"], errors=\"coerce\")\n        age = pd.to_numeric(X[\"user_age\"], errors=\"coerce\")\n        X[\"age_at_release\"] = age - (1998.0 - year)\n    else:\n        X[\"age_at_release\"] = np.nan\n    return X"
+          },
+          "best_iteration": 401,
+          "trial_seconds": 11.758134333998896
+        }
+      ]
+    },
+    "platform_score": null,
+    "limitations": []
+  },
+  "submission_sha256": "3d2d68d737b86684ff331c050edf2b6db526eee0063f891063f23017bbea98bd",
+  "text_artifacts_additionally_redacted": 0,
+  "outer_labels_opened": false,
+  "failure_diagnostics": {
+    "failed_checks": [],
+    "failed_llm_gates": [],
+    "failed_trials": [],
+    "api_errors": [
+      {
+        "call": 5,
+        "purpose": "planner",
+        "http_status": null,
+        "exception_type": "TimeoutError",
+        "error": "TimeoutError",
+        "elapsed_seconds": 180.10226456599958
+      }
+    ]
+  }
+}

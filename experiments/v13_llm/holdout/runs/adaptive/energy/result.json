@@ -1,0 +1,730 @@
+{
+  "mode": "adaptive",
+  "case": "energy",
+  "completed": true,
+  "returncode": 0,
+  "protocol_sha256": "d1c9655a2d2467ae1f2c369c0d4292e647e6bfd0a9e99b3e103083c52bdba03f",
+  "archive_sha256": "6398329d5c931e528656257d1dc2f2d0b5913c928c08b23c780e63599b2e765e",
+  "wall_seconds": 393.323,
+  "checks": {
+    "exit_zero": true,
+    "wall_budget": true,
+    "source_hashes_match_archive": true,
+    "inputs_match_protocol": true,
+    "submission_verified": true,
+    "full_refit_complete": true,
+    "task_type_matches": true,
+    "metric_matches": true,
+    "llm_mode_evidence": true
+  },
+  "passed_pre_outer": true,
+  "llm_audit": {
+    "eligible": true,
+    "gates": {
+      "responses_have_request_and_model_evidence": true,
+      "usage_confirms_real_schema_valid_responses": true,
+      "novel_llm_candidate_trained": true,
+      "measured_trial_feedback_observed": true,
+      "feedback_outcomes_match_trials": true,
+      "prior_execution_failure_feedback_when_applicable": true
+    },
+    "passed": true,
+    "real_responses": 6,
+    "llm_trials": 5,
+    "trained_llm_trials": 5,
+    "novel_relative_to_observed_builtin_trials": 5,
+    "generated_feature_trained_trials": 5,
+    "generated_feature_trial_ids": [
+      "t003_a049ccd6",
+      "t004_9c49671e",
+      "t006_de7c001c",
+      "t008_c749ac48",
+      "t010_2b5ec6be"
+    ],
+    "changed_generated_feature_trained_trials": 5,
+    "changed_generated_feature_trial_ids": [
+      "t003_a049ccd6",
+      "t004_9c49671e",
+      "t006_de7c001c",
+      "t008_c749ac48",
+      "t010_2b5ec6be"
+    ],
+    "feedback_evidence": [
+      {
+        "call": 1,
+        "purpose": "feature_hypothesis",
+        "trial_id": "t001_313ae1c7"
+      },
+      {
+        "call": 3,
+        "purpose": "planner",
+        "trial_id": "t003_a049ccd6"
+      },
+      {
+        "call": 3,
+        "purpose": "planner",
+        "trial_id": "t001_313ae1c7"
+      },
+      {
+        "call": 3,
+        "purpose": "planner",
+        "trial_id": "t002_bd7d5b2a"
+      },
+      {
+        "call": 4,
+        "purpose": "planner",
+        "trial_id": "t004_9c49671e"
+      },
+      {
+        "call": 4,
+        "purpose": "planner",
+        "trial_id": "t003_a049ccd6"
+      },
+      {
+        "call": 4,
+        "purpose": "planner",
+        "trial_id": "t005_5f93e661"
+      },
+      {
+        "call": 5,
+        "purpose": "planner",
+        "trial_id": "t004_9c49671e"
+      },
+      {
+        "call": 5,
+        "purpose": "planner",
+        "trial_id": "t003_a049ccd6"
+      },
+      {
+        "call": 5,
+        "purpose": "planner",
+        "trial_id": "t007_d7f9e63b"
+      },
+      {
+        "call": 6,
+        "purpose": "planner",
+        "trial_id": "t004_9c49671e"
+      },
+      {
+        "call": 6,
+        "purpose": "planner",
+        "trial_id": "t003_a049ccd6"
+      },
+      {
+        "call": 6,
+        "purpose": "planner",
+        "trial_id": "t009_a9d1ddd6"
+      }
+    ],
+    "feedback_mismatches": [],
+    "diagnostic_feedback_trial_ids": [
+      "t001_313ae1c7",
+      "t002_bd7d5b2a",
+      "t003_a049ccd6",
+      "t004_9c49671e",
+      "t005_5f93e661",
+      "t007_d7f9e63b",
+      "t009_a9d1ddd6"
+    ],
+    "prior_failed_trials_eligible_for_feedback": [],
+    "execution_failure_feedback_trial_ids": [],
+    "repair_error_feedback": [],
+    "lineage": [
+      {
+        "trial_id": "t003_a049ccd6",
+        "parent_id": "t001_313ae1c7",
+        "parent_precedes_child": true,
+        "changed_component": "generated_features",
+        "feature_code_sha256": "c30d4589e69d376d025f8f6700a4f73cb6e534e1dcdb62f6730c6a9e32875150",
+        "feature_delta": {
+          "added_columns": [
+            "glazed_area"
+          ],
+          "removed_columns": [],
+          "changed_original_columns": [],
+          "dtype_changed_columns": [],
+          "changed": true,
+          "rows_checked": 491,
+          "scope": "training_features_only_first_rows",
+          "numeric_rtol": 1e-12,
+          "numeric_atol": 1e-14,
+          "columns_before": 8,
+          "columns_after": 9
+        },
+        "status": "ok",
+        "utility_delta_from_parent": 0.008881624616967232,
+        "hypothesis": "This is the classic building-envelope dataset where the five geometry fields (height, roof_area, surface_area, relative_compactness, wall_area) jointly encode the discrete building shape and dominate the parent's splits, while the target responds to glazing in absolute physical terms. The parent's worst error slices are precisely the large, high-load buildings: glazing_area >= 0.4 (loss ratio 1.83), relative_compactness < 0.66 (1.75), and wall_area >= 343 (1.61), each with a positive mean residual, i.e. systematic underprediction of big, heavily glazed buildings. The product glazing_fraction x surface_area creates a single monotone row-wise scale of absolute window heat-loss area: low-compactness (large-surface) buildings with 0.4 glazing land at the top of this axis, exactly the subpopulation the depth-6 tree currently underestimates. A tree cannot cheaply reproduce this multiplicative interaction from raw columns (it needs many combined splits on surface_area and glazing_area), so exposing it as one feature lets a single split correct the bias in the worst slices. There is no missingness in any input (all train/test fractions 0.0) and all values are finite, so the product is safe and needs no imputation; it uses only each row's own values and literal constants.",
+        "reference_ids": [
+          "t001_313ae1c7"
+        ]
+      },
+      {
+        "trial_id": "t004_9c49671e",
+        "parent_id": "t003_a049ccd6",
+        "parent_precedes_child": true,
+        "changed_component": null,
+        "feature_code_sha256": "c30d4589e69d376d025f8f6700a4f73cb6e534e1dcdb62f6730c6a9e32875150",
+        "feature_delta": {
+          "added_columns": [
+            "glazed_area"
+          ],
+          "removed_columns": [],
+          "changed_original_columns": [],
+          "dtype_changed_columns": [],
+          "changed": true,
+          "rows_checked": 491,
+          "scope": "training_features_only_first_rows",
+          "numeric_rtol": 1e-12,
+          "numeric_atol": 1e-14,
+          "columns_before": 8,
+          "columns_after": 9
+        },
+        "status": "ok",
+        "utility_delta_from_parent": 0.0020103072674458877,
+        "hypothesis": "Best parent t003 (RMSE 0.4189) still concentrates error in the least-compact buildings: relative_compactness<0.66 slice loss ratio 1.78 with the low-target decile bin 0 over-predicted (bias +0.217), plus wall_area>=343 (1.75) and glazing_area>=0.4 (1.65) slices. These are envelope-proportion and glazing-interaction regions where depth-6 splits on raw columns must approximate products. Keep the proven parent model and reused glazed_area code identical, and add five explicit row-wise pairwise terms (surface_area/relative_compactness volume proxy, wall_area/surface_area, roof_area/surface_area, glazing_area*surface_area, height*roof_area) that directly encode those interactions. A child RMSE above 0.4189, or no reduction of the RC<0.66 / wall_area>=343 slice loss ratios, would refute the interaction hypothesis; cost is one ~1.3s catboost fit, well inside the remaining 825s budget.",
+        "reference_ids": [
+          "t003_a049ccd6",
+          "t001_313ae1c7"
+        ]
+      },
+      {
+        "trial_id": "t006_de7c001c",
+        "parent_id": "t004_9c49671e",
+        "parent_precedes_child": true,
+        "changed_component": null,
+        "feature_code_sha256": "c30d4589e69d376d025f8f6700a4f73cb6e534e1dcdb62f6730c6a9e32875150",
+        "feature_delta": {
+          "added_columns": [
+            "glazed_area"
+          ],
+          "removed_columns": [],
+          "changed_original_columns": [],
+          "dtype_changed_columns": [],
+          "changed": true,
+          "rows_checked": 491,
+          "scope": "training_features_only_first_rows",
+          "numeric_rtol": 1e-12,
+          "numeric_atol": 1e-14,
+          "columns_before": 8,
+          "columns_after": 9
+        },
+        "status": "ok",
+        "utility_delta_from_parent": -0.00596303892264316,
+        "hypothesis": "t004 (inner RMSE 0.4169) concentrates squared error in wall_area>=343 (loss ratio 1.97, mean residual +0.121), relative_compactness<0.66 (1.81, +0.129) and glazing_area>=0.4 (1.62, +0.163) - systematic over-prediction of large, heavily glazed, low-compactness buildings - yet its pairwise set contains no term combining glazing with wall_area or wall_area with compactness. Keeping the parent's params and reused generated code unchanged, I extend only the pairwise list with glazing_area*wall_area (glazed wall area), wall_area/relative_compactness and glazing_area*glazing_distribution, giving the trees direct interaction splits in exactly those over-predicted regions. The idea is refuted if inner RMSE does not improve on 0.4169, or if those slice loss ratios stay >=1.5 with positive mean residuals; a small improvement concentrated in the targeted slices would support it.",
+        "reference_ids": [
+          "t003_a049ccd6"
+        ]
+      },
+      {
+        "trial_id": "t008_c749ac48",
+        "parent_id": "t004_9c49671e",
+        "parent_precedes_child": true,
+        "changed_component": null,
+        "feature_code_sha256": "c30d4589e69d376d025f8f6700a4f73cb6e534e1dcdb62f6730c6a9e32875150",
+        "feature_delta": {
+          "added_columns": [
+            "glazed_area"
+          ],
+          "removed_columns": [],
+          "changed_original_columns": [],
+          "dtype_changed_columns": [],
+          "changed": true,
+          "rows_checked": 491,
+          "scope": "training_features_only_first_rows",
+          "numeric_rtol": 1e-12,
+          "numeric_atol": 1e-14,
+          "columns_before": 8,
+          "columns_after": 9
+        },
+        "status": "ok",
+        "utility_delta_from_parent": -0.006861951005126488,
+        "hypothesis": "Observed weakness in best parent t004 (inner RMSE 0.4169): 61% of squared loss sits in the wall_area>=343 slice (38/123 rows, loss_ratio 1.97, slice RMSE ~0.585) and 48% in glazing_area>=0.4 (loss_ratio 1.62) - large, highly glazed buildings whose combined height/roof/wall/glazing interactions need finer splits than depth 6 provides. Parent comparisons show the generated+pairwise feature set is the proven component (t003->t004 +0.0020) while the further structured-feature change in t004->t006 hurt (-0.0060), so I keep t004's exact feature dictionary and reused code bytes and change exactly one component: catboost depth 6->7 to add interaction capacity precisely in that high-loss regime. Refuted if inner RMSE fails to beat 0.4169 or the wall_area>=343 slice loss_ratio remains >=1.9; this is not the pending builtin depth-7 recipe, which runs plain features with different lr/l2/iterations.",
+        "reference_ids": [
+          "t004_9c49671e",
+          "t003_a049ccd6",
+          "t007_d7f9e63b"
+        ]
+      },
+      {
+        "trial_id": "t010_2b5ec6be",
+        "parent_id": "t004_9c49671e",
+        "parent_precedes_child": true,
+        "changed_component": null,
+        "feature_code_sha256": "c30d4589e69d376d025f8f6700a4f73cb6e534e1dcdb62f6730c6a9e32875150",
+        "feature_delta": {
+          "added_columns": [
+            "glazed_area"
+          ],
+          "removed_columns": [],
+          "changed_original_columns": [],
+          "dtype_changed_columns": [],
+          "changed": true,
+          "rows_checked": 491,
+          "scope": "training_features_only_first_rows",
+          "numeric_rtol": 1e-12,
+          "numeric_atol": 1e-14,
+          "columns_before": 8,
+          "columns_after": 9
+        },
+        "status": "ok",
+        "utility_delta_from_parent": 0.010611820675620998,
+        "hypothesis": "Best parent t004 (RMSE 0.41689) shows systematic over-prediction exactly where its squared-loss slices are worst: low-target decile bin 0 bias +0.186, and the top error slices all carry positive mean residuals (relative_compactness<0.66 +0.129, glazing_area>=0.4 +0.163, wall_area>=343 +0.121). Keep the winning catboost setup, generated code and pairwise features identical and only train on a log1p target (targets are nonnegative, min 6.01), which weights relative error and should pull down predictions on low-load, large/least-compact buildings; predictions are inverted before original-scale RMSE. Refuted if the bin-0 or relative_compactness<0.66 bias fails to shrink or overall validation RMSE worsens versus 0.41689. This is complementary to, not a duplicate of, the pending lightgbm log1p builtin recipe (different family, features and code).",
+        "reference_ids": [
+          "t004_9c49671e",
+          "t003_a049ccd6"
+        ]
+      }
+    ],
+    "selected_llm_weight": 0,
+    "trained_llm_trials_with_prior_measured_parent": 5,
+    "selected_llm_trial_ids": [],
+    "usage": {
+      "configured": true,
+      "enabled": true,
+      "available": false,
+      "calls": 6,
+      "api_format": "chat_completions",
+      "loop": "adaptive",
+      "features_enabled": true,
+      "thinking_mode": "default",
+      "thinking_override_applied": false,
+      "sdk": "AsyncOpenAI",
+      "server_output_token_limit_overridden": false,
+      "proxy_enabled": true,
+      "session_id": "frankenml-2539aaad80e5409eed157c2a",
+      "provider_rejected_configuration": false,
+      "calls_attempted": 6,
+      "http_successful_calls": 6,
+      "successful_calls": 6,
+      "calls_by_purpose": {
+        "feature_hypothesis": {
+          "attempted": 1,
+          "http_successful": 1,
+          "parsed": 1
+        },
+        "feature_coder": {
+          "attempted": 1,
+          "http_successful": 1,
+          "parsed": 1
+        },
+        "planner": {
+          "attempted": 4,
+          "http_successful": 4,
+          "parsed": 4
+        }
+      },
+      "proposals_accepted": 5,
+      "feature_codes_accepted": 1,
+      "repairs_accepted": 0,
+      "feature_codes_rejected": 0,
+      "features_disabled_rejections": 0,
+      "candidate_rejections_by_reason": {},
+      "prompt_tokens_observed": 51392,
+      "completion_tokens_observed": 25767,
+      "input_category_tokens_observed": 51392,
+      "cache_read_input_tokens_observed": 9571,
+      "cache_creation_input_tokens_observed": 0,
+      "wall_seconds": 348.4141,
+      "json_parsed_calls": 6,
+      "schema_errors": 0,
+      "truncated_responses": 0,
+      "requested_model": "glm-5.3",
+      "model_requested": "glm-5.3",
+      "response_model": "glm-5.3",
+      "response_models_observed": [
+        "glm-5.3"
+      ],
+      "calls_without_complete_usage": 0,
+      "output_budget_charged": 25767,
+      "output_budget_policy": "Measured usage gates later calls; unknown usage is conservatively charged. The server controls each response's token limit.",
+      "max_calls": 8,
+      "max_output_tokens": 24000,
+      "consecutive_failures": 0
+    },
+    "novelty_limit": "Compared with built-in recipes actually observed in this run; source family names alone do not prove novelty",
+    "quality_claim": "Parent differences and selected weights are internal outcomes; paired outer evaluation estimates complete-mode quality"
+  },
+  "runtime": {
+    "status": "completed",
+    "returncode": 0,
+    "exit_code": 0,
+    "run_id": "20261021T144253_69e95881405d42fdaffbd89455777a9b",
+    "output_path": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v13_llm/holdout/runs/adaptive/energy/task/submission.csv",
+    "submission_provenance": {
+      "verified": true,
+      "trained_prediction": true,
+      "submission_ready": true,
+      "reason": "ok",
+      "run_id": "20261021T144253_69e95881405d42fdaffbd89455777a9b",
+      "source": "full_data_refit",
+      "selected_trial_ids": [
+        "t005_5f93e661",
+        "t014_aff13699"
+      ],
+      "refits_successful": 2,
+      "full_refit_complete": true,
+      "csv_sha256": "d63408b495db954a9f3084ea2a771cb09a01f96c82ebbd3654118d203e2fd96c",
+      "csv_bytes": 5086,
+      "selected_models": 2,
+      "artifact_path": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v13_llm/holdout/runs/adaptive/energy/task/submission.csv"
+    },
+    "training": {
+      "trials_attempted": 24,
+      "trials_successful": 24,
+      "refits_attempted": 2,
+      "refits_successful": 2,
+      "trial_failures": []
+    },
+    "wall_seconds": 393.205,
+    "budget_seconds": 900,
+    "threads": 4,
+    "peak_process_tree_rss_mb": 421.4,
+    "cpu_seconds_lower_bound": 103.5,
+    "memory_monitor_available": true,
+    "submission_exists": true,
+    "submission_verified": true,
+    "memory_limit_mb": 8192,
+    "affinity_cpus": [
+      12,
+      13,
+      14,
+      15
+    ]
+  },
+  "report": {
+    "run_directory": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v13_llm/holdout/runs/adaptive/energy/task/frankenml_runs/20261021T144253_69e95881405d42fdaffbd89455777a9b",
+    "run_id": "20261021T144253_69e95881405d42fdaffbd89455777a9b",
+    "status": "completed",
+    "task_type": "regression",
+    "target": "heating_load",
+    "metric": "rmse",
+    "policy": "portfolio",
+    "llm_available": true,
+    "llm_enabled": true,
+    "llm_usage": {
+      "configured": true,
+      "enabled": true,
+      "available": false,
+      "calls": 6,
+      "api_format": "chat_completions",
+      "loop": "adaptive",
+      "features_enabled": true,
+      "thinking_mode": "default",
+      "thinking_override_applied": false,
+      "sdk": "AsyncOpenAI",
+      "server_output_token_limit_overridden": false,
+      "proxy_enabled": true,
+      "session_id": "frankenml-2539aaad80e5409eed157c2a",
+      "provider_rejected_configuration": false,
+      "calls_attempted": 6,
+      "http_successful_calls": 6,
+      "successful_calls": 6,
+      "calls_by_purpose": {
+        "feature_hypothesis": {
+          "attempted": 1,
+          "http_successful": 1,
+          "parsed": 1
+        },
+        "feature_coder": {
+          "attempted": 1,
+          "http_successful": 1,
+          "parsed": 1
+        },
+        "planner": {
+          "attempted": 4,
+          "http_successful": 4,
+          "parsed": 4
+        }
+      },
+      "proposals_accepted": 5,
+      "feature_codes_accepted": 1,
+      "repairs_accepted": 0,
+      "feature_codes_rejected": 0,
+      "features_disabled_rejections": 0,
+      "candidate_rejections_by_reason": {},
+      "prompt_tokens_observed": 51392,
+      "completion_tokens_observed": 25767,
+      "input_category_tokens_observed": 51392,
+      "cache_read_input_tokens_observed": 9571,
+      "cache_creation_input_tokens_observed": 0,
+      "wall_seconds": 348.4141,
+      "json_parsed_calls": 6,
+      "schema_errors": 0,
+      "truncated_responses": 0,
+      "requested_model": "glm-5.3",
+      "model_requested": "glm-5.3",
+      "response_model": "glm-5.3",
+      "response_models_observed": [
+        "glm-5.3"
+      ],
+      "calls_without_complete_usage": 0,
+      "output_budget_charged": 25767,
+      "output_budget_policy": "Measured usage gates later calls; unknown usage is conservatively charged. The server controls each response's token limit.",
+      "max_calls": 8,
+      "max_output_tokens": 24000,
+      "consecutive_failures": 0
+    },
+    "llm_activity": {
+      "loop": "adaptive",
+      "generated_features_enabled": true,
+      "coding_phase_attempted": true,
+      "coding_phase_outcome": "scheduled",
+      "planning_rounds": 4,
+      "proposals_enqueued": 4,
+      "planning_skipped_pending": 0,
+      "pending_candidates_at_finish": 0,
+      "proposal_rejections_by_reason": {},
+      "llm_trials_attempted": 5,
+      "llm_trials_trained": 5,
+      "llm_trials_successful": 5,
+      "feature_requests": 15,
+      "feature_executed_trials": 1,
+      "feature_applied_trials": 15,
+      "llm_feature_trials_trained": 5,
+      "feature_rejected_without_training": 0
+    },
+    "llm_response_observed": true,
+    "evaluation_kind": "internal_validation_only",
+    "split": {
+      "kind": "random",
+      "seed": 20261022,
+      "requested_valid_fraction": 0.2,
+      "valid_fraction": 0.2003257328990228,
+      "n_train": 491,
+      "n_valid": 123,
+      "excluded_rows": 0,
+      "split_hash": "7397aed17bc9e7b42ef374c2",
+      "duplicate_overlap": 0,
+      "details": {},
+      "target_distribution": {
+        "train": {
+          "mean": 22.198769857433806,
+          "std": 10.13316963789586
+        },
+        "validation": {
+          "mean": 23.36365853658537,
+          "std": 10.03695045419614
+        }
+      }
+    },
+    "selection_metric": "rmse",
+    "selection_kind": "supervised_validation",
+    "split_hash": "d6512272bdb006f098dcb6c8613308e5d386c1a658ba9468cc64f48070f8f816",
+    "training_rows": 614,
+    "validation_rows": 123,
+    "test_rows": 154,
+    "trials_attempted": 24,
+    "trials_successful": 24,
+    "refits_attempted": 2,
+    "refits_successful": 2,
+    "submission_provenance": {
+      "run_id": "20261021T144253_69e95881405d42fdaffbd89455777a9b",
+      "task_path": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v13_llm/holdout/runs/adaptive/energy/task/task.md",
+      "task_sha256": "da98d3d61a6395ee8d2b91508811e60dc96d5b2d94be8062f23f4bbcab64c299",
+      "output_path": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v13_llm/holdout/runs/adaptive/energy/task/submission.csv",
+      "artifact_path": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v13_llm/holdout/runs/adaptive/energy/task/submission.csv",
+      "written_at_unix": 1792594165.9883132,
+      "csv_sha256": "d63408b495db954a9f3084ea2a771cb09a01f96c82ebbd3654118d203e2fd96c",
+      "csv_bytes": 5086,
+      "rows": 154,
+      "columns": [
+        "row_id",
+        "heating_load"
+      ],
+      "source": "full_data_refit",
+      "trained_prediction": true,
+      "members": [
+        {
+          "trial_id": "t005_5f93e661",
+          "weight": 0.065,
+          "full_data_refit": true,
+          "fit_evidence_sha256": "7c8db37e748aacfdabb92cbdb4e3407317b67916c523dcfb6f1e7c3762b56fc2"
+        },
+        {
+          "trial_id": "t014_aff13699",
+          "weight": 0.935,
+          "full_data_refit": true,
+          "fit_evidence_sha256": "bd5958cfa304b64350ca537c3ace466bf87305998e76675c2ed8aa699cef42a0"
+        }
+      ],
+      "refits_successful": 2,
+      "full_refit_complete": true,
+      "schema_version": 1,
+      "state_sha256": "1339845bf5dd4639df497d3d431806e5bc92931a71ba3cccae03beaf033d7223"
+    },
+    "first_submission_seconds": 2.7144796990014584,
+    "last_submission_seconds": 392.8656705100002,
+    "engine_wall_seconds": 392.87059772500106,
+    "budget_seconds": 900,
+    "threads": 4,
+    "peak_worker_rss_mb": 199.1796875,
+    "selection": {
+      "weights": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.065,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.935,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "score": 0.39863221523147335,
+      "single_best_score": 0.40006605183049726,
+      "single_best_trial": "t014_aff13699",
+      "postprocess": {
+        "kind": "identity",
+        "accepted": false
+      },
+      "selection_guard": {
+        "kind": "final_only_builtin_pool_guard",
+        "chosen_pool": "family_diverse",
+        "all_pool_score": 0.3999873723280705,
+        "builtin_pool_score": 0.3999873723280705,
+        "family_diverse_pool_score": 0.39863221523147335,
+        "incumbent_score": 0.40006605183049726,
+        "gain_vs_all_pool": 0.0013551570965971704,
+        "all_pool_trial_ids": [
+          "t014_aff13699",
+          "t015_9bb3f4ba",
+          "t019_c68f8d51",
+          "t023_20562c6c",
+          "t010_2b5ec6be",
+          "t017_a0053211",
+          "t021_0ab26a71",
+          "t004_9c49671e"
+        ],
+        "builtin_pool_trial_ids": [
+          "t014_aff13699",
+          "t015_9bb3f4ba",
+          "t019_c68f8d51",
+          "t023_20562c6c",
+          "t017_a0053211",
+          "t021_0ab26a71",
+          "t016_3e065f48",
+          "t020_9f3d2d51"
+        ],
+        "family_diverse_pool_trial_ids": [
+          "t014_aff13699",
+          "t015_9bb3f4ba",
+          "t019_c68f8d51",
+          "t023_20562c6c",
+          "t010_2b5ec6be",
+          "t017_a0053211",
+          "t021_0ab26a71",
+          "t004_9c49671e",
+          "t007_d7f9e63b",
+          "t009_a9d1ddd6",
+          "t012_1de3835b",
+          "t005_5f93e661"
+        ],
+        "builtin_pool_reused_all_pool": false,
+        "scope": "builtin_and_family_diverse_pools_and_materialized_incumbent_at_finalization"
+      },
+      "members": [
+        {
+          "trial_id": "t005_5f93e661",
+          "weight": 0.065,
+          "candidate": {
+            "family": "extra_trees",
+            "params": {
+              "n_estimators": 400,
+              "min_samples_leaf": 2,
+              "max_features": 0.85
+            },
+            "features": {},
+            "class_weight_power": 0.0,
+            "target_transform": "none",
+            "hypothesis": "Diverse initial extra_trees model; native categorical and missing-value handling where supported",
+            "changed_component": "draft",
+            "parent_id": null,
+            "reference_ids": []
+          },
+          "best_iteration": 400,
+          "trial_seconds": 1.2850070130007225
+        },
+        {
+          "trial_id": "t014_aff13699",
+          "weight": 0.935,
+          "candidate": {
+            "family": "catboost",
+            "params": {
+              "iterations": 1200,
+              "depth": 7,
+              "learning_rate": 0.055,
+              "l2_leaf_reg": 6.0,
+              "border_count": 128
+            },
+            "features": {
+              "pairwise": [
+                {
+                  "left": "surface_area",
+                  "right": "relative_compactness",
+                  "op": "ratio"
+                },
+                {
+                  "left": "wall_area",
+                  "right": "surface_area",
+                  "op": "ratio"
+                },
+                {
+                  "left": "roof_area",
+                  "right": "surface_area",
+                  "op": "ratio"
+                },
+                {
+                  "left": "glazing_area",
+                  "right": "surface_area",
+                  "op": "product"
+                },
+                {
+                  "left": "height",
+                  "right": "roof_area",
+                  "op": "product"
+                }
+              ]
+            },
+            "target_transform": "log1p",
+            "class_weight_power": 0.0,
+            "hypothesis": "Test symmetric-tree capacity and regularization",
+            "parent_id": "t010_2b5ec6be",
+            "reference_ids": [],
+            "origin": "builtin",
+            "feature_code": "import pandas as pd\nimport numpy as np\n\n\ndef transform(X):\n    \"\"\"Row-wise feature transform.\n\n    Adds one derived column:\n      glazed_area = glazing_area * surface_area\n    (estimated absolute glazed envelope area). All original columns,\n    row order and index are preserved. Each output row depends only on\n    that row's own values and literal constants.\n    \"\"\"\n    out = X.copy()\n\n    ga = pd.to_numeric(out[\"glazing_area\"], errors=\"coerce\")\n    sa = pd.to_numeric(out[\"surface_area\"], errors=\"coerce\")\n\n    # Row-wise product of the glazing fraction and total surface area.\n    glazed = ga * sa\n\n    # Guard against non-finite results (inputs are finite per profile,\n    # but keep the output finite in all cases).\n    glazed = np.where(np.isfinite(glazed), glazed, np.nan)\n    glazed = pd.Series(glazed, index=out.index, dtype=float)\n    glazed = glazed.fillna(0.0)\n\n    out[\"glazed_area\"] = glazed\n    return out\n",
+            "changed_component": "capacity",
+            "parent_origin": "llm"
+          },
+          "best_iteration": 1121,
+          "trial_seconds": 1.990998674000366
+        }
+      ]
+    },
+    "platform_score": null,
+    "limitations": []
+  },
+  "submission_sha256": "d63408b495db954a9f3084ea2a771cb09a01f96c82ebbd3654118d203e2fd96c",
+  "text_artifacts_additionally_redacted": 0,
+  "outer_labels_opened": false,
+  "failure_diagnostics": {
+    "failed_checks": [],
+    "failed_llm_gates": [],
+    "failed_trials": [],
+    "api_errors": []
+  }
+}

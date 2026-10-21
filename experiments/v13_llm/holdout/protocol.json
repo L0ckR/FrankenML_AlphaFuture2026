@@ -1,0 +1,958 @@
+{
+  "schema_version": 1,
+  "created_utc": "2026-10-21T14:40:20.583569+00:00",
+  "archive": "/home/lockr/projects/FrankenML_AlphaFuture2026/submissions/frankenml_solution_v13_flat.zip",
+  "archive_sha256": "6398329d5c931e528656257d1dc2f2d0b5913c928c08b23c780e63599b2e765e",
+  "settings": {
+    "seconds": 900,
+    "trials": 24,
+    "threads": 4,
+    "memory_mb": 8192,
+    "seed": 20261022,
+    "llm_loop": "adaptive",
+    "llm_features": true,
+    "llm_max_calls": 8,
+    "llm_max_tokens": 24000,
+    "llm_context_chars": 18000,
+    "policy": "portfolio"
+  },
+  "provider": {
+    "model": "glm-5.3",
+    "base_url_sha256": "1d0c8dae4013f0dd0883ac7692d61535aa7cdbad5eab0302c57fa1d0f07fe77a",
+    "api_format": "chat_completions",
+    "provider_headers": "opencode_go"
+  },
+  "modes": [
+    "offline",
+    "adaptive"
+  ],
+  "cases": {
+    "airfoil": {
+      "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/.local_setup/v13_holdout/cases/airfoil",
+      "metadata": {
+        "title": "Airfoil sound-pressure regression",
+        "task_type": "regression",
+        "metric": "rmse",
+        "target": "sound_pressure_db",
+        "output_column": "sound_pressure_db",
+        "output_kind": "regression",
+        "split": {
+          "kind": "predictor_group_random",
+          "seed": 20261022,
+          "requested_test_group_fraction": 0.2,
+          "labels_used_for_split": false,
+          "seed_retries": 0,
+          "group_definition": "Exact values of all predictors before adding row_id; hash_pandas_object(index=False)",
+          "source_rows": 1503,
+          "unique_split_groups": 1503,
+          "exact_feature_group_overlap": 0,
+          "split_group_overlap": 0,
+          "train_rows": 1202,
+          "test_rows": 301
+        },
+        "transforms": [
+          "Keep the original five numeric measurements and original sound pressure in dB"
+        ],
+        "limitations": [
+          "Feature-group random holdout; measurements from related experimental conditions may occur in both partitions",
+          "Local protocol is not a reproduction of a published error figure"
+        ],
+        "source_urls": [
+          "https://archive.ics.uci.edu/dataset/291/airfoil+self+noise",
+          "https://doi.org/10.24432/C5VW2C",
+          "https://archive.ics.uci.edu/static/public/291/airfoil+self+noise.zip"
+        ],
+        "source_sha256": {
+          "airfoil.zip": "5c7767ba53ad827d3f48ba1eb9434117f4892df8f10bc4c99e118a9e8a7ae07c"
+        },
+        "source_files": [
+          {
+            "url": "https://archive.ics.uci.edu/static/public/291/airfoil+self+noise.zip",
+            "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/.local_setup/v13_holdout/raw/airfoil.zip",
+            "sha256": "5c7767ba53ad827d3f48ba1eb9434117f4892df8f10bc4c99e118a9e8a7ae07c",
+            "bytes": 60126
+          }
+        ],
+        "license": {
+          "name": "CC BY 4.0",
+          "evidence_url": "https://archive.ics.uci.edu/dataset/291/airfoil+self+noise",
+          "url": "https://creativecommons.org/licenses/by/4.0/"
+        },
+        "provider": "UCI Machine Learning Repository",
+        "doi": "10.24432/C5VW2C",
+        "name": "airfoil",
+        "id_columns": [
+          "row_id"
+        ],
+        "data_dir": "data",
+        "output_columns": [
+          "row_id",
+          "sound_pressure_db"
+        ],
+        "train_rows": 1202,
+        "test_rows": 301,
+        "n_rows": 1503,
+        "n_features": 5,
+        "text_columns": [],
+        "source_accessed": "2026-10-21",
+        "preparation_script_sha256": "f8c20337d7996b8af78f7b21715acdcf0182a521f42c3b8eece2e24a45ce5e76",
+        "outer_labels_visible_to_agent": false,
+        "evaluator_labels_outside_task": true,
+        "frozen_before_any_model_run": true,
+        "split_fixed_before_agent_run": true,
+        "no_seed_or_parameter_selection": true,
+        "models_run_during_preparation": false,
+        "external_data_in_submission": false,
+        "comparable_published_score": null,
+        "evaluator_path": "/home/lockr/projects/FrankenML_AlphaFuture2026/.local_setup/v13_holdout/evaluator/airfoil.npz",
+        "evaluator_sha256": "f46022cd3e698716c4ec7df59e212e7e52bebe16d7619c055435814140b0f487",
+        "task_sha256": "8ca002e1d78e7d2d82de9dbd7bc66d4084277f4293b159bbaa47d0e1eacffd4d",
+        "case_sha256": {
+          "data/data_dictionary.csv": "0a61266162f4970e6c088bff4b23e53226a5ca4383c8cbdcbf7e1bc32bc6c2c0",
+          "data/sample_submission.csv": "ba49664175898cbb8ec5aae768db1bf5bea2086bbb371d446ee026815642d483",
+          "data/test.csv": "7392f42dc164449ba06f4fdf26b07304064e97e17506c3a6f26cd1a35523c802",
+          "data/train.csv": "21e8f998e14134338a2c717bdf7f49d28c9e6a9620e0e446eb1770729676124d"
+        }
+      },
+      "input_sha256": {
+        "task.md": "8ca002e1d78e7d2d82de9dbd7bc66d4084277f4293b159bbaa47d0e1eacffd4d",
+        "data/train.csv": "21e8f998e14134338a2c717bdf7f49d28c9e6a9620e0e446eb1770729676124d",
+        "data/test.csv": "7392f42dc164449ba06f4fdf26b07304064e97e17506c3a6f26cd1a35523c802",
+        "data/data_dictionary.csv": "0a61266162f4970e6c088bff4b23e53226a5ca4383c8cbdcbf7e1bc32bc6c2c0",
+        "data/sample_submission.csv": "ba49664175898cbb8ec5aae768db1bf5bea2086bbb371d446ee026815642d483",
+        "metadata.json": "c843c1870eacf0b1d7cc2ae1cc350faa6e502e211c5c565b5381e18652665527"
+      },
+      "evaluator_path": "/home/lockr/projects/FrankenML_AlphaFuture2026/.local_setup/v13_holdout/evaluator/airfoil.npz",
+      "evaluator_sha256": "f46022cd3e698716c4ec7df59e212e7e52bebe16d7619c055435814140b0f487",
+      "llm_eligible": true
+    },
+    "drybean": {
+      "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/.local_setup/v13_holdout/cases/drybean",
+      "metadata": {
+        "title": "Dry-bean type classification from measured geometry",
+        "task_type": "classification",
+        "metric": "log_loss",
+        "target": "Class",
+        "output_column": "Class",
+        "output_kind": "class_probabilities",
+        "split": {
+          "kind": "predictor_group_random",
+          "seed": 20261022,
+          "requested_test_group_fraction": 0.2,
+          "labels_used_for_split": false,
+          "seed_retries": 0,
+          "group_definition": "Exact values of all predictors before adding row_id; hash_pandas_object(index=False)",
+          "source_rows": 13611,
+          "unique_split_groups": 13543,
+          "exact_feature_group_overlap": 0,
+          "split_group_overlap": 0,
+          "train_rows": 10886,
+          "test_rows": 2725
+        },
+        "transforms": [
+          "Use original 16 measured shape features and seven source cultivar labels",
+          "Keep all exact feature duplicates in one outer partition"
+        ],
+        "limitations": [
+          "Image-derived numeric descriptors, not raw images",
+          "Random feature-group holdout is not a new harvest, imaging device or geographic domain"
+        ],
+        "class_labels": [
+          "BARBUNYA",
+          "BOMBAY",
+          "CALI",
+          "DERMASON",
+          "HOROZ",
+          "SEKER",
+          "SIRA"
+        ],
+        "source_urls": [
+          "https://archive.ics.uci.edu/dataset/602/dry+bean+dataset",
+          "https://doi.org/10.24432/C50S4B",
+          "https://archive.ics.uci.edu/static/public/602/dry+bean+dataset.zip"
+        ],
+        "source_sha256": {
+          "drybean.zip": "0a64eff5be87f48c3dbbfc0a12a56c5d5b5167ef8e61cd45d69b3e7c7130c06f"
+        },
+        "source_files": [
+          {
+            "url": "https://archive.ics.uci.edu/static/public/602/dry+bean+dataset.zip",
+            "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/.local_setup/v13_holdout/raw/drybean.zip",
+            "sha256": "0a64eff5be87f48c3dbbfc0a12a56c5d5b5167ef8e61cd45d69b3e7c7130c06f",
+            "bytes": 4738776
+          }
+        ],
+        "license": {
+          "name": "CC BY 4.0",
+          "evidence_url": "https://archive.ics.uci.edu/dataset/602/dry+bean+dataset",
+          "url": "https://creativecommons.org/licenses/by/4.0/"
+        },
+        "provider": "UCI Machine Learning Repository",
+        "doi": "10.24432/C50S4B",
+        "name": "drybean",
+        "id_columns": [
+          "row_id"
+        ],
+        "data_dir": "data",
+        "output_columns": [
+          "row_id",
+          "BARBUNYA",
+          "BOMBAY",
+          "CALI",
+          "DERMASON",
+          "HOROZ",
+          "SEKER",
+          "SIRA"
+        ],
+        "train_rows": 10886,
+        "test_rows": 2725,
+        "n_rows": 13611,
+        "n_features": 16,
+        "text_columns": [],
+        "source_accessed": "2026-10-21",
+        "preparation_script_sha256": "f8c20337d7996b8af78f7b21715acdcf0182a521f42c3b8eece2e24a45ce5e76",
+        "outer_labels_visible_to_agent": false,
+        "evaluator_labels_outside_task": true,
+        "frozen_before_any_model_run": true,
+        "split_fixed_before_agent_run": true,
+        "no_seed_or_parameter_selection": true,
+        "models_run_during_preparation": false,
+        "external_data_in_submission": false,
+        "comparable_published_score": null,
+        "evaluator_path": "/home/lockr/projects/FrankenML_AlphaFuture2026/.local_setup/v13_holdout/evaluator/drybean.npz",
+        "evaluator_sha256": "1e921825aaef277f1a8896f09343cf40e458640496fdebe912af5902b89cc54f",
+        "task_sha256": "27214e7172fc19fea398ee438e7bfb56fb1b13f126077aaabda414db90e06b3a",
+        "case_sha256": {
+          "data/data_dictionary.csv": "91f69e939d0f726ce1ba5bf660c2a1db0485cbb408abfdc8c849fd3b30b5673f",
+          "data/sample_submission.csv": "5dcee72adc31c36d04ae034110f35a3741e86bd1828dd26d568ac88aeac6a5cc",
+          "data/test.csv": "6c5c4213d20617f176b4b9957fb5c5cea3d2a069cdd338b83b1be4d0dcdd7228",
+          "data/train.csv": "7380f2a6055ffa58f61f3378634a471e04c9503dacd068a308edb5e3a885c287"
+        }
+      },
+      "input_sha256": {
+        "task.md": "27214e7172fc19fea398ee438e7bfb56fb1b13f126077aaabda414db90e06b3a",
+        "data/train.csv": "7380f2a6055ffa58f61f3378634a471e04c9503dacd068a308edb5e3a885c287",
+        "data/test.csv": "6c5c4213d20617f176b4b9957fb5c5cea3d2a069cdd338b83b1be4d0dcdd7228",
+        "data/data_dictionary.csv": "91f69e939d0f726ce1ba5bf660c2a1db0485cbb408abfdc8c849fd3b30b5673f",
+        "data/sample_submission.csv": "5dcee72adc31c36d04ae034110f35a3741e86bd1828dd26d568ac88aeac6a5cc",
+        "metadata.json": "f87ead15f948f3571e3cad7bdb10d192e061a5589732abb6c15bf892043d75c3"
+      },
+      "evaluator_path": "/home/lockr/projects/FrankenML_AlphaFuture2026/.local_setup/v13_holdout/evaluator/drybean.npz",
+      "evaluator_sha256": "1e921825aaef277f1a8896f09343cf40e458640496fdebe912af5902b89cc54f",
+      "llm_eligible": true
+    },
+    "energy": {
+      "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/.local_setup/v13_holdout/cases/energy",
+      "metadata": {
+        "title": "Building heating-load regression",
+        "task_type": "regression",
+        "metric": "rmse",
+        "target": "heating_load",
+        "output_column": "heating_load",
+        "output_kind": "regression",
+        "split": {
+          "kind": "predictor_group_random",
+          "seed": 20261022,
+          "requested_test_group_fraction": 0.2,
+          "labels_used_for_split": false,
+          "seed_retries": 0,
+          "group_definition": "Exact values of all predictors before adding row_id; hash_pandas_object(index=False)",
+          "source_rows": 768,
+          "unique_split_groups": 768,
+          "exact_feature_group_overlap": 0,
+          "split_group_overlap": 0,
+          "train_rows": 614,
+          "test_rows": 154
+        },
+        "transforms": [
+          "Keep original eight inputs and heating load",
+          "Exclude cooling load, the second outcome, from all predictors before splitting"
+        ],
+        "limitations": [
+          "Original public study uses Ecotect simulation of 12 building shapes, not measured energy use",
+          "Random configuration holdout permits related building geometries in both partitions; does not test unseen building families"
+        ],
+        "source_urls": [
+          "https://archive.ics.uci.edu/dataset/242/energy+efficiency",
+          "https://doi.org/10.24432/C51307",
+          "https://archive.ics.uci.edu/static/public/242/energy+efficiency.zip"
+        ],
+        "source_sha256": {
+          "energy.zip": "499441eee27929a4b00417f58fd8c63c9cc14b8a71520cd0dd27fcb626738351"
+        },
+        "source_files": [
+          {
+            "url": "https://archive.ics.uci.edu/static/public/242/energy+efficiency.zip",
+            "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/.local_setup/v13_holdout/raw/energy.zip",
+            "sha256": "499441eee27929a4b00417f58fd8c63c9cc14b8a71520cd0dd27fcb626738351",
+            "bytes": 76321
+          }
+        ],
+        "license": {
+          "name": "CC BY 4.0",
+          "evidence_url": "https://archive.ics.uci.edu/dataset/242/energy+efficiency",
+          "url": "https://creativecommons.org/licenses/by/4.0/"
+        },
+        "provider": "UCI Machine Learning Repository",
+        "doi": "10.24432/C51307",
+        "name": "energy",
+        "id_columns": [
+          "row_id"
+        ],
+        "data_dir": "data",
+        "output_columns": [
+          "row_id",
+          "heating_load"
+        ],
+        "train_rows": 614,
+        "test_rows": 154,
+        "n_rows": 768,
+        "n_features": 8,
+        "text_columns": [],
+        "source_accessed": "2026-10-21",
+        "preparation_script_sha256": "f8c20337d7996b8af78f7b21715acdcf0182a521f42c3b8eece2e24a45ce5e76",
+        "outer_labels_visible_to_agent": false,
+        "evaluator_labels_outside_task": true,
+        "frozen_before_any_model_run": true,
+        "split_fixed_before_agent_run": true,
+        "no_seed_or_parameter_selection": true,
+        "models_run_during_preparation": false,
+        "external_data_in_submission": false,
+        "comparable_published_score": null,
+        "evaluator_path": "/home/lockr/projects/FrankenML_AlphaFuture2026/.local_setup/v13_holdout/evaluator/energy.npz",
+        "evaluator_sha256": "f7f2029e27e07fd80fdea6a1500b706e7262a555f4bd3aea3613fb320db9f85b",
+        "task_sha256": "da98d3d61a6395ee8d2b91508811e60dc96d5b2d94be8062f23f4bbcab64c299",
+        "case_sha256": {
+          "data/data_dictionary.csv": "14df4aedb48a7af7d341678be03fd9c36d59611651c74b5b898bc4cbb84cbdf6",
+          "data/sample_submission.csv": "cf3bb1af05a32ebfe75c10e3f858ce8a093c790c77bc3c8dd52701194ea8d9f0",
+          "data/test.csv": "b4be83c291d6eb71816e2ced324f9ee59625012b5ec8088efad4509fbbe44b8b",
+          "data/train.csv": "271deab2a695a582eaf89ad09e4467590b3cd6d4b1a61bea7345c0df0748add3"
+        }
+      },
+      "input_sha256": {
+        "task.md": "da98d3d61a6395ee8d2b91508811e60dc96d5b2d94be8062f23f4bbcab64c299",
+        "data/train.csv": "271deab2a695a582eaf89ad09e4467590b3cd6d4b1a61bea7345c0df0748add3",
+        "data/test.csv": "b4be83c291d6eb71816e2ced324f9ee59625012b5ec8088efad4509fbbe44b8b",
+        "data/data_dictionary.csv": "14df4aedb48a7af7d341678be03fd9c36d59611651c74b5b898bc4cbb84cbdf6",
+        "data/sample_submission.csv": "cf3bb1af05a32ebfe75c10e3f858ce8a093c790c77bc3c8dd52701194ea8d9f0",
+        "metadata.json": "5bc2f6d145052153bbcf84d986881a2ea8766e7f946a342023c0ad80a56bbcdb"
+      },
+      "evaluator_path": "/home/lockr/projects/FrankenML_AlphaFuture2026/.local_setup/v13_holdout/evaluator/energy.npz",
+      "evaluator_sha256": "f7f2029e27e07fd80fdea6a1500b706e7262a555f4bd3aea3613fb320db9f85b",
+      "llm_eligible": true
+    },
+    "movielens_rank": {
+      "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/.local_setup/v13_holdout/cases/movielens_rank",
+      "metadata": {
+        "title": "Movie preference ranking for unseen user profiles",
+        "task_type": "ranking",
+        "metric": "ndcg_at_10",
+        "target": "relevance",
+        "output_column": "score",
+        "output_kind": "ranking_scores",
+        "group_column": "user_id",
+        "split": {
+          "kind": "query_user_profile_group_random",
+          "seed": 20261022,
+          "requested_test_group_fraction": 0.2,
+          "labels_used_for_split": false,
+          "seed_retries": 0,
+          "group_definition": "Complete users; selected users with identical observed age/gender/occupation profiles stay together",
+          "source_rows": 31523,
+          "unique_split_groups": 233,
+          "exact_feature_group_overlap": 0,
+          "split_group_overlap": 0,
+          "source_queries": 300,
+          "train_queries": 243,
+          "test_queries": 57,
+          "query_overlap": 0,
+          "train_rows": 26593,
+          "test_rows": 4930
+        },
+        "subsample": {
+          "kind": "300_whole_users_by_salted_sha256",
+          "seed": 20261022,
+          "labels_used": false,
+          "source_users": 943,
+          "selected_users": 300,
+          "selected_user_ids_sha256": "1f0fab481e947b30b2f6232a0e2869d0013dab259c634e612dbbc7847426caa8"
+        },
+        "transforms": [
+          "Choose300 complete users by ascending SHA256(seed:user_id), independent of ratings",
+          "Join observed demographics and movie catalog/genres/release year",
+          "Exclude raw user identity from predictors; exclude ZIP codes, titles, rating timestamp and URLs",
+          "Retain movie catalog category as legitimate observed item context; items may recur across users",
+          "Retain original integer ratings1..5 as relevance; no binarization or artificial relevance labels",
+          "Hold users with identical observed profiles together across outer split"
+        ],
+        "metric_contract": {
+          "cutoff": 10,
+          "gain": "2**relevance - 1",
+          "discount": "1/log2(rank+1), rank starts at1",
+          "aggregation": "Unweighted mean across test users",
+          "zero_ideal_dcg": "1.0",
+          "singleton_query": "1.0",
+          "score_ties": "Average DCG over tied permutations"
+        },
+        "limitations": [
+          "Cold-user ranking over supplied rated candidates, not full-catalog retrieval or a warm-user collaborative-filtering protocol",
+          "Selection-biased historical observed ratings; no claims about causal recommendation quality",
+          "Movie catalog items may recur across users and train/test; user identity and exact demographic profile groups cannot",
+          "Local subsample and split differ from public MovieLens leaderboard/paper protocols"
+        ],
+        "source_urls": [
+          "https://grouplens.org/datasets/movielens/100k/",
+          "https://files.grouplens.org/datasets/movielens/ml-100k-README.txt",
+          "https://doi.org/10.1145/2827872",
+          "https://files.grouplens.org/datasets/movielens/ml-100k.zip"
+        ],
+        "source_sha256": {
+          "movielens_rank.zip": "50d2a982c66986937beb9ffb3aa76efe955bf3d5c6b761f4e3a7cd717c6a3229"
+        },
+        "source_files": [
+          {
+            "url": "https://files.grouplens.org/datasets/movielens/ml-100k.zip",
+            "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/.local_setup/v13_holdout/raw/movielens_rank.zip",
+            "sha256": "50d2a982c66986937beb9ffb3aa76efe955bf3d5c6b761f4e3a7cd717c6a3229",
+            "bytes": 4924029
+          }
+        ],
+        "license": {
+          "name": "MovieLens research-use terms",
+          "evidence_url": "https://files.grouplens.org/datasets/movielens/ml-100k-README.txt",
+          "conditions": [
+            "Research use and citation",
+            "No redistribution without separate permission",
+            "No commercial or revenue-bearing use without permission",
+            "No endorsement implied"
+          ],
+          "handling": "Local research benchmark only; raw data and derived tables excluded from commits and submission archives"
+        },
+        "source_citation": "F. Maxwell Harper and Joseph A. Konstan. 2015. The MovieLens Datasets: History and Context. ACM TiiS 5(4), Article19.",
+        "name": "movielens_rank",
+        "id_columns": [
+          "row_id"
+        ],
+        "data_dir": "data",
+        "output_columns": [
+          "row_id",
+          "score"
+        ],
+        "train_rows": 26593,
+        "test_rows": 4930,
+        "n_rows": 31523,
+        "n_features": 24,
+        "text_columns": [],
+        "source_accessed": "2026-10-21",
+        "preparation_script_sha256": "f8c20337d7996b8af78f7b21715acdcf0182a521f42c3b8eece2e24a45ce5e76",
+        "outer_labels_visible_to_agent": false,
+        "evaluator_labels_outside_task": true,
+        "frozen_before_any_model_run": true,
+        "split_fixed_before_agent_run": true,
+        "no_seed_or_parameter_selection": true,
+        "models_run_during_preparation": false,
+        "external_data_in_submission": false,
+        "comparable_published_score": null,
+        "evaluator_path": "/home/lockr/projects/FrankenML_AlphaFuture2026/.local_setup/v13_holdout/evaluator/movielens_rank.npz",
+        "evaluator_sha256": "d77955efb5d4a01a52a8d245014edc701698bfb10a5032a84fcdc03b94e2fbd6",
+        "task_sha256": "f0eeeffbcb651dbb1ac4dfc3388729fd2770dce2234fe61a5c05dab35353dccf",
+        "case_sha256": {
+          "data/data_dictionary.csv": "67b5cd1dc38fea05b5a06596b37e75d4d03cdf2f8e4b1d9edab368092103dee5",
+          "data/sample_submission.csv": "3fe6ad4a15c86341ecfd54989a8248f14e742e9f5d77cf591c1f21ff3a75582e",
+          "data/test.csv": "7a8f91e0f7f0862e18e7c187a9db56ed85b735e2936b6e042b5a40d83ecdbbed",
+          "data/train.csv": "d11ebafbeb1ffb23f98ff7f8370e473191a404d392fc2e8c275a04a24e3a8430"
+        }
+      },
+      "input_sha256": {
+        "task.md": "f0eeeffbcb651dbb1ac4dfc3388729fd2770dce2234fe61a5c05dab35353dccf",
+        "data/train.csv": "d11ebafbeb1ffb23f98ff7f8370e473191a404d392fc2e8c275a04a24e3a8430",
+        "data/test.csv": "7a8f91e0f7f0862e18e7c187a9db56ed85b735e2936b6e042b5a40d83ecdbbed",
+        "data/data_dictionary.csv": "67b5cd1dc38fea05b5a06596b37e75d4d03cdf2f8e4b1d9edab368092103dee5",
+        "data/sample_submission.csv": "3fe6ad4a15c86341ecfd54989a8248f14e742e9f5d77cf591c1f21ff3a75582e",
+        "metadata.json": "036df1c911a107828c0c02b83f0b1c73506477966e3c4de9369be729b0d72006"
+      },
+      "evaluator_path": "/home/lockr/projects/FrankenML_AlphaFuture2026/.local_setup/v13_holdout/evaluator/movielens_rank.npz",
+      "evaluator_sha256": "d77955efb5d4a01a52a8d245014edc701698bfb10a5032a84fcdc03b94e2fbd6",
+      "llm_eligible": true
+    },
+    "optdigits_cluster": {
+      "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/.local_setup/v13_holdout/cases/optdigits_cluster",
+      "metadata": {
+        "title": "Handwritten digit descriptor clustering",
+        "task_type": "clustering",
+        "metric": "silhouette",
+        "target": null,
+        "output_column": "cluster",
+        "output_kind": "cluster_labels",
+        "n_clusters": 10,
+        "evaluation_transform": "standardize_train",
+        "secondary_metrics": [
+          "adjusted_rand_index"
+        ],
+        "split": {
+          "kind": "predictor_group_random",
+          "seed": 20261022,
+          "requested_test_group_fraction": 0.2,
+          "labels_used_for_split": false,
+          "seed_retries": 0,
+          "group_definition": "Exact values of all predictors before adding row_id; hash_pandas_object(index=False)",
+          "source_rows": 5620,
+          "unique_split_groups": 5620,
+          "exact_feature_group_overlap": 0,
+          "split_group_overlap": 0,
+          "train_rows": 4496,
+          "test_rows": 1124
+        },
+        "transforms": [
+          "Concatenate the two public numeric files, retain their 64 original block-count descriptors",
+          "Remove all digit labels from agent inputs",
+          "Use train-fitted z-score Euclidean geometry for external silhouette"
+        ],
+        "metric_contract": {
+          "primary": "silhouette on all held-out assignments in train-standardized geometry",
+          "required_fitted_clusters": 10,
+          "label_range": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9
+          ],
+          "auxiliary": "External adjusted Rand index is never used for fitting or selection",
+          "undefined_if": "Fewer than 2 or at least n_test distinct predicted clusters"
+        },
+        "limitations": [
+          "Public 10-digit study design supplies k, never hidden-label statistics",
+          "Random feature-group split differs from the original writer-separated classification split",
+          "Silhouette measures geometry; it need not reward semantic digit recovery"
+        ],
+        "source_urls": [
+          "https://archive.ics.uci.edu/dataset/80/optical+recognition+of+handwritten+digits",
+          "https://doi.org/10.24432/C50P49",
+          "https://archive.ics.uci.edu/static/public/80/optical+recognition+of+handwritten+digits.zip"
+        ],
+        "source_sha256": {
+          "optdigits_cluster.zip": "0d7b054fea010270e9b3f06411c654c5e59547732ad626381980baffe0a23fb0"
+        },
+        "source_files": [
+          {
+            "url": "https://archive.ics.uci.edu/static/public/80/optical+recognition+of+handwritten+digits.zip",
+            "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/.local_setup/v13_holdout/raw/optdigits_cluster.zip",
+            "sha256": "0d7b054fea010270e9b3f06411c654c5e59547732ad626381980baffe0a23fb0",
+            "bytes": 591292
+          }
+        ],
+        "license": {
+          "name": "CC BY 4.0",
+          "evidence_url": "https://archive.ics.uci.edu/dataset/80/optical+recognition+of+handwritten+digits",
+          "url": "https://creativecommons.org/licenses/by/4.0/"
+        },
+        "provider": "UCI Machine Learning Repository",
+        "doi": "10.24432/C50P49",
+        "name": "optdigits_cluster",
+        "id_columns": [
+          "row_id"
+        ],
+        "data_dir": "data",
+        "output_columns": [
+          "row_id",
+          "cluster"
+        ],
+        "train_rows": 4496,
+        "test_rows": 1124,
+        "n_rows": 5620,
+        "n_features": 64,
+        "text_columns": [],
+        "source_accessed": "2026-10-21",
+        "preparation_script_sha256": "f8c20337d7996b8af78f7b21715acdcf0182a521f42c3b8eece2e24a45ce5e76",
+        "outer_labels_visible_to_agent": false,
+        "evaluator_labels_outside_task": true,
+        "frozen_before_any_model_run": true,
+        "split_fixed_before_agent_run": true,
+        "no_seed_or_parameter_selection": true,
+        "models_run_during_preparation": false,
+        "external_data_in_submission": false,
+        "comparable_published_score": null,
+        "evaluator_path": "/home/lockr/projects/FrankenML_AlphaFuture2026/.local_setup/v13_holdout/evaluator/optdigits_cluster.npz",
+        "evaluator_sha256": "e43a0d025d75db7f607968b335655381905304dfa39e1b0585b82b8ecdd0597b",
+        "task_sha256": "9fe26a5663b8686458d739ba5509de2807d5129f9292552d0cdf5f66209cfbc5",
+        "case_sha256": {
+          "data/data_dictionary.csv": "8da318c1399c7f702599258b4a19c87c1c77b2615178e90dd8eef7062a2ec4d7",
+          "data/sample_submission.csv": "5a261b0a2ee49598e76fd1466c798eaf8301b3232ad5e9cbfcf015fe686bdf87",
+          "data/test.csv": "540d395e8eca57803410cf8964b8909937edfeb42c8096d51094dda9bfc518f4",
+          "data/train.csv": "4ae5fd7c1143f61a6116dba674e732f785e5818469a1fc01600cca99dd5f0517"
+        }
+      },
+      "input_sha256": {
+        "task.md": "9fe26a5663b8686458d739ba5509de2807d5129f9292552d0cdf5f66209cfbc5",
+        "data/train.csv": "4ae5fd7c1143f61a6116dba674e732f785e5818469a1fc01600cca99dd5f0517",
+        "data/test.csv": "540d395e8eca57803410cf8964b8909937edfeb42c8096d51094dda9bfc518f4",
+        "data/data_dictionary.csv": "8da318c1399c7f702599258b4a19c87c1c77b2615178e90dd8eef7062a2ec4d7",
+        "data/sample_submission.csv": "5a261b0a2ee49598e76fd1466c798eaf8301b3232ad5e9cbfcf015fe686bdf87",
+        "metadata.json": "3f0dcea807af829ca41ee4bac3258e4788626ed8fd0c202e346f975c64a7b4d2"
+      },
+      "evaluator_path": "/home/lockr/projects/FrankenML_AlphaFuture2026/.local_setup/v13_holdout/evaluator/optdigits_cluster.npz",
+      "evaluator_sha256": "e43a0d025d75db7f607968b335655381905304dfa39e1b0585b82b8ecdd0597b",
+      "llm_eligible": true
+    },
+    "sentiment": {
+      "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/.local_setup/v13_holdout/cases/sentiment",
+      "metadata": {
+        "title": "Review sentiment with text and source-domain context",
+        "task_type": "classification",
+        "metric": "roc_auc",
+        "target": "positive_sentiment",
+        "output_column": "positive_sentiment",
+        "output_kind": "positive_class_probability",
+        "split": {
+          "kind": "predictor_group_random",
+          "seed": 20261022,
+          "requested_test_group_fraction": 0.2,
+          "labels_used_for_split": false,
+          "seed_retries": 0,
+          "group_definition": "Identical raw review text kept together across all source domains; labels never used",
+          "source_rows": 3000,
+          "unique_split_groups": 2983,
+          "exact_feature_group_overlap": 0,
+          "split_group_overlap": 0,
+          "train_rows": 2400,
+          "test_rows": 600
+        },
+        "transforms": [
+          "Parse literal review text at the final tab, preserve quotes and punctuation",
+          "Add the original source-file domain as a categorical predictor",
+          "Keep original 0/1 labels; no relabeling or target-derived sample selection"
+        ],
+        "limitations": [
+          "Source selected clearly positive/negative sentences and contains no neutral class",
+          "Domains recur across partitions; this is not domain transfer",
+          "Exact text grouping does not remove all near duplicates or paraphrases"
+        ],
+        "positive_class": 1,
+        "class_labels": [
+          "0",
+          "1"
+        ],
+        "source_urls": [
+          "https://archive.ics.uci.edu/dataset/331/sentiment+labelled+sentences",
+          "https://doi.org/10.24432/C57604",
+          "https://archive.ics.uci.edu/static/public/331/sentiment+labelled+sentences.zip"
+        ],
+        "source_sha256": {
+          "sentiment.zip": "afc26626d710899948693e1a61405dce197f57ffa719fa1130d346b4cc095343"
+        },
+        "source_files": [
+          {
+            "url": "https://archive.ics.uci.edu/static/public/331/sentiment+labelled+sentences.zip",
+            "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/.local_setup/v13_holdout/raw/sentiment.zip",
+            "sha256": "afc26626d710899948693e1a61405dce197f57ffa719fa1130d346b4cc095343",
+            "bytes": 84188
+          }
+        ],
+        "license": {
+          "name": "CC BY 4.0",
+          "evidence_url": "https://archive.ics.uci.edu/dataset/331/sentiment+labelled+sentences",
+          "url": "https://creativecommons.org/licenses/by/4.0/"
+        },
+        "provider": "UCI Machine Learning Repository",
+        "doi": "10.24432/C57604",
+        "name": "sentiment",
+        "id_columns": [
+          "row_id"
+        ],
+        "data_dir": "data",
+        "output_columns": [
+          "row_id",
+          "positive_sentiment"
+        ],
+        "train_rows": 2400,
+        "test_rows": 600,
+        "n_rows": 3000,
+        "n_features": 2,
+        "text_columns": [
+          "review"
+        ],
+        "source_accessed": "2026-10-21",
+        "preparation_script_sha256": "f8c20337d7996b8af78f7b21715acdcf0182a521f42c3b8eece2e24a45ce5e76",
+        "outer_labels_visible_to_agent": false,
+        "evaluator_labels_outside_task": true,
+        "frozen_before_any_model_run": true,
+        "split_fixed_before_agent_run": true,
+        "no_seed_or_parameter_selection": true,
+        "models_run_during_preparation": false,
+        "external_data_in_submission": false,
+        "comparable_published_score": null,
+        "evaluator_path": "/home/lockr/projects/FrankenML_AlphaFuture2026/.local_setup/v13_holdout/evaluator/sentiment.npz",
+        "evaluator_sha256": "44f6a012e296f4f0fd019af017f4197ec0c5e58b054a62bae7fed1dc93483ac1",
+        "task_sha256": "1a4cd0e0a639fc280116d085045700b3aa906a3f0a4930dd28b8a2984407b32c",
+        "case_sha256": {
+          "data/data_dictionary.csv": "04bdb5ba5b7d26c6f2a5f2532dc9e60cacb53633f2f140a9081bda6c437b685e",
+          "data/sample_submission.csv": "5e67c9cbe0448fc76682e715f2d7417aedd239ee70523475f8904206ff4ec9b0",
+          "data/test.csv": "19c3f8093373bf213912260488a7330fd18aad768a307f760560575a983440a2",
+          "data/train.csv": "09291e6f32297766da9eafa7c0e953b18f37e1866b63705d8e3e5916f11307d4"
+        }
+      },
+      "input_sha256": {
+        "task.md": "1a4cd0e0a639fc280116d085045700b3aa906a3f0a4930dd28b8a2984407b32c",
+        "data/train.csv": "09291e6f32297766da9eafa7c0e953b18f37e1866b63705d8e3e5916f11307d4",
+        "data/test.csv": "19c3f8093373bf213912260488a7330fd18aad768a307f760560575a983440a2",
+        "data/data_dictionary.csv": "04bdb5ba5b7d26c6f2a5f2532dc9e60cacb53633f2f140a9081bda6c437b685e",
+        "data/sample_submission.csv": "5e67c9cbe0448fc76682e715f2d7417aedd239ee70523475f8904206ff4ec9b0",
+        "metadata.json": "0e0f25da2753b19752064386d53927398e39b15d7a63412f7af2d4a12bb06cc0"
+      },
+      "evaluator_path": "/home/lockr/projects/FrankenML_AlphaFuture2026/.local_setup/v13_holdout/evaluator/sentiment.npz",
+      "evaluator_sha256": "44f6a012e296f4f0fd019af017f4197ec0c5e58b054a62bae7fed1dc93483ac1",
+      "llm_eligible": true
+    },
+    "shuttle_anomaly": {
+      "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/.local_setup/v13_holdout/cases/shuttle_anomaly",
+      "metadata": {
+        "title": "Shuttle telemetry unsupervised anomaly detection",
+        "task_type": "anomaly_detection",
+        "metric": "roc_auc",
+        "target": null,
+        "output_column": "anomaly_score",
+        "output_kind": "anomaly_scores",
+        "positive_class": 1,
+        "secondary_metrics": [
+          "average_precision"
+        ],
+        "split": {
+          "kind": "predictor_group_random",
+          "seed": 20261022,
+          "requested_test_group_fraction": 0.2,
+          "labels_used_for_split": false,
+          "seed_retries": 0,
+          "group_definition": "Exact values of all predictors before adding row_id; hash_pandas_object(index=False)",
+          "source_rows": 10000,
+          "unique_split_groups": 10000,
+          "exact_feature_group_overlap": 0,
+          "split_group_overlap": 0,
+          "train_rows": 8000,
+          "test_rows": 2000
+        },
+        "subsample": {
+          "kind": "fixed_10000_exact_feature_groups",
+          "seed": 20261022,
+          "source_rows": 49097,
+          "source_unique_feature_groups": 49097,
+          "selected_rows": 10000,
+          "labels_used": false,
+          "source_indices_sha256": "43763882160c0bcabf6d9a59588f7e5721fee5e300314933a9b5c44ec2fc650f"
+        },
+        "transforms": [
+          "Use original ADBench nine-feature matrix",
+          "Select 10000 exact-feature groups by seeded permutation, retain every row of selected groups",
+          "Remove all anomaly labels from training and test inputs; retain source contamination"
+        ],
+        "metric_contract": {
+          "score_orientation": "Higher means more anomalous",
+          "probability_required": false,
+          "label_use": "External evaluator only after predictions freeze"
+        },
+        "limitations": [
+          "Computationally bounded subset, not the complete published ADBench evaluation",
+          "No contamination rate or anomaly labels available to the agent",
+          "Row source chronology and operational identifiers are not provided"
+        ],
+        "source_urls": [
+          "https://github.com/Minqi824/ADBench",
+          "https://arxiv.org/abs/2206.09426",
+          "https://odds.cs.stonybrook.edu/shuttle-dataset/",
+          "https://raw.githubusercontent.com/Minqi824/ADBench/3dac8221081e190f157d78e93bfa8867f90d0965/adbench/datasets/Classical/32_shuttle.npz"
+        ],
+        "source_sha256": {
+          "shuttle_anomaly.npz": "26900b0f6be45d9ddb7a402c9b2f956ceda42d23a8ca4cf4406b8bc1352823d1"
+        },
+        "source_files": [
+          {
+            "url": "https://raw.githubusercontent.com/Minqi824/ADBench/3dac8221081e190f157d78e93bfa8867f90d0965/adbench/datasets/Classical/32_shuttle.npz",
+            "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/.local_setup/v13_holdout/raw/shuttle_anomaly.npz",
+            "sha256": "26900b0f6be45d9ddb7a402c9b2f956ceda42d23a8ca4cf4406b8bc1352823d1",
+            "bytes": 332929
+          }
+        ],
+        "license": {
+          "repository": "BSD-2-Clause",
+          "repository_license_url": "https://raw.githubusercontent.com/Minqi824/ADBench/3dac8221081e190f157d78e93bfa8867f90d0965/LICENSE",
+          "scope_note": "No separate per-dataset license in ADBench; no upstream license inferred. Raw data stay local for research and are excluded from release."
+        },
+        "source_commit": "3dac8221081e190f157d78e93bfa8867f90d0965",
+        "source_citation": "Han et al. ADBench: Anomaly Detection Benchmark. NeurIPS 2022.",
+        "name": "shuttle_anomaly",
+        "id_columns": [
+          "row_id"
+        ],
+        "data_dir": "data",
+        "output_columns": [
+          "row_id",
+          "anomaly_score"
+        ],
+        "train_rows": 8000,
+        "test_rows": 2000,
+        "n_rows": 10000,
+        "n_features": 9,
+        "text_columns": [],
+        "source_accessed": "2026-10-21",
+        "preparation_script_sha256": "f8c20337d7996b8af78f7b21715acdcf0182a521f42c3b8eece2e24a45ce5e76",
+        "outer_labels_visible_to_agent": false,
+        "evaluator_labels_outside_task": true,
+        "frozen_before_any_model_run": true,
+        "split_fixed_before_agent_run": true,
+        "no_seed_or_parameter_selection": true,
+        "models_run_during_preparation": false,
+        "external_data_in_submission": false,
+        "comparable_published_score": null,
+        "evaluator_path": "/home/lockr/projects/FrankenML_AlphaFuture2026/.local_setup/v13_holdout/evaluator/shuttle_anomaly.npz",
+        "evaluator_sha256": "10e8333b2d2812631a6f511d765483e5eed232797e2815c658474fa91089b68c",
+        "task_sha256": "9bbaad01e6beda8869881975b8436962d656314d606f812b2b7bb5d6eda461e0",
+        "case_sha256": {
+          "data/data_dictionary.csv": "f8d4c0d42cd195640509da8246424c5517c39a061bd6c6ec4e3426bd54abb326",
+          "data/sample_submission.csv": "a36fdeef6ae1e7a2457e1d6c6db9348226ce598156ac38b26ec4fc22063af288",
+          "data/test.csv": "12a67535439a1ec245c085d4721f2bb2eed732670570ad81e42c52dfaf580bad",
+          "data/train.csv": "7edf5fdb2261c73ae00a9ad9eddd3ba6a08f4ff361e4dae1ca3e97ba96773367"
+        }
+      },
+      "input_sha256": {
+        "task.md": "9bbaad01e6beda8869881975b8436962d656314d606f812b2b7bb5d6eda461e0",
+        "data/train.csv": "7edf5fdb2261c73ae00a9ad9eddd3ba6a08f4ff361e4dae1ca3e97ba96773367",
+        "data/test.csv": "12a67535439a1ec245c085d4721f2bb2eed732670570ad81e42c52dfaf580bad",
+        "data/data_dictionary.csv": "f8d4c0d42cd195640509da8246424c5517c39a061bd6c6ec4e3426bd54abb326",
+        "data/sample_submission.csv": "a36fdeef6ae1e7a2457e1d6c6db9348226ce598156ac38b26ec4fc22063af288",
+        "metadata.json": "13297fcee9bb6fd600eff2f8187bce0ff227aee4b25987434521470c19dcddf7"
+      },
+      "evaluator_path": "/home/lockr/projects/FrankenML_AlphaFuture2026/.local_setup/v13_holdout/evaluator/shuttle_anomaly.npz",
+      "evaluator_sha256": "10e8333b2d2812631a6f511d765483e5eed232797e2815c658474fa91089b68c",
+      "llm_eligible": false
+    },
+    "spambase": {
+      "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/.local_setup/v13_holdout/cases/spambase",
+      "metadata": {
+        "title": "Email spam classification from measured attributes",
+        "task_type": "classification",
+        "metric": "roc_auc",
+        "target": "is_spam",
+        "output_column": "is_spam",
+        "output_kind": "positive_class_probability",
+        "split": {
+          "kind": "predictor_group_random",
+          "seed": 20261022,
+          "requested_test_group_fraction": 0.2,
+          "labels_used_for_split": false,
+          "seed_retries": 0,
+          "group_definition": "Exact values of all predictors before adding row_id; hash_pandas_object(index=False)",
+          "source_rows": 4601,
+          "unique_split_groups": 4207,
+          "exact_feature_group_overlap": 0,
+          "split_group_overlap": 0,
+          "train_rows": 3708,
+          "test_rows": 893
+        },
+        "transforms": [
+          "Use original 57 frequency/capitalization measurements; no original messages or external embeddings",
+          "Keep exact predictor duplicates together regardless of target"
+        ],
+        "limitations": [
+          "Historical source corpus contains personal/corpus-specific word features; performance need not transfer to current spam",
+          "Raw text and sender identities are not provided"
+        ],
+        "positive_class": 1,
+        "class_labels": [
+          "0",
+          "1"
+        ],
+        "source_urls": [
+          "https://archive.ics.uci.edu/dataset/94/spambase",
+          "https://doi.org/10.24432/C53G6X",
+          "https://archive.ics.uci.edu/static/public/94/spambase.zip"
+        ],
+        "source_sha256": {
+          "spambase.zip": "813ac1df8effac70463c09c9c4b11e8803eefcab54771af66150852bcdcd1636"
+        },
+        "source_files": [
+          {
+            "url": "https://archive.ics.uci.edu/static/public/94/spambase.zip",
+            "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/.local_setup/v13_holdout/raw/spambase.zip",
+            "sha256": "813ac1df8effac70463c09c9c4b11e8803eefcab54771af66150852bcdcd1636",
+            "bytes": 125537
+          }
+        ],
+        "license": {
+          "name": "CC BY 4.0",
+          "evidence_url": "https://archive.ics.uci.edu/dataset/94/spambase",
+          "url": "https://creativecommons.org/licenses/by/4.0/"
+        },
+        "provider": "UCI Machine Learning Repository",
+        "doi": "10.24432/C53G6X",
+        "name": "spambase",
+        "id_columns": [
+          "row_id"
+        ],
+        "data_dir": "data",
+        "output_columns": [
+          "row_id",
+          "is_spam"
+        ],
+        "train_rows": 3708,
+        "test_rows": 893,
+        "n_rows": 4601,
+        "n_features": 57,
+        "text_columns": [],
+        "source_accessed": "2026-10-21",
+        "preparation_script_sha256": "f8c20337d7996b8af78f7b21715acdcf0182a521f42c3b8eece2e24a45ce5e76",
+        "outer_labels_visible_to_agent": false,
+        "evaluator_labels_outside_task": true,
+        "frozen_before_any_model_run": true,
+        "split_fixed_before_agent_run": true,
+        "no_seed_or_parameter_selection": true,
+        "models_run_during_preparation": false,
+        "external_data_in_submission": false,
+        "comparable_published_score": null,
+        "evaluator_path": "/home/lockr/projects/FrankenML_AlphaFuture2026/.local_setup/v13_holdout/evaluator/spambase.npz",
+        "evaluator_sha256": "31b63582d6aaf5ee6202e68c8c42151c89cec03802576c627429104d04d6c4b8",
+        "task_sha256": "2b801b6cd21cda683a212a7bdbba2c9cb93e0af60975b88274758bf434bef212",
+        "case_sha256": {
+          "data/data_dictionary.csv": "9e0233d3b9cec5f10870d78c68ac70bb42f4ec33eb4642820d130f4196257012",
+          "data/sample_submission.csv": "28442ec7fce169e140999885d541d5ad87914c2e5d7a2bc8d0d69b5df0db1fc8",
+          "data/test.csv": "70752f1e6855e733c3ec25302f3326cd845c4cb12e0f95eb1cfef106eaa14ffa",
+          "data/train.csv": "60500c5c2cdb0a9a7799f7bcee541c2373704d72dcb1508c11d3e15127ba514a"
+        }
+      },
+      "input_sha256": {
+        "task.md": "2b801b6cd21cda683a212a7bdbba2c9cb93e0af60975b88274758bf434bef212",
+        "data/train.csv": "60500c5c2cdb0a9a7799f7bcee541c2373704d72dcb1508c11d3e15127ba514a",
+        "data/test.csv": "70752f1e6855e733c3ec25302f3326cd845c4cb12e0f95eb1cfef106eaa14ffa",
+        "data/data_dictionary.csv": "9e0233d3b9cec5f10870d78c68ac70bb42f4ec33eb4642820d130f4196257012",
+        "data/sample_submission.csv": "28442ec7fce169e140999885d541d5ad87914c2e5d7a2bc8d0d69b5df0db1fc8",
+        "metadata.json": "0d14d4baf43a2733fadef90fbf944146afe699811e8461cba1b44cee5e0e6c94"
+      },
+      "evaluator_path": "/home/lockr/projects/FrankenML_AlphaFuture2026/.local_setup/v13_holdout/evaluator/spambase.npz",
+      "evaluator_sha256": "31b63582d6aaf5ee6202e68c8c42151c89cec03802576c627429104d04d6c4b8",
+      "llm_eligible": true
+    }
+  },
+  "runner_sha256": "6c718b1736ec32113697091cbd4232d2d6e1a95ca1b95b9e62a9bc4db8a6abb2",
+  "scorer_sha256": "31652a086fba1cbf978e2a353b0941771327a336176935e9c007e833d4d2944d",
+  "reference_script_sha256": {
+    "run_external_other_reference.py": "accddde0a022153c10955020025698a45d5180a6bc98543eda4f4bbfad4cdde7",
+    "run_external_reference.py": "c9fb58b2709ba7bbf19aae71bd1cd6dfffb214489f6fd7f6f302b5ea29f2b733",
+    "run_external_text_reference.py": "8b84e97d90bea3a7cc18f9f658a8963f9dee68ab76fa44753133d7bde96972d5",
+    "run_v12_special_reference.py": "cd74dfff30fc78dd13482ff309717d30c8c53cae8b2747ae6dc800f9a3b5f65c",
+    "run_v12_supervised_reference.py": "3da6b6bbcf97700dab69c2c4f2e87352f2b57509d6a8a1a2d54a44fcf3c6a026",
+    "run_v13_special_reference.py": "d03e4984c335028e9d68cef4f6ec5459baaf7fa5cf6e1e6220e405826d3bed6f",
+    "run_v13_supervised_reference.py": "05afe1348bdcb6f57d3f94a31fab41d35fea78a4b497f53a9bb98eb4f73a9c92"
+  },
+  "outer_label_policy": "No evaluator labels opened by run; evaluate only after both modes finish all cases",
+  "comparison": "Same immutable release, outer rows, inner seed, CPU threads, wall/trial limits; all LLM/API time counts toward wall budget",
+  "selection_rule": "No run mode, source, seed, feature or reference recipe is selected using outer scores",
+  "required_suite_evidence": "All eligible adaptive cases require real responses, novel trained LLM proposals and measured feedback; at least one generated-feature model with an observed training schema/value change must train across the suite",
+  "anomaly_limitation": "Current route uses a fixed label-free recipe; excluded from LLM agency gates and from claims of LLM-driven quality selection",
+  "token_policy": "Aggregate observed output budget gates later API calls; provider controls each response limit; missing usage remains unknown",
+  "test_labels_supplied_to_agent": false,
+  "credentials_saved": false
+}

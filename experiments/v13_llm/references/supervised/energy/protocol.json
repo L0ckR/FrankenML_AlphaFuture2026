@@ -1,0 +1,233 @@
+{
+  "method": "fixed_diverse_mixed_text_inner_selected_reference_v13",
+  "not_sota_claim": true,
+  "numeric_recipes": [
+    {
+      "name": "lightgbm_31",
+      "family": "lightgbm",
+      "trees": 1000,
+      "num_leaves": 31
+    },
+    {
+      "name": "catboost_6",
+      "family": "catboost",
+      "trees": 1000,
+      "depth": 6
+    },
+    {
+      "name": "extra_trees",
+      "family": "extra_trees",
+      "trees": 400
+    },
+    {
+      "name": "lightgbm_63",
+      "family": "lightgbm",
+      "trees": 1000,
+      "num_leaves": 63
+    },
+    {
+      "name": "catboost_8",
+      "family": "catboost",
+      "trees": 1000,
+      "depth": 8
+    }
+  ],
+  "text_recipes": [
+    {
+      "name": "word_linear",
+      "family": "text",
+      "char": false,
+      "nb_ratio": false,
+      "C": 4.0
+    },
+    {
+      "name": "word_char_linear",
+      "family": "text",
+      "char": true,
+      "nb_ratio": false,
+      "C": 4.0
+    },
+    {
+      "name": "word_nb_svm",
+      "family": "text",
+      "char": false,
+      "nb_ratio": true,
+      "C": 4.0
+    }
+  ],
+  "seed": 2026,
+  "default_seconds": 600,
+  "default_threads": 2,
+  "numeric_defaults": {
+    "boosting_learning_rate": 0.05,
+    "early_stopping_rounds": 80,
+    "catboost_l2_leaf_reg": 3.0,
+    "lightgbm_min_child_samples": 20,
+    "extra_trees_min_samples_leaf": 1,
+    "extra_trees_max_features": 1.0
+  },
+  "text_defaults": {
+    "word_ngram_range": [
+      1,
+      2
+    ],
+    "char_analyzer": "char_wb",
+    "char_ngram_range": [
+      3,
+      5
+    ],
+    "max_features_each": 30000,
+    "min_df": 2,
+    "sublinear_tf": true,
+    "logistic_solver": "liblinear",
+    "logistic_max_iter": 1000,
+    "numeric": "training median imputation with missing indicators followed by training standard deviation scaling; no centering",
+    "categorical": "training-fitted sparse one-hot; unseen categories ignored",
+    "representation": "Sparse horizontal concatenation of TF-IDF text, imputed/scaled numeric, and categorical one-hot features",
+    "nb_ratio": "log of add-one normalized TEXT feature sums for positive versus negative inner-training rows; numeric/category features are not rescaled by NB"
+  },
+  "split": "One exact-feature-group random80/20 split of supplied training rows, seed2026; no seed retries",
+  "selection": "Single winner by original inner metric; exact ties use preregistered recipe order; no outer score read",
+  "preprocessing": "Fit categorical vocabularies, numeric imputers, one-hot encoders and text vocabularies on inner training only; rebuild on all training rows for final fit",
+  "time_allocation": "55% total for inner trials, equal shares of remaining inner budget; remaining time less5% output reserve for one full refit; hard per-process timeouts",
+  "failure_policy": "Record failed or time-limited candidates. A partial final refit is a failure; do not read outer labels or fall back to another model after final failure.",
+  "outer_evaluation": "Only after full-refit worker exit, prediction schema/hash/finite checks and serialization prediction consistency",
+  "case": "energy",
+  "metadata": {
+    "title": "Building heating-load regression",
+    "task_type": "regression",
+    "metric": "rmse",
+    "target": "heating_load",
+    "output_column": "heating_load",
+    "output_kind": "regression",
+    "split": {
+      "kind": "predictor_group_random",
+      "seed": 20261022,
+      "requested_test_group_fraction": 0.2,
+      "labels_used_for_split": false,
+      "seed_retries": 0,
+      "group_definition": "Exact values of all predictors before adding row_id; hash_pandas_object(index=False)",
+      "source_rows": 768,
+      "unique_split_groups": 768,
+      "exact_feature_group_overlap": 0,
+      "split_group_overlap": 0,
+      "train_rows": 614,
+      "test_rows": 154
+    },
+    "transforms": [
+      "Keep original eight inputs and heating load",
+      "Exclude cooling load, the second outcome, from all predictors before splitting"
+    ],
+    "limitations": [
+      "Original public study uses Ecotect simulation of 12 building shapes, not measured energy use",
+      "Random configuration holdout permits related building geometries in both partitions; does not test unseen building families"
+    ],
+    "source_urls": [
+      "https://archive.ics.uci.edu/dataset/242/energy+efficiency",
+      "https://doi.org/10.24432/C51307",
+      "https://archive.ics.uci.edu/static/public/242/energy+efficiency.zip"
+    ],
+    "source_sha256": {
+      "energy.zip": "499441eee27929a4b00417f58fd8c63c9cc14b8a71520cd0dd27fcb626738351"
+    },
+    "source_files": [
+      {
+        "url": "https://archive.ics.uci.edu/static/public/242/energy+efficiency.zip",
+        "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/.local_setup/v13_holdout/raw/energy.zip",
+        "sha256": "499441eee27929a4b00417f58fd8c63c9cc14b8a71520cd0dd27fcb626738351",
+        "bytes": 76321
+      }
+    ],
+    "license": {
+      "name": "CC BY 4.0",
+      "evidence_url": "https://archive.ics.uci.edu/dataset/242/energy+efficiency",
+      "url": "https://creativecommons.org/licenses/by/4.0/"
+    },
+    "provider": "UCI Machine Learning Repository",
+    "doi": "10.24432/C51307",
+    "name": "energy",
+    "id_columns": [
+      "row_id"
+    ],
+    "data_dir": "data",
+    "output_columns": [
+      "row_id",
+      "heating_load"
+    ],
+    "train_rows": 614,
+    "test_rows": 154,
+    "n_rows": 768,
+    "n_features": 8,
+    "text_columns": [],
+    "source_accessed": "2026-10-21",
+    "preparation_script_sha256": "f8c20337d7996b8af78f7b21715acdcf0182a521f42c3b8eece2e24a45ce5e76",
+    "outer_labels_visible_to_agent": false,
+    "evaluator_labels_outside_task": true,
+    "frozen_before_any_model_run": true,
+    "split_fixed_before_agent_run": true,
+    "no_seed_or_parameter_selection": true,
+    "models_run_during_preparation": false,
+    "external_data_in_submission": false,
+    "comparable_published_score": null,
+    "evaluator_path": "/home/lockr/projects/FrankenML_AlphaFuture2026/.local_setup/v13_holdout/evaluator/energy.npz",
+    "evaluator_sha256": "f7f2029e27e07fd80fdea6a1500b706e7262a555f4bd3aea3613fb320db9f85b",
+    "task_sha256": "da98d3d61a6395ee8d2b91508811e60dc96d5b2d94be8062f23f4bbcab64c299",
+    "case_sha256": {
+      "data/data_dictionary.csv": "14df4aedb48a7af7d341678be03fd9c36d59611651c74b5b898bc4cbb84cbdf6",
+      "data/sample_submission.csv": "cf3bb1af05a32ebfe75c10e3f858ce8a093c790c77bc3c8dd52701194ea8d9f0",
+      "data/test.csv": "b4be83c291d6eb71816e2ced324f9ee59625012b5ec8088efad4509fbbe44b8b",
+      "data/train.csv": "271deab2a695a582eaf89ad09e4467590b3cd6d4b1a61bea7345c0df0748add3"
+    }
+  },
+  "recipes": [
+    {
+      "name": "lightgbm_31",
+      "family": "lightgbm",
+      "trees": 1000,
+      "num_leaves": 31
+    },
+    {
+      "name": "catboost_6",
+      "family": "catboost",
+      "trees": 1000,
+      "depth": 6
+    },
+    {
+      "name": "extra_trees",
+      "family": "extra_trees",
+      "trees": 400
+    },
+    {
+      "name": "lightgbm_63",
+      "family": "lightgbm",
+      "trees": 1000,
+      "num_leaves": 63
+    },
+    {
+      "name": "catboost_8",
+      "family": "catboost",
+      "trees": 1000,
+      "depth": 8
+    }
+  ],
+  "input_sha256": {
+    "data/data_dictionary.csv": "14df4aedb48a7af7d341678be03fd9c36d59611651c74b5b898bc4cbb84cbdf6",
+    "data/sample_submission.csv": "cf3bb1af05a32ebfe75c10e3f858ce8a093c790c77bc3c8dd52701194ea8d9f0",
+    "data/test.csv": "b4be83c291d6eb71816e2ced324f9ee59625012b5ec8088efad4509fbbe44b8b",
+    "data/train.csv": "271deab2a695a582eaf89ad09e4467590b3cd6d4b1a61bea7345c0df0748add3",
+    "metadata.json": "5bc2f6d145052153bbcf84d986881a2ea8766e7f946a342023c0ad80a56bbcdb",
+    "task.md": "da98d3d61a6395ee8d2b91508811e60dc96d5b2d94be8062f23f4bbcab64c299"
+  },
+  "reference_runner_sha256": "05afe1348bdcb6f57d3f94a31fab41d35fea78a4b497f53a9bb98eb4f73a9c92",
+  "scorer_sha256": "31652a086fba1cbf978e2a353b0941771327a336176935e9c007e833d4d2944d",
+  "inner_split_sha256": "93bb33dd88db51f847817a9bda1c7e9dfe17cd3c40670ae52064a7e668127e61",
+  "inner_rows": {
+    "train": 491,
+    "valid": 123
+  },
+  "inner_feature_group_overlap": 0,
+  "hard_total_seconds": 900.0,
+  "threads": 4,
+  "cpus": "4-7",
+  "outer_labels_read_before_fit": false
+}

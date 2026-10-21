@@ -1,16 +1,40 @@
 """The organizer's baseline Chat Completions contract.
 
-The SDK supplies authentication and standard headers. No provider-specific
-headers, model defaults, temperature, reasoning flags, or output-token settings
-are sent. Endpoint and model always come from the organizer's environment.
+The SDK supplies authentication and standard headers. Provider routing headers
+require an explicit opt-in for local research. Model defaults, temperature,
+reasoning flags and output-token settings are never added. Endpoint and model
+always come from the environment.
 """
 from __future__ import annotations
 
 import re
+from urllib.parse import urlsplit
 
 
 API_FORMATS = {"chat_completions"}
 THINKING_MODES = {"default"}
+
+
+def transport_headers(base_url: str, session_id: str, mode: str = "none") -> dict:
+    """Opt-in routing for a configured coding-agent service; no auth changes.
+
+    The organizer's SDK contract remains the default. A Go session identifier
+    is conversation routing metadata, never a credential or a model override.
+    """
+    if mode == "none":
+        return {}
+    if mode != "opencode_go":
+        raise ValueError("Unknown LLM provider header mode")
+    url = urlsplit(base_url)
+    path = url.path.rstrip("/")
+    allowed_path = any(path == prefix or path.startswith(prefix + "/")
+                       for prefix in ("/zen/go/v1", "/inference/go"))
+    if (url.scheme != "https" or url.hostname != "opencode.ai" or url.username or url.password
+            or url.query or url.fragment or not allowed_path):
+        raise ValueError("OpenCode Go routing headers require its configured HTTPS endpoint")
+    if not re.fullmatch(r"[A-Za-z0-9_-]{1,128}", session_id):
+        raise ValueError("Invalid provider session identifier")
+    return {"User-Agent": "FrankenML-coding-agent/0.13", "x-opencode-session": session_id}
 
 
 def endpoint(base_url: str, api_format: str) -> str:

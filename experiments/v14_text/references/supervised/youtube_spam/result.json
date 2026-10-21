@@ -1,0 +1,416 @@
+{
+  "case": "youtube_spam",
+  "method": "fixed_diverse_mixed_text_inner_selected_reference_v13",
+  "not_sota_claim": true,
+  "passed": true,
+  "trials": [
+    {
+      "recipe": "word_linear",
+      "returncode": 0,
+      "wall_seconds": 0.716374038001959,
+      "budget_seconds": 164.99999951666663,
+      "completed": true,
+      "fit": {
+        "recipe": {
+          "name": "word_linear",
+          "family": "text",
+          "char": false,
+          "nb_ratio": false,
+          "C": 4.0
+        },
+        "params": {
+          "C": 4.0,
+          "solver": "liblinear",
+          "max_iter": 1000,
+          "random_state": 2026
+        },
+        "selected_trees": 0,
+        "fit_seconds": 0.10562416900211247,
+        "deadline_reached": false,
+        "full_refit_complete": false,
+        "outer_labels_loaded": false,
+        "release_model_imports": false,
+        "inner_metric": "roc_auc",
+        "inner_score": 0.9922491039426524,
+        "complete": true
+      }
+    },
+    {
+      "recipe": "word_char_linear",
+      "returncode": 0,
+      "wall_seconds": 0.9669916750026459,
+      "budget_seconds": 247.14142996200098,
+      "completed": true,
+      "fit": {
+        "recipe": {
+          "name": "word_char_linear",
+          "family": "text",
+          "char": true,
+          "nb_ratio": false,
+          "C": 4.0
+        },
+        "params": {
+          "C": 4.0,
+          "solver": "liblinear",
+          "max_iter": 1000,
+          "random_state": 2026
+        },
+        "selected_trees": 0,
+        "fit_seconds": 0.3325220309998258,
+        "deadline_reached": false,
+        "full_refit_complete": false,
+        "outer_labels_loaded": false,
+        "release_model_imports": false,
+        "inner_metric": "roc_auc",
+        "inner_score": 0.9941756272401434,
+        "complete": true
+      }
+    },
+    {
+      "recipe": "word_nb_svm",
+      "returncode": 0,
+      "wall_seconds": 0.766881101000763,
+      "budget_seconds": 493.31487957300124,
+      "completed": true,
+      "fit": {
+        "recipe": {
+          "name": "word_nb_svm",
+          "family": "text",
+          "char": false,
+          "nb_ratio": true,
+          "C": 4.0
+        },
+        "params": {
+          "C": 4.0,
+          "solver": "liblinear",
+          "max_iter": 1000,
+          "random_state": 2026
+        },
+        "selected_trees": 0,
+        "fit_seconds": 0.10360304500136408,
+        "deadline_reached": false,
+        "full_refit_complete": false,
+        "outer_labels_loaded": false,
+        "release_model_imports": false,
+        "inner_metric": "roc_auc",
+        "inner_score": 0.9905017921146954,
+        "complete": true
+      }
+    }
+  ],
+  "protocol": {
+    "method": "fixed_diverse_mixed_text_inner_selected_reference_v13",
+    "not_sota_claim": true,
+    "numeric_recipes": [
+      {
+        "name": "lightgbm_31",
+        "family": "lightgbm",
+        "trees": 1000,
+        "num_leaves": 31
+      },
+      {
+        "name": "catboost_6",
+        "family": "catboost",
+        "trees": 1000,
+        "depth": 6
+      },
+      {
+        "name": "extra_trees",
+        "family": "extra_trees",
+        "trees": 400
+      },
+      {
+        "name": "lightgbm_63",
+        "family": "lightgbm",
+        "trees": 1000,
+        "num_leaves": 63
+      },
+      {
+        "name": "catboost_8",
+        "family": "catboost",
+        "trees": 1000,
+        "depth": 8
+      }
+    ],
+    "text_recipes": [
+      {
+        "name": "word_linear",
+        "family": "text",
+        "char": false,
+        "nb_ratio": false,
+        "C": 4.0
+      },
+      {
+        "name": "word_char_linear",
+        "family": "text",
+        "char": true,
+        "nb_ratio": false,
+        "C": 4.0
+      },
+      {
+        "name": "word_nb_svm",
+        "family": "text",
+        "char": false,
+        "nb_ratio": true,
+        "C": 4.0
+      }
+    ],
+    "seed": 2026,
+    "default_seconds": 600,
+    "default_threads": 2,
+    "numeric_defaults": {
+      "boosting_learning_rate": 0.05,
+      "early_stopping_rounds": 80,
+      "catboost_l2_leaf_reg": 3.0,
+      "lightgbm_min_child_samples": 20,
+      "extra_trees_min_samples_leaf": 1,
+      "extra_trees_max_features": 1.0
+    },
+    "text_defaults": {
+      "word_ngram_range": [
+        1,
+        2
+      ],
+      "char_analyzer": "char_wb",
+      "char_ngram_range": [
+        3,
+        5
+      ],
+      "max_features_each": 30000,
+      "min_df": 2,
+      "sublinear_tf": true,
+      "logistic_solver": "liblinear",
+      "logistic_max_iter": 1000,
+      "numeric": "training median imputation with missing indicators followed by training standard deviation scaling; no centering",
+      "categorical": "training-fitted sparse one-hot; unseen categories ignored",
+      "representation": "Sparse horizontal concatenation of TF-IDF text, imputed/scaled numeric, and categorical one-hot features",
+      "nb_ratio": "log of add-one normalized TEXT feature sums for positive versus negative inner-training rows; numeric/category features are not rescaled by NB"
+    },
+    "split": "One exact-feature-group random80/20 split of supplied training rows, seed2026; no seed retries",
+    "selection": "Single winner by original inner metric; exact ties use preregistered recipe order; no outer score read",
+    "preprocessing": "Fit categorical vocabularies, numeric imputers, one-hot encoders and text vocabularies on inner training only; rebuild on all training rows for final fit",
+    "time_allocation": "55% total for inner trials, equal shares of remaining inner budget; remaining time less5% output reserve for one full refit; hard per-process timeouts",
+    "failure_policy": "Record failed or time-limited candidates. A partial final refit is a failure; do not read outer labels or fall back to another model after final failure.",
+    "outer_evaluation": "Only after full-refit worker exit, prediction schema/hash/finite checks and serialization prediction consistency",
+    "case": "youtube_spam",
+    "metadata": {
+      "title": "Comment spam classification with text and video-source context",
+      "task_type": "classification",
+      "metric": "roc_auc",
+      "target": "is_spam",
+      "output_column": "is_spam",
+      "output_kind": "positive_class_probability",
+      "positive_class": 1,
+      "class_labels": [
+        "0",
+        "1"
+      ],
+      "split": {
+        "kind": "predictor_group_random",
+        "seed": 20261023,
+        "requested_test_group_fraction": 0.2,
+        "labels_used_for_split": false,
+        "seed_retries": 0,
+        "group_definition": "Identical raw comment content stays together across all video sources; labels never used",
+        "source_rows": 1956,
+        "unique_split_groups": 1760,
+        "exact_feature_group_overlap": 0,
+        "split_group_overlap": 0,
+        "exact_text_overlap": 0,
+        "train_rows": 1592,
+        "test_rows": 364
+      },
+      "source_video_rows": {
+        "Psy": 350,
+        "KatyPerry": 350,
+        "LMFAO": 438,
+        "Eminem": 448,
+        "Shakira": 370
+      },
+      "transforms": [
+        "Retain all 1956 source comments and original binary labels without relabeling",
+        "Preserve literal comment content and add its original source-video category",
+        "Drop comment identifiers, author identifiers and dates before feature grouping",
+        "Keep exact raw comment duplicates on one side across videos",
+        "Do not add keyword, URL, length, polarity or other hand-engineered predictors"
+      ],
+      "limitations": [
+        "Historical comments from five popular videos; not a prospective modern-spam evaluation",
+        "Video sources recur across partitions; this does not test unseen-video transfer",
+        "Exact text grouping does not remove all paraphrases or near duplicates",
+        "Authors are not predictors or grouping keys; different comments by one author may span partitions",
+        "Public data may have appeared in LLM pretraining; freshness is relative to prior local tasks"
+      ],
+      "source_urls": [
+        "https://archive.ics.uci.edu/dataset/380/youtube+spam+collection",
+        "https://doi.org/10.24432/C58885",
+        "https://archive.ics.uci.edu/static/public/380/youtube+spam+collection.zip"
+      ],
+      "source_sha256": {
+        "youtube_spam.zip": "bd6182891adb3cfc8334b82c062176dfbebc563bf0ba07e31c2645f916865a0a"
+      },
+      "source_files": [
+        {
+          "url": "https://archive.ics.uci.edu/static/public/380/youtube+spam+collection.zip",
+          "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/.local_setup/v14_text_holdout/raw/youtube_spam.zip",
+          "sha256": "bd6182891adb3cfc8334b82c062176dfbebc563bf0ba07e31c2645f916865a0a",
+          "bytes": 163567
+        }
+      ],
+      "license": {
+        "name": "CC BY 4.0",
+        "evidence_url": "https://archive.ics.uci.edu/dataset/380/youtube+spam+collection",
+        "url": "https://creativecommons.org/licenses/by/4.0/"
+      },
+      "provider": "UCI Machine Learning Repository",
+      "doi": "10.24432/C58885",
+      "source_citation": "Alberto, T. & Lochter, J. (2015). YouTube Spam Collection. UCI Machine Learning Repository.",
+      "name": "youtube_spam",
+      "id_columns": [
+        "row_id"
+      ],
+      "data_dir": "data",
+      "output_columns": [
+        "row_id",
+        "is_spam"
+      ],
+      "train_rows": 1592,
+      "test_rows": 364,
+      "n_rows": 1956,
+      "n_features": 2,
+      "text_columns": [
+        "content"
+      ],
+      "source_accessed": "2026-10-21",
+      "preparation_script_sha256": "d21b28c10f3c4302076aada01ef6ed82bf19cc272f9ad2fe08286b8d571407da",
+      "outer_labels_visible_to_agent": false,
+      "evaluator_labels_outside_task": true,
+      "frozen_before_any_model_run": true,
+      "split_fixed_before_agent_run": true,
+      "no_seed_or_parameter_selection": true,
+      "models_run_during_preparation": false,
+      "external_data_in_submission": false,
+      "comparable_published_score": null,
+      "evaluator_path": "/home/lockr/projects/FrankenML_AlphaFuture2026/.local_setup/v14_text_holdout/evaluator/youtube_spam.npz",
+      "evaluator_sha256": "5fc90cbfd5ec44f2e2305ad6903a02943dd285bb3ff9b03b22e72d6abe676b96",
+      "task_sha256": "f91a53b0db8d3f35a1b0c48700eb5604aa7dacefc193898891a2d2ee2984e7f5",
+      "case_sha256": {
+        "data/data_dictionary.csv": "4421cfbd17953f7b68112af524db399fc325b4df2eca9ca10012967bfb318ec2",
+        "data/sample_submission.csv": "3b525e7090c1895bb86580c3d1e0f1e7cdaa7fa6a58528773ac3788dce1d8796",
+        "data/test.csv": "c881b8307b0441cfc187325905575dc634940d55876cce4f5f560c51866ecdfe",
+        "data/train.csv": "2032ced16abbb72ae21c4934a18cf0f7014222a3af3b8db5591c635a21888993"
+      },
+      "generic_helper_script_sha256": "f8c20337d7996b8af78f7b21715acdcf0182a521f42c3b8eece2e24a45ce5e76"
+    },
+    "recipes": [
+      {
+        "name": "word_linear",
+        "family": "text",
+        "char": false,
+        "nb_ratio": false,
+        "C": 4.0
+      },
+      {
+        "name": "word_char_linear",
+        "family": "text",
+        "char": true,
+        "nb_ratio": false,
+        "C": 4.0
+      },
+      {
+        "name": "word_nb_svm",
+        "family": "text",
+        "char": false,
+        "nb_ratio": true,
+        "C": 4.0
+      }
+    ],
+    "input_sha256": {
+      "data/data_dictionary.csv": "4421cfbd17953f7b68112af524db399fc325b4df2eca9ca10012967bfb318ec2",
+      "data/sample_submission.csv": "3b525e7090c1895bb86580c3d1e0f1e7cdaa7fa6a58528773ac3788dce1d8796",
+      "data/test.csv": "c881b8307b0441cfc187325905575dc634940d55876cce4f5f560c51866ecdfe",
+      "data/train.csv": "2032ced16abbb72ae21c4934a18cf0f7014222a3af3b8db5591c635a21888993",
+      "metadata.json": "e6b63fe5ce87a7299c42c4fa407ade40945581501d4aefaf6d9d0ad934d14aed",
+      "task.md": "f91a53b0db8d3f35a1b0c48700eb5604aa7dacefc193898891a2d2ee2984e7f5"
+    },
+    "reference_runner_sha256": "05afe1348bdcb6f57d3f94a31fab41d35fea78a4b497f53a9bb98eb4f73a9c92",
+    "scorer_sha256": "31652a086fba1cbf978e2a353b0941771327a336176935e9c007e833d4d2944d",
+    "inner_split_sha256": "a3b042c188f188d27ed1160b68d7d61df6e8834963d7ee0dfcb740a875f2976a",
+    "inner_rows": {
+      "train": 1293,
+      "valid": 299
+    },
+    "inner_feature_group_overlap": 0,
+    "hard_total_seconds": 900.0,
+    "threads": 4,
+    "cpus": "0-3",
+    "outer_labels_read_before_fit": false
+  },
+  "outer_metrics": {
+    "roc_auc": 0.9971600350463761,
+    "average_precision": 0.9971663811838775
+  },
+  "outer_labels_loaded_after_worker_exit": true,
+  "release_model_imports": false,
+  "winner": "word_char_linear",
+  "full": {
+    "recipe": "word_char_linear",
+    "returncode": 0,
+    "wall_seconds": 1.0672813760029385,
+    "budget_seconds": 852.5469882360012,
+    "completed": true,
+    "fit": {
+      "recipe": {
+        "name": "word_char_linear",
+        "family": "text",
+        "char": true,
+        "nb_ratio": false,
+        "C": 4.0
+      },
+      "params": {
+        "C": 4.0,
+        "solver": "liblinear",
+        "max_iter": 1000,
+        "random_state": 2026
+      },
+      "selected_trees": 0,
+      "fit_seconds": 0.3763877700002922,
+      "deadline_reached": false,
+      "full_refit_complete": true,
+      "outer_labels_loaded": false,
+      "release_model_imports": false,
+      "serialization_prediction_consistent": true,
+      "complete": true,
+      "actual_training_rows": 1592,
+      "actual_test_rows": 364
+    }
+  },
+  "returncode": 0,
+  "input_hashes_unchanged": true,
+  "training": {
+    "recipe": {
+      "name": "word_char_linear",
+      "family": "text",
+      "char": true,
+      "nb_ratio": false,
+      "C": 4.0
+    },
+    "params": {
+      "C": 4.0,
+      "solver": "liblinear",
+      "max_iter": 1000,
+      "random_state": 2026
+    },
+    "selected_trees": 0,
+    "fit_seconds": 0.3763877700002922,
+    "deadline_reached": false,
+    "full_refit_complete": true,
+    "outer_labels_loaded": false,
+    "release_model_imports": false,
+    "serialization_prediction_consistent": true,
+    "complete": true,
+    "actual_training_rows": 1592,
+    "actual_test_rows": 364
+  },
+  "wall_seconds": 3.5275485969978035
+}

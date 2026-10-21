@@ -1,0 +1,176 @@
+{
+  "scope": "Decision semantics of the completed v14 text run, using recorded public rationale and inner evidence only",
+  "evidence_checks_passed": true,
+  "checks": {
+    "transport_errors_are_measured": true,
+    "transport_retry_same_request": true,
+    "failed_feature_request_never_trained": true,
+    "failed_trial_in_next_planner_payload": true,
+    "successful_code_response_acceptance_training_chain": true,
+    "code_hash_matches_training_evidence": true,
+    "same_parent_model_and_split": true,
+    "three_new_columns_observed": true,
+    "measured_deterioration_sent_to_planner": true,
+    "planner_explicitly_acknowledged_deterioration": true,
+    "effective_default_noop_verified": true,
+    "selected_members_exclude_llm_proposals": true,
+    "final_submission_identical_to_offline": true
+  },
+  "calls": [
+    {
+      "call": 1,
+      "purpose": "feature_hypothesis",
+      "retry": 0,
+      "status": "ok",
+      "http_status": null,
+      "exception_type": null,
+      "elapsed_seconds": 85.31745588500053
+    },
+    {
+      "call": 2,
+      "purpose": "feature_coder",
+      "retry": 0,
+      "status": "error",
+      "http_status": 503,
+      "exception_type": "InternalServerError",
+      "elapsed_seconds": 141.87004742499994
+    },
+    {
+      "call": 3,
+      "purpose": "feature_coder",
+      "retry": 1,
+      "status": "error",
+      "http_status": null,
+      "exception_type": "TimeoutError",
+      "elapsed_seconds": 37.613179223999396
+    },
+    {
+      "call": 4,
+      "purpose": "planner",
+      "retry": 0,
+      "status": "ok",
+      "http_status": null,
+      "exception_type": null,
+      "elapsed_seconds": 122.7002652780011
+    },
+    {
+      "call": 5,
+      "purpose": "feature_coder",
+      "retry": 0,
+      "status": "ok",
+      "http_status": null,
+      "exception_type": null,
+      "elapsed_seconds": 50.320804331000545
+    },
+    {
+      "call": 6,
+      "purpose": "planner",
+      "retry": 0,
+      "status": "ok",
+      "http_status": null,
+      "exception_type": null,
+      "elapsed_seconds": 42.049207157997444
+    }
+  ],
+  "source_archive_sha256": "5278ad6e4a7b52d2a304b116fe55d8ab780f622dfe10f72a5079935a3fbf70ca",
+  "input_evidence_sha256": {
+    "trials.json": "2977556d8a22f2b262c565f78e69529988b35987409f697e2cd90878c9169ddb",
+    "llm_events.jsonl": "7842c8a0b8bff5512907569a4ed3af63b75ee077aaa6dd592bc8ac2e4486ef0c",
+    "report.json": "1115fa16f6010e1bbe1edf10f78c339f59b007d0c559fa3ec93bce4bf48bb2a6"
+  },
+  "recovery": {
+    "sequence": "Feature hypothesis; coder HTTP503; same-request retry times out; feature trial marked untrained; planner sees failure and proposes shorter regex features; later coder succeeds",
+    "execution_repair_observed": false,
+    "transport_recovery_observed": true,
+    "rationale_error": "Planner called missing code a validation/complexity failure. No source reached AST validation: actual preceding errors were HTTP503 and timeout. Successful retry does not establish that simplifying the feature request fixed those provider failures."
+  },
+  "generated_feature_trial": {
+    "trial_id": "t004_dcfecf7e",
+    "parent_id": "t001_f799a79d",
+    "code_sha256": "05df02ab87371f27dde799a40711efb0f0d73464a2f16507fa64fbb51cf3fc68",
+    "added_columns": [
+      "url_like_cnt",
+      "handle_like_cnt",
+      "bracket_cnt"
+    ],
+    "changed_original_columns": [],
+    "training_rows": 1285,
+    "training_target_rows": 1285,
+    "source_columns_before": 2,
+    "source_columns_after": 5,
+    "encoded_numeric_columns": [
+      "url_like_cnt",
+      "handle_like_cnt",
+      "bracket_cnt"
+    ],
+    "parent_inner_auc": 0.9935472915605366,
+    "child_inner_auc": 0.9853540499235863,
+    "delta": -0.008193241636950233,
+    "parent_missed_spam": 10,
+    "child_missed_spam": 11,
+    "feedback_call": 6,
+    "selected_weight": 0.0,
+    "interpretation": "Generated code really changed the representation and trained, but both its primary inner AUC and its stated missed-spam diagnostic worsened. This is adaptive inner evidence, not an independent causal estimate."
+  },
+  "followup_proposal": {
+    "trial_id": "t006_facbc827",
+    "parent_id": "t001_f799a79d",
+    "claimed_change": "Prune rare n-grams by setting text_min_df=2",
+    "effective_change": "None: frozen encoder already defaults to text_min_df=2",
+    "trained": true,
+    "same_vocabulary_sizes": true,
+    "validation_predictions_exactly_equal": true,
+    "maximum_prediction_difference": 0.0,
+    "inner_auc": 0.9935472915605366,
+    "selected_weight": 0.0,
+    "later_llm_analysis_observed": false,
+    "limitation": "Raw candidate fingerprint novelty does not establish an effective new model; this trained proposal is a semantic no-op. Budget gating prevented a later planner call from evaluating this result."
+  },
+  "selection": {
+    "members": [
+      {
+        "trial_id": "t001_f799a79d",
+        "weight": 0.325,
+        "full_data_refit": true,
+        "fit_evidence_sha256": "938cf89f4da924bdf4164a39557c01238f189bab9e7c945f416f4eb938e3b27e"
+      },
+      {
+        "trial_id": "t010_d7f9e63b",
+        "weight": 0.175,
+        "full_data_refit": true,
+        "fit_evidence_sha256": "4a8563fa9e7cd415a8082fa13f4590bfe86f13be551450784e44cce2835f38a1"
+      },
+      {
+        "trial_id": "t012_9b7747de",
+        "weight": 0.5,
+        "full_data_refit": true,
+        "fit_evidence_sha256": "32a7607dd17f1f80caa8211047f5be825966ec2c7688f57638d94de22ec957fc"
+      }
+    ],
+    "llm_direct_weight": 0.0,
+    "llm_generated_code_weight": 0.0,
+    "submission_identical_to_offline": true,
+    "inner_auc": 0.9938869077941926,
+    "interpretation": "Selection retained the same built-in ensemble as offline. The run demonstrates generated text code and feedback-driven rejection of deterioration, but no final quality gain from LLM proposals."
+  },
+  "budget": {
+    "calls": 6,
+    "successful_calls": 4,
+    "completion_tokens_observed": 19721,
+    "calls_without_complete_usage": 2,
+    "output_budget_charged": 24921,
+    "max_output_tokens": 24000,
+    "wall_seconds": 480.4274
+  },
+  "limitations": [
+    "Text-length slices and classifier confusion counts support hypothesis generation but do not establish the LLM's proposed causal explanation.",
+    "Whole-comment uniqueness does not prove that word/character n-grams are unseen; the default minimum document frequency already removes singleton n-grams.",
+    "Only one of two trained LLM candidates changes the effective representation. The third attempted LLM candidate never receives code and is not trained.",
+    "The output budget gates later requests; provider-controlled response sizes can overshoot it. Observed output 19721 plus conservative unknown-usage charges 5200 totals 24921 against limit 24000."
+  ],
+  "evaluator_arrays_opened": false,
+  "outer_scores_read": false,
+  "api_calls_made": 0,
+  "models_fitted": 0,
+  "audit_script_sha256": "87db6b0feee8d204a12e6e7787835a93aabfea2a7102cfc1337319a0223e9aac"
+}

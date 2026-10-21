@@ -39,7 +39,7 @@ class Config:
     max_trials: int = 72
     ensemble: bool = True
     llm: bool = True
-    llm_loop: str = "legacy"
+    llm_loop: str = "adaptive"
     llm_features: bool = True
     llm_api_format: str = "chat_completions"
     refit: bool = True
@@ -51,7 +51,7 @@ class Config:
         policy = os.environ.get("FRANKEN_POLICY", "portfolio")
         if policy not in {"portfolio", "greedy", "graph"}:
             raise ValueError("FRANKEN_POLICY must be portfolio, greedy or graph")
-        loop = os.environ.get("FRANKEN_LLM_LOOP", "legacy")
+        loop = os.environ.get("FRANKEN_LLM_LOOP", "adaptive")
         api_format = os.environ.get("FRANKEN_LLM_API_FORMAT", "chat_completions")
         if loop not in {"legacy", "adaptive"}:
             raise ValueError("FRANKEN_LLM_LOOP must be legacy or adaptive")

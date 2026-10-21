@@ -1,0 +1,474 @@
+[
+  {
+    "trial_id": "refit_t023_1935d5b0",
+    "candidate": {
+      "family": "lightgbm",
+      "params": {
+        "n_estimators": 265,
+        "num_leaves": 63,
+        "learning_rate": 0.04,
+        "min_child_samples": 20,
+        "reg_lambda": 2.0,
+        "colsample_bytree": 0.9,
+        "extra_trees": true
+      },
+      "features": {
+        "pairwise": [
+          {
+            "left": "Perimeter",
+            "right": "EquivDiameter",
+            "op": "ratio"
+          },
+          {
+            "left": "Extent",
+            "right": "Solidity",
+            "op": "difference"
+          },
+          {
+            "left": "Extent",
+            "right": "ShapeFactor4",
+            "op": "product"
+          },
+          {
+            "left": "Eccentricity",
+            "right": "roundness",
+            "op": "difference"
+          }
+        ],
+        "max_pairwise_features": 12,
+        "category_interactions": true,
+        "frequency": true,
+        "missing_count": true,
+        "log_skew": true
+      },
+      "target_transform": "none",
+      "class_weight_power": 0.0,
+      "hypothesis": "Test capacity/regularization tradeoff at a fixed split",
+      "parent_id": "t022_5622a4a1",
+      "reference_ids": [],
+      "origin": "builtin",
+      "feature_code": "import numpy as np\nimport pandas as pd\n\n\ndef transform(X):\n    \"\"\"Add a row-wise 'ellipse perimeter excess' ratio.\n\n    p_ell is the Ramanujan perimeter of a smooth ellipse sharing the bean's\n    own major/minor axis lengths (full diameters, hence the pi/2 factor):\n        p_ell = (pi/2) * (3*(a+b) - sqrt((3a+b)*(a+3b)))\n    The new column is Perimeter / p_ell, which cancels out size and aspect\n    ratio and isolates boundary roughness/indentation. Fallback value is 1.0\n    whenever p_ell is not a positive finite number (or Perimeter is not\n    finite). Uses only row-wise arithmetic on Perimeter, MajorAxisLength and\n    MinorAxisLength; all original columns are preserved.\n    \"\"\"\n    out = X.copy()\n\n    a = pd.to_numeric(out[\"MajorAxisLength\"], errors=\"coerce\").to_numpy(dtype=float)\n    b = pd.to_numeric(out[\"MinorAxisLength\"], errors=\"coerce\").to_numpy(dtype=float)\n    per = pd.to_numeric(out[\"Perimeter\"], errors=\"coerce\").to_numpy(dtype=float)\n\n    root = np.sqrt(np.maximum((3.0 * a + b) * (a + 3.0 * b), 0.0))\n    p_ell = (np.pi / 2.0) * (3.0 * (a + b) - root)\n\n    ok = np.isfinite(p_ell) & (p_ell > 0.0)\n    denom = np.where(ok, p_ell, 1.0)\n    ratio = np.where(ok & np.isfinite(per), per / denom, 1.0)\n\n    out[\"EllipsePerimeterExcess\"] = ratio\n    return out\n",
+      "changed_component": "capacity",
+      "parent_origin": "builtin"
+    },
+    "fingerprint": "c7cf6d8051e75ff1",
+    "split_hash": "full_training",
+    "status": "ok",
+    "score": null,
+    "utility": null,
+    "origin": "builtin",
+    "feature_requested": true,
+    "feature_execution_attempted": true,
+    "feature_executed": true,
+    "feature_applied": true,
+    "feature_cached": false,
+    "training_started": true,
+    "training_completed": true,
+    "worker_started": true,
+    "feature_code_sha256": "67458343a65cc6ec0d181dde1ce0efda624d3551cf50a61b5d1c1acbcd6b6564",
+    "feature_delta": {
+      "added_columns": [
+        "EllipsePerimeterExcess"
+      ],
+      "removed_columns": [],
+      "changed_original_columns": [],
+      "dtype_changed_columns": [],
+      "changed": true,
+      "rows_checked": 2048,
+      "scope": "training_features_only_first_rows",
+      "numeric_rtol": 1e-12,
+      "numeric_atol": 1e-14,
+      "columns_before": 16,
+      "columns_after": 17
+    },
+    "best_iteration": 265,
+    "feature_importance": {
+      "Area": 0.014340054532601744,
+      "Perimeter": 0.014171744033392802,
+      "MajorAxisLength": 0.012656949540512337,
+      "MinorAxisLength": 0.024876291783081428,
+      "AspectRation": 0.030531524556501835,
+      "Eccentricity": 0.030834483455077926,
+      "ConvexArea": 0.01511428282896287,
+      "EquivDiameter": 0.015888511125324,
+      "Extent": 0.06143333221126334,
+      "Solidity": 0.09368162385969636,
+      "roundness": 0.03504224593530145,
+      "Compactness": 0.03224829164843303,
+      "ShapeFactor1": 0.027434611371057325,
+      "ShapeFactor2": 0.019322045309186388,
+      "ShapeFactor3": 0.02972363416029892,
+      "ShapeFactor4": 0.10054869222742115,
+      "EllipsePerimeterExcess": 0.07378732285319958,
+      "log1p::Area": 0.01511428282896287,
+      "log1p::Perimeter": 0.014272730332918168,
+      "log1p::MajorAxisLength": 0.013229205237822735,
+      "log1p::MinorAxisLength": 0.026222775776752954,
+      "log1p::ConvexArea": 0.014373716632443531,
+      "log1p::EquivDiameter": 0.014743999730703202,
+      "log1p::EllipsePerimeterExcess": 0.07836536843168276,
+      "row::missing_count": 0.0,
+      "ratio::9:Perimeter::EquivDiameter": 0.03298885784495237,
+      "difference::6:Extent::Solidity": 0.0658094051906958,
+      "product::6:Extent::ShapeFactor4": 0.06651630928737334,
+      "difference::12:Eccentricity::roundness": 0.026727707274379776
+    },
+    "metadata": {
+      "family": "lightgbm",
+      "target_transform": "none",
+      "target_baseline": null,
+      "residual_loss": null,
+      "fair_c": null,
+      "fair_c_source": null,
+      "class_weight_power": 0.0,
+      "domain_weighting": {
+        "requested": false,
+        "applied": false
+      },
+      "ignored_parameters": [],
+      "feature_seconds": 0.020167933000266203,
+      "validation_rows_with_unseen_training_class": 0,
+      "classes_seen": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "selection_metric": "log_loss",
+      "selection_scale": "original_target",
+      "features": {
+        "n_input_features": 17,
+        "n_output_features": 29,
+        "n_categorical_features": 0,
+        "dropped_columns": [],
+        "log_columns": [
+          "Area",
+          "Perimeter",
+          "MajorAxisLength",
+          "MinorAxisLength",
+          "ConvexArea",
+          "EquivDiameter",
+          "EllipsePerimeterExcess"
+        ],
+        "category_interactions": [],
+        "numeric_interactions": [
+          [
+            "Perimeter",
+            "EquivDiameter",
+            "ratio"
+          ],
+          [
+            "Extent",
+            "Solidity",
+            "difference"
+          ],
+          [
+            "Extent",
+            "ShapeFactor4",
+            "product"
+          ],
+          [
+            "Eccentricity",
+            "roundness",
+            "difference"
+          ]
+        ],
+        "category_cardinalities": {}
+      },
+      "temporal_history": {
+        "enabled": false
+      },
+      "training_objective": "multiclass",
+      "early_stopping_metric": "unweighted_log_loss",
+      "cooperative_deadline_reached": false,
+      "total_seconds": 1.3325175359987043,
+      "requested_max_seconds": 145.20149226766625,
+      "threads": 4
+    },
+    "actual_training_rows": 10886,
+    "actual_training_target_rows": 10886,
+    "actual_validation_rows": 0,
+    "actual_test_rows": 2725,
+    "elapsed_seconds": 2.356824668999252
+  },
+  {
+    "trial_id": "refit_t016_d02f6f45",
+    "candidate": {
+      "family": "lightgbm",
+      "params": {
+        "n_estimators": 566,
+        "num_leaves": 15,
+        "learning_rate": 0.04,
+        "min_child_samples": 40,
+        "reg_lambda": 8.0,
+        "colsample_bytree": 0.9,
+        "extra_trees": true
+      },
+      "features": {
+        "pairwise": [
+          {
+            "left": "Perimeter",
+            "right": "EquivDiameter",
+            "op": "ratio"
+          },
+          {
+            "left": "Extent",
+            "right": "Solidity",
+            "op": "difference"
+          },
+          {
+            "left": "Extent",
+            "right": "ShapeFactor4",
+            "op": "product"
+          },
+          {
+            "left": "Eccentricity",
+            "right": "roundness",
+            "op": "difference"
+          }
+        ],
+        "max_pairwise_features": 12,
+        "category_interactions": true,
+        "frequency": true
+      },
+      "target_transform": "none",
+      "class_weight_power": 0.0,
+      "hypothesis": "Test capacity/regularization tradeoff at a fixed split",
+      "parent_id": "t015_4d45f27b",
+      "reference_ids": [],
+      "origin": "builtin",
+      "feature_code": "import numpy as np\nimport pandas as pd\n\n\ndef transform(X):\n    \"\"\"Add a row-wise 'ellipse perimeter excess' ratio.\n\n    p_ell is the Ramanujan perimeter of a smooth ellipse sharing the bean's\n    own major/minor axis lengths (full diameters, hence the pi/2 factor):\n        p_ell = (pi/2) * (3*(a+b) - sqrt((3a+b)*(a+3b)))\n    The new column is Perimeter / p_ell, which cancels out size and aspect\n    ratio and isolates boundary roughness/indentation. Fallback value is 1.0\n    whenever p_ell is not a positive finite number (or Perimeter is not\n    finite). Uses only row-wise arithmetic on Perimeter, MajorAxisLength and\n    MinorAxisLength; all original columns are preserved.\n    \"\"\"\n    out = X.copy()\n\n    a = pd.to_numeric(out[\"MajorAxisLength\"], errors=\"coerce\").to_numpy(dtype=float)\n    b = pd.to_numeric(out[\"MinorAxisLength\"], errors=\"coerce\").to_numpy(dtype=float)\n    per = pd.to_numeric(out[\"Perimeter\"], errors=\"coerce\").to_numpy(dtype=float)\n\n    root = np.sqrt(np.maximum((3.0 * a + b) * (a + 3.0 * b), 0.0))\n    p_ell = (np.pi / 2.0) * (3.0 * (a + b) - root)\n\n    ok = np.isfinite(p_ell) & (p_ell > 0.0)\n    denom = np.where(ok, p_ell, 1.0)\n    ratio = np.where(ok & np.isfinite(per), per / denom, 1.0)\n\n    out[\"EllipsePerimeterExcess\"] = ratio\n    return out\n",
+      "changed_component": "capacity",
+      "parent_origin": "builtin"
+    },
+    "fingerprint": "352bd5f7f497e02e",
+    "split_hash": "full_training",
+    "status": "ok",
+    "score": null,
+    "utility": null,
+    "origin": "builtin",
+    "feature_requested": true,
+    "feature_execution_attempted": false,
+    "feature_executed": false,
+    "feature_applied": true,
+    "feature_cached": true,
+    "training_started": true,
+    "training_completed": true,
+    "worker_started": true,
+    "feature_code_sha256": "67458343a65cc6ec0d181dde1ce0efda624d3551cf50a61b5d1c1acbcd6b6564",
+    "feature_delta": {
+      "added_columns": [
+        "EllipsePerimeterExcess"
+      ],
+      "removed_columns": [],
+      "changed_original_columns": [],
+      "dtype_changed_columns": [],
+      "changed": true,
+      "rows_checked": 2048,
+      "scope": "training_features_only_first_rows",
+      "numeric_rtol": 1e-12,
+      "numeric_atol": 1e-14,
+      "columns_before": 16,
+      "columns_after": 17
+    },
+    "best_iteration": 566,
+    "feature_importance": {
+      "Area": 0.029349707855442546,
+      "Perimeter": 0.025454447089374593,
+      "MajorAxisLength": 0.02504869075957585,
+      "MinorAxisLength": 0.037924691625189355,
+      "AspectRation": 0.03494914520666522,
+      "Eccentricity": 0.03600411166414196,
+      "ConvexArea": 0.026238909326985502,
+      "EquivDiameter": 0.027375027050421986,
+      "Extent": 0.06814001298420255,
+      "Solidity": 0.09865288898506817,
+      "roundness": 0.03935836399047825,
+      "Compactness": 0.03457043929885306,
+      "ShapeFactor1": 0.04222570872105605,
+      "ShapeFactor2": 0.02875459857173772,
+      "ShapeFactor3": 0.03313676693356416,
+      "ShapeFactor4": 0.10530729279376758,
+      "EllipsePerimeterExcess": 0.10122267907379355,
+      "ratio::9:Perimeter::EquivDiameter": 0.036842674745726035,
+      "difference::6:Extent::Solidity": 0.06792360960830988,
+      "product::6:Extent::ShapeFactor4": 0.07008764336723652,
+      "difference::12:Eccentricity::roundness": 0.03143259034840944
+    },
+    "metadata": {
+      "family": "lightgbm",
+      "target_transform": "none",
+      "target_baseline": null,
+      "residual_loss": null,
+      "fair_c": null,
+      "fair_c_source": null,
+      "class_weight_power": 0.0,
+      "domain_weighting": {
+        "requested": false,
+        "applied": false
+      },
+      "ignored_parameters": [],
+      "feature_seconds": 0.016910324000491528,
+      "validation_rows_with_unseen_training_class": 0,
+      "classes_seen": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "selection_metric": "log_loss",
+      "selection_scale": "original_target",
+      "features": {
+        "n_input_features": 17,
+        "n_output_features": 21,
+        "n_categorical_features": 0,
+        "dropped_columns": [],
+        "log_columns": [],
+        "category_interactions": [],
+        "numeric_interactions": [
+          [
+            "Perimeter",
+            "EquivDiameter",
+            "ratio"
+          ],
+          [
+            "Extent",
+            "Solidity",
+            "difference"
+          ],
+          [
+            "Extent",
+            "ShapeFactor4",
+            "product"
+          ],
+          [
+            "Eccentricity",
+            "roundness",
+            "difference"
+          ]
+        ],
+        "category_cardinalities": {}
+      },
+      "temporal_history": {
+        "enabled": false
+      },
+      "training_objective": "multiclass",
+      "early_stopping_metric": "unweighted_log_loss",
+      "cooperative_deadline_reached": false,
+      "total_seconds": 1.913658524001221,
+      "requested_max_seconds": 216.60013725499994,
+      "threads": 4
+    },
+    "actual_training_rows": 10886,
+    "actual_training_target_rows": 10886,
+    "actual_validation_rows": 0,
+    "actual_test_rows": 2725,
+    "elapsed_seconds": 2.5114395649998187
+  },
+  {
+    "trial_id": "refit_t005_5f93e661",
+    "candidate": {
+      "family": "extra_trees",
+      "params": {
+        "n_estimators": 400,
+        "min_samples_leaf": 2,
+        "max_features": 0.85
+      },
+      "features": {},
+      "class_weight_power": 0.0,
+      "target_transform": "none",
+      "hypothesis": "Diverse initial extra_trees model; native categorical and missing-value handling where supported",
+      "changed_component": "draft",
+      "parent_id": null,
+      "reference_ids": []
+    },
+    "fingerprint": "5f93e66145a45be5",
+    "split_hash": "full_training",
+    "status": "ok",
+    "score": null,
+    "utility": null,
+    "origin": "builtin",
+    "feature_requested": false,
+    "feature_execution_attempted": false,
+    "feature_executed": false,
+    "feature_applied": false,
+    "feature_cached": false,
+    "training_started": true,
+    "training_completed": true,
+    "worker_started": true,
+    "best_iteration": 400,
+    "feature_importance": {
+      "Area": 0.05740413206387709,
+      "Perimeter": 0.08708512447930711,
+      "MajorAxisLength": 0.06860924708581981,
+      "MinorAxisLength": 0.07404148844705032,
+      "AspectRation": 0.08151741507414811,
+      "Eccentricity": 0.0657209486450094,
+      "ConvexArea": 0.06116232303430758,
+      "EquivDiameter": 0.06620165074802623,
+      "Extent": 0.010067530922429936,
+      "Solidity": 0.01384127099623365,
+      "roundness": 0.05964289184513187,
+      "Compactness": 0.08109722131831047,
+      "ShapeFactor1": 0.08907381697261502,
+      "ShapeFactor2": 0.07143234590967432,
+      "ShapeFactor3": 0.0850156018868315,
+      "ShapeFactor4": 0.028086990571227526
+    },
+    "metadata": {
+      "family": "extra_trees",
+      "target_transform": "none",
+      "target_baseline": null,
+      "residual_loss": null,
+      "fair_c": null,
+      "fair_c_source": null,
+      "class_weight_power": 0.0,
+      "domain_weighting": {
+        "requested": false,
+        "applied": false
+      },
+      "ignored_parameters": [],
+      "feature_seconds": 0.01894515300045896,
+      "validation_rows_with_unseen_training_class": 0,
+      "classes_seen": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "selection_metric": "log_loss",
+      "selection_scale": "original_target",
+      "features": {
+        "n_input_features": 16,
+        "n_output_features": 16,
+        "n_categorical_features": 0,
+        "dropped_columns": [],
+        "log_columns": [],
+        "category_interactions": [],
+        "numeric_interactions": [],
+        "category_cardinalities": {}
+      },
+      "temporal_history": {
+        "enabled": false
+      },
+      "cooperative_deadline_reached": false,
+      "total_seconds": 4.674577092000618,
+      "requested_max_seconds": 430.6386725760003,
+      "threads": 4
+    },
+    "actual_training_rows": 10886,
+    "actual_training_target_rows": 10886,
+    "actual_validation_rows": 0,
+    "actual_test_rows": 2725,
+    "elapsed_seconds": 5.327413042999979
+  }
+]

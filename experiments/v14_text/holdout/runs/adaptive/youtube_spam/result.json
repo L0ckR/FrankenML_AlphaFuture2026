@@ -1,0 +1,666 @@
+{
+  "mode": "adaptive",
+  "case": "youtube_spam",
+  "completed": true,
+  "returncode": 0,
+  "protocol_sha256": "f00d0a0f591fbea6fe292f281f3f983f6a6e276dfde4394ef883787c18ca21ec",
+  "archive_sha256": "5278ad6e4a7b52d2a304b116fe55d8ab780f622dfe10f72a5079935a3fbf70ca",
+  "wall_seconds": 509.095,
+  "checks": {
+    "exit_zero": true,
+    "wall_budget": true,
+    "source_hashes_match_archive": true,
+    "inputs_match_protocol": true,
+    "submission_verified": true,
+    "full_refit_complete": true,
+    "task_type_matches": true,
+    "metric_matches": true,
+    "llm_mode_evidence": true
+  },
+  "passed_pre_outer": true,
+  "llm_audit": {
+    "eligible": true,
+    "gates": {
+      "responses_have_request_and_model_evidence": true,
+      "usage_confirms_real_schema_valid_responses": true,
+      "novel_llm_candidate_trained": true,
+      "measured_trial_feedback_observed": true,
+      "feedback_outcomes_match_trials": true,
+      "prior_execution_failure_feedback_when_applicable": true
+    },
+    "passed": true,
+    "real_responses": 4,
+    "llm_trials": 3,
+    "trained_llm_trials": 2,
+    "novel_relative_to_observed_builtin_trials": 2,
+    "generated_feature_trained_trials": 1,
+    "generated_feature_trial_ids": [
+      "t004_dcfecf7e"
+    ],
+    "changed_generated_feature_trained_trials": 1,
+    "changed_generated_feature_trial_ids": [
+      "t004_dcfecf7e"
+    ],
+    "feedback_evidence": [
+      {
+        "call": 1,
+        "purpose": "feature_hypothesis",
+        "trial_id": "t001_f799a79d"
+      },
+      {
+        "call": 4,
+        "purpose": "planner",
+        "trial_id": "t001_f799a79d"
+      },
+      {
+        "call": 4,
+        "purpose": "planner",
+        "trial_id": "t000_6d86b60f"
+      },
+      {
+        "call": 4,
+        "purpose": "planner",
+        "trial_id": "t002_f548c4a0"
+      },
+      {
+        "call": 4,
+        "purpose": "planner",
+        "trial_id": "t003_9162fe3e"
+      },
+      {
+        "call": 6,
+        "purpose": "planner",
+        "trial_id": "t001_f799a79d"
+      },
+      {
+        "call": 6,
+        "purpose": "planner",
+        "trial_id": "t000_6d86b60f"
+      },
+      {
+        "call": 6,
+        "purpose": "planner",
+        "trial_id": "t004_dcfecf7e"
+      },
+      {
+        "call": 6,
+        "purpose": "planner",
+        "trial_id": "t005_626acf70"
+      }
+    ],
+    "feedback_mismatches": [],
+    "diagnostic_feedback_trial_ids": [
+      "t000_6d86b60f",
+      "t001_f799a79d",
+      "t002_f548c4a0",
+      "t004_dcfecf7e",
+      "t005_626acf70"
+    ],
+    "prior_failed_trials_eligible_for_feedback": [
+      "t003_9162fe3e"
+    ],
+    "execution_failure_feedback_trial_ids": [
+      "t003_9162fe3e"
+    ],
+    "repair_error_feedback": [],
+    "lineage": [
+      {
+        "trial_id": "t003_9162fe3e",
+        "parent_id": "t001_f799a79d",
+        "parent_precedes_child": true,
+        "changed_component": "generated_features",
+        "feature_code_sha256": null,
+        "feature_delta": null,
+        "status": "failed",
+        "utility_delta_from_parent": null,
+        "hypothesis": "In the measured parent, content carries 99.9 percent of signal and the errors are dominated by missed spam (10 of 15 mistakes, class-1 recall 0.934), concentrated in the medium-length and long-word slices that show the highest loss ratios (1.39 and 1.22). Spam self-promotion in these video comments typically embeds unique URLs and usernames (the sample row is check out this you[tube] channel: kobyoshi02), and exact-token word TF-IDF plus sparse char n-grams generalize poorly to unseen handles (content unseen test fraction is 1.0). A dense, vocabulary-independent URL/handle/obfuscation score gives the unchanged linear model a structural signal it currently lacks, aimed specifically at the false-negative spam that caps ROC-AUC, while the weight sign and magnitude are still learned from training rows only.",
+        "reference_ids": [
+          "t001_f799a79d"
+        ]
+      },
+      {
+        "trial_id": "t004_dcfecf7e",
+        "parent_id": "t001_f799a79d",
+        "parent_precedes_child": true,
+        "changed_component": null,
+        "feature_code_sha256": "05df02ab87371f27dde799a40711efb0f0d73464a2f16507fa64fbb51cf3fc68",
+        "feature_delta": {
+          "added_columns": [
+            "url_like_cnt",
+            "handle_like_cnt",
+            "bracket_cnt"
+          ],
+          "removed_columns": [],
+          "changed_original_columns": [],
+          "dtype_changed_columns": [],
+          "changed": true,
+          "rows_checked": 1285,
+          "scope": "training_features_only_first_rows",
+          "numeric_rtol": 1e-12,
+          "numeric_atol": 1e-14,
+          "columns_before": 2,
+          "columns_after": 5
+        },
+        "status": "ok",
+        "utility_delta_from_parent": -0.008193241636950233,
+        "hypothesis": "Parent t001 (word+char TF-IDF, ROC AUC 0.99355) misses spam in 10 of its 15 errors (class-1 recall 0.934), and the highest-loss slices are medium-length [45,93)-char and >=15-word comments (loss ratios 1.39 and 1.22) - exactly where URL spam, letter+digit channel handles (e.g. kobyoshi02) and bracket obfuscation (e.g. you[tube]) appear. Sublinear TF-IDF underweights whole-comment marker volume, so explicit per-row counts of these three spam signatures can lift the missed-spam scores. t003 failed only at code validation ('no complete validated feature code'), never at scoring, so the idea itself is untested; what changed is a short single-pass formula of three literal-regex Series.str.count columns inside the code-size and 45-second limits, replacing the long multi-part token logic that could not be validated. Refuted if the inner ROC AUC stays at or below 0.99355 or if the missed-spam confusion count does not drop.",
+        "reference_ids": [
+          "t001_f799a79d",
+          "t003_9162fe3e"
+        ]
+      },
+      {
+        "trial_id": "t006_facbc827",
+        "parent_id": "t001_f799a79d",
+        "parent_precedes_child": true,
+        "changed_component": null,
+        "feature_code_sha256": null,
+        "feature_delta": null,
+        "status": "ok",
+        "utility_delta_from_parent": 0.0,
+        "hypothesis": "Weakness: best parent t001 (word+char TF-IDF, inner ROC AUC 0.99355) misses 10 of 151 spam comments, and its highest-loss slices are medium/long comments ([45,93) chars loss ratio 1.39, >=15 words 1.22). The profile shows every test content is unseen (test_seen_in_train_fraction 0.0) with 1408 of 1592 unique train contents, so single-document word/char n-grams in the 40k/30k vocab can only memorize training noise and add variance exactly on longer comments. Change one component on the exact parent settings: set text_min_df=2 to prune hapax n-grams while keeping char 3-5 grams that capture spam patterns like 'check out', URLs and channel plugs. Refutation: if inner ROC AUC stays <=0.99355 or the class-1 error count does not fall below 10, the rare-token-overfit explanation is wrong and vocabulary pruning should be abandoned; this is deliberately the opposite direction from t004, which added generated features and measured -0.0082 versus parent.",
+        "reference_ids": [
+          "t001_f799a79d",
+          "t000_6d86b60f",
+          "t004_dcfecf7e"
+        ]
+      }
+    ],
+    "selected_llm_weight": 0,
+    "trained_llm_trials_with_prior_measured_parent": 2,
+    "selected_llm_trial_ids": [],
+    "usage": {
+      "configured": true,
+      "enabled": true,
+      "available": false,
+      "calls": 6,
+      "api_format": "chat_completions",
+      "loop": "adaptive",
+      "features_enabled": true,
+      "thinking_mode": "default",
+      "thinking_override_applied": false,
+      "sdk": "AsyncOpenAI",
+      "server_output_token_limit_overridden": false,
+      "proxy_enabled": true,
+      "session_id": "frankenml-f680a9d42e0707383c73909e",
+      "provider_rejected_configuration": false,
+      "calls_attempted": 6,
+      "http_successful_calls": 4,
+      "successful_calls": 4,
+      "calls_by_purpose": {
+        "feature_hypothesis": {
+          "attempted": 1,
+          "http_successful": 1,
+          "parsed": 1
+        },
+        "feature_coder": {
+          "attempted": 3,
+          "http_successful": 1,
+          "parsed": 1
+        },
+        "planner": {
+          "attempted": 2,
+          "http_successful": 2,
+          "parsed": 2
+        }
+      },
+      "proposals_accepted": 3,
+      "feature_codes_accepted": 1,
+      "repairs_accepted": 0,
+      "feature_codes_rejected": 0,
+      "features_disabled_rejections": 0,
+      "candidate_rejections_by_reason": {},
+      "prompt_tokens_observed": 25878,
+      "completion_tokens_observed": 19721,
+      "input_category_tokens_observed": 25878,
+      "cache_read_input_tokens_observed": 7687,
+      "cache_creation_input_tokens_observed": 0,
+      "wall_seconds": 480.4274,
+      "json_parsed_calls": 4,
+      "schema_errors": 0,
+      "truncated_responses": 0,
+      "requested_model": "glm-5.3",
+      "model_requested": "glm-5.3",
+      "response_model": "glm-5.3",
+      "response_models_observed": [
+        "glm-5.3"
+      ],
+      "calls_without_complete_usage": 2,
+      "output_budget_charged": 24921,
+      "output_budget_policy": "Measured usage gates later calls; unknown usage is conservatively charged. The server controls each response's token limit.",
+      "max_calls": 8,
+      "max_output_tokens": 24000,
+      "consecutive_failures": 0
+    },
+    "novelty_limit": "Compared with built-in recipes actually observed in this run; source family names alone do not prove novelty",
+    "quality_claim": "Parent differences and selected weights are internal outcomes; paired outer evaluation estimates complete-mode quality"
+  },
+  "runtime": {
+    "status": "completed",
+    "returncode": 0,
+    "exit_code": 0,
+    "run_id": "20261021T151114_1f8adb6fb1be4118ab94d4c8a0860809",
+    "output_path": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v14_text/holdout/runs/adaptive/youtube_spam/task/submission.csv",
+    "submission_provenance": {
+      "verified": true,
+      "trained_prediction": true,
+      "submission_ready": true,
+      "reason": "ok",
+      "run_id": "20261021T151114_1f8adb6fb1be4118ab94d4c8a0860809",
+      "source": "full_data_refit",
+      "selected_trial_ids": [
+        "t001_f799a79d",
+        "t010_d7f9e63b",
+        "t012_9b7747de"
+      ],
+      "refits_successful": 3,
+      "full_refit_complete": true,
+      "csv_sha256": "3695151ecf2bc63f5c777a6c167e012f90f1a1402833171a09c1194026fd6bbb",
+      "csv_bytes": 14533,
+      "selected_models": 3,
+      "artifact_path": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v14_text/holdout/runs/adaptive/youtube_spam/task/submission.csv"
+    },
+    "training": {
+      "trials_attempted": 24,
+      "trials_successful": 23,
+      "refits_attempted": 3,
+      "refits_successful": 3,
+      "trial_failures": [
+        {
+          "trial_id": "t003_9162fe3e",
+          "family": "text_linear",
+          "status": "failed",
+          "error": "Unimplemented feature_request; model training skipped: No complete validated feature code was produced"
+        }
+      ]
+    },
+    "wall_seconds": 508.995,
+    "budget_seconds": 900,
+    "threads": 4,
+    "peak_process_tree_rss_mb": 424.57,
+    "cpu_seconds_lower_bound": 40.2,
+    "memory_monitor_available": true,
+    "submission_exists": true,
+    "submission_verified": true,
+    "memory_limit_mb": 8192,
+    "affinity_cpus": [
+      4,
+      5,
+      6,
+      7
+    ]
+  },
+  "report": {
+    "run_directory": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v14_text/holdout/runs/adaptive/youtube_spam/task/frankenml_runs/20261021T151114_1f8adb6fb1be4118ab94d4c8a0860809",
+    "run_id": "20261021T151114_1f8adb6fb1be4118ab94d4c8a0860809",
+    "status": "completed",
+    "task_type": "classification",
+    "target": "is_spam",
+    "metric": "roc_auc",
+    "policy": "portfolio",
+    "llm_available": true,
+    "llm_enabled": true,
+    "llm_usage": {
+      "configured": true,
+      "enabled": true,
+      "available": false,
+      "calls": 6,
+      "api_format": "chat_completions",
+      "loop": "adaptive",
+      "features_enabled": true,
+      "thinking_mode": "default",
+      "thinking_override_applied": false,
+      "sdk": "AsyncOpenAI",
+      "server_output_token_limit_overridden": false,
+      "proxy_enabled": true,
+      "session_id": "frankenml-f680a9d42e0707383c73909e",
+      "provider_rejected_configuration": false,
+      "calls_attempted": 6,
+      "http_successful_calls": 4,
+      "successful_calls": 4,
+      "calls_by_purpose": {
+        "feature_hypothesis": {
+          "attempted": 1,
+          "http_successful": 1,
+          "parsed": 1
+        },
+        "feature_coder": {
+          "attempted": 3,
+          "http_successful": 1,
+          "parsed": 1
+        },
+        "planner": {
+          "attempted": 2,
+          "http_successful": 2,
+          "parsed": 2
+        }
+      },
+      "proposals_accepted": 3,
+      "feature_codes_accepted": 1,
+      "repairs_accepted": 0,
+      "feature_codes_rejected": 0,
+      "features_disabled_rejections": 0,
+      "candidate_rejections_by_reason": {},
+      "prompt_tokens_observed": 25878,
+      "completion_tokens_observed": 19721,
+      "input_category_tokens_observed": 25878,
+      "cache_read_input_tokens_observed": 7687,
+      "cache_creation_input_tokens_observed": 0,
+      "wall_seconds": 480.4274,
+      "json_parsed_calls": 4,
+      "schema_errors": 0,
+      "truncated_responses": 0,
+      "requested_model": "glm-5.3",
+      "model_requested": "glm-5.3",
+      "response_model": "glm-5.3",
+      "response_models_observed": [
+        "glm-5.3"
+      ],
+      "calls_without_complete_usage": 2,
+      "output_budget_charged": 24921,
+      "output_budget_policy": "Measured usage gates later calls; unknown usage is conservatively charged. The server controls each response's token limit.",
+      "max_calls": 8,
+      "max_output_tokens": 24000,
+      "consecutive_failures": 0
+    },
+    "llm_activity": {
+      "loop": "adaptive",
+      "generated_features_enabled": true,
+      "coding_phase_attempted": true,
+      "coding_phase_outcome": "scheduled",
+      "planning_rounds": 2,
+      "proposals_enqueued": 2,
+      "planning_skipped_pending": 0,
+      "pending_candidates_at_finish": 0,
+      "proposal_rejections_by_reason": {},
+      "llm_trials_attempted": 3,
+      "llm_trials_trained": 2,
+      "llm_trials_successful": 2,
+      "feature_requests": 2,
+      "feature_executed_trials": 1,
+      "feature_applied_trials": 1,
+      "llm_feature_trials_trained": 1,
+      "feature_rejected_without_training": 1
+    },
+    "llm_response_observed": true,
+    "evaluation_kind": "internal_validation_only",
+    "split": {
+      "kind": "stratified_group",
+      "seed": 20261023,
+      "requested_valid_fraction": 0.2,
+      "valid_fraction": 0.19283919597989949,
+      "n_train": 1285,
+      "n_valid": 307,
+      "excluded_rows": 0,
+      "split_hash": "b055eeb99403ecb826a48856",
+      "duplicate_overlap": 0,
+      "details": {
+        "group_definition": "hash_of_all_non_identifier_features",
+        "n_groups": 1425
+      },
+      "class_distributions": {
+        "train": [
+          608,
+          677
+        ],
+        "validation": [
+          156,
+          151
+        ]
+      },
+      "missing_train_classes": [],
+      "missing_validation_classes": []
+    },
+    "selection_metric": "roc_auc",
+    "selection_kind": "supervised_validation",
+    "split_hash": "495a22288d0a17d86f81e5e1b44ec272cbbd23f426ce418716ccf91b72f4796f",
+    "training_rows": 1592,
+    "validation_rows": 307,
+    "test_rows": 364,
+    "trials_attempted": 24,
+    "trials_successful": 23,
+    "refits_attempted": 3,
+    "refits_successful": 3,
+    "submission_provenance": {
+      "run_id": "20261021T151114_1f8adb6fb1be4118ab94d4c8a0860809",
+      "task_path": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v14_text/holdout/runs/adaptive/youtube_spam/task/task.md",
+      "task_sha256": "f91a53b0db8d3f35a1b0c48700eb5604aa7dacefc193898891a2d2ee2984e7f5",
+      "output_path": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v14_text/holdout/runs/adaptive/youtube_spam/task/submission.csv",
+      "artifact_path": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v14_text/holdout/runs/adaptive/youtube_spam/task/submission.csv",
+      "written_at_unix": 1792595982.8584888,
+      "csv_sha256": "3695151ecf2bc63f5c777a6c167e012f90f1a1402833171a09c1194026fd6bbb",
+      "csv_bytes": 14533,
+      "rows": 364,
+      "columns": [
+        "row_id",
+        "is_spam"
+      ],
+      "source": "full_data_refit",
+      "trained_prediction": true,
+      "members": [
+        {
+          "trial_id": "t001_f799a79d",
+          "weight": 0.325,
+          "full_data_refit": true,
+          "fit_evidence_sha256": "938cf89f4da924bdf4164a39557c01238f189bab9e7c945f416f4eb938e3b27e"
+        },
+        {
+          "trial_id": "t010_d7f9e63b",
+          "weight": 0.175,
+          "full_data_refit": true,
+          "fit_evidence_sha256": "4a8563fa9e7cd415a8082fa13f4590bfe86f13be551450784e44cce2835f38a1"
+        },
+        {
+          "trial_id": "t012_9b7747de",
+          "weight": 0.5,
+          "full_data_refit": true,
+          "fit_evidence_sha256": "32a7607dd17f1f80caa8211047f5be825966ec2c7688f57638d94de22ec957fc"
+        }
+      ],
+      "refits_successful": 3,
+      "full_refit_complete": true,
+      "schema_version": 1,
+      "state_sha256": "2beadf7a19618d8d778aaa88cc2a40a286443f1e51637ec779584cabf03fabc5"
+    },
+    "first_submission_seconds": 1.7949485760000243,
+    "last_submission_seconds": 508.72523631900003,
+    "engine_wall_seconds": 508.7291346740003,
+    "budget_seconds": 900,
+    "threads": 4,
+    "peak_worker_rss_mb": 201.52734375,
+    "selection": {
+      "weights": [
+        0.0,
+        0.325,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.175,
+        0.0,
+        0.5,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "score": 0.9938869077941926,
+      "single_best_score": 0.9935472915605366,
+      "single_best_trial": "t001_f799a79d",
+      "postprocess": {
+        "kind": "identity",
+        "accepted": false
+      },
+      "selection_guard": {
+        "kind": "final_only_builtin_pool_guard",
+        "chosen_pool": "family_diverse",
+        "all_pool_score": 0.9936746476481576,
+        "builtin_pool_score": 0.9936746476481576,
+        "family_diverse_pool_score": 0.9938869077941926,
+        "incumbent_score": 0.9935472915605366,
+        "gain_vs_all_pool": 0.00021226014603503707,
+        "all_pool_trial_ids": [
+          "t001_f799a79d",
+          "t006_facbc827",
+          "t015_925831a9",
+          "t020_5bb42494",
+          "t016_f51d1434",
+          "t021_e9e5e384",
+          "t014_27fa028f",
+          "t019_ccd0beb2"
+        ],
+        "builtin_pool_trial_ids": [
+          "t001_f799a79d",
+          "t015_925831a9",
+          "t020_5bb42494",
+          "t016_f51d1434",
+          "t021_e9e5e384",
+          "t014_27fa028f",
+          "t019_ccd0beb2",
+          "t000_6d86b60f"
+        ],
+        "family_diverse_pool_trial_ids": [
+          "t001_f799a79d",
+          "t006_facbc827",
+          "t015_925831a9",
+          "t020_5bb42494",
+          "t016_f51d1434",
+          "t021_e9e5e384",
+          "t014_27fa028f",
+          "t019_ccd0beb2",
+          "t012_9b7747de",
+          "t013_1de3835b",
+          "t010_d7f9e63b",
+          "t009_5f93e661",
+          "t005_626acf70"
+        ],
+        "builtin_pool_reused_all_pool": false,
+        "scope": "builtin_and_family_diverse_pools_and_materialized_incumbent_at_finalization"
+      },
+      "members": [
+        {
+          "trial_id": "t001_f799a79d",
+          "weight": 0.325,
+          "candidate": {
+            "family": "text_linear",
+            "params": {
+              "C": 4.0,
+              "alpha": 3.0,
+              "max_iter": 300,
+              "tol": 0.0001
+            },
+            "features": {
+              "text_char_ngrams": true,
+              "text_max_features": 40000,
+              "text_char_max_features": 30000
+            },
+            "hypothesis": "Train-only sparse word TF-IDF and structured columns plus character n-grams",
+            "changed_component": "draft",
+            "class_weight_power": 0.0,
+            "target_transform": "none",
+            "reference_ids": []
+          },
+          "best_iteration": 23,
+          "trial_seconds": 1.2510142489991267
+        },
+        {
+          "trial_id": "t010_d7f9e63b",
+          "weight": 0.175,
+          "candidate": {
+            "family": "xgboost",
+            "params": {
+              "n_estimators": 1200,
+              "max_depth": 6,
+              "learning_rate": 0.06,
+              "min_child_weight": 3.0,
+              "reg_lambda": 5.0,
+              "subsample": 0.85,
+              "colsample_bytree": 0.9,
+              "max_bin": 128
+            },
+            "features": {},
+            "class_weight_power": 0.0,
+            "target_transform": "none",
+            "hypothesis": "Diverse initial xgboost model; native categorical and missing-value handling where supported",
+            "changed_component": "draft",
+            "parent_id": null,
+            "reference_ids": []
+          },
+          "best_iteration": 100,
+          "trial_seconds": 1.0112942960004148
+        },
+        {
+          "trial_id": "t012_9b7747de",
+          "weight": 0.5,
+          "candidate": {
+            "family": "catboost",
+            "params": {
+              "iterations": 1500,
+              "depth": 7,
+              "learning_rate": 0.045,
+              "l2_leaf_reg": 8.0,
+              "border_count": 128
+            },
+            "features": {},
+            "class_weight_power": 0.0,
+            "target_transform": "none",
+            "hypothesis": "Diverse initial catboost model; native categorical and missing-value handling where supported",
+            "changed_component": "draft",
+            "parent_id": null,
+            "reference_ids": []
+          },
+          "best_iteration": 44,
+          "trial_seconds": 0.6780304749991046
+        }
+      ]
+    },
+    "platform_score": null,
+    "limitations": []
+  },
+  "submission_sha256": "3695151ecf2bc63f5c777a6c167e012f90f1a1402833171a09c1194026fd6bbb",
+  "text_artifacts_additionally_redacted": 0,
+  "outer_labels_opened": false,
+  "failure_diagnostics": {
+    "failed_checks": [],
+    "failed_llm_gates": [],
+    "failed_trials": [
+      {
+        "trial_id": "t003_9162fe3e",
+        "origin": "llm",
+        "family": "text_linear",
+        "status": "failed",
+        "feature_applied": false,
+        "training_completed": false,
+        "error": "Unimplemented feature_request; model training skipped: No complete validated feature code was produced"
+      }
+    ],
+    "api_errors": [
+      {
+        "call": 2,
+        "purpose": "feature_coder",
+        "http_status": 503,
+        "exception_type": "InternalServerError",
+        "error": "Error code: 503",
+        "elapsed_seconds": 141.87004742499994
+      },
+      {
+        "call": 3,
+        "purpose": "feature_coder",
+        "http_status": null,
+        "exception_type": "TimeoutError",
+        "error": "TimeoutError",
+        "elapsed_seconds": 37.613179223999396
+      }
+    ]
+  }
+}

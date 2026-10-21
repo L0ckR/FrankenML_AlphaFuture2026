@@ -1,0 +1,154 @@
+{
+  "version": "v14_new_text_holdout_v1",
+  "prepared_date": "2026-10-21",
+  "seed": 20261023,
+  "source_code_sha256": "d21b28c10f3c4302076aada01ef6ed82bf19cc272f9ad2fe08286b8d571407da",
+  "generic_helper_script_sha256": "f8c20337d7996b8af78f7b21715acdcf0182a521f42c3b8eece2e24a45ce5e76",
+  "excluded_prior_cases": [
+    "abalone",
+    "adult",
+    "airfoil",
+    "ames",
+    "annthyroid",
+    "bank",
+    "bike",
+    "clothing_text",
+    "concrete",
+    "covertype",
+    "drybean",
+    "energy",
+    "letter",
+    "mammography",
+    "movielens_rank",
+    "optdigits_cluster",
+    "ranking",
+    "restaurant",
+    "seeds",
+    "sentiment",
+    "shuttle_anomaly",
+    "sms",
+    "spambase",
+    "wholesale"
+  ],
+  "purpose": "New paired text verification after a general v13 generated-code validator failure; original v13 results remain frozen",
+  "models_run_during_preparation": false,
+  "outer_labels_in_model_inputs": false,
+  "selection_based_on_agent_performance": false,
+  "protocol_changes_after_outer_scores_allowed": false,
+  "isolation": "Only task.md and data/ are supplied to the agent; evaluator labels remain separate",
+  "comparability": "Fixed local text-group split, not a published benchmark reproduction",
+  "cases": [
+    {
+      "case_directory": "/home/lockr/projects/FrankenML_AlphaFuture2026/.local_setup/v14_text_holdout/cases/youtube_spam",
+      "metadata": {
+        "title": "Comment spam classification with text and video-source context",
+        "task_type": "classification",
+        "metric": "roc_auc",
+        "target": "is_spam",
+        "output_column": "is_spam",
+        "output_kind": "positive_class_probability",
+        "positive_class": 1,
+        "class_labels": [
+          "0",
+          "1"
+        ],
+        "split": {
+          "kind": "predictor_group_random",
+          "seed": 20261023,
+          "requested_test_group_fraction": 0.2,
+          "labels_used_for_split": false,
+          "seed_retries": 0,
+          "group_definition": "Identical raw comment content stays together across all video sources; labels never used",
+          "source_rows": 1956,
+          "unique_split_groups": 1760,
+          "exact_feature_group_overlap": 0,
+          "split_group_overlap": 0,
+          "exact_text_overlap": 0,
+          "train_rows": 1592,
+          "test_rows": 364
+        },
+        "source_video_rows": {
+          "Psy": 350,
+          "KatyPerry": 350,
+          "LMFAO": 438,
+          "Eminem": 448,
+          "Shakira": 370
+        },
+        "transforms": [
+          "Retain all 1956 source comments and original binary labels without relabeling",
+          "Preserve literal comment content and add its original source-video category",
+          "Drop comment identifiers, author identifiers and dates before feature grouping",
+          "Keep exact raw comment duplicates on one side across videos",
+          "Do not add keyword, URL, length, polarity or other hand-engineered predictors"
+        ],
+        "limitations": [
+          "Historical comments from five popular videos; not a prospective modern-spam evaluation",
+          "Video sources recur across partitions; this does not test unseen-video transfer",
+          "Exact text grouping does not remove all paraphrases or near duplicates",
+          "Authors are not predictors or grouping keys; different comments by one author may span partitions",
+          "Public data may have appeared in LLM pretraining; freshness is relative to prior local tasks"
+        ],
+        "source_urls": [
+          "https://archive.ics.uci.edu/dataset/380/youtube+spam+collection",
+          "https://doi.org/10.24432/C58885",
+          "https://archive.ics.uci.edu/static/public/380/youtube+spam+collection.zip"
+        ],
+        "source_sha256": {
+          "youtube_spam.zip": "bd6182891adb3cfc8334b82c062176dfbebc563bf0ba07e31c2645f916865a0a"
+        },
+        "source_files": [
+          {
+            "url": "https://archive.ics.uci.edu/static/public/380/youtube+spam+collection.zip",
+            "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/.local_setup/v14_text_holdout/raw/youtube_spam.zip",
+            "sha256": "bd6182891adb3cfc8334b82c062176dfbebc563bf0ba07e31c2645f916865a0a",
+            "bytes": 163567
+          }
+        ],
+        "license": {
+          "name": "CC BY 4.0",
+          "evidence_url": "https://archive.ics.uci.edu/dataset/380/youtube+spam+collection",
+          "url": "https://creativecommons.org/licenses/by/4.0/"
+        },
+        "provider": "UCI Machine Learning Repository",
+        "doi": "10.24432/C58885",
+        "source_citation": "Alberto, T. & Lochter, J. (2015). YouTube Spam Collection. UCI Machine Learning Repository.",
+        "name": "youtube_spam",
+        "id_columns": [
+          "row_id"
+        ],
+        "data_dir": "data",
+        "output_columns": [
+          "row_id",
+          "is_spam"
+        ],
+        "train_rows": 1592,
+        "test_rows": 364,
+        "n_rows": 1956,
+        "n_features": 2,
+        "text_columns": [
+          "content"
+        ],
+        "source_accessed": "2026-10-21",
+        "preparation_script_sha256": "d21b28c10f3c4302076aada01ef6ed82bf19cc272f9ad2fe08286b8d571407da",
+        "outer_labels_visible_to_agent": false,
+        "evaluator_labels_outside_task": true,
+        "frozen_before_any_model_run": true,
+        "split_fixed_before_agent_run": true,
+        "no_seed_or_parameter_selection": true,
+        "models_run_during_preparation": false,
+        "external_data_in_submission": false,
+        "comparable_published_score": null,
+        "evaluator_path": "/home/lockr/projects/FrankenML_AlphaFuture2026/.local_setup/v14_text_holdout/evaluator/youtube_spam.npz",
+        "evaluator_sha256": "5fc90cbfd5ec44f2e2305ad6903a02943dd285bb3ff9b03b22e72d6abe676b96",
+        "task_sha256": "f91a53b0db8d3f35a1b0c48700eb5604aa7dacefc193898891a2d2ee2984e7f5",
+        "case_sha256": {
+          "data/data_dictionary.csv": "4421cfbd17953f7b68112af524db399fc325b4df2eca9ca10012967bfb318ec2",
+          "data/sample_submission.csv": "3b525e7090c1895bb86580c3d1e0f1e7cdaa7fa6a58528773ac3788dce1d8796",
+          "data/test.csv": "c881b8307b0441cfc187325905575dc634940d55876cce4f5f560c51866ecdfe",
+          "data/train.csv": "2032ced16abbb72ae21c4934a18cf0f7014222a3af3b8db5591c635a21888993"
+        },
+        "generic_helper_script_sha256": "f8c20337d7996b8af78f7b21715acdcf0182a521f42c3b8eece2e24a45ce5e76"
+      }
+    }
+  ]
+}

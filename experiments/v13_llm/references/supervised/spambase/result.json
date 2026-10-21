@@ -1,0 +1,441 @@
+{
+  "case": "spambase",
+  "method": "fixed_diverse_mixed_text_inner_selected_reference_v13",
+  "not_sota_claim": true,
+  "passed": true,
+  "trials": [
+    {
+      "recipe": "lightgbm_31",
+      "returncode": 1,
+      "wall_seconds": 0.9752659580008185,
+      "budget_seconds": 98.99999965999996,
+      "completed": false,
+      "error": "ised_reference.py\", line 321, in worker\n    bundle, report = fit_recipe(X, y[a], V, y[b], meta, dictionary, texts, recipe, args.threads, args.seconds)\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/lockr/projects/FrankenML_AlphaFuture2026/scripts/run_v13_supervised_reference.py\", line 266, in fit_recipe\n    model.fit(cat_data(X, cats, levels), y, **kwargs)\n  File \"/home/lockr/projects/FrankenML_AlphaFuture2026/.venv/lib/python3.12/site-packages/lightgbm/sklearn.py\", line 1560, in fit\n    super().fit(\n  File \"/home/lockr/projects/FrankenML_AlphaFuture2026/.venv/lib/python3.12/site-packages/lightgbm/sklearn.py\", line 1049, in fit\n    self._Booster = train(\n                    ^^^^^^\n  File \"/home/lockr/projects/FrankenML_AlphaFuture2026/.venv/lib/python3.12/site-packages/lightgbm/engine.py\", line 297, in train\n    booster = Booster(params=params, train_set=train_set)\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/lockr/projects/FrankenML_AlphaFuture2026/.venv/lib/python3.12/site-packages/lightgbm/basic.py\", line 3656, in __init__\n    train_set.construct()\n  File \"/home/lockr/projects/FrankenML_AlphaFuture2026/.venv/lib/python3.12/site-packages/lightgbm/basic.py\", line 2590, in construct\n    self._lazy_init(\n  File \"/home/lockr/projects/FrankenML_AlphaFuture2026/.venv/lib/python3.12/site-packages/lightgbm/basic.py\", line 2227, in _lazy_init\n    return self.set_feature_name(feature_name)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/lockr/projects/FrankenML_AlphaFuture2026/.venv/lib/python3.12/site-packages/lightgbm/basic.py\", line 3046, in set_feature_name\n    _safe_call(\n  File \"/home/lockr/projects/FrankenML_AlphaFuture2026/.venv/lib/python3.12/site-packages/lightgbm/basic.py\", line 313, in _safe_call\n    raise LightGBMError(_LIB.LGBM_GetLastError().decode(\"utf-8\"))\nlightgbm.basic.LightGBMError: Do not support special JSON characters in feature name.\n"
+    },
+    {
+      "recipe": "catboost_6",
+      "returncode": 0,
+      "wall_seconds": 2.571608500000366,
+      "budget_seconds": 123.50595041650013,
+      "completed": true,
+      "fit": {
+        "recipe": {
+          "name": "catboost_6",
+          "family": "catboost",
+          "trees": 1000,
+          "depth": 6
+        },
+        "params": {
+          "iterations": 1000,
+          "learning_rate": 0.05,
+          "depth": 6,
+          "l2_leaf_reg": 3.0,
+          "loss_function": "Logloss",
+          "eval_metric": "AUC",
+          "random_seed": 2026,
+          "thread_count": 4,
+          "allow_writing_files": false,
+          "verbose": false
+        },
+        "selected_trees": 474,
+        "fit_seconds": 1.7008415039999818,
+        "deadline_reached": false,
+        "full_refit_complete": false,
+        "outer_labels_loaded": false,
+        "release_model_imports": false,
+        "inner_metric": "roc_auc",
+        "inner_score": 0.9872099187416427,
+        "complete": true
+      }
+    },
+    {
+      "recipe": "extra_trees",
+      "returncode": 0,
+      "wall_seconds": 2.4228289410002617,
+      "budget_seconds": 163.81696801066695,
+      "completed": true,
+      "fit": {
+        "recipe": {
+          "name": "extra_trees",
+          "family": "extra_trees",
+          "trees": 400
+        },
+        "params": {
+          "n_estimators": 400,
+          "max_features": 1.0,
+          "min_samples_leaf": 1,
+          "random_state": 2026,
+          "n_jobs": 4
+        },
+        "selected_trees": 400,
+        "fit_seconds": 1.4181561799996416,
+        "deadline_reached": false,
+        "full_refit_complete": false,
+        "outer_labels_loaded": false,
+        "release_model_imports": false,
+        "inner_metric": "roc_auc",
+        "inner_score": 0.9801640991557675,
+        "complete": true
+      }
+    },
+    {
+      "recipe": "lightgbm_63",
+      "returncode": 1,
+      "wall_seconds": 1.1206576959993981,
+      "budget_seconds": 244.51329554099993,
+      "completed": false,
+      "error": "ised_reference.py\", line 321, in worker\n    bundle, report = fit_recipe(X, y[a], V, y[b], meta, dictionary, texts, recipe, args.threads, args.seconds)\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/lockr/projects/FrankenML_AlphaFuture2026/scripts/run_v13_supervised_reference.py\", line 266, in fit_recipe\n    model.fit(cat_data(X, cats, levels), y, **kwargs)\n  File \"/home/lockr/projects/FrankenML_AlphaFuture2026/.venv/lib/python3.12/site-packages/lightgbm/sklearn.py\", line 1560, in fit\n    super().fit(\n  File \"/home/lockr/projects/FrankenML_AlphaFuture2026/.venv/lib/python3.12/site-packages/lightgbm/sklearn.py\", line 1049, in fit\n    self._Booster = train(\n                    ^^^^^^\n  File \"/home/lockr/projects/FrankenML_AlphaFuture2026/.venv/lib/python3.12/site-packages/lightgbm/engine.py\", line 297, in train\n    booster = Booster(params=params, train_set=train_set)\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/lockr/projects/FrankenML_AlphaFuture2026/.venv/lib/python3.12/site-packages/lightgbm/basic.py\", line 3656, in __init__\n    train_set.construct()\n  File \"/home/lockr/projects/FrankenML_AlphaFuture2026/.venv/lib/python3.12/site-packages/lightgbm/basic.py\", line 2590, in construct\n    self._lazy_init(\n  File \"/home/lockr/projects/FrankenML_AlphaFuture2026/.venv/lib/python3.12/site-packages/lightgbm/basic.py\", line 2227, in _lazy_init\n    return self.set_feature_name(feature_name)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/lockr/projects/FrankenML_AlphaFuture2026/.venv/lib/python3.12/site-packages/lightgbm/basic.py\", line 3046, in set_feature_name\n    _safe_call(\n  File \"/home/lockr/projects/FrankenML_AlphaFuture2026/.venv/lib/python3.12/site-packages/lightgbm/basic.py\", line 313, in _safe_call\n    raise LightGBMError(_LIB.LGBM_GetLastError().decode(\"utf-8\"))\nlightgbm.basic.LightGBMError: Do not support special JSON characters in feature name.\n"
+    },
+    {
+      "recipe": "catboost_8",
+      "returncode": 0,
+      "wall_seconds": 6.236281784000312,
+      "budget_seconds": 487.90491549000035,
+      "completed": true,
+      "fit": {
+        "recipe": {
+          "name": "catboost_8",
+          "family": "catboost",
+          "trees": 1000,
+          "depth": 8
+        },
+        "params": {
+          "iterations": 1000,
+          "learning_rate": 0.05,
+          "depth": 8,
+          "l2_leaf_reg": 3.0,
+          "loss_function": "Logloss",
+          "eval_metric": "AUC",
+          "random_seed": 2026,
+          "thread_count": 4,
+          "allow_writing_files": false,
+          "verbose": false
+        },
+        "selected_trees": 601,
+        "fit_seconds": 5.304214099998717,
+        "deadline_reached": false,
+        "full_refit_complete": false,
+        "outer_labels_loaded": false,
+        "release_model_imports": false,
+        "inner_metric": "roc_auc",
+        "inner_score": 0.9882226811301795,
+        "complete": true
+      }
+    }
+  ],
+  "protocol": {
+    "method": "fixed_diverse_mixed_text_inner_selected_reference_v13",
+    "not_sota_claim": true,
+    "numeric_recipes": [
+      {
+        "name": "lightgbm_31",
+        "family": "lightgbm",
+        "trees": 1000,
+        "num_leaves": 31
+      },
+      {
+        "name": "catboost_6",
+        "family": "catboost",
+        "trees": 1000,
+        "depth": 6
+      },
+      {
+        "name": "extra_trees",
+        "family": "extra_trees",
+        "trees": 400
+      },
+      {
+        "name": "lightgbm_63",
+        "family": "lightgbm",
+        "trees": 1000,
+        "num_leaves": 63
+      },
+      {
+        "name": "catboost_8",
+        "family": "catboost",
+        "trees": 1000,
+        "depth": 8
+      }
+    ],
+    "text_recipes": [
+      {
+        "name": "word_linear",
+        "family": "text",
+        "char": false,
+        "nb_ratio": false,
+        "C": 4.0
+      },
+      {
+        "name": "word_char_linear",
+        "family": "text",
+        "char": true,
+        "nb_ratio": false,
+        "C": 4.0
+      },
+      {
+        "name": "word_nb_svm",
+        "family": "text",
+        "char": false,
+        "nb_ratio": true,
+        "C": 4.0
+      }
+    ],
+    "seed": 2026,
+    "default_seconds": 600,
+    "default_threads": 2,
+    "numeric_defaults": {
+      "boosting_learning_rate": 0.05,
+      "early_stopping_rounds": 80,
+      "catboost_l2_leaf_reg": 3.0,
+      "lightgbm_min_child_samples": 20,
+      "extra_trees_min_samples_leaf": 1,
+      "extra_trees_max_features": 1.0
+    },
+    "text_defaults": {
+      "word_ngram_range": [
+        1,
+        2
+      ],
+      "char_analyzer": "char_wb",
+      "char_ngram_range": [
+        3,
+        5
+      ],
+      "max_features_each": 30000,
+      "min_df": 2,
+      "sublinear_tf": true,
+      "logistic_solver": "liblinear",
+      "logistic_max_iter": 1000,
+      "numeric": "training median imputation with missing indicators followed by training standard deviation scaling; no centering",
+      "categorical": "training-fitted sparse one-hot; unseen categories ignored",
+      "representation": "Sparse horizontal concatenation of TF-IDF text, imputed/scaled numeric, and categorical one-hot features",
+      "nb_ratio": "log of add-one normalized TEXT feature sums for positive versus negative inner-training rows; numeric/category features are not rescaled by NB"
+    },
+    "split": "One exact-feature-group random80/20 split of supplied training rows, seed2026; no seed retries",
+    "selection": "Single winner by original inner metric; exact ties use preregistered recipe order; no outer score read",
+    "preprocessing": "Fit categorical vocabularies, numeric imputers, one-hot encoders and text vocabularies on inner training only; rebuild on all training rows for final fit",
+    "time_allocation": "55% total for inner trials, equal shares of remaining inner budget; remaining time less5% output reserve for one full refit; hard per-process timeouts",
+    "failure_policy": "Record failed or time-limited candidates. A partial final refit is a failure; do not read outer labels or fall back to another model after final failure.",
+    "outer_evaluation": "Only after full-refit worker exit, prediction schema/hash/finite checks and serialization prediction consistency",
+    "case": "spambase",
+    "metadata": {
+      "title": "Email spam classification from measured attributes",
+      "task_type": "classification",
+      "metric": "roc_auc",
+      "target": "is_spam",
+      "output_column": "is_spam",
+      "output_kind": "positive_class_probability",
+      "split": {
+        "kind": "predictor_group_random",
+        "seed": 20261022,
+        "requested_test_group_fraction": 0.2,
+        "labels_used_for_split": false,
+        "seed_retries": 0,
+        "group_definition": "Exact values of all predictors before adding row_id; hash_pandas_object(index=False)",
+        "source_rows": 4601,
+        "unique_split_groups": 4207,
+        "exact_feature_group_overlap": 0,
+        "split_group_overlap": 0,
+        "train_rows": 3708,
+        "test_rows": 893
+      },
+      "transforms": [
+        "Use original 57 frequency/capitalization measurements; no original messages or external embeddings",
+        "Keep exact predictor duplicates together regardless of target"
+      ],
+      "limitations": [
+        "Historical source corpus contains personal/corpus-specific word features; performance need not transfer to current spam",
+        "Raw text and sender identities are not provided"
+      ],
+      "positive_class": 1,
+      "class_labels": [
+        "0",
+        "1"
+      ],
+      "source_urls": [
+        "https://archive.ics.uci.edu/dataset/94/spambase",
+        "https://doi.org/10.24432/C53G6X",
+        "https://archive.ics.uci.edu/static/public/94/spambase.zip"
+      ],
+      "source_sha256": {
+        "spambase.zip": "813ac1df8effac70463c09c9c4b11e8803eefcab54771af66150852bcdcd1636"
+      },
+      "source_files": [
+        {
+          "url": "https://archive.ics.uci.edu/static/public/94/spambase.zip",
+          "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/.local_setup/v13_holdout/raw/spambase.zip",
+          "sha256": "813ac1df8effac70463c09c9c4b11e8803eefcab54771af66150852bcdcd1636",
+          "bytes": 125537
+        }
+      ],
+      "license": {
+        "name": "CC BY 4.0",
+        "evidence_url": "https://archive.ics.uci.edu/dataset/94/spambase",
+        "url": "https://creativecommons.org/licenses/by/4.0/"
+      },
+      "provider": "UCI Machine Learning Repository",
+      "doi": "10.24432/C53G6X",
+      "name": "spambase",
+      "id_columns": [
+        "row_id"
+      ],
+      "data_dir": "data",
+      "output_columns": [
+        "row_id",
+        "is_spam"
+      ],
+      "train_rows": 3708,
+      "test_rows": 893,
+      "n_rows": 4601,
+      "n_features": 57,
+      "text_columns": [],
+      "source_accessed": "2026-10-21",
+      "preparation_script_sha256": "f8c20337d7996b8af78f7b21715acdcf0182a521f42c3b8eece2e24a45ce5e76",
+      "outer_labels_visible_to_agent": false,
+      "evaluator_labels_outside_task": true,
+      "frozen_before_any_model_run": true,
+      "split_fixed_before_agent_run": true,
+      "no_seed_or_parameter_selection": true,
+      "models_run_during_preparation": false,
+      "external_data_in_submission": false,
+      "comparable_published_score": null,
+      "evaluator_path": "/home/lockr/projects/FrankenML_AlphaFuture2026/.local_setup/v13_holdout/evaluator/spambase.npz",
+      "evaluator_sha256": "31b63582d6aaf5ee6202e68c8c42151c89cec03802576c627429104d04d6c4b8",
+      "task_sha256": "2b801b6cd21cda683a212a7bdbba2c9cb93e0af60975b88274758bf434bef212",
+      "case_sha256": {
+        "data/data_dictionary.csv": "9e0233d3b9cec5f10870d78c68ac70bb42f4ec33eb4642820d130f4196257012",
+        "data/sample_submission.csv": "28442ec7fce169e140999885d541d5ad87914c2e5d7a2bc8d0d69b5df0db1fc8",
+        "data/test.csv": "70752f1e6855e733c3ec25302f3326cd845c4cb12e0f95eb1cfef106eaa14ffa",
+        "data/train.csv": "60500c5c2cdb0a9a7799f7bcee541c2373704d72dcb1508c11d3e15127ba514a"
+      }
+    },
+    "recipes": [
+      {
+        "name": "lightgbm_31",
+        "family": "lightgbm",
+        "trees": 1000,
+        "num_leaves": 31
+      },
+      {
+        "name": "catboost_6",
+        "family": "catboost",
+        "trees": 1000,
+        "depth": 6
+      },
+      {
+        "name": "extra_trees",
+        "family": "extra_trees",
+        "trees": 400
+      },
+      {
+        "name": "lightgbm_63",
+        "family": "lightgbm",
+        "trees": 1000,
+        "num_leaves": 63
+      },
+      {
+        "name": "catboost_8",
+        "family": "catboost",
+        "trees": 1000,
+        "depth": 8
+      }
+    ],
+    "input_sha256": {
+      "data/data_dictionary.csv": "9e0233d3b9cec5f10870d78c68ac70bb42f4ec33eb4642820d130f4196257012",
+      "data/sample_submission.csv": "28442ec7fce169e140999885d541d5ad87914c2e5d7a2bc8d0d69b5df0db1fc8",
+      "data/test.csv": "70752f1e6855e733c3ec25302f3326cd845c4cb12e0f95eb1cfef106eaa14ffa",
+      "data/train.csv": "60500c5c2cdb0a9a7799f7bcee541c2373704d72dcb1508c11d3e15127ba514a",
+      "metadata.json": "0d14d4baf43a2733fadef90fbf944146afe699811e8461cba1b44cee5e0e6c94",
+      "task.md": "2b801b6cd21cda683a212a7bdbba2c9cb93e0af60975b88274758bf434bef212"
+    },
+    "reference_runner_sha256": "05afe1348bdcb6f57d3f94a31fab41d35fea78a4b497f53a9bb98eb4f73a9c92",
+    "scorer_sha256": "31652a086fba1cbf978e2a353b0941771327a336176935e9c007e833d4d2944d",
+    "inner_split_sha256": "cc120b35f3a62806666c6d16f49ec65974f3c3fd0ce78e7b9045249452393e0c",
+    "inner_rows": {
+      "train": 2976,
+      "valid": 732
+    },
+    "inner_feature_group_overlap": 0,
+    "hard_total_seconds": 900.0,
+    "threads": 4,
+    "cpus": "8-11",
+    "outer_labels_read_before_fit": false
+  },
+  "outer_metrics": {
+    "roc_auc": 0.9890789541274978,
+    "average_precision": 0.9786637688712145
+  },
+  "outer_labels_loaded_after_worker_exit": true,
+  "release_model_imports": false,
+  "winner": "catboost_8",
+  "full": {
+    "recipe": "catboost_8",
+    "returncode": 0,
+    "wall_seconds": 7.564834472001166,
+    "budget_seconds": 841.667242382,
+    "completed": true,
+    "fit": {
+      "recipe": {
+        "name": "catboost_8",
+        "family": "catboost",
+        "trees": 1000,
+        "depth": 8
+      },
+      "params": {
+        "iterations": 601,
+        "learning_rate": 0.05,
+        "depth": 8,
+        "l2_leaf_reg": 3.0,
+        "loss_function": "Logloss",
+        "eval_metric": "AUC",
+        "random_seed": 2026,
+        "thread_count": 4,
+        "allow_writing_files": false,
+        "verbose": false
+      },
+      "selected_trees": 601,
+      "fit_seconds": 6.489579264998611,
+      "deadline_reached": false,
+      "full_refit_complete": true,
+      "outer_labels_loaded": false,
+      "release_model_imports": false,
+      "serialization_prediction_consistent": true,
+      "complete": true,
+      "actual_training_rows": 3708,
+      "actual_test_rows": 893
+    }
+  },
+  "returncode": 0,
+  "input_hashes_unchanged": true,
+  "training": {
+    "recipe": {
+      "name": "catboost_8",
+      "family": "catboost",
+      "trees": 1000,
+      "depth": 8
+    },
+    "params": {
+      "iterations": 601,
+      "learning_rate": 0.05,
+      "depth": 8,
+      "l2_leaf_reg": 3.0,
+      "loss_function": "Logloss",
+      "eval_metric": "AUC",
+      "random_seed": 2026,
+      "thread_count": 4,
+      "allow_writing_files": false,
+      "verbose": false
+    },
+    "selected_trees": 601,
+    "fit_seconds": 6.489579264998611,
+    "deadline_reached": false,
+    "full_refit_complete": true,
+    "outer_labels_loaded": false,
+    "release_model_imports": false,
+    "serialization_prediction_consistent": true,
+    "complete": true,
+    "actual_training_rows": 3708,
+    "actual_test_rows": 893
+  },
+  "wall_seconds": 20.91184957400037
+}

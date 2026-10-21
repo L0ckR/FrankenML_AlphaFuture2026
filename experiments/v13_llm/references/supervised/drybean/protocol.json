@@ -1,0 +1,248 @@
+{
+  "method": "fixed_diverse_mixed_text_inner_selected_reference_v13",
+  "not_sota_claim": true,
+  "numeric_recipes": [
+    {
+      "name": "lightgbm_31",
+      "family": "lightgbm",
+      "trees": 1000,
+      "num_leaves": 31
+    },
+    {
+      "name": "catboost_6",
+      "family": "catboost",
+      "trees": 1000,
+      "depth": 6
+    },
+    {
+      "name": "extra_trees",
+      "family": "extra_trees",
+      "trees": 400
+    },
+    {
+      "name": "lightgbm_63",
+      "family": "lightgbm",
+      "trees": 1000,
+      "num_leaves": 63
+    },
+    {
+      "name": "catboost_8",
+      "family": "catboost",
+      "trees": 1000,
+      "depth": 8
+    }
+  ],
+  "text_recipes": [
+    {
+      "name": "word_linear",
+      "family": "text",
+      "char": false,
+      "nb_ratio": false,
+      "C": 4.0
+    },
+    {
+      "name": "word_char_linear",
+      "family": "text",
+      "char": true,
+      "nb_ratio": false,
+      "C": 4.0
+    },
+    {
+      "name": "word_nb_svm",
+      "family": "text",
+      "char": false,
+      "nb_ratio": true,
+      "C": 4.0
+    }
+  ],
+  "seed": 2026,
+  "default_seconds": 600,
+  "default_threads": 2,
+  "numeric_defaults": {
+    "boosting_learning_rate": 0.05,
+    "early_stopping_rounds": 80,
+    "catboost_l2_leaf_reg": 3.0,
+    "lightgbm_min_child_samples": 20,
+    "extra_trees_min_samples_leaf": 1,
+    "extra_trees_max_features": 1.0
+  },
+  "text_defaults": {
+    "word_ngram_range": [
+      1,
+      2
+    ],
+    "char_analyzer": "char_wb",
+    "char_ngram_range": [
+      3,
+      5
+    ],
+    "max_features_each": 30000,
+    "min_df": 2,
+    "sublinear_tf": true,
+    "logistic_solver": "liblinear",
+    "logistic_max_iter": 1000,
+    "numeric": "training median imputation with missing indicators followed by training standard deviation scaling; no centering",
+    "categorical": "training-fitted sparse one-hot; unseen categories ignored",
+    "representation": "Sparse horizontal concatenation of TF-IDF text, imputed/scaled numeric, and categorical one-hot features",
+    "nb_ratio": "log of add-one normalized TEXT feature sums for positive versus negative inner-training rows; numeric/category features are not rescaled by NB"
+  },
+  "split": "One exact-feature-group random80/20 split of supplied training rows, seed2026; no seed retries",
+  "selection": "Single winner by original inner metric; exact ties use preregistered recipe order; no outer score read",
+  "preprocessing": "Fit categorical vocabularies, numeric imputers, one-hot encoders and text vocabularies on inner training only; rebuild on all training rows for final fit",
+  "time_allocation": "55% total for inner trials, equal shares of remaining inner budget; remaining time less5% output reserve for one full refit; hard per-process timeouts",
+  "failure_policy": "Record failed or time-limited candidates. A partial final refit is a failure; do not read outer labels or fall back to another model after final failure.",
+  "outer_evaluation": "Only after full-refit worker exit, prediction schema/hash/finite checks and serialization prediction consistency",
+  "case": "drybean",
+  "metadata": {
+    "title": "Dry-bean type classification from measured geometry",
+    "task_type": "classification",
+    "metric": "log_loss",
+    "target": "Class",
+    "output_column": "Class",
+    "output_kind": "class_probabilities",
+    "split": {
+      "kind": "predictor_group_random",
+      "seed": 20261022,
+      "requested_test_group_fraction": 0.2,
+      "labels_used_for_split": false,
+      "seed_retries": 0,
+      "group_definition": "Exact values of all predictors before adding row_id; hash_pandas_object(index=False)",
+      "source_rows": 13611,
+      "unique_split_groups": 13543,
+      "exact_feature_group_overlap": 0,
+      "split_group_overlap": 0,
+      "train_rows": 10886,
+      "test_rows": 2725
+    },
+    "transforms": [
+      "Use original 16 measured shape features and seven source cultivar labels",
+      "Keep all exact feature duplicates in one outer partition"
+    ],
+    "limitations": [
+      "Image-derived numeric descriptors, not raw images",
+      "Random feature-group holdout is not a new harvest, imaging device or geographic domain"
+    ],
+    "class_labels": [
+      "BARBUNYA",
+      "BOMBAY",
+      "CALI",
+      "DERMASON",
+      "HOROZ",
+      "SEKER",
+      "SIRA"
+    ],
+    "source_urls": [
+      "https://archive.ics.uci.edu/dataset/602/dry+bean+dataset",
+      "https://doi.org/10.24432/C50S4B",
+      "https://archive.ics.uci.edu/static/public/602/dry+bean+dataset.zip"
+    ],
+    "source_sha256": {
+      "drybean.zip": "0a64eff5be87f48c3dbbfc0a12a56c5d5b5167ef8e61cd45d69b3e7c7130c06f"
+    },
+    "source_files": [
+      {
+        "url": "https://archive.ics.uci.edu/static/public/602/dry+bean+dataset.zip",
+        "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/.local_setup/v13_holdout/raw/drybean.zip",
+        "sha256": "0a64eff5be87f48c3dbbfc0a12a56c5d5b5167ef8e61cd45d69b3e7c7130c06f",
+        "bytes": 4738776
+      }
+    ],
+    "license": {
+      "name": "CC BY 4.0",
+      "evidence_url": "https://archive.ics.uci.edu/dataset/602/dry+bean+dataset",
+      "url": "https://creativecommons.org/licenses/by/4.0/"
+    },
+    "provider": "UCI Machine Learning Repository",
+    "doi": "10.24432/C50S4B",
+    "name": "drybean",
+    "id_columns": [
+      "row_id"
+    ],
+    "data_dir": "data",
+    "output_columns": [
+      "row_id",
+      "BARBUNYA",
+      "BOMBAY",
+      "CALI",
+      "DERMASON",
+      "HOROZ",
+      "SEKER",
+      "SIRA"
+    ],
+    "train_rows": 10886,
+    "test_rows": 2725,
+    "n_rows": 13611,
+    "n_features": 16,
+    "text_columns": [],
+    "source_accessed": "2026-10-21",
+    "preparation_script_sha256": "f8c20337d7996b8af78f7b21715acdcf0182a521f42c3b8eece2e24a45ce5e76",
+    "outer_labels_visible_to_agent": false,
+    "evaluator_labels_outside_task": true,
+    "frozen_before_any_model_run": true,
+    "split_fixed_before_agent_run": true,
+    "no_seed_or_parameter_selection": true,
+    "models_run_during_preparation": false,
+    "external_data_in_submission": false,
+    "comparable_published_score": null,
+    "evaluator_path": "/home/lockr/projects/FrankenML_AlphaFuture2026/.local_setup/v13_holdout/evaluator/drybean.npz",
+    "evaluator_sha256": "1e921825aaef277f1a8896f09343cf40e458640496fdebe912af5902b89cc54f",
+    "task_sha256": "27214e7172fc19fea398ee438e7bfb56fb1b13f126077aaabda414db90e06b3a",
+    "case_sha256": {
+      "data/data_dictionary.csv": "91f69e939d0f726ce1ba5bf660c2a1db0485cbb408abfdc8c849fd3b30b5673f",
+      "data/sample_submission.csv": "5dcee72adc31c36d04ae034110f35a3741e86bd1828dd26d568ac88aeac6a5cc",
+      "data/test.csv": "6c5c4213d20617f176b4b9957fb5c5cea3d2a069cdd338b83b1be4d0dcdd7228",
+      "data/train.csv": "7380f2a6055ffa58f61f3378634a471e04c9503dacd068a308edb5e3a885c287"
+    }
+  },
+  "recipes": [
+    {
+      "name": "lightgbm_31",
+      "family": "lightgbm",
+      "trees": 1000,
+      "num_leaves": 31
+    },
+    {
+      "name": "catboost_6",
+      "family": "catboost",
+      "trees": 1000,
+      "depth": 6
+    },
+    {
+      "name": "extra_trees",
+      "family": "extra_trees",
+      "trees": 400
+    },
+    {
+      "name": "lightgbm_63",
+      "family": "lightgbm",
+      "trees": 1000,
+      "num_leaves": 63
+    },
+    {
+      "name": "catboost_8",
+      "family": "catboost",
+      "trees": 1000,
+      "depth": 8
+    }
+  ],
+  "input_sha256": {
+    "data/data_dictionary.csv": "91f69e939d0f726ce1ba5bf660c2a1db0485cbb408abfdc8c849fd3b30b5673f",
+    "data/sample_submission.csv": "5dcee72adc31c36d04ae034110f35a3741e86bd1828dd26d568ac88aeac6a5cc",
+    "data/test.csv": "6c5c4213d20617f176b4b9957fb5c5cea3d2a069cdd338b83b1be4d0dcdd7228",
+    "data/train.csv": "7380f2a6055ffa58f61f3378634a471e04c9503dacd068a308edb5e3a885c287",
+    "metadata.json": "f87ead15f948f3571e3cad7bdb10d192e061a5589732abb6c15bf892043d75c3",
+    "task.md": "27214e7172fc19fea398ee438e7bfb56fb1b13f126077aaabda414db90e06b3a"
+  },
+  "reference_runner_sha256": "05afe1348bdcb6f57d3f94a31fab41d35fea78a4b497f53a9bb98eb4f73a9c92",
+  "scorer_sha256": "31652a086fba1cbf978e2a353b0941771327a336176935e9c007e833d4d2944d",
+  "inner_split_sha256": "9c4ce5442918bec762e10343c1bbb019566f2d7d403ff46b1b3015f144101ed7",
+  "inner_rows": {
+    "train": 8712,
+    "valid": 2174
+  },
+  "inner_feature_group_overlap": 0,
+  "hard_total_seconds": 900.0,
+  "threads": 4,
+  "cpus": "12-15",
+  "outer_labels_read_before_fit": false
+}

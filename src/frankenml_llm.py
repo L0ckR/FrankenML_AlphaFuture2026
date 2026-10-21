@@ -19,11 +19,10 @@ import time
 from typing import Any
 import urllib.parse
 
-from frankenml_providers import API_FORMATS, THINKING_MODES, endpoint, request_parts, response_parts
-from frankenml_search import PARAMS
+from frankenml_providers import API_FORMATS, THINKING_MODES, endpoint, request_parts, response_parts, transport_headers
+from frankenml_search import FAMILIES, PARAMS
 
 
-FAMILIES = {"catboost", "lightgbm", "xgboost", "extra_trees", "linear", "histgb"}
 _BAD_NAMES = {
     "open", "exec", "eval", "compile", "__import__", "globals", "locals",
     "vars", "getattr", "setattr", "delattr", "input", "breakpoint", "help",
@@ -42,6 +41,89 @@ _SAFE_TO = {
     "to_numpy", "to_frame", "to_numeric", "to_datetime", "to_timedelta",
     "to_period", "to_timestamp", "to_dense", "to_pydatetime",
 }
+
+
+def _string_accessor_call(node: ast.AST) -> bool:
+    return (isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute)
+            and node.func.attr in {"count", "join"}
+            and isinstance(node.func.value, ast.Attribute)
+            and node.func.value.attr == "str")
+
+
+def _constant_text(node: ast.AST, constants: dict) -> str | None:
+    if isinstance(node, ast.Constant) and isinstance(node.value, str):
+        return node.value
+    if isinstance(node, ast.Name):
+        return constants.get(node.id)
+    if isinstance(node, ast.BinOp) and isinstance(node.op, ast.Add):
+        left, right = _constant_text(node.left, constants), _constant_text(node.right, constants)
+        if left is not None and right is not None and len(left) + len(right) <= 16000:
+            return left + right
+    if _literal_string_join(node):
+        parts = [value.value for value in node.args[0].elts]
+        separator = node.func.value.value
+        if sum(map(len, parts)) + len(separator) * max(0, len(parts) - 1) <= 16000:
+            return separator.join(parts)
+    return None
+
+
+def _local_text_constants(fn: ast.FunctionDef) -> dict:
+    """Only immutable strings with one binding and no shadowing can qualify."""
+    bindings = {}
+    for node in ast.walk(fn):
+        name = None
+        if isinstance(node, ast.Name) and isinstance(node.ctx, (ast.Store, ast.Del)):
+            name = node.id
+        elif isinstance(node, ast.arg):
+            name = node.arg
+        elif isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)) and node is not fn:
+            name = node.name
+        elif isinstance(node, ast.alias):
+            name = node.asname or node.name.split(".")[0]
+        elif isinstance(node, (ast.ExceptHandler, ast.MatchAs, ast.MatchStar)):
+            name = node.name
+        elif isinstance(node, ast.MatchMapping):
+            name = node.rest
+        if name:
+            bindings[name] = bindings.get(name, 0) + 1
+    constants = {}
+    for statement in fn.body:
+        if (isinstance(statement, ast.Assign) and len(statement.targets) == 1
+                and isinstance(statement.targets[0], ast.Name)):
+            name = statement.targets[0].id
+            value = _constant_text(statement.value, constants)
+            if bindings.get(name) == 1 and value is not None:
+                constants[name] = value
+    return constants
+
+
+def _rowwise_string_call(node: ast.AST, constants: dict) -> bool:
+    """Require constant patterns/separators, so other rows cannot set them."""
+    if not _string_accessor_call(node) or len(node.args) > 1:
+        return False
+    key = "pat" if node.func.attr == "count" else "sep"
+    keywords = {item.arg: item.value for item in node.keywords}
+    if len(keywords) != len(node.keywords) or set(keywords) - {key, "flags"}:
+        return False
+    if node.func.attr == "join" and "flags" in keywords:
+        return False
+    if node.args and key in keywords:
+        return False
+    pattern = node.args[0] if node.args else keywords.get(key)
+    if pattern is None or _constant_text(pattern, constants) is None:
+        return False
+    flags = keywords.get("flags")
+    return flags is None or (isinstance(flags, ast.Constant) and isinstance(flags.value, int))
+
+
+def _literal_string_join(node: ast.AST) -> bool:
+    """Allow constant regex construction without mutable aliases or row data."""
+    return (isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute)
+            and node.func.attr == "join" and isinstance(node.func.value, ast.Constant)
+            and isinstance(node.func.value.value, str) and len(node.args) == 1
+            and not node.keywords and isinstance(node.args[0], (ast.List, ast.Tuple))
+            and all(isinstance(value, ast.Constant) and isinstance(value.value, str)
+                    for value in node.args[0].elts))
 
 
 def validate_feature_code(code: str) -> tuple[bool, str]:
@@ -72,6 +154,8 @@ def validate_feature_code(code: str) -> tuple[bool, str]:
         if isinstance(node, ast.Expr) and isinstance(node.value, ast.Constant) and isinstance(node.value.value, str):
             continue
         return False, "Only imports, a docstring, and transform(X) are allowed at module level"
+    constants = _local_text_constants(fn)
+    parents = {child: parent for parent in ast.walk(tree) for child in ast.iter_child_nodes(parent)}
     for node in ast.walk(tree):
         if isinstance(node, ast.Import):
             if any(a.name not in {"numpy", "pandas", "math"} for a in node.names):
@@ -87,13 +171,18 @@ def validate_feature_code(code: str) -> tuple[bool, str]:
             return False, f"Forbidden name: {node.id}"
         if isinstance(node, ast.Attribute):
             a = node.attr
-            if a.startswith("_") or a in _BAD_ATTRS or a.startswith("read_") or (a.startswith("to_") and a not in _SAFE_TO):
+            call = parents.get(node)
+            safe_join = (a == "join" and isinstance(call, ast.Call) and call.func is node
+                         and (_rowwise_string_call(call, constants) or _literal_string_join(call)))
+            if a.startswith("_") or (a in _BAD_ATTRS and not safe_join) or a.startswith("read_") or (a.startswith("to_") and a not in _SAFE_TO):
                 return False, f"Unsupported attribute: {a}"
         if isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id in _BAD_ATTRS:
             return False, f"Unsupported call: {node.func.id}"
+        if _string_accessor_call(node) and not _rowwise_string_call(node, constants):
+            return False, "String count/join requires a literal or immutable local constant pattern/separator"
         if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) and node.func.attr in {
             "mean", "median", "min", "max", "sum", "std", "var", "count", "nunique", "quantile",
-        }:
+        } and not _rowwise_string_call(node, constants):
             axis = next((kw.value for kw in node.keywords if kw.arg == "axis"), None)
             if not isinstance(axis, ast.Constant) or axis.value not in {1, "columns"}:
                 return False, "Reductions must be explicitly row-wise (axis=1)"
@@ -189,7 +278,7 @@ def sanitize_candidate(raw: Any) -> dict | None:
         "family": raw["family"],
         "params": _bounded_json(raw.get("params", {})) if isinstance(raw.get("params", {}), dict) else {},
         "features": _bounded_json(raw.get("features", {})) if isinstance(raw.get("features", {}), dict) else {},
-        "target_transform": raw.get("target_transform") if raw.get("target_transform") in {"none", "log1p"} else "none",
+        "target_transform": raw.get("target_transform") if raw.get("target_transform") in {"none", "log1p", "signed_log1p"} else "none",
         "class_weight_power": min(1.0, max(0.0, weight)) if math.isfinite(weight) else 0.0,
         "hypothesis": str(raw.get("hypothesis", "LLM-proposed experiment"))[:1600],
         "parent_id": str(raw["parent_id"])[:160] if raw.get("parent_id") is not None else None,
@@ -255,7 +344,9 @@ def compact_profile(profile: dict) -> dict:
     """Explicit evidence fields; runtime logs and complete tables are excluded."""
     result = {key: _bounded_json(profile[key]) for key in
               ("task_type", "metric", "target", "rows", "n_features", "target_summary",
-               "duplicates", "temporal_history_hypothesis", "group_signals", "output_kind") if key in profile}
+               "duplicates", "temporal_history_hypothesis", "group_signals", "output_kind",
+               "text_columns", "selection_metric", "selection_kind", "label_available",
+               "task_metadata", "installed_families") if key in profile}
     columns = list(profile.get("columns", []))[:100]
     dtypes, missing = profile.get("dtypes", {}), profile.get("missing", {})
     result["schema"] = [{"name": name, "dtype": dtypes.get(name), **missing.get(name, {})} for name in columns]
@@ -313,7 +404,77 @@ def compact_experiment(record: dict) -> dict:
         if isinstance(diagnostics.get("per_class"), list):
             result["diagnostics"]["weakest_classes"] = _bounded_json(sorted(
                 diagnostics["per_class"], key=lambda row: row.get("f1", 1.))[:4])
+        for key in ("feature_error_slices", "query_error_summary"):
+            if isinstance(diagnostics.get(key), dict):
+                detail = dict(diagnostics[key])
+                if isinstance(detail.get("slices"), list):
+                    detail["slices"] = detail["slices"][:4]
+                result["diagnostics"][key] = _bounded_json(detail)
     return result
+
+
+def measured_parent_comparisons(history: list, maximum: int = 6) -> list[dict]:
+    """Inner outcomes of actual parent/child trials, not claimed causal effects."""
+    indexed = {row.get("trial_id"): row for row in history if isinstance(row, dict) and row.get("trial_id")}
+    comparisons = []
+    components = {"family": "model_family", "params": "model_parameters",
+                  "features": "structured_features", "target_transform": "target_transform",
+                  "class_weight_power": "class_weight_power", "feature_code": "generated_features"}
+    for child in history:
+        if not isinstance(child, dict) or child.get("status") != "ok":
+            continue
+        candidate = child.get("candidate", {})
+        parent = indexed.get(candidate.get("parent_id"))
+        if not parent or parent.get("status") != "ok":
+            continue
+        values = [child.get("utility"), parent.get("utility"), child.get("score"), parent.get("score")]
+        if not all(isinstance(value, (int, float)) and math.isfinite(value) for value in values):
+            continue
+        prior = parent.get("candidate", {})
+        changed = [label for key, label in components.items() if candidate.get(key) != prior.get(key)]
+        comparisons.append({"parent_id": parent["trial_id"], "child_id": child["trial_id"],
+                            "parent_score": parent["score"], "child_score": child["score"],
+                            "utility_delta": float(child["utility"] - parent["utility"]),
+                            "changed_components": changed,
+                            "interpretation": "Measured on the same inner split; adaptive comparison, not independent or causal evidence."})
+    return comparisons[-maximum:]
+
+
+def request_evidence_summary(payload: dict) -> dict:
+    """Auditable feedback metadata from the final payload, without rows or text."""
+    records = []
+    for key in ("evidence", "recent_experiments", "parents"):
+        if isinstance(payload.get(key), list):
+            records.extend(row for row in payload[key] if isinstance(row, dict))
+    if isinstance(payload.get("measured_parent"), dict):
+        records.append(payload["measured_parent"])
+    indexed = {}
+    for row in records:
+        if not row.get("trial_id"):
+            continue
+        item = {key: row[key] for key in ("trial_id", "status", "score", "utility") if key in row}
+        diagnostics = row.get("diagnostics", {})
+        item["diagnostic_keys"] = sorted(diagnostics) if isinstance(diagnostics, dict) else []
+        if row.get("error"):
+            item["error_sha256"] = hashlib.sha256(str(row["error"]).encode()).hexdigest()
+        candidate = row.get("candidate", {})
+        if isinstance(candidate, dict) and candidate.get("parent_id"):
+            item["parent_id"] = candidate["parent_id"]
+        indexed[row["trial_id"]] = item
+    profile = payload.get("profile", {})
+    error = payload.get("error") or payload.get("validation_error")
+    summary = {"schema_version": 1, "trial_evidence": list(indexed.values()),
+               "parent_ids": payload.get("parent_ids", []), "recent_ids": payload.get("recent_ids", []),
+               "profile_keys": sorted(profile) if isinstance(profile, dict) else [],
+               "has_feature_error_slices": any("feature_error_slices" in item["diagnostic_keys"] for item in indexed.values()),
+               "has_execution_error": bool(error),
+               "parent_comparisons": payload.get("parent_comparisons", [])}
+    if error:
+        summary["error_sha256"] = hashlib.sha256(str(error).encode()).hexdigest()
+    candidate = payload.get("candidate", {})
+    if isinstance(candidate, dict) and candidate.get("parent_id"):
+        summary["candidate_parent_id"] = candidate["parent_id"]
+    return summary
 
 
 def _env_int(name: str, default: int, maximum: int) -> int:
@@ -338,6 +499,11 @@ _PLANNING_POLICY = """
 Propose a small concrete change grounded in observations. Reuse successful ideas
 across branches when justified; distinguish a tentative lesson from proven cause.
 Do not repeat a failed configuration. Account for remaining wall-clock time.
+Inspect measured parent comparisons and aggregate error slices before proposing.
+Explain which observed weakness your change targets, how it could help, and what
+inner result would refute it. A poor child result is evidence against its idea;
+do not claim a feature helps merely because code executed. Error slices describe
+the observed validation distribution and diagnostic loss, not causal findings.
 Choose only actually installed families from the profile if listed. Prefer the
 existing parameter/feature vocabulary visible in previous candidates. No file,
 device, thread, package or metric parameters. For novel row-wise features you may
@@ -356,13 +522,19 @@ row and literal constants. No fitting, aggregation across rows, target access,
 filesystem, network, environment, subprocess, dynamic code execution, unsafe
 reflection or serialization. Import only pandas, numpy or math. Use vectorized
 numeric, string or datetime transformations. Preserve useful original columns.
+For text, Series.str.count(pattern) and Series.str.join(separator) are row-wise;
+use literal strings or local immutable string constants, never a value from X
+as the regex/separator. Flags must be literal integers.
+Literal string.join is allowed only on an inline literal list/tuple of strings;
+use a literal regex instead of joining a named mutable sequence. DataFrame.join
+and Series.count without explicit row axis remain forbidden.
 Avoid identifiers and columns absent from the supplied schema. This function is
 executed separately on train, validation and test in an OS-restricted process.
 Implement only the requested transformation, preferably under 4000 characters.
 """
 
-_CANDIDATE_SCHEMA = ('{"family":"catboost|lightgbm|xgboost|extra_trees|linear|histgb",'
-                     '"params":{},"features":{},"target_transform":"none|log1p",'
+_CANDIDATE_SCHEMA = ('{"family":"' + "|".join(sorted(FAMILIES)) + '",'
+                     '"params":{},"features":{},"target_transform":"none|log1p|signed_log1p",'
                      '"class_weight_power":0.0,"hypothesis":"specific measurable rationale",'
                      '"parent_id":null,"reference_ids":[],"feature_request":null}')
 _FEATURE_CODE_SCHEMA = '{"feature_code":"complete Python module defining transform(X)"}'
@@ -529,7 +701,9 @@ class Planner:
 
         async def request():
             async with AsyncOpenAI(api_key=self._key, base_url=self._base,
-                                   max_retries=0, timeout=timeout_seconds) as client:
+                                   max_retries=0, timeout=timeout_seconds,
+                                   default_headers=transport_headers(self._base, self.session_id,
+                                       os.environ.get("FRANKEN_LLM_PROVIDER_HEADERS", "none"))) as client:
                 response = await client.chat.completions.create(**body)
                 return response.model_dump(exclude_none=True)
 
@@ -572,6 +746,9 @@ class Planner:
                     "input_characters": len(content + retry_hint),
                     "prompt_characters": len(system) + len(content + retry_hint), "api_format": self.api_format,
                     "thinking_mode": self.thinking_mode, "model_requested": self._model,
+                    "payload_sha256": hashlib.sha256(content.encode()).hexdigest(),
+                    "message_sha256": hashlib.sha256((content + retry_hint).encode()).hexdigest(),
+                    "evidence_summary": request_evidence_summary(json.loads(content)),
                     "request_sha256": hashlib.sha256(body).hexdigest()}
             self._log("request", info)
             try:
@@ -711,8 +888,9 @@ class Planner:
         payload = {"task": task, "profile": compact_profile(profile),
                    "parent_ids": parent_ids, "recent_ids": [r.get("trial_id") for r in recent],
                    "evidence": list(indexed.values()), "budget": _bounded_json(context or {}),
+                   "parent_comparisons": measured_parent_comparisons(history, maximum=4),
                    "llm_time_allowance_seconds": round(max(0, remaining_seconds), 1),
-                   "request": 'Propose at most ONE affordable experiment grounded in measured evidence. Copy a complete measured parent and change one meaningful component. Do not reproduce a remaining_builtin_recipe: those already run automatically. Prefer supported structured features; use feature_request only for a short novel row-wise formula. Return {"candidates":[one complete candidate]} or {"candidates":[]} if no new affordable idea remains.'}
+                   "request": 'Propose at most ONE affordable experiment grounded in measured errors and parent comparisons. State the observed weakness in hypothesis. Copy a complete measured parent and change one meaningful component. Do not repeat an unsuccessful feature idea without explaining what changed. Do not reproduce a remaining_builtin_recipe: those already run automatically. Prefer supported structured features; use feature_request only for a short novel row-wise formula. Return {"candidates":[one complete candidate]} or {"candidates":[]} if no new affordable idea remains.'}
         # A deterministic character budget is observable without pretending to
         # know a provider tokenizer. Trim whole evidence fields, never JSON text.
         cap = max(8000, _env_int("FRANKEN_LLM_CONTEXT_CHARS", 12000, 100000))
@@ -725,8 +903,20 @@ class Planner:
             payload["profile"].pop("feature_sample_records", None)
         if encoded_size() > cap:
             for record in payload["evidence"]:
-                record.pop("diagnostics", None)
+                diagnostics = record.get("diagnostics", {})
+                # Keep a small error diagnosis through normal context pressure.
+                # The planner should not lose the evidence it must act on.
+                detail = diagnostics.get("feature_error_slices")
+                if isinstance(detail, dict):
+                    compact_detail = {k: v for k, v in detail.items() if k != "slices"}
+                    compact_detail["slices"] = detail.get("slices", [])[:2]
+                    record["diagnostics"] = {"feature_error_slices": compact_detail}
+                elif "query_error_summary" in diagnostics:
+                    record["diagnostics"] = {"query_error_summary": diagnostics["query_error_summary"]}
+                else:
+                    record.pop("diagnostics", None)
                 record["top_features"] = dict(list(record.get("top_features", {}).items())[:4])
+            payload["parent_comparisons"] = payload["parent_comparisons"][-2:]
         if encoded_size() > cap:
             payload["profile"]["schema"] = payload["profile"]["schema"][:60]
             payload["task"]["description"] = payload["task"]["description"][:600]
@@ -775,6 +965,7 @@ class Planner:
                        "recent_experiments": compact, "parents": _bounded_json([
                            {k: v for k, v in parent.items() if k not in {"execution", "path", "stdout", "stderr", "stdout_tail", "stderr_tail"}}
                            for parent in parents[-3:] if isinstance(parent, dict)]),
+                       "parent_comparisons": measured_parent_comparisons(history),
                        "remaining_seconds": round(max(0, remaining_seconds), 1),
                        "request": 'Propose at most 3 diverse, affordable experiments. Return {"candidates":[...]}.'}
         result = self._chat("planner", payload, system=self._system("planner"), remaining_seconds=remaining_seconds)

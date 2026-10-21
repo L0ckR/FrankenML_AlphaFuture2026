@@ -1,0 +1,170 @@
+{
+  "eligible": true,
+  "gates": {
+    "responses_have_request_and_model_evidence": true,
+    "usage_confirms_real_schema_valid_responses": true,
+    "novel_llm_candidate_trained": false,
+    "measured_trial_feedback_observed": true,
+    "feedback_outcomes_match_trials": true,
+    "prior_execution_failure_feedback_when_applicable": true
+  },
+  "passed": false,
+  "real_responses": 5,
+  "llm_trials": 2,
+  "trained_llm_trials": 0,
+  "novel_relative_to_observed_builtin_trials": 0,
+  "generated_feature_trained_trials": 0,
+  "generated_feature_trial_ids": [],
+  "changed_generated_feature_trained_trials": 0,
+  "changed_generated_feature_trial_ids": [],
+  "feedback_evidence": [
+    {
+      "call": 1,
+      "purpose": "feature_hypothesis",
+      "trial_id": "t001_f799a79d"
+    },
+    {
+      "call": 4,
+      "purpose": "planner",
+      "trial_id": "t001_f799a79d"
+    },
+    {
+      "call": 4,
+      "purpose": "planner",
+      "trial_id": "t000_6d86b60f"
+    },
+    {
+      "call": 4,
+      "purpose": "planner",
+      "trial_id": "t002_f548c4a0"
+    },
+    {
+      "call": 4,
+      "purpose": "planner",
+      "trial_id": "t003_6f4ee150"
+    }
+  ],
+  "feedback_mismatches": [],
+  "diagnostic_feedback_trial_ids": [
+    "t000_6d86b60f",
+    "t001_f799a79d",
+    "t002_f548c4a0"
+  ],
+  "prior_failed_trials_eligible_for_feedback": [
+    "t003_6f4ee150"
+  ],
+  "execution_failure_feedback_trial_ids": [
+    "t003_6f4ee150"
+  ],
+  "repair_error_feedback": [
+    {
+      "call": 3,
+      "purpose": "feature_code_repair",
+      "error_sha256": "9fbbff5ef3d9eff9b3441b4708f6fdbfda50e56ac30e75234b2f587e66d13e21"
+    }
+  ],
+  "lineage": [
+    {
+      "trial_id": "t003_6f4ee150",
+      "parent_id": "t001_f799a79d",
+      "parent_precedes_child": true,
+      "changed_component": "generated_features",
+      "feature_code_sha256": null,
+      "feature_delta": null,
+      "status": "failed",
+      "utility_delta_from_parent": null,
+      "hypothesis": "The parent's weakest slices are the longest reviews (>=16 words, loss ratio 1.17; >=88 chars, 1.18) and the imdb domain (1.18), with near-symmetric confusions (40 true-1 vs 35 true-0). Long movie-style reviews spread L2-normalized TF-IDF mass across many neutral plot tokens, diluting the sentiment signal, and unigram/char-ngram features underweight short-window negation like 'not good'/'not bad'. An explicit negation-aware polarity score normalized by sqrt(token count) is dilution-robust, purely row-wise with literal constants only, and hands the unchanged linear model an orthogonal polarity axis aimed exactly at the long/imdb rows where it currently loses ranking (ROC_AUC).",
+      "reference_ids": [
+        "t001_f799a79d"
+      ]
+    },
+    {
+      "trial_id": "t004_a4e339ae",
+      "parent_id": "t001_f799a79d",
+      "parent_precedes_child": true,
+      "changed_component": null,
+      "feature_code_sha256": null,
+      "feature_delta": null,
+      "status": "failed",
+      "utility_delta_from_parent": null,
+      "hypothesis": "Parent t001 (ROC AUC 0.9169) is weakest on imdb-domain rows (mean log loss 0.444, ratio 1.18) and long reviews (>=16 words ratio 1.17, >=88 chars ratio 1.18), with near-symmetric confusions (40 true-1 to 0 vs 35 true-0 to 1) — evidence of signal dilution in long, nuanced text under L2-normalized sparse TF-IDF rather than class bias, since source_domain carries ~0.0001 of parent feature weight. Dense, length-normalized polarity and style signals (word/char/exclamation/question/uppercase counts, positive/negative keyword counts, polarity density) give the linear model explicit intensity and length cues that survive normalization dilution on long imdb reviews. t003 proposed this idea but never trained (code failed on the blocked 'join' attribute); this request changes the implementation to join-free vectorized str.count formulas, so the hypothesis is still untested. Refuted if inner ROC AUC stays <= 0.9169, or if the long-review and imdb loss ratios do not fall below the parent's ~1.18.",
+      "reference_ids": [
+        "t001_f799a79d",
+        "t000_6d86b60f"
+      ]
+    }
+  ],
+  "selected_llm_weight": 0,
+  "trained_llm_trials_with_prior_measured_parent": 0,
+  "selected_llm_trial_ids": [],
+  "usage": {
+    "configured": true,
+    "enabled": true,
+    "available": false,
+    "calls": 5,
+    "api_format": "chat_completions",
+    "loop": "adaptive",
+    "features_enabled": true,
+    "thinking_mode": "default",
+    "thinking_override_applied": false,
+    "sdk": "AsyncOpenAI",
+    "server_output_token_limit_overridden": false,
+    "proxy_enabled": true,
+    "session_id": "frankenml-f1846b4639b62d723e7e6022",
+    "provider_rejected_configuration": false,
+    "calls_attempted": 5,
+    "http_successful_calls": 5,
+    "successful_calls": 5,
+    "calls_by_purpose": {
+      "feature_hypothesis": {
+        "attempted": 1,
+        "http_successful": 1,
+        "parsed": 1
+      },
+      "feature_coder": {
+        "attempted": 2,
+        "http_successful": 2,
+        "parsed": 2
+      },
+      "feature_code_repair": {
+        "attempted": 1,
+        "http_successful": 1,
+        "parsed": 1
+      },
+      "planner": {
+        "attempted": 1,
+        "http_successful": 1,
+        "parsed": 1
+      }
+    },
+    "proposals_accepted": 2,
+    "feature_codes_accepted": 0,
+    "repairs_accepted": 0,
+    "feature_codes_rejected": 3,
+    "features_disabled_rejections": 0,
+    "candidate_rejections_by_reason": {},
+    "prompt_tokens_observed": 19481,
+    "completion_tokens_observed": 25842,
+    "input_category_tokens_observed": 19481,
+    "cache_read_input_tokens_observed": 5795,
+    "cache_creation_input_tokens_observed": 0,
+    "wall_seconds": 320.6903,
+    "json_parsed_calls": 5,
+    "schema_errors": 0,
+    "truncated_responses": 0,
+    "requested_model": "glm-5.3",
+    "model_requested": "glm-5.3",
+    "response_model": "glm-5.3",
+    "response_models_observed": [
+      "glm-5.3"
+    ],
+    "calls_without_complete_usage": 0,
+    "output_budget_charged": 25842,
+    "output_budget_policy": "Measured usage gates later calls; unknown usage is conservatively charged. The server controls each response's token limit.",
+    "max_calls": 8,
+    "max_output_tokens": 24000,
+    "consecutive_failures": 0
+  },
+  "novelty_limit": "Compared with built-in recipes actually observed in this run; source family names alone do not prove novelty",
+  "quality_claim": "Parent differences and selected weights are internal outcomes; paired outer evaluation estimates complete-mode quality"
+}

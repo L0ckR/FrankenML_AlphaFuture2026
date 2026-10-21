@@ -1,0 +1,402 @@
+{
+  "case": "sentiment",
+  "method": "fixed_diverse_mixed_text_inner_selected_reference_v13",
+  "not_sota_claim": true,
+  "passed": true,
+  "trials": [
+    {
+      "recipe": "word_linear",
+      "returncode": 0,
+      "wall_seconds": 1.3707824379998783,
+      "budget_seconds": 164.99999928333332,
+      "completed": true,
+      "fit": {
+        "recipe": {
+          "name": "word_linear",
+          "family": "text",
+          "char": false,
+          "nb_ratio": false,
+          "C": 4.0
+        },
+        "params": {
+          "C": 4.0,
+          "solver": "liblinear",
+          "max_iter": 1000,
+          "random_state": 2026
+        },
+        "selected_trees": 0,
+        "fit_seconds": 0.21395281799959776,
+        "deadline_reached": false,
+        "full_refit_complete": false,
+        "outer_labels_loaded": false,
+        "release_model_imports": false,
+        "inner_metric": "roc_auc",
+        "inner_score": 0.9074559955517715,
+        "complete": true
+      }
+    },
+    {
+      "recipe": "word_char_linear",
+      "returncode": 0,
+      "wall_seconds": 1.5713905490010802,
+      "budget_seconds": 246.8137307850002,
+      "completed": true,
+      "fit": {
+        "recipe": {
+          "name": "word_char_linear",
+          "family": "text",
+          "char": true,
+          "nb_ratio": false,
+          "C": 4.0
+        },
+        "params": {
+          "C": 4.0,
+          "solver": "liblinear",
+          "max_iter": 1000,
+          "random_state": 2026
+        },
+        "selected_trees": 0,
+        "fit_seconds": 0.5742747309996048,
+        "deadline_reached": false,
+        "full_refit_complete": false,
+        "outer_labels_loaded": false,
+        "release_model_imports": false,
+        "inner_metric": "roc_auc",
+        "inner_score": 0.9170648642073987,
+        "complete": true
+      }
+    },
+    {
+      "recipe": "word_nb_svm",
+      "returncode": 0,
+      "wall_seconds": 1.1686398689998896,
+      "budget_seconds": 492.05455899700064,
+      "completed": true,
+      "fit": {
+        "recipe": {
+          "name": "word_nb_svm",
+          "family": "text",
+          "char": false,
+          "nb_ratio": true,
+          "C": 4.0
+        },
+        "params": {
+          "C": 4.0,
+          "solver": "liblinear",
+          "max_iter": 1000,
+          "random_state": 2026
+        },
+        "selected_trees": 0,
+        "fit_seconds": 0.17875583700151765,
+        "deadline_reached": false,
+        "full_refit_complete": false,
+        "outer_labels_loaded": false,
+        "release_model_imports": false,
+        "inner_metric": "roc_auc",
+        "inner_score": 0.9193411061493285,
+        "complete": true
+      }
+    }
+  ],
+  "protocol": {
+    "method": "fixed_diverse_mixed_text_inner_selected_reference_v13",
+    "not_sota_claim": true,
+    "numeric_recipes": [
+      {
+        "name": "lightgbm_31",
+        "family": "lightgbm",
+        "trees": 1000,
+        "num_leaves": 31
+      },
+      {
+        "name": "catboost_6",
+        "family": "catboost",
+        "trees": 1000,
+        "depth": 6
+      },
+      {
+        "name": "extra_trees",
+        "family": "extra_trees",
+        "trees": 400
+      },
+      {
+        "name": "lightgbm_63",
+        "family": "lightgbm",
+        "trees": 1000,
+        "num_leaves": 63
+      },
+      {
+        "name": "catboost_8",
+        "family": "catboost",
+        "trees": 1000,
+        "depth": 8
+      }
+    ],
+    "text_recipes": [
+      {
+        "name": "word_linear",
+        "family": "text",
+        "char": false,
+        "nb_ratio": false,
+        "C": 4.0
+      },
+      {
+        "name": "word_char_linear",
+        "family": "text",
+        "char": true,
+        "nb_ratio": false,
+        "C": 4.0
+      },
+      {
+        "name": "word_nb_svm",
+        "family": "text",
+        "char": false,
+        "nb_ratio": true,
+        "C": 4.0
+      }
+    ],
+    "seed": 2026,
+    "default_seconds": 600,
+    "default_threads": 2,
+    "numeric_defaults": {
+      "boosting_learning_rate": 0.05,
+      "early_stopping_rounds": 80,
+      "catboost_l2_leaf_reg": 3.0,
+      "lightgbm_min_child_samples": 20,
+      "extra_trees_min_samples_leaf": 1,
+      "extra_trees_max_features": 1.0
+    },
+    "text_defaults": {
+      "word_ngram_range": [
+        1,
+        2
+      ],
+      "char_analyzer": "char_wb",
+      "char_ngram_range": [
+        3,
+        5
+      ],
+      "max_features_each": 30000,
+      "min_df": 2,
+      "sublinear_tf": true,
+      "logistic_solver": "liblinear",
+      "logistic_max_iter": 1000,
+      "numeric": "training median imputation with missing indicators followed by training standard deviation scaling; no centering",
+      "categorical": "training-fitted sparse one-hot; unseen categories ignored",
+      "representation": "Sparse horizontal concatenation of TF-IDF text, imputed/scaled numeric, and categorical one-hot features",
+      "nb_ratio": "log of add-one normalized TEXT feature sums for positive versus negative inner-training rows; numeric/category features are not rescaled by NB"
+    },
+    "split": "One exact-feature-group random80/20 split of supplied training rows, seed2026; no seed retries",
+    "selection": "Single winner by original inner metric; exact ties use preregistered recipe order; no outer score read",
+    "preprocessing": "Fit categorical vocabularies, numeric imputers, one-hot encoders and text vocabularies on inner training only; rebuild on all training rows for final fit",
+    "time_allocation": "55% total for inner trials, equal shares of remaining inner budget; remaining time less5% output reserve for one full refit; hard per-process timeouts",
+    "failure_policy": "Record failed or time-limited candidates. A partial final refit is a failure; do not read outer labels or fall back to another model after final failure.",
+    "outer_evaluation": "Only after full-refit worker exit, prediction schema/hash/finite checks and serialization prediction consistency",
+    "case": "sentiment",
+    "metadata": {
+      "title": "Review sentiment with text and source-domain context",
+      "task_type": "classification",
+      "metric": "roc_auc",
+      "target": "positive_sentiment",
+      "output_column": "positive_sentiment",
+      "output_kind": "positive_class_probability",
+      "split": {
+        "kind": "predictor_group_random",
+        "seed": 20261022,
+        "requested_test_group_fraction": 0.2,
+        "labels_used_for_split": false,
+        "seed_retries": 0,
+        "group_definition": "Identical raw review text kept together across all source domains; labels never used",
+        "source_rows": 3000,
+        "unique_split_groups": 2983,
+        "exact_feature_group_overlap": 0,
+        "split_group_overlap": 0,
+        "train_rows": 2400,
+        "test_rows": 600
+      },
+      "transforms": [
+        "Parse literal review text at the final tab, preserve quotes and punctuation",
+        "Add the original source-file domain as a categorical predictor",
+        "Keep original 0/1 labels; no relabeling or target-derived sample selection"
+      ],
+      "limitations": [
+        "Source selected clearly positive/negative sentences and contains no neutral class",
+        "Domains recur across partitions; this is not domain transfer",
+        "Exact text grouping does not remove all near duplicates or paraphrases"
+      ],
+      "positive_class": 1,
+      "class_labels": [
+        "0",
+        "1"
+      ],
+      "source_urls": [
+        "https://archive.ics.uci.edu/dataset/331/sentiment+labelled+sentences",
+        "https://doi.org/10.24432/C57604",
+        "https://archive.ics.uci.edu/static/public/331/sentiment+labelled+sentences.zip"
+      ],
+      "source_sha256": {
+        "sentiment.zip": "afc26626d710899948693e1a61405dce197f57ffa719fa1130d346b4cc095343"
+      },
+      "source_files": [
+        {
+          "url": "https://archive.ics.uci.edu/static/public/331/sentiment+labelled+sentences.zip",
+          "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/.local_setup/v13_holdout/raw/sentiment.zip",
+          "sha256": "afc26626d710899948693e1a61405dce197f57ffa719fa1130d346b4cc095343",
+          "bytes": 84188
+        }
+      ],
+      "license": {
+        "name": "CC BY 4.0",
+        "evidence_url": "https://archive.ics.uci.edu/dataset/331/sentiment+labelled+sentences",
+        "url": "https://creativecommons.org/licenses/by/4.0/"
+      },
+      "provider": "UCI Machine Learning Repository",
+      "doi": "10.24432/C57604",
+      "name": "sentiment",
+      "id_columns": [
+        "row_id"
+      ],
+      "data_dir": "data",
+      "output_columns": [
+        "row_id",
+        "positive_sentiment"
+      ],
+      "train_rows": 2400,
+      "test_rows": 600,
+      "n_rows": 3000,
+      "n_features": 2,
+      "text_columns": [
+        "review"
+      ],
+      "source_accessed": "2026-10-21",
+      "preparation_script_sha256": "f8c20337d7996b8af78f7b21715acdcf0182a521f42c3b8eece2e24a45ce5e76",
+      "outer_labels_visible_to_agent": false,
+      "evaluator_labels_outside_task": true,
+      "frozen_before_any_model_run": true,
+      "split_fixed_before_agent_run": true,
+      "no_seed_or_parameter_selection": true,
+      "models_run_during_preparation": false,
+      "external_data_in_submission": false,
+      "comparable_published_score": null,
+      "evaluator_path": "/home/lockr/projects/FrankenML_AlphaFuture2026/.local_setup/v13_holdout/evaluator/sentiment.npz",
+      "evaluator_sha256": "44f6a012e296f4f0fd019af017f4197ec0c5e58b054a62bae7fed1dc93483ac1",
+      "task_sha256": "1a4cd0e0a639fc280116d085045700b3aa906a3f0a4930dd28b8a2984407b32c",
+      "case_sha256": {
+        "data/data_dictionary.csv": "04bdb5ba5b7d26c6f2a5f2532dc9e60cacb53633f2f140a9081bda6c437b685e",
+        "data/sample_submission.csv": "5e67c9cbe0448fc76682e715f2d7417aedd239ee70523475f8904206ff4ec9b0",
+        "data/test.csv": "19c3f8093373bf213912260488a7330fd18aad768a307f760560575a983440a2",
+        "data/train.csv": "09291e6f32297766da9eafa7c0e953b18f37e1866b63705d8e3e5916f11307d4"
+      }
+    },
+    "recipes": [
+      {
+        "name": "word_linear",
+        "family": "text",
+        "char": false,
+        "nb_ratio": false,
+        "C": 4.0
+      },
+      {
+        "name": "word_char_linear",
+        "family": "text",
+        "char": true,
+        "nb_ratio": false,
+        "C": 4.0
+      },
+      {
+        "name": "word_nb_svm",
+        "family": "text",
+        "char": false,
+        "nb_ratio": true,
+        "C": 4.0
+      }
+    ],
+    "input_sha256": {
+      "data/data_dictionary.csv": "04bdb5ba5b7d26c6f2a5f2532dc9e60cacb53633f2f140a9081bda6c437b685e",
+      "data/sample_submission.csv": "5e67c9cbe0448fc76682e715f2d7417aedd239ee70523475f8904206ff4ec9b0",
+      "data/test.csv": "19c3f8093373bf213912260488a7330fd18aad768a307f760560575a983440a2",
+      "data/train.csv": "09291e6f32297766da9eafa7c0e953b18f37e1866b63705d8e3e5916f11307d4",
+      "metadata.json": "0e0f25da2753b19752064386d53927398e39b15d7a63412f7af2d4a12bb06cc0",
+      "task.md": "1a4cd0e0a639fc280116d085045700b3aa906a3f0a4930dd28b8a2984407b32c"
+    },
+    "reference_runner_sha256": "05afe1348bdcb6f57d3f94a31fab41d35fea78a4b497f53a9bb98eb4f73a9c92",
+    "scorer_sha256": "31652a086fba1cbf978e2a353b0941771327a336176935e9c007e833d4d2944d",
+    "inner_split_sha256": "9ab83a2c7eebfcae63d500b1d51a44879403c0814660ce03681885aa0f3e36e8",
+    "inner_rows": {
+      "train": 1920,
+      "valid": 480
+    },
+    "inner_feature_group_overlap": 0,
+    "hard_total_seconds": 900.0,
+    "threads": 4,
+    "cpus": "4-7",
+    "outer_labels_read_before_fit": false
+  },
+  "outer_metrics": {
+    "roc_auc": 0.9063994381959849,
+    "average_precision": 0.9219359534022036
+  },
+  "outer_labels_loaded_after_worker_exit": true,
+  "release_model_imports": false,
+  "winner": "word_nb_svm",
+  "full": {
+    "recipe": "word_nb_svm",
+    "returncode": 0,
+    "wall_seconds": 1.1769002310011274,
+    "budget_seconds": 850.8847921329998,
+    "completed": true,
+    "fit": {
+      "recipe": {
+        "name": "word_nb_svm",
+        "family": "text",
+        "char": false,
+        "nb_ratio": true,
+        "C": 4.0
+      },
+      "params": {
+        "C": 4.0,
+        "solver": "liblinear",
+        "max_iter": 1000,
+        "random_state": 2026
+      },
+      "selected_trees": 0,
+      "fit_seconds": 0.21720640499916044,
+      "deadline_reached": false,
+      "full_refit_complete": true,
+      "outer_labels_loaded": false,
+      "release_model_imports": false,
+      "serialization_prediction_consistent": true,
+      "complete": true,
+      "actual_training_rows": 2400,
+      "actual_test_rows": 600
+    }
+  },
+  "returncode": 0,
+  "input_hashes_unchanged": true,
+  "training": {
+    "recipe": {
+      "name": "word_nb_svm",
+      "family": "text",
+      "char": false,
+      "nb_ratio": true,
+      "C": 4.0
+    },
+    "params": {
+      "C": 4.0,
+      "solver": "liblinear",
+      "max_iter": 1000,
+      "random_state": 2026
+    },
+    "selected_trees": 0,
+    "fit_seconds": 0.21720640499916044,
+    "deadline_reached": false,
+    "full_refit_complete": true,
+    "outer_labels_loaded": false,
+    "release_model_imports": false,
+    "serialization_prediction_consistent": true,
+    "complete": true,
+    "actual_training_rows": 2400,
+    "actual_test_rows": 600
+  },
+  "wall_seconds": 5.303792474000147
+}

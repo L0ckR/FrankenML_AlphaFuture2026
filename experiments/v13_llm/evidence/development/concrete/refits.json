@@ -1,0 +1,201 @@
+[
+  {
+    "trial_id": "refit_t013_269576e3",
+    "candidate": {
+      "family": "catboost",
+      "params": {
+        "iterations": 1186,
+        "depth": 7,
+        "learning_rate": 0.055,
+        "l2_leaf_reg": 6.0,
+        "border_count": 128
+      },
+      "features": {
+        "category_interactions": true,
+        "frequency": true
+      },
+      "target_transform": "log1p",
+      "class_weight_power": 0.0,
+      "hypothesis": "Test symmetric-tree capacity and regularization",
+      "parent_id": "t012_fe536abb",
+      "reference_ids": [],
+      "origin": "builtin",
+      "feature_code": "import numpy as np\nimport pandas as pd\n\n\ndef transform(X):\n    \"\"\"Add the row-wise water-to-binder (total cementitious materials) ratio.\n\n    water_to_binder_ratio = water / max(cement + blast_furnace_slag + fly_ash, 1.0)\n\n    All quantities are per-row constants; no cross-row information is used.\n    \"\"\"\n    X = X.copy()\n\n    cement = pd.to_numeric(X[\"cement\"], errors=\"coerce\").astype(float)\n    slag = pd.to_numeric(X[\"blast_furnace_slag\"], errors=\"coerce\").astype(float)\n    fly_ash = pd.to_numeric(X[\"fly_ash\"], errors=\"coerce\").astype(float)\n    water = pd.to_numeric(X[\"water\"], errors=\"coerce\").astype(float)\n\n    binder = cement + slag + fly_ash\n    denom = np.maximum(binder.to_numpy(dtype=float), 1.0)\n\n    ratio = water.to_numpy(dtype=float) / denom\n    ratio = np.where(np.isfinite(ratio), ratio, 0.0)\n\n    X[\"water_to_binder_ratio\"] = ratio.astype(float)\n\n    return X\n",
+      "changed_component": "capacity",
+      "parent_origin": "builtin"
+    },
+    "fingerprint": "c155509fa4ff9267",
+    "split_hash": "full_training",
+    "status": "ok",
+    "score": null,
+    "utility": null,
+    "origin": "builtin",
+    "feature_requested": true,
+    "feature_execution_attempted": true,
+    "feature_executed": true,
+    "feature_applied": true,
+    "feature_cached": false,
+    "training_started": true,
+    "training_completed": true,
+    "worker_started": true,
+    "feature_code_sha256": "3f774f817ebff9840556f5e1319e81f7ee4d4db8f2bcde8d983cd2bae691da1c",
+    "feature_delta": {
+      "added_columns": [
+        "water_to_binder_ratio"
+      ],
+      "removed_columns": [],
+      "changed_original_columns": [],
+      "dtype_changed_columns": [],
+      "changed": true,
+      "rows_checked": 823,
+      "scope": "training_features_only_first_rows",
+      "numeric_rtol": 1e-12,
+      "numeric_atol": 1e-14,
+      "columns_before": 8,
+      "columns_after": 9
+    },
+    "best_iteration": 1186,
+    "feature_importance": {
+      "cement": 0.14412295361185742,
+      "blast_furnace_slag": 0.045114877933346155,
+      "fly_ash": 0.03150929551676775,
+      "water": 0.03556080039229805,
+      "superplasticizer": 0.032605480502461155,
+      "coarse_aggregate": 0.03119207564481758,
+      "fine_aggregate": 0.032819488836404155,
+      "age_days": 0.44298589140312883,
+      "water_to_binder_ratio": 0.20408913615891888
+    },
+    "metadata": {
+      "family": "catboost",
+      "target_transform": "log1p",
+      "target_baseline": null,
+      "residual_loss": null,
+      "fair_c": null,
+      "fair_c_source": null,
+      "class_weight_power": 0.0,
+      "domain_weighting": {
+        "requested": false,
+        "applied": false
+      },
+      "ignored_parameters": [],
+      "feature_seconds": 0.003593756000555004,
+      "validation_rows_with_unseen_training_class": 0,
+      "classes_seen": [],
+      "selection_metric": "rmse",
+      "selection_scale": "original_target",
+      "features": {
+        "n_input_features": 9,
+        "n_output_features": 9,
+        "n_categorical_features": 0,
+        "dropped_columns": [],
+        "log_columns": [],
+        "category_interactions": [],
+        "numeric_interactions": [],
+        "category_cardinalities": {}
+      },
+      "temporal_history": {
+        "enabled": false
+      },
+      "early_stopping_metric": "raw_rmse",
+      "cooperative_deadline_reached": false,
+      "total_seconds": 1.0490648260001763,
+      "requested_max_seconds": 58.12680321799962,
+      "threads": 4
+    },
+    "actual_training_rows": 823,
+    "actual_training_target_rows": 823,
+    "actual_validation_rows": 0,
+    "actual_test_rows": 207,
+    "elapsed_seconds": 1.7527957930014963
+  },
+  {
+    "trial_id": "refit_t000_626acf70",
+    "candidate": {
+      "family": "lightgbm",
+      "params": {
+        "n_estimators": 760,
+        "num_leaves": 31,
+        "learning_rate": 0.05,
+        "min_child_samples": 25,
+        "reg_lambda": 2.0,
+        "max_bin": 127
+      },
+      "features": {},
+      "class_weight_power": 0.0,
+      "target_transform": "none",
+      "hypothesis": "Diverse initial lightgbm model; native categorical and missing-value handling where supported",
+      "changed_component": "draft",
+      "parent_id": null,
+      "reference_ids": []
+    },
+    "fingerprint": "f02ae4767b3b526e",
+    "split_hash": "full_training",
+    "status": "ok",
+    "score": null,
+    "utility": null,
+    "origin": "builtin",
+    "feature_requested": false,
+    "feature_execution_attempted": false,
+    "feature_executed": false,
+    "feature_applied": false,
+    "feature_cached": false,
+    "training_started": true,
+    "training_completed": true,
+    "worker_started": true,
+    "best_iteration": 760,
+    "feature_importance": {
+      "cement": 0.1657699205739175,
+      "blast_furnace_slag": 0.10306174737381502,
+      "fly_ash": 0.05489367153471689,
+      "water": 0.1518703561363054,
+      "superplasticizer": 0.11273379451703817,
+      "coarse_aggregate": 0.14834742505764797,
+      "fine_aggregate": 0.15526518063028438,
+      "age_days": 0.10805790417627466
+    },
+    "metadata": {
+      "family": "lightgbm",
+      "target_transform": "none",
+      "target_baseline": null,
+      "residual_loss": null,
+      "fair_c": null,
+      "fair_c_source": null,
+      "class_weight_power": 0.0,
+      "domain_weighting": {
+        "requested": false,
+        "applied": false
+      },
+      "ignored_parameters": [],
+      "feature_seconds": 0.0036592060005204985,
+      "validation_rows_with_unseen_training_class": 0,
+      "classes_seen": [],
+      "selection_metric": "rmse",
+      "selection_scale": "original_target",
+      "features": {
+        "n_input_features": 8,
+        "n_output_features": 8,
+        "n_categorical_features": 0,
+        "dropped_columns": [],
+        "log_columns": [],
+        "category_interactions": [],
+        "numeric_interactions": [],
+        "category_cardinalities": {}
+      },
+      "temporal_history": {
+        "enabled": false
+      },
+      "training_objective": "regression",
+      "early_stopping_metric": "unweighted_rmse",
+      "cooperative_deadline_reached": false,
+      "total_seconds": 0.504717198000435,
+      "requested_max_seconds": 114.47743183399871,
+      "threads": 4
+    },
+    "actual_training_rows": 823,
+    "actual_training_target_rows": 823,
+    "actual_validation_rows": 0,
+    "actual_test_rows": 207,
+    "elapsed_seconds": 1.075252652000927
+  }
+]

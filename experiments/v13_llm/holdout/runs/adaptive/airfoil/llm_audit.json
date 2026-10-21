@@ -1,0 +1,221 @@
+{
+  "eligible": true,
+  "gates": {
+    "responses_have_request_and_model_evidence": true,
+    "usage_confirms_real_schema_valid_responses": true,
+    "novel_llm_candidate_trained": true,
+    "measured_trial_feedback_observed": true,
+    "feedback_outcomes_match_trials": true,
+    "prior_execution_failure_feedback_when_applicable": true
+  },
+  "passed": true,
+  "real_responses": 5,
+  "llm_trials": 3,
+  "trained_llm_trials": 2,
+  "novel_relative_to_observed_builtin_trials": 2,
+  "generated_feature_trained_trials": 2,
+  "generated_feature_trial_ids": [
+    "t003_ad60c2c1",
+    "t004_78c9ffbf"
+  ],
+  "changed_generated_feature_trained_trials": 2,
+  "changed_generated_feature_trial_ids": [
+    "t003_ad60c2c1",
+    "t004_78c9ffbf"
+  ],
+  "feedback_evidence": [
+    {
+      "call": 1,
+      "purpose": "feature_hypothesis",
+      "trial_id": "t001_313ae1c7"
+    },
+    {
+      "call": 3,
+      "purpose": "planner",
+      "trial_id": "t003_ad60c2c1"
+    },
+    {
+      "call": 3,
+      "purpose": "planner",
+      "trial_id": "t001_313ae1c7"
+    },
+    {
+      "call": 3,
+      "purpose": "planner",
+      "trial_id": "t002_bd7d5b2a"
+    },
+    {
+      "call": 5,
+      "purpose": "planner",
+      "trial_id": "t004_78c9ffbf"
+    },
+    {
+      "call": 5,
+      "purpose": "planner",
+      "trial_id": "t003_ad60c2c1"
+    },
+    {
+      "call": 5,
+      "purpose": "planner",
+      "trial_id": "t005_5f93e661"
+    }
+  ],
+  "feedback_mismatches": [],
+  "diagnostic_feedback_trial_ids": [
+    "t001_313ae1c7",
+    "t002_bd7d5b2a",
+    "t003_ad60c2c1",
+    "t004_78c9ffbf",
+    "t005_5f93e661"
+  ],
+  "prior_failed_trials_eligible_for_feedback": [],
+  "execution_failure_feedback_trial_ids": [],
+  "repair_error_feedback": [],
+  "lineage": [
+    {
+      "trial_id": "t003_ad60c2c1",
+      "parent_id": "t001_313ae1c7",
+      "parent_precedes_child": true,
+      "changed_component": "generated_features",
+      "feature_code_sha256": "45be86bedf1b04566c6b004da91fc57ee4bd89d9ee464d16c61bf7f076b6012f",
+      "feature_delta": {
+        "added_columns": [
+          "log10_strouhal"
+        ],
+        "removed_columns": [],
+        "changed_original_columns": [],
+        "dtype_changed_columns": [],
+        "changed": true,
+        "rows_checked": 961,
+        "scope": "training_features_only_first_rows",
+        "numeric_rtol": 1e-12,
+        "numeric_atol": 1e-14,
+        "columns_before": 5,
+        "columns_after": 6
+      },
+      "status": "ok",
+      "utility_delta_from_parent": 0.05273373074417398,
+      "hypothesis": "This is the airfoil self-noise setting, where trailing-edge noise is classically governed by the Strouhal number St = f*delta/U (Brooks-Hodgson scaling): scaled sound pressure collapses toward a single function of St, so log10(St) is the physically correct multiplicative interaction of the parent's two dominant features, frequency_hz (importance 0.41) and suction_displacement_thickness (0.27), moderated by free_stream_velocity (0.065). The parent's error diagnostics concentrate exactly where this scaling changes behavior and where depth-6 axis-aligned splits on the raw columns struggle to express the product: low frequency (<630 Hz, loss ratio 1.32) and thick boundary layers (delta >= 0.0161, loss ratio 1.30 with +0.61 dB over-prediction bias), plus the related high-angle/large-chord regimes. Giving CatBoost the precomputed log10(f*delta/U) lets it place split points along the physics-consistent reduced-frequency axis rather than approximating the interaction through stacked splits on raw f, delta and U, which should tighten residuals in the flagged low-frequency / thick-delta / high-angle slices while leaving all parent model parameters, built-in features and the validation split unchanged.",
+      "reference_ids": [
+        "t001_313ae1c7"
+      ]
+    },
+    {
+      "trial_id": "t004_78c9ffbf",
+      "parent_id": "t003_ad60c2c1",
+      "parent_precedes_child": true,
+      "changed_component": null,
+      "feature_code_sha256": "4519d819da9dbed0df962fc3d87df0286eff89c71bed4567670bb45d372c6a40",
+      "feature_delta": {
+        "added_columns": [
+          "log10_strouhal",
+          "log10_re_chord",
+          "log10_re_thickness",
+          "log10_reduced_freq",
+          "thickness_ratio",
+          "scaled_angle"
+        ],
+        "removed_columns": [],
+        "changed_original_columns": [],
+        "dtype_changed_columns": [],
+        "changed": true,
+        "rows_checked": 961,
+        "scope": "training_features_only_first_rows",
+        "numeric_rtol": 1e-12,
+        "numeric_atol": 1e-14,
+        "columns_before": 5,
+        "columns_after": 11
+      },
+      "status": "ok",
+      "utility_delta_from_parent": 0.09562980630194562,
+      "hypothesis": "t003 showed log10(Strouhal) cut RMSE from 1.609 to 1.556, but its worst inner-validation slices remain frequency_hz < 630 Hz (loss ratio 1.62, mean residual -0.23, underprediction) and attack_angle_deg >= 9.9 (loss ratio 1.46, mean residual +0.28, overprediction), plus suction_displacement_thickness >= 0.016 (1.36). These are exactly the regimes the Brooks-Pope-Marcolini scaling separates via additional dimensionless groups: chord/thickness Reynolds numbers (U*c/nu, U*delta/nu), reduced frequency f*c/U, thickness-to-chord ratio, and a geometry-scaled angle; free_stream_velocity alone carried only 0.03 importance after Strouhal, so re-introducing U only through these combinations targets the low-frequency and high-alpha slices without adding a redundant raw axis. I copy the parent's exact catboost parameters so the single changed component is the feature set, which also retains the proven log10_strouhal formula. Refuted if inner RMSE does not beat 1.556 on the same split, i.e. the extra groups add no signal beyond log10_strouhal.",
+      "reference_ids": [
+        "t003_ad60c2c1",
+        "t001_313ae1c7"
+      ]
+    },
+    {
+      "trial_id": "t006_8536473b",
+      "parent_id": "t004_78c9ffbf",
+      "parent_precedes_child": true,
+      "changed_component": null,
+      "feature_code_sha256": null,
+      "feature_delta": null,
+      "status": "failed",
+      "utility_delta_from_parent": null,
+      "hypothesis": "t004 is the best measured parent (inner RMSE 1.4605, up from 1.556 via generated features), but its squared-loss slices stay concentrated in frequency_hz < 630 Hz (loss ratio 1.91, mean residual +0.28, overprediction), attack_angle_deg >= 9.9 (ratio 1.61, +0.48) and suction_displacement_thickness >= 0.0161 (ratio 1.61, +0.56), with the lowest target deciles overpredicted by +0.62 to +0.87. The existing axes (Strouhal, reduced frequency, thickness Reynolds) apparently cannot separate the high-angle/thick-boundary-layer separation-noise regime and give poor resolution at low frequency. Adding the missing Brooks-Pope-Marcolini variables (chord Reynolds number, standalone log10 frequency/thickness/velocity axes) plus angle-squared, angle x velocity and angle x thickness interactions gives CatBoost direct split axes for exactly those slices. Keeping the t004 model configuration unchanged isolates the feature effect. The idea is refuted if inner RMSE does not improve below 1.4605, or if the frequency<630, angle>=9.9 and thickness>=0.0161 slice loss ratios fail to drop; a poorer child score is evidence against these added axes.",
+      "reference_ids": [
+        "t004_78c9ffbf",
+        "t003_ad60c2c1"
+      ]
+    }
+  ],
+  "selected_llm_weight": 0,
+  "trained_llm_trials_with_prior_measured_parent": 2,
+  "selected_llm_trial_ids": [],
+  "usage": {
+    "configured": true,
+    "enabled": true,
+    "available": false,
+    "calls": 5,
+    "api_format": "chat_completions",
+    "loop": "adaptive",
+    "features_enabled": true,
+    "thinking_mode": "default",
+    "thinking_override_applied": false,
+    "sdk": "AsyncOpenAI",
+    "server_output_token_limit_overridden": false,
+    "proxy_enabled": true,
+    "session_id": "frankenml-16864724200afa10864d81db",
+    "provider_rejected_configuration": false,
+    "calls_attempted": 5,
+    "http_successful_calls": 5,
+    "successful_calls": 5,
+    "calls_by_purpose": {
+      "feature_hypothesis": {
+        "attempted": 1,
+        "http_successful": 1,
+        "parsed": 1
+      },
+      "feature_coder": {
+        "attempted": 2,
+        "http_successful": 2,
+        "parsed": 2
+      },
+      "planner": {
+        "attempted": 2,
+        "http_successful": 2,
+        "parsed": 2
+      }
+    },
+    "proposals_accepted": 3,
+    "feature_codes_accepted": 2,
+    "repairs_accepted": 0,
+    "feature_codes_rejected": 0,
+    "features_disabled_rejections": 0,
+    "candidate_rejections_by_reason": {},
+    "prompt_tokens_observed": 31529,
+    "completion_tokens_observed": 25473,
+    "input_category_tokens_observed": 31529,
+    "cache_read_input_tokens_observed": 12270,
+    "cache_creation_input_tokens_observed": 0,
+    "wall_seconds": 347.1118,
+    "json_parsed_calls": 5,
+    "schema_errors": 0,
+    "truncated_responses": 0,
+    "requested_model": "glm-5.3",
+    "model_requested": "glm-5.3",
+    "response_model": "glm-5.3",
+    "response_models_observed": [
+      "glm-5.3"
+    ],
+    "calls_without_complete_usage": 0,
+    "output_budget_charged": 25473,
+    "output_budget_policy": "Measured usage gates later calls; unknown usage is conservatively charged. The server controls each response's token limit.",
+    "max_calls": 8,
+    "max_output_tokens": 24000,
+    "consecutive_failures": 0
+  },
+  "novelty_limit": "Compared with built-in recipes actually observed in this run; source family names alone do not prove novelty",
+  "quality_claim": "Parent differences and selected weights are internal outcomes; paired outer evaluation estimates complete-mode quality"
+}

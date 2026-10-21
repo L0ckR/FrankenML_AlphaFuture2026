@@ -1,0 +1,252 @@
+[
+  {
+    "trial_id": "refit_t014_aff13699",
+    "candidate": {
+      "family": "catboost",
+      "params": {
+        "iterations": 1121,
+        "depth": 7,
+        "learning_rate": 0.055,
+        "l2_leaf_reg": 6.0,
+        "border_count": 128
+      },
+      "features": {
+        "pairwise": [
+          {
+            "left": "surface_area",
+            "right": "relative_compactness",
+            "op": "ratio"
+          },
+          {
+            "left": "wall_area",
+            "right": "surface_area",
+            "op": "ratio"
+          },
+          {
+            "left": "roof_area",
+            "right": "surface_area",
+            "op": "ratio"
+          },
+          {
+            "left": "glazing_area",
+            "right": "surface_area",
+            "op": "product"
+          },
+          {
+            "left": "height",
+            "right": "roof_area",
+            "op": "product"
+          }
+        ]
+      },
+      "target_transform": "log1p",
+      "class_weight_power": 0.0,
+      "hypothesis": "Test symmetric-tree capacity and regularization",
+      "parent_id": "t010_2b5ec6be",
+      "reference_ids": [],
+      "origin": "builtin",
+      "feature_code": "import pandas as pd\nimport numpy as np\n\n\ndef transform(X):\n    \"\"\"Row-wise feature transform.\n\n    Adds one derived column:\n      glazed_area = glazing_area * surface_area\n    (estimated absolute glazed envelope area). All original columns,\n    row order and index are preserved. Each output row depends only on\n    that row's own values and literal constants.\n    \"\"\"\n    out = X.copy()\n\n    ga = pd.to_numeric(out[\"glazing_area\"], errors=\"coerce\")\n    sa = pd.to_numeric(out[\"surface_area\"], errors=\"coerce\")\n\n    # Row-wise product of the glazing fraction and total surface area.\n    glazed = ga * sa\n\n    # Guard against non-finite results (inputs are finite per profile,\n    # but keep the output finite in all cases).\n    glazed = np.where(np.isfinite(glazed), glazed, np.nan)\n    glazed = pd.Series(glazed, index=out.index, dtype=float)\n    glazed = glazed.fillna(0.0)\n\n    out[\"glazed_area\"] = glazed\n    return out\n",
+      "changed_component": "capacity",
+      "parent_origin": "llm"
+    },
+    "fingerprint": "2949be50cb7529be",
+    "split_hash": "full_training",
+    "status": "ok",
+    "score": null,
+    "utility": null,
+    "origin": "builtin",
+    "feature_requested": true,
+    "feature_execution_attempted": true,
+    "feature_executed": true,
+    "feature_applied": true,
+    "feature_cached": false,
+    "training_started": true,
+    "training_completed": true,
+    "worker_started": true,
+    "feature_code_sha256": "c30d4589e69d376d025f8f6700a4f73cb6e534e1dcdb62f6730c6a9e32875150",
+    "feature_delta": {
+      "added_columns": [
+        "glazed_area"
+      ],
+      "removed_columns": [],
+      "changed_original_columns": [],
+      "dtype_changed_columns": [],
+      "changed": true,
+      "rows_checked": 614,
+      "scope": "training_features_only_first_rows",
+      "numeric_rtol": 1e-12,
+      "numeric_atol": 1e-14,
+      "columns_before": 8,
+      "columns_after": 9
+    },
+    "best_iteration": 1121,
+    "feature_importance": {
+      "relative_compactness": 0.09624307584121948,
+      "surface_area": 0.1277548552615345,
+      "wall_area": 0.0659471848633623,
+      "roof_area": 0.18751134991101187,
+      "height": 0.15890502245955349,
+      "orientation": 0.0017303451621392275,
+      "glazing_area": 0.026629039560684343,
+      "glazing_distribution": 0.027515406418103617,
+      "glazed_area": 0.021110076098555638,
+      "ratio::12:surface_area::relative_compactness": 0.07360277363461719,
+      "ratio::9:wall_area::surface_area": 0.08661206635851558,
+      "ratio::9:roof_area::surface_area": 0.059618897757420374,
+      "product::12:glazing_area::surface_area": 0.023259967856006047,
+      "product::6:height::roof_area": 0.04355993881727642
+    },
+    "metadata": {
+      "family": "catboost",
+      "target_transform": "log1p",
+      "target_baseline": null,
+      "residual_loss": null,
+      "fair_c": null,
+      "fair_c_source": null,
+      "class_weight_power": 0.0,
+      "domain_weighting": {
+        "requested": false,
+        "applied": false
+      },
+      "ignored_parameters": [],
+      "feature_seconds": 0.004430526001669932,
+      "validation_rows_with_unseen_training_class": 0,
+      "classes_seen": [],
+      "selection_metric": "rmse",
+      "selection_scale": "original_target",
+      "features": {
+        "n_input_features": 9,
+        "n_output_features": 14,
+        "n_categorical_features": 0,
+        "dropped_columns": [],
+        "log_columns": [],
+        "category_interactions": [],
+        "numeric_interactions": [
+          [
+            "surface_area",
+            "relative_compactness",
+            "ratio"
+          ],
+          [
+            "wall_area",
+            "surface_area",
+            "ratio"
+          ],
+          [
+            "roof_area",
+            "surface_area",
+            "ratio"
+          ],
+          [
+            "glazing_area",
+            "surface_area",
+            "product"
+          ],
+          [
+            "height",
+            "roof_area",
+            "product"
+          ]
+        ],
+        "category_cardinalities": {}
+      },
+      "temporal_history": {
+        "enabled": false
+      },
+      "early_stopping_metric": "raw_rmse",
+      "cooperative_deadline_reached": false,
+      "total_seconds": 0.8662058590016386,
+      "requested_max_seconds": 248.70766690399978,
+      "threads": 4
+    },
+    "actual_training_rows": 614,
+    "actual_training_target_rows": 614,
+    "actual_validation_rows": 0,
+    "actual_test_rows": 154,
+    "elapsed_seconds": 1.8208933379992231
+  },
+  {
+    "trial_id": "refit_t005_5f93e661",
+    "candidate": {
+      "family": "extra_trees",
+      "params": {
+        "n_estimators": 400,
+        "min_samples_leaf": 2,
+        "max_features": 0.85
+      },
+      "features": {},
+      "class_weight_power": 0.0,
+      "target_transform": "none",
+      "hypothesis": "Diverse initial extra_trees model; native categorical and missing-value handling where supported",
+      "changed_component": "draft",
+      "parent_id": null,
+      "reference_ids": []
+    },
+    "fingerprint": "5f93e66145a45be5",
+    "split_hash": "full_training",
+    "status": "ok",
+    "score": null,
+    "utility": null,
+    "origin": "builtin",
+    "feature_requested": false,
+    "feature_execution_attempted": false,
+    "feature_executed": false,
+    "feature_applied": false,
+    "feature_cached": false,
+    "training_started": true,
+    "training_completed": true,
+    "worker_started": true,
+    "best_iteration": 400,
+    "feature_importance": {
+      "relative_compactness": 0.0606209897691644,
+      "surface_area": 0.054274586394714816,
+      "wall_area": 0.052098356142072394,
+      "roof_area": 0.1305582206022709,
+      "height": 0.6117583571773896,
+      "orientation": 0.00032856404383058,
+      "glazing_area": 0.08098687466941033,
+      "glazing_distribution": 0.009374051201147067
+    },
+    "metadata": {
+      "family": "extra_trees",
+      "target_transform": "none",
+      "target_baseline": null,
+      "residual_loss": null,
+      "fair_c": null,
+      "fair_c_source": null,
+      "class_weight_power": 0.0,
+      "domain_weighting": {
+        "requested": false,
+        "applied": false
+      },
+      "ignored_parameters": [],
+      "feature_seconds": 0.00507223499880638,
+      "validation_rows_with_unseen_training_class": 0,
+      "classes_seen": [],
+      "selection_metric": "rmse",
+      "selection_scale": "original_target",
+      "features": {
+        "n_input_features": 8,
+        "n_output_features": 8,
+        "n_categorical_features": 0,
+        "dropped_columns": [],
+        "log_columns": [],
+        "category_interactions": [],
+        "numeric_interactions": [],
+        "category_cardinalities": {}
+      },
+      "temporal_history": {
+        "enabled": false
+      },
+      "cooperative_deadline_reached": false,
+      "total_seconds": 0.7679834079990542,
+      "requested_max_seconds": 495.5714618509992,
+      "threads": 4
+    },
+    "actual_training_rows": 614,
+    "actual_training_target_rows": 614,
+    "actual_validation_rows": 0,
+    "actual_test_rows": 154,
+    "elapsed_seconds": 1.4187524280005164
+  }
+]

@@ -1,0 +1,232 @@
+{
+  "method": "fixed_diverse_mixed_text_inner_selected_reference_v13",
+  "not_sota_claim": true,
+  "numeric_recipes": [
+    {
+      "name": "lightgbm_31",
+      "family": "lightgbm",
+      "trees": 1000,
+      "num_leaves": 31
+    },
+    {
+      "name": "catboost_6",
+      "family": "catboost",
+      "trees": 1000,
+      "depth": 6
+    },
+    {
+      "name": "extra_trees",
+      "family": "extra_trees",
+      "trees": 400
+    },
+    {
+      "name": "lightgbm_63",
+      "family": "lightgbm",
+      "trees": 1000,
+      "num_leaves": 63
+    },
+    {
+      "name": "catboost_8",
+      "family": "catboost",
+      "trees": 1000,
+      "depth": 8
+    }
+  ],
+  "text_recipes": [
+    {
+      "name": "word_linear",
+      "family": "text",
+      "char": false,
+      "nb_ratio": false,
+      "C": 4.0
+    },
+    {
+      "name": "word_char_linear",
+      "family": "text",
+      "char": true,
+      "nb_ratio": false,
+      "C": 4.0
+    },
+    {
+      "name": "word_nb_svm",
+      "family": "text",
+      "char": false,
+      "nb_ratio": true,
+      "C": 4.0
+    }
+  ],
+  "seed": 2026,
+  "default_seconds": 600,
+  "default_threads": 2,
+  "numeric_defaults": {
+    "boosting_learning_rate": 0.05,
+    "early_stopping_rounds": 80,
+    "catboost_l2_leaf_reg": 3.0,
+    "lightgbm_min_child_samples": 20,
+    "extra_trees_min_samples_leaf": 1,
+    "extra_trees_max_features": 1.0
+  },
+  "text_defaults": {
+    "word_ngram_range": [
+      1,
+      2
+    ],
+    "char_analyzer": "char_wb",
+    "char_ngram_range": [
+      3,
+      5
+    ],
+    "max_features_each": 30000,
+    "min_df": 2,
+    "sublinear_tf": true,
+    "logistic_solver": "liblinear",
+    "logistic_max_iter": 1000,
+    "numeric": "training median imputation with missing indicators followed by training standard deviation scaling; no centering",
+    "categorical": "training-fitted sparse one-hot; unseen categories ignored",
+    "representation": "Sparse horizontal concatenation of TF-IDF text, imputed/scaled numeric, and categorical one-hot features",
+    "nb_ratio": "log of add-one normalized TEXT feature sums for positive versus negative inner-training rows; numeric/category features are not rescaled by NB"
+  },
+  "split": "One exact-feature-group random80/20 split of supplied training rows, seed2026; no seed retries",
+  "selection": "Single winner by original inner metric; exact ties use preregistered recipe order; no outer score read",
+  "preprocessing": "Fit categorical vocabularies, numeric imputers, one-hot encoders and text vocabularies on inner training only; rebuild on all training rows for final fit",
+  "time_allocation": "55% total for inner trials, equal shares of remaining inner budget; remaining time less5% output reserve for one full refit; hard per-process timeouts",
+  "failure_policy": "Record failed or time-limited candidates. A partial final refit is a failure; do not read outer labels or fall back to another model after final failure.",
+  "outer_evaluation": "Only after full-refit worker exit, prediction schema/hash/finite checks and serialization prediction consistency",
+  "case": "airfoil",
+  "metadata": {
+    "title": "Airfoil sound-pressure regression",
+    "task_type": "regression",
+    "metric": "rmse",
+    "target": "sound_pressure_db",
+    "output_column": "sound_pressure_db",
+    "output_kind": "regression",
+    "split": {
+      "kind": "predictor_group_random",
+      "seed": 20261022,
+      "requested_test_group_fraction": 0.2,
+      "labels_used_for_split": false,
+      "seed_retries": 0,
+      "group_definition": "Exact values of all predictors before adding row_id; hash_pandas_object(index=False)",
+      "source_rows": 1503,
+      "unique_split_groups": 1503,
+      "exact_feature_group_overlap": 0,
+      "split_group_overlap": 0,
+      "train_rows": 1202,
+      "test_rows": 301
+    },
+    "transforms": [
+      "Keep the original five numeric measurements and original sound pressure in dB"
+    ],
+    "limitations": [
+      "Feature-group random holdout; measurements from related experimental conditions may occur in both partitions",
+      "Local protocol is not a reproduction of a published error figure"
+    ],
+    "source_urls": [
+      "https://archive.ics.uci.edu/dataset/291/airfoil+self+noise",
+      "https://doi.org/10.24432/C5VW2C",
+      "https://archive.ics.uci.edu/static/public/291/airfoil+self+noise.zip"
+    ],
+    "source_sha256": {
+      "airfoil.zip": "5c7767ba53ad827d3f48ba1eb9434117f4892df8f10bc4c99e118a9e8a7ae07c"
+    },
+    "source_files": [
+      {
+        "url": "https://archive.ics.uci.edu/static/public/291/airfoil+self+noise.zip",
+        "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/.local_setup/v13_holdout/raw/airfoil.zip",
+        "sha256": "5c7767ba53ad827d3f48ba1eb9434117f4892df8f10bc4c99e118a9e8a7ae07c",
+        "bytes": 60126
+      }
+    ],
+    "license": {
+      "name": "CC BY 4.0",
+      "evidence_url": "https://archive.ics.uci.edu/dataset/291/airfoil+self+noise",
+      "url": "https://creativecommons.org/licenses/by/4.0/"
+    },
+    "provider": "UCI Machine Learning Repository",
+    "doi": "10.24432/C5VW2C",
+    "name": "airfoil",
+    "id_columns": [
+      "row_id"
+    ],
+    "data_dir": "data",
+    "output_columns": [
+      "row_id",
+      "sound_pressure_db"
+    ],
+    "train_rows": 1202,
+    "test_rows": 301,
+    "n_rows": 1503,
+    "n_features": 5,
+    "text_columns": [],
+    "source_accessed": "2026-10-21",
+    "preparation_script_sha256": "f8c20337d7996b8af78f7b21715acdcf0182a521f42c3b8eece2e24a45ce5e76",
+    "outer_labels_visible_to_agent": false,
+    "evaluator_labels_outside_task": true,
+    "frozen_before_any_model_run": true,
+    "split_fixed_before_agent_run": true,
+    "no_seed_or_parameter_selection": true,
+    "models_run_during_preparation": false,
+    "external_data_in_submission": false,
+    "comparable_published_score": null,
+    "evaluator_path": "/home/lockr/projects/FrankenML_AlphaFuture2026/.local_setup/v13_holdout/evaluator/airfoil.npz",
+    "evaluator_sha256": "f46022cd3e698716c4ec7df59e212e7e52bebe16d7619c055435814140b0f487",
+    "task_sha256": "8ca002e1d78e7d2d82de9dbd7bc66d4084277f4293b159bbaa47d0e1eacffd4d",
+    "case_sha256": {
+      "data/data_dictionary.csv": "0a61266162f4970e6c088bff4b23e53226a5ca4383c8cbdcbf7e1bc32bc6c2c0",
+      "data/sample_submission.csv": "ba49664175898cbb8ec5aae768db1bf5bea2086bbb371d446ee026815642d483",
+      "data/test.csv": "7392f42dc164449ba06f4fdf26b07304064e97e17506c3a6f26cd1a35523c802",
+      "data/train.csv": "21e8f998e14134338a2c717bdf7f49d28c9e6a9620e0e446eb1770729676124d"
+    }
+  },
+  "recipes": [
+    {
+      "name": "lightgbm_31",
+      "family": "lightgbm",
+      "trees": 1000,
+      "num_leaves": 31
+    },
+    {
+      "name": "catboost_6",
+      "family": "catboost",
+      "trees": 1000,
+      "depth": 6
+    },
+    {
+      "name": "extra_trees",
+      "family": "extra_trees",
+      "trees": 400
+    },
+    {
+      "name": "lightgbm_63",
+      "family": "lightgbm",
+      "trees": 1000,
+      "num_leaves": 63
+    },
+    {
+      "name": "catboost_8",
+      "family": "catboost",
+      "trees": 1000,
+      "depth": 8
+    }
+  ],
+  "input_sha256": {
+    "data/data_dictionary.csv": "0a61266162f4970e6c088bff4b23e53226a5ca4383c8cbdcbf7e1bc32bc6c2c0",
+    "data/sample_submission.csv": "ba49664175898cbb8ec5aae768db1bf5bea2086bbb371d446ee026815642d483",
+    "data/test.csv": "7392f42dc164449ba06f4fdf26b07304064e97e17506c3a6f26cd1a35523c802",
+    "data/train.csv": "21e8f998e14134338a2c717bdf7f49d28c9e6a9620e0e446eb1770729676124d",
+    "metadata.json": "c843c1870eacf0b1d7cc2ae1cc350faa6e502e211c5c565b5381e18652665527",
+    "task.md": "8ca002e1d78e7d2d82de9dbd7bc66d4084277f4293b159bbaa47d0e1eacffd4d"
+  },
+  "reference_runner_sha256": "05afe1348bdcb6f57d3f94a31fab41d35fea78a4b497f53a9bb98eb4f73a9c92",
+  "scorer_sha256": "31652a086fba1cbf978e2a353b0941771327a336176935e9c007e833d4d2944d",
+  "inner_split_sha256": "9b55065f36d46fade591f1d1210cf065a04541cf143bde399f4306f150341c73",
+  "inner_rows": {
+    "train": 961,
+    "valid": 241
+  },
+  "inner_feature_group_overlap": 0,
+  "hard_total_seconds": 900.0,
+  "threads": 4,
+  "cpus": "0-3",
+  "outer_labels_read_before_fit": false
+}

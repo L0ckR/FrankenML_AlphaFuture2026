@@ -1,0 +1,767 @@
+{
+  "mode": "adaptive",
+  "case": "drybean",
+  "completed": true,
+  "returncode": 0,
+  "protocol_sha256": "d1c9655a2d2467ae1f2c369c0d4292e647e6bfd0a9e99b3e103083c52bdba03f",
+  "archive_sha256": "6398329d5c931e528656257d1dc2f2d0b5913c928c08b23c780e63599b2e765e",
+  "wall_seconds": 462.193,
+  "checks": {
+    "exit_zero": true,
+    "wall_budget": true,
+    "source_hashes_match_archive": true,
+    "inputs_match_protocol": true,
+    "submission_verified": true,
+    "full_refit_complete": true,
+    "task_type_matches": true,
+    "metric_matches": true,
+    "llm_mode_evidence": true
+  },
+  "passed_pre_outer": true,
+  "llm_audit": {
+    "eligible": true,
+    "gates": {
+      "responses_have_request_and_model_evidence": true,
+      "usage_confirms_real_schema_valid_responses": true,
+      "novel_llm_candidate_trained": true,
+      "measured_trial_feedback_observed": true,
+      "feedback_outcomes_match_trials": true,
+      "prior_execution_failure_feedback_when_applicable": true
+    },
+    "passed": true,
+    "real_responses": 5,
+    "llm_trials": 4,
+    "trained_llm_trials": 4,
+    "novel_relative_to_observed_builtin_trials": 4,
+    "generated_feature_trained_trials": 4,
+    "generated_feature_trial_ids": [
+      "t003_001e738a",
+      "t004_ab8e92ed",
+      "t006_93964d84",
+      "t008_22d74b76"
+    ],
+    "changed_generated_feature_trained_trials": 4,
+    "changed_generated_feature_trial_ids": [
+      "t003_001e738a",
+      "t004_ab8e92ed",
+      "t006_93964d84",
+      "t008_22d74b76"
+    ],
+    "feedback_evidence": [
+      {
+        "call": 1,
+        "purpose": "feature_hypothesis",
+        "trial_id": "t002_bd7d5b2a"
+      },
+      {
+        "call": 3,
+        "purpose": "planner",
+        "trial_id": "t003_001e738a"
+      },
+      {
+        "call": 3,
+        "purpose": "planner",
+        "trial_id": "t002_bd7d5b2a"
+      },
+      {
+        "call": 3,
+        "purpose": "planner",
+        "trial_id": "t001_313ae1c7"
+      },
+      {
+        "call": 4,
+        "purpose": "planner",
+        "trial_id": "t004_ab8e92ed"
+      },
+      {
+        "call": 4,
+        "purpose": "planner",
+        "trial_id": "t003_001e738a"
+      },
+      {
+        "call": 4,
+        "purpose": "planner",
+        "trial_id": "t005_5f93e661"
+      },
+      {
+        "call": 5,
+        "purpose": "planner",
+        "trial_id": "t004_ab8e92ed"
+      },
+      {
+        "call": 5,
+        "purpose": "planner",
+        "trial_id": "t003_001e738a"
+      },
+      {
+        "call": 5,
+        "purpose": "planner",
+        "trial_id": "t007_d7f9e63b"
+      }
+    ],
+    "feedback_mismatches": [],
+    "diagnostic_feedback_trial_ids": [
+      "t001_313ae1c7",
+      "t002_bd7d5b2a",
+      "t003_001e738a",
+      "t004_ab8e92ed",
+      "t005_5f93e661",
+      "t007_d7f9e63b"
+    ],
+    "prior_failed_trials_eligible_for_feedback": [],
+    "execution_failure_feedback_trial_ids": [],
+    "repair_error_feedback": [],
+    "lineage": [
+      {
+        "trial_id": "t003_001e738a",
+        "parent_id": "t002_bd7d5b2a",
+        "parent_precedes_child": true,
+        "changed_component": "generated_features",
+        "feature_code_sha256": "67458343a65cc6ec0d181dde1ce0efda624d3551cf50a61b5d1c1acbcd6b6564",
+        "feature_delta": {
+          "added_columns": [
+            "EllipsePerimeterExcess"
+          ],
+          "removed_columns": [],
+          "changed_original_columns": [],
+          "dtype_changed_columns": [],
+          "changed": true,
+          "rows_checked": 2048,
+          "scope": "training_features_only_first_rows",
+          "numeric_rtol": 1e-12,
+          "numeric_atol": 1e-14,
+          "columns_before": 16,
+          "columns_after": 17
+        },
+        "status": "ok",
+        "utility_delta_from_parent": 0.002940001531858305,
+        "hypothesis": "The highest-loss validation slices are the mid-size band (MajorAxisLength [252.93,296.38) at 2.15x baseline loss, Perimeter [702.47,792.62) at 1.95x, ConvexArea/Area mid-band at ~1.88x), which is exactly where the dominant confusions live (SIRA->DERMASON 34, DERMASON->SIRA 23, HOROZ->SIRA 10). In that band absolute size stops separating SIRA, DERMASON and HOROZ, so discrimination must come from shape, and the model already leans on shape (top features ShapeFactor4, roundness, Extent, Solidity). However, roundness (4*pi*Area/Perimeter^2) entangles size and elongation with perimeter, and Solidity only measures convex-hull concavity; neither isolates boundary irregularity. Dividing Perimeter by the perimeter of a smooth ellipse with the bean's identical major/minor axes cancels out both size and aspect ratio, leaving a pure boundary-roughness/indentation index (a smooth oval scores ~1.0, a kidney-shaped or indented outline scores higher). DERMASON's flatter, more indented outline versus SIRA's smoother oval should separate on this ratio, sharpening probabilities in the confused mid-size rows, where most of the current log-loss mass sits. All three inputs are complete and strictly positive on every train/test row, so the feature is finite and well-defined row-wise, uses no targets, aggregations, identifiers or external data.",
+        "reference_ids": [
+          "t002_bd7d5b2a"
+        ]
+      },
+      {
+        "trial_id": "t004_ab8e92ed",
+        "parent_id": "t003_001e738a",
+        "parent_precedes_child": true,
+        "changed_component": null,
+        "feature_code_sha256": "67458343a65cc6ec0d181dde1ce0efda624d3551cf50a61b5d1c1acbcd6b6564",
+        "feature_delta": {
+          "added_columns": [
+            "EllipsePerimeterExcess"
+          ],
+          "removed_columns": [],
+          "changed_original_columns": [],
+          "dtype_changed_columns": [],
+          "changed": true,
+          "rows_checked": 2048,
+          "scope": "training_features_only_first_rows",
+          "numeric_rtol": 1e-12,
+          "numeric_atol": 1e-14,
+          "columns_before": 16,
+          "columns_after": 17
+        },
+        "status": "ok",
+        "utility_delta_from_parent": 0.0013501770757266551,
+        "hypothesis": "Observed weakness: inner-validation loss concentrates in the mid-size band (MajorAxisLength [252.93,296.38) mean per-row loss 0.404, 2.13x baseline; Perimeter [702.47,792.62) 0.368, 1.94x), where similar-sized classes overlap; within that band size is nearly constant, so discrimination must come from scale-free shape geometry. The parent comparison proves boundary-shape features help (t003 +0.00294, with generated EllipsePerimeterExcess now the #2 importance feature), so this reuses t003's exact generated code bytes and identical lightgbm params, changing only the built-in feature component by adding four scale-free pairwise terms (Perimeter/EquivDiameter boundary-complexity ratio, Extent-Solidity, Extent*ShapeFactor4, Eccentricity-roundness) so splits can act on within-band shape contrasts rather than size. Refuted if inner log_loss fails to improve below t003's 0.18977 or the mid-size slices retain loss_ratio above 2.0; a worse child score would be evidence against these interaction terms.",
+        "reference_ids": [
+          "t003_001e738a",
+          "t002_bd7d5b2a"
+        ]
+      },
+      {
+        "trial_id": "t006_93964d84",
+        "parent_id": "t004_ab8e92ed",
+        "parent_precedes_child": true,
+        "changed_component": null,
+        "feature_code_sha256": "67458343a65cc6ec0d181dde1ce0efda624d3551cf50a61b5d1c1acbcd6b6564",
+        "feature_delta": {
+          "added_columns": [
+            "EllipsePerimeterExcess"
+          ],
+          "removed_columns": [],
+          "changed_original_columns": [],
+          "dtype_changed_columns": [],
+          "changed": true,
+          "rows_checked": 2048,
+          "scope": "training_features_only_first_rows",
+          "numeric_rtol": 1e-12,
+          "numeric_atol": 1e-14,
+          "columns_before": 16,
+          "columns_after": 17
+        },
+        "status": "ok",
+        "utility_delta_from_parent": -0.0017811398108881493,
+        "hypothesis": "Observed weakness: in the best parent t004 (0.18842), inner-validation per-row loss concentrates in the mid-size overlap band - MajorAxisLength [252.93,296.38) mean loss 0.4005 (2.13x baseline, 540 rows) and Perimeter [702.47,792.62) 0.3632 (1.93x, 534 rows) - i.e. the similarly sized DERMASON/SIRA/SEKER confusion where absolute size features cannot separate classes. The parent chain proves form-descriptor additions help on this split (generated code with EllipsePerimeterExcess: 0.19271->0.18977; then four pairwise pairs: ->0.18842), and top features are all shape descriptors (ShapeFactor4 0.120, EllipsePerimeterExcess 0.106, Solidity 0.090). Change exactly one component: the pairwise set - keep the four proven pairs and add six size-free form pairs (Solidity/ShapeFactor4, roundness-ShapeFactor4, Extent-ShapeFactor4 difference, MinorAxisLength/EquivDiameter, ShapeFactor3-ShapeFactor4, Solidity/Extent) so the model discriminates same-sized beans by form rather than scale; LightGBM params and the reused generated code bytes are copied unchanged from t004. Refutation: if validation log_loss is not below 0.18842, or the MajorAxisLength mid-band slice ratio stays at or above ~2.1x, shape pairs do not reduce the observed confusion band and this direction should be abandoned. Cost ~3s per trial, well inside the remaining 674s wall clock and 18 trial slots.",
+        "reference_ids": [
+          "t003_001e738a",
+          "t004_ab8e92ed"
+        ]
+      },
+      {
+        "trial_id": "t008_22d74b76",
+        "parent_id": "t004_ab8e92ed",
+        "parent_precedes_child": true,
+        "changed_component": null,
+        "feature_code_sha256": "67458343a65cc6ec0d181dde1ce0efda624d3551cf50a61b5d1c1acbcd6b6564",
+        "feature_delta": {
+          "added_columns": [
+            "EllipsePerimeterExcess"
+          ],
+          "removed_columns": [],
+          "changed_original_columns": [],
+          "dtype_changed_columns": [],
+          "changed": true,
+          "rows_checked": 2048,
+          "scope": "training_features_only_first_rows",
+          "numeric_rtol": 1e-12,
+          "numeric_atol": 1e-14,
+          "columns_before": 16,
+          "columns_after": 17
+        },
+        "status": "ok",
+        "utility_delta_from_parent": -0.002361004925100746,
+        "hypothesis": "Observed weakness: inner-validation loss is concentrated in the mid-size band where similar-sized beans overlap - MajorAxisLength [252.93,296.38) mean per-row loss 0.401 (2.13x baseline, 540 rows) and Perimeter [702.47,792.62) 0.363 (1.93x, 534 rows), stable across t003/t004/t007. t004 (best, 0.18842) converged early (best_iteration 123) at num_leaves 63 with default binning, suggesting its partition/threshold resolution limits how finely the overlapping SEKER/SIRA/HOROZ/DERMASON mid-band can be separated. Change: keep the proven feature set exactly (parent code bytes via sha256 plus the four pairwise ratios/differences that measurably helped t003->t004, +0.00135) and change only the lightgbm resolution/step configuration - num_leaves 63->127, min_child_samples 35->20, max_bin->400 for finer splits on ShapeFactor4/Solidity/EllipsePerimeterExcess, learning_rate 0.04->0.03 with n_estimators 2500 and patience 80 for slower, better-regularized additive steps, reg_lambda 8 to bound the added capacity. This could help by carving finer, better-stopped partitions inside the ambiguous mid-size band instead of blending it into coarse leaves. Refutation: if inner validation log loss is >= 0.18842, or the mid-band slice loss ratios (currently 2.13x/1.93x) do not fall, the finer-resolution hypothesis is rejected and capacity should be reduced rather than tuned further. Cost is small (parent ran in ~3s), well within the remaining wall-clock and refit reserve.",
+        "reference_ids": [
+          "t003_001e738a",
+          "t007_d7f9e63b"
+        ]
+      }
+    ],
+    "selected_llm_weight": 0,
+    "trained_llm_trials_with_prior_measured_parent": 4,
+    "selected_llm_trial_ids": [],
+    "usage": {
+      "configured": true,
+      "enabled": true,
+      "available": false,
+      "calls": 5,
+      "api_format": "chat_completions",
+      "loop": "adaptive",
+      "features_enabled": true,
+      "thinking_mode": "default",
+      "thinking_override_applied": false,
+      "sdk": "AsyncOpenAI",
+      "server_output_token_limit_overridden": false,
+      "proxy_enabled": true,
+      "session_id": "frankenml-d7b370fa2ca327ad1abfff48",
+      "provider_rejected_configuration": false,
+      "calls_attempted": 5,
+      "http_successful_calls": 5,
+      "successful_calls": 5,
+      "calls_by_purpose": {
+        "feature_hypothesis": {
+          "attempted": 1,
+          "http_successful": 1,
+          "parsed": 1
+        },
+        "feature_coder": {
+          "attempted": 1,
+          "http_successful": 1,
+          "parsed": 1
+        },
+        "planner": {
+          "attempted": 3,
+          "http_successful": 3,
+          "parsed": 3
+        }
+      },
+      "proposals_accepted": 4,
+      "feature_codes_accepted": 1,
+      "repairs_accepted": 0,
+      "feature_codes_rejected": 0,
+      "features_disabled_rejections": 0,
+      "candidate_rejections_by_reason": {},
+      "prompt_tokens_observed": 37683,
+      "completion_tokens_observed": 27384,
+      "input_category_tokens_observed": 37683,
+      "cache_read_input_tokens_observed": 14219,
+      "cache_creation_input_tokens_observed": 0,
+      "wall_seconds": 366.5346,
+      "json_parsed_calls": 5,
+      "schema_errors": 0,
+      "truncated_responses": 0,
+      "requested_model": "glm-5.3",
+      "model_requested": "glm-5.3",
+      "response_model": "glm-5.3",
+      "response_models_observed": [
+        "glm-5.3"
+      ],
+      "calls_without_complete_usage": 0,
+      "output_budget_charged": 27384,
+      "output_budget_policy": "Measured usage gates later calls; unknown usage is conservatively charged. The server controls each response's token limit.",
+      "max_calls": 8,
+      "max_output_tokens": 24000,
+      "consecutive_failures": 0
+    },
+    "novelty_limit": "Compared with built-in recipes actually observed in this run; source family names alone do not prove novelty",
+    "quality_claim": "Parent differences and selected weights are internal outcomes; paired outer evaluation estimates complete-mode quality"
+  },
+  "runtime": {
+    "status": "completed",
+    "returncode": 0,
+    "exit_code": 0,
+    "run_id": "20261021T144650_b94cea04128740ad9b64354a99c123a8",
+    "output_path": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v13_llm/holdout/runs/adaptive/drybean/task/submission.csv",
+    "submission_provenance": {
+      "verified": true,
+      "trained_prediction": true,
+      "submission_ready": true,
+      "reason": "ok",
+      "run_id": "20261021T144650_b94cea04128740ad9b64354a99c123a8",
+      "source": "full_data_refit",
+      "selected_trial_ids": [
+        "t005_5f93e661",
+        "t016_d02f6f45",
+        "t023_1935d5b0"
+      ],
+      "refits_successful": 3,
+      "full_refit_complete": true,
+      "csv_sha256": "a7edc27bacef44f6002d4b8bba10bddb1e873c1c92cad8ecc13cf08ff9368662",
+      "csv_bytes": 462575,
+      "selected_models": 3,
+      "artifact_path": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v13_llm/holdout/runs/adaptive/drybean/task/submission.csv"
+    },
+    "training": {
+      "trials_attempted": 24,
+      "trials_successful": 24,
+      "refits_attempted": 3,
+      "refits_successful": 3,
+      "trial_failures": []
+    },
+    "wall_seconds": 462.051,
+    "budget_seconds": 900,
+    "threads": 4,
+    "peak_process_tree_rss_mb": 531.91,
+    "cpu_seconds_lower_bound": 265.82,
+    "memory_monitor_available": true,
+    "submission_exists": true,
+    "submission_verified": true,
+    "memory_limit_mb": 8192,
+    "affinity_cpus": [
+      8,
+      9,
+      10,
+      11
+    ]
+  },
+  "report": {
+    "run_directory": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v13_llm/holdout/runs/adaptive/drybean/task/frankenml_runs/20261021T144650_b94cea04128740ad9b64354a99c123a8",
+    "run_id": "20261021T144650_b94cea04128740ad9b64354a99c123a8",
+    "status": "completed",
+    "task_type": "classification",
+    "target": "Class",
+    "metric": "log_loss",
+    "policy": "portfolio",
+    "llm_available": true,
+    "llm_enabled": true,
+    "llm_usage": {
+      "configured": true,
+      "enabled": true,
+      "available": false,
+      "calls": 5,
+      "api_format": "chat_completions",
+      "loop": "adaptive",
+      "features_enabled": true,
+      "thinking_mode": "default",
+      "thinking_override_applied": false,
+      "sdk": "AsyncOpenAI",
+      "server_output_token_limit_overridden": false,
+      "proxy_enabled": true,
+      "session_id": "frankenml-d7b370fa2ca327ad1abfff48",
+      "provider_rejected_configuration": false,
+      "calls_attempted": 5,
+      "http_successful_calls": 5,
+      "successful_calls": 5,
+      "calls_by_purpose": {
+        "feature_hypothesis": {
+          "attempted": 1,
+          "http_successful": 1,
+          "parsed": 1
+        },
+        "feature_coder": {
+          "attempted": 1,
+          "http_successful": 1,
+          "parsed": 1
+        },
+        "planner": {
+          "attempted": 3,
+          "http_successful": 3,
+          "parsed": 3
+        }
+      },
+      "proposals_accepted": 4,
+      "feature_codes_accepted": 1,
+      "repairs_accepted": 0,
+      "feature_codes_rejected": 0,
+      "features_disabled_rejections": 0,
+      "candidate_rejections_by_reason": {},
+      "prompt_tokens_observed": 37683,
+      "completion_tokens_observed": 27384,
+      "input_category_tokens_observed": 37683,
+      "cache_read_input_tokens_observed": 14219,
+      "cache_creation_input_tokens_observed": 0,
+      "wall_seconds": 366.5346,
+      "json_parsed_calls": 5,
+      "schema_errors": 0,
+      "truncated_responses": 0,
+      "requested_model": "glm-5.3",
+      "model_requested": "glm-5.3",
+      "response_model": "glm-5.3",
+      "response_models_observed": [
+        "glm-5.3"
+      ],
+      "calls_without_complete_usage": 0,
+      "output_budget_charged": 27384,
+      "output_budget_policy": "Measured usage gates later calls; unknown usage is conservatively charged. The server controls each response's token limit.",
+      "max_calls": 8,
+      "max_output_tokens": 24000,
+      "consecutive_failures": 0
+    },
+    "llm_activity": {
+      "loop": "adaptive",
+      "generated_features_enabled": true,
+      "coding_phase_attempted": true,
+      "coding_phase_outcome": "scheduled",
+      "planning_rounds": 3,
+      "proposals_enqueued": 3,
+      "planning_skipped_pending": 0,
+      "pending_candidates_at_finish": 0,
+      "proposal_rejections_by_reason": {},
+      "llm_trials_attempted": 4,
+      "llm_trials_trained": 4,
+      "llm_trials_successful": 4,
+      "feature_requests": 16,
+      "feature_executed_trials": 1,
+      "feature_applied_trials": 16,
+      "llm_feature_trials_trained": 4,
+      "feature_rejected_without_training": 0
+    },
+    "llm_response_observed": true,
+    "evaluation_kind": "internal_validation_only",
+    "split": {
+      "kind": "stratified_group",
+      "seed": 20261022,
+      "requested_valid_fraction": 0.2,
+      "valid_fraction": 0.1996141833547676,
+      "n_train": 8713,
+      "n_valid": 2173,
+      "excluded_rows": 0,
+      "split_hash": "36c8c0e3e689abe1bea0603c",
+      "duplicate_overlap": 0,
+      "details": {
+        "group_definition": "hash_of_all_non_identifier_features",
+        "n_groups": 10834
+      },
+      "class_distributions": {
+        "train": [
+          842,
+          333,
+          1012,
+          2280,
+          1230,
+          1332,
+          1684
+        ],
+        "validation": [
+          202,
+          83,
+          261,
+          566,
+          302,
+          329,
+          430
+        ]
+      },
+      "missing_train_classes": [],
+      "missing_validation_classes": []
+    },
+    "selection_metric": "log_loss",
+    "selection_kind": "supervised_validation",
+    "split_hash": "a10d58689d92a5130b9f70e21b961f7a8f59376b2c53e4d382ace88243b44c9a",
+    "training_rows": 10886,
+    "validation_rows": 2173,
+    "test_rows": 2725,
+    "trials_attempted": 24,
+    "trials_successful": 24,
+    "refits_attempted": 3,
+    "refits_successful": 3,
+    "submission_provenance": {
+      "run_id": "20261021T144650_b94cea04128740ad9b64354a99c123a8",
+      "task_path": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v13_llm/holdout/runs/adaptive/drybean/task/task.md",
+      "task_sha256": "27214e7172fc19fea398ee438e7bfb56fb1b13f126077aaabda414db90e06b3a",
+      "output_path": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v13_llm/holdout/runs/adaptive/drybean/task/submission.csv",
+      "artifact_path": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v13_llm/holdout/runs/adaptive/drybean/task/submission.csv",
+      "written_at_unix": 1792594472.419298,
+      "csv_sha256": "a7edc27bacef44f6002d4b8bba10bddb1e873c1c92cad8ecc13cf08ff9368662",
+      "csv_bytes": 462575,
+      "rows": 2725,
+      "columns": [
+        "row_id",
+        "BARBUNYA",
+        "BOMBAY",
+        "CALI",
+        "DERMASON",
+        "HOROZ",
+        "SEKER",
+        "SIRA"
+      ],
+      "source": "full_data_refit",
+      "trained_prediction": true,
+      "members": [
+        {
+          "trial_id": "t005_5f93e661",
+          "weight": 0.065,
+          "full_data_refit": true,
+          "fit_evidence_sha256": "62c439d81e58383921dad60135785918aaa66ec128436e69b72fb7890509a34a"
+        },
+        {
+          "trial_id": "t016_d02f6f45",
+          "weight": 0.35,
+          "full_data_refit": true,
+          "fit_evidence_sha256": "60fab4df090e4e05d8a9d7df0fb1319383e3ff65de9aadff1e56b73f95a0b312"
+        },
+        {
+          "trial_id": "t023_1935d5b0",
+          "weight": 0.5850000000000001,
+          "full_data_refit": true,
+          "fit_evidence_sha256": "4dbeb8669797f9d17db3f9ae7775a3cb0bf2723ebc973972e88bbd153c0600f8"
+        }
+      ],
+      "refits_successful": 3,
+      "full_refit_complete": true,
+      "schema_version": 1,
+      "state_sha256": "144a9925bedb45a534bc2a30b20cdf6eea8325b75568e57d0f7bf522944b8be0"
+    },
+    "first_submission_seconds": 4.477058333999594,
+    "last_submission_seconds": 461.73315343800095,
+    "engine_wall_seconds": 461.7415108670011,
+    "budget_seconds": 900,
+    "threads": 4,
+    "peak_worker_rss_mb": 278.40625,
+    "selection": {
+      "weights": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.065,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.35,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.5850000000000001
+      ],
+      "score": 0.17931463292461325,
+      "single_best_score": 0.18003589206825948,
+      "single_best_trial": "t023_1935d5b0",
+      "postprocess": {
+        "kind": "identity",
+        "accepted": false
+      },
+      "selection_guard": {
+        "kind": "final_only_builtin_pool_guard",
+        "chosen_pool": "family_diverse",
+        "all_pool_score": 0.17973643423621705,
+        "builtin_pool_score": 0.17973643423621705,
+        "family_diverse_pool_score": 0.17931463292461325,
+        "incumbent_score": 0.18003589206825948,
+        "gain_vs_all_pool": 0.00042180131160379775,
+        "all_pool_trial_ids": [
+          "t023_1935d5b0",
+          "t016_d02f6f45",
+          "t019_05efda08",
+          "t022_5622a4a1",
+          "t017_f9a9bf4d",
+          "t021_d814c1ae",
+          "t013_500ef0de",
+          "t014_0bd91a75"
+        ],
+        "builtin_pool_trial_ids": [
+          "t023_1935d5b0",
+          "t016_d02f6f45",
+          "t019_05efda08",
+          "t022_5622a4a1",
+          "t017_f9a9bf4d",
+          "t021_d814c1ae",
+          "t013_500ef0de",
+          "t014_0bd91a75"
+        ],
+        "family_diverse_pool_trial_ids": [
+          "t023_1935d5b0",
+          "t016_d02f6f45",
+          "t019_05efda08",
+          "t022_5622a4a1",
+          "t017_f9a9bf4d",
+          "t021_d814c1ae",
+          "t013_500ef0de",
+          "t014_0bd91a75",
+          "t001_313ae1c7",
+          "t007_d7f9e63b",
+          "t011_1de3835b",
+          "t005_5f93e661"
+        ],
+        "builtin_pool_reused_all_pool": true,
+        "scope": "builtin_and_family_diverse_pools_and_materialized_incumbent_at_finalization"
+      },
+      "members": [
+        {
+          "trial_id": "t005_5f93e661",
+          "weight": 0.065,
+          "candidate": {
+            "family": "extra_trees",
+            "params": {
+              "n_estimators": 400,
+              "min_samples_leaf": 2,
+              "max_features": 0.85
+            },
+            "features": {},
+            "class_weight_power": 0.0,
+            "target_transform": "none",
+            "hypothesis": "Diverse initial extra_trees model; native categorical and missing-value handling where supported",
+            "changed_component": "draft",
+            "parent_id": null,
+            "reference_ids": []
+          },
+          "best_iteration": 400,
+          "trial_seconds": 4.771553762999247
+        },
+        {
+          "trial_id": "t016_d02f6f45",
+          "weight": 0.35,
+          "candidate": {
+            "family": "lightgbm",
+            "params": {
+              "n_estimators": 1500,
+              "num_leaves": 15,
+              "learning_rate": 0.04,
+              "min_child_samples": 40,
+              "reg_lambda": 8.0,
+              "colsample_bytree": 0.9,
+              "extra_trees": true
+            },
+            "features": {
+              "pairwise": [
+                {
+                  "left": "Perimeter",
+                  "right": "EquivDiameter",
+                  "op": "ratio"
+                },
+                {
+                  "left": "Extent",
+                  "right": "Solidity",
+                  "op": "difference"
+                },
+                {
+                  "left": "Extent",
+                  "right": "ShapeFactor4",
+                  "op": "product"
+                },
+                {
+                  "left": "Eccentricity",
+                  "right": "roundness",
+                  "op": "difference"
+                }
+              ],
+              "max_pairwise_features": 12,
+              "category_interactions": true,
+              "frequency": true
+            },
+            "target_transform": "none",
+            "class_weight_power": 0.0,
+            "hypothesis": "Test capacity/regularization tradeoff at a fixed split",
+            "parent_id": "t015_4d45f27b",
+            "reference_ids": [],
+            "origin": "builtin",
+            "feature_code": "import numpy as np\nimport pandas as pd\n\n\ndef transform(X):\n    \"\"\"Add a row-wise 'ellipse perimeter excess' ratio.\n\n    p_ell is the Ramanujan perimeter of a smooth ellipse sharing the bean's\n    own major/minor axis lengths (full diameters, hence the pi/2 factor):\n        p_ell = (pi/2) * (3*(a+b) - sqrt((3a+b)*(a+3b)))\n    The new column is Perimeter / p_ell, which cancels out size and aspect\n    ratio and isolates boundary roughness/indentation. Fallback value is 1.0\n    whenever p_ell is not a positive finite number (or Perimeter is not\n    finite). Uses only row-wise arithmetic on Perimeter, MajorAxisLength and\n    MinorAxisLength; all original columns are preserved.\n    \"\"\"\n    out = X.copy()\n\n    a = pd.to_numeric(out[\"MajorAxisLength\"], errors=\"coerce\").to_numpy(dtype=float)\n    b = pd.to_numeric(out[\"MinorAxisLength\"], errors=\"coerce\").to_numpy(dtype=float)\n    per = pd.to_numeric(out[\"Perimeter\"], errors=\"coerce\").to_numpy(dtype=float)\n\n    root = np.sqrt(np.maximum((3.0 * a + b) * (a + 3.0 * b), 0.0))\n    p_ell = (np.pi / 2.0) * (3.0 * (a + b) - root)\n\n    ok = np.isfinite(p_ell) & (p_ell > 0.0)\n    denom = np.where(ok, p_ell, 1.0)\n    ratio = np.where(ok & np.isfinite(per), per / denom, 1.0)\n\n    out[\"EllipsePerimeterExcess\"] = ratio\n    return out\n",
+            "changed_component": "capacity",
+            "parent_origin": "builtin"
+          },
+          "best_iteration": 566,
+          "trial_seconds": 3.8034799570014
+        },
+        {
+          "trial_id": "t023_1935d5b0",
+          "weight": 0.5850000000000001,
+          "candidate": {
+            "family": "lightgbm",
+            "params": {
+              "n_estimators": 1500,
+              "num_leaves": 63,
+              "learning_rate": 0.04,
+              "min_child_samples": 20,
+              "reg_lambda": 2.0,
+              "colsample_bytree": 0.9,
+              "extra_trees": true
+            },
+            "features": {
+              "pairwise": [
+                {
+                  "left": "Perimeter",
+                  "right": "EquivDiameter",
+                  "op": "ratio"
+                },
+                {
+                  "left": "Extent",
+                  "right": "Solidity",
+                  "op": "difference"
+                },
+                {
+                  "left": "Extent",
+                  "right": "ShapeFactor4",
+                  "op": "product"
+                },
+                {
+                  "left": "Eccentricity",
+                  "right": "roundness",
+                  "op": "difference"
+                }
+              ],
+              "max_pairwise_features": 12,
+              "category_interactions": true,
+              "frequency": true,
+              "missing_count": true,
+              "log_skew": true
+            },
+            "target_transform": "none",
+            "class_weight_power": 0.0,
+            "hypothesis": "Test capacity/regularization tradeoff at a fixed split",
+            "parent_id": "t022_5622a4a1",
+            "reference_ids": [],
+            "origin": "builtin",
+            "feature_code": "import numpy as np\nimport pandas as pd\n\n\ndef transform(X):\n    \"\"\"Add a row-wise 'ellipse perimeter excess' ratio.\n\n    p_ell is the Ramanujan perimeter of a smooth ellipse sharing the bean's\n    own major/minor axis lengths (full diameters, hence the pi/2 factor):\n        p_ell = (pi/2) * (3*(a+b) - sqrt((3a+b)*(a+3b)))\n    The new column is Perimeter / p_ell, which cancels out size and aspect\n    ratio and isolates boundary roughness/indentation. Fallback value is 1.0\n    whenever p_ell is not a positive finite number (or Perimeter is not\n    finite). Uses only row-wise arithmetic on Perimeter, MajorAxisLength and\n    MinorAxisLength; all original columns are preserved.\n    \"\"\"\n    out = X.copy()\n\n    a = pd.to_numeric(out[\"MajorAxisLength\"], errors=\"coerce\").to_numpy(dtype=float)\n    b = pd.to_numeric(out[\"MinorAxisLength\"], errors=\"coerce\").to_numpy(dtype=float)\n    per = pd.to_numeric(out[\"Perimeter\"], errors=\"coerce\").to_numpy(dtype=float)\n\n    root = np.sqrt(np.maximum((3.0 * a + b) * (a + 3.0 * b), 0.0))\n    p_ell = (np.pi / 2.0) * (3.0 * (a + b) - root)\n\n    ok = np.isfinite(p_ell) & (p_ell > 0.0)\n    denom = np.where(ok, p_ell, 1.0)\n    ratio = np.where(ok & np.isfinite(per), per / denom, 1.0)\n\n    out[\"EllipsePerimeterExcess\"] = ratio\n    return out\n",
+            "changed_component": "capacity",
+            "parent_origin": "builtin"
+          },
+          "best_iteration": 265,
+          "trial_seconds": 2.785949385999629
+        }
+      ]
+    },
+    "platform_score": null,
+    "limitations": []
+  },
+  "submission_sha256": "a7edc27bacef44f6002d4b8bba10bddb1e873c1c92cad8ecc13cf08ff9368662",
+  "text_artifacts_additionally_redacted": 0,
+  "outer_labels_opened": false,
+  "failure_diagnostics": {
+    "failed_checks": [],
+    "failed_llm_gates": [],
+    "failed_trials": [],
+    "api_errors": []
+  }
+}
