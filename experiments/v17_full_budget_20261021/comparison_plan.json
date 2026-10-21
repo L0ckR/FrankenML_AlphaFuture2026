@@ -1,0 +1,117 @@
+{
+  "schema_version": 1,
+  "purpose": "v17_full_budget_offline_adaptive_four_run_comparison",
+  "created_utc": "2026-10-21T18:39:40.595177+00:00",
+  "source_protocol": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v17_original/agents/protocol.json",
+  "source_protocol_sha256": "72788ca1e88f7e529907780649f716f9c8af352499f7bc5d3769eebb50cf7eff",
+  "executor_protocol": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v17_full_budget_20261021/protocol.json",
+  "executor_protocol_sha256": "19683ee9802712f6618c48aee75543c5366d85c612becf99b4018453e1f6d1e9",
+  "runner_sha256": "4d5a7afba39602b5f5785c010167bd602c71766ecd3bc448159d48afaba1cdfd",
+  "origin_helper_sha256": "886e684a1b6ef503bff0106aa3296997b3bbb8d95e507c329585c2c337067439",
+  "archive_sha256": "969dc9d68767cdb3f7f5eda2a69f431b7facfd7aaf1fce8adea7e501b0e66210",
+  "provider": {
+    "model": "minimax-m3.1-flash-free",
+    "base_url_sha256": "1d0c8dae4013f0dd0883ac7692d61535aa7cdbad5eab0302c57fa1d0f07fe77a",
+    "api_format": "chat_completions",
+    "provider_headers": "opencode_go"
+  },
+  "settings": {
+    "seconds": 10620,
+    "trials": 72,
+    "threads": 8,
+    "memory_mb": 26000,
+    "seed": 20261025,
+    "llm_max_calls": 12,
+    "llm_max_tokens": 64000,
+    "llm_context_chars": 18000,
+    "policy": "portfolio",
+    "llm_loop": "adaptive",
+    "llm_features": true
+  },
+  "cases": [
+    "original_regression",
+    "original_classification_shift"
+  ],
+  "modes": [
+    "offline",
+    "adaptive"
+  ],
+  "schedule": [
+    {
+      "case": "original_regression",
+      "mode": "offline",
+      "cpus": "0-7"
+    },
+    {
+      "case": "original_regression",
+      "mode": "adaptive",
+      "cpus": "8-15"
+    },
+    {
+      "case": "original_classification_shift",
+      "mode": "offline",
+      "cpus": "0-7"
+    },
+    {
+      "case": "original_classification_shift",
+      "mode": "adaptive",
+      "cpus": "8-15"
+    }
+  ],
+  "run_order": "regression pair then classification pair; each pair completes before the next starts",
+  "expected_runs": 4,
+  "old_results_reused": false,
+  "source_changes_allowed": false,
+  "executor_compatibility": {
+    "unused_mode": "previous_offline",
+    "unused_previous_archive_is_same_v17": true,
+    "three_mode_executor_completion_claimed": false,
+    "explanation": "The unchanged executor retains legacy three-mode metadata. This plan alone defines the four required runs; its unused previous_offline slot is never run or presented as a control. Legacy evaluator/completed_runs must not be called."
+  },
+  "evaluation_scope": "previously_exposed_original_task_development_diagnostic",
+  "case_evaluation_scope": {
+    "original_regression": {
+      "scope": "previously_exposed_original_task_development_diagnostic",
+      "diagnostic": true,
+      "audit_labels_previously_revealed": true,
+      "fresh_holdout_claimed": false,
+      "independent_holdout_claimed": false,
+      "source_split": {
+        "kind": "fixed_external_npz",
+        "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/local_v10/benchmarks/v10_full72/regression/outer_split.npz",
+        "sha256": "c9b3104aadd90c88778b63aa6b23dab4173cb000aca28a0feac80bfe03658c08",
+        "split_fixed_before_this_preparation": true,
+        "no_new_split_or_seed_selection": true
+      },
+      "declared_split_fixed_before_agent_run": true,
+      "declared_frozen_before_any_model_run": false
+    },
+    "original_classification_shift": {
+      "scope": "previously_exposed_original_task_development_diagnostic",
+      "diagnostic": true,
+      "audit_labels_previously_revealed": true,
+      "fresh_holdout_claimed": false,
+      "independent_holdout_claimed": false,
+      "source_split": {
+        "kind": "fixed_external_npz",
+        "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/local_v10/diagnostic_shift_benchmarks/v10_frozen_shift_1200/classification/outer_split.npz",
+        "sha256": "d256882f93d16c92324c629095bb6b4cc318228c60b86282f401fe44259f510f",
+        "split_fixed_before_this_preparation": true,
+        "no_new_split_or_seed_selection": true
+      },
+      "declared_split_fixed_before_agent_run": true,
+      "declared_frozen_before_any_model_run": false
+    }
+  },
+  "outer_label_policy": "All four exact result/receipt/prediction identities must be frozen before a single evaluator label is loaded. Evaluation is one-time; failures are retained.",
+  "quality_gain_required": false,
+  "limitations": [
+    "Previously exposed original-task diagnostic splits, one seed; not a fresh holdout, SOTA comparison or Boosters score.",
+    "Both modes receive the same full wall, CPU, RAM and search budgets. API waiting, retries and research fits consume the adaptive wall budget.",
+    "10620 seconds is a ceiling. The unchanged v17 may finish earlier because search, iteration or LLM budgets are exhausted. This experiment does not force idle waiting or modify the agent to spend the full time.",
+    "The 64000 observed output-token cap is soft: it gates new API requests and does not truncate an in-flight answer; timeout usage can be unknown.",
+    "Differences estimate the complete adaptive mode on this diagnostic split. They do not identify a causal effect of any single feature or establish generally superior reasoning.",
+    "The 900-second results remain separate; current results do not select a new archive, seed, recipe or hyperparameters."
+  ],
+  "credentials_saved": false
+}
