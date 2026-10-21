@@ -1,0 +1,217 @@
+{
+  "task_type": "classification",
+  "metric": "roc_auc",
+  "target": "high_satisfaction",
+  "n_train": 3091,
+  "n_test": 1036,
+  "n_features": 5,
+  "rows": {
+    "train": 3091,
+    "test": 1036
+  },
+  "id_columns": [
+    "row_id"
+  ],
+  "columns": [
+    "urlDrugName",
+    "condition",
+    "benefitsReview",
+    "sideEffectsReview",
+    "commentsReview"
+  ],
+  "dtypes": {
+    "urlDrugName": "category",
+    "condition": "category",
+    "benefitsReview": "object",
+    "sideEffectsReview": "object",
+    "commentsReview": "object"
+  },
+  "categorical_columns": [
+    "urlDrugName",
+    "condition",
+    "benefitsReview",
+    "sideEffectsReview",
+    "commentsReview"
+  ],
+  "missing": {
+    "urlDrugName": {
+      "train_fraction": 0.0,
+      "test_fraction": 0.0
+    },
+    "condition": {
+      "train_fraction": 0.00032351989647363315,
+      "test_fraction": 0.0
+    },
+    "benefitsReview": {
+      "train_fraction": 0.005823358136525397,
+      "test_fraction": 0.004826254826254826
+    },
+    "sideEffectsReview": {
+      "train_fraction": 0.024263992235522485,
+      "test_fraction": 0.0222007722007722
+    },
+    "commentsReview": {
+      "train_fraction": 0.0038822387576835974,
+      "test_fraction": 0.0009652509652509653
+    }
+  },
+  "target_summary": {
+    "type": "classification",
+    "n_classes": 2,
+    "class_counts": [
+      {
+        "class_index": 0,
+        "class_label": 0,
+        "count": 967
+      },
+      {
+        "class_index": 1,
+        "class_label": 1,
+        "count": 2124
+      }
+    ]
+  },
+  "duplicates": {
+    "train_duplicate_rows": 30,
+    "train_rows_in_duplicate_groups": 59,
+    "unique_train_feature_rows": 3061,
+    "conflicting_target_groups": 0,
+    "test_seen_in_train_count": 0,
+    "test_seen_in_train_fraction": 0.0
+  },
+  "shift": {
+    "numeric": [],
+    "categorical": [
+      {
+        "column": "commentsReview",
+        "train_unique": 3031,
+        "test_unique": 1029,
+        "unseen_test_fraction": 0.9922779922779923
+      },
+      {
+        "column": "benefitsReview",
+        "train_unique": 3016,
+        "test_unique": 1022,
+        "unseen_test_fraction": 0.9777992277992278
+      },
+      {
+        "column": "sideEffectsReview",
+        "train_unique": 2799,
+        "test_unique": 967,
+        "unseen_test_fraction": 0.916023166023166
+      },
+      {
+        "column": "condition",
+        "train_unique": 1423,
+        "test_unique": 566,
+        "unseen_test_fraction": 0.3783783783783784
+      },
+      {
+        "column": "urlDrugName",
+        "train_unique": 500,
+        "test_unique": 314,
+        "unseen_test_fraction": 0.04247104247104247
+      }
+    ]
+  },
+  "temporal_signals": [],
+  "group_signals": [],
+  "dictionary": [
+    {
+      "feature": "row_id",
+      "role": "id",
+      "dtype": "string",
+      "description": "Stable output row identifier, never a predictor"
+    },
+    {
+      "feature": "urlDrugName",
+      "role": "feature",
+      "dtype": "category",
+      "description": "Observed source predictor"
+    },
+    {
+      "feature": "condition",
+      "role": "feature",
+      "dtype": "category",
+      "description": "Observed source predictor"
+    },
+    {
+      "feature": "benefitsReview",
+      "role": "feature",
+      "dtype": "text",
+      "description": "Raw review text; learn vocabulary using training rows only"
+    },
+    {
+      "feature": "sideEffectsReview",
+      "role": "feature",
+      "dtype": "text",
+      "description": "Raw review text; learn vocabulary using training rows only"
+    },
+    {
+      "feature": "commentsReview",
+      "role": "feature",
+      "dtype": "text",
+      "description": "Raw review text; learn vocabulary using training rows only"
+    },
+    {
+      "feature": "high_satisfaction",
+      "role": "target",
+      "dtype": "numeric",
+      "description": "Observed training label; absent from test"
+    }
+  ],
+  "feature_sample_records": [
+    {
+      "urlDrugName": "enalapril",
+      "condition": "management of congestive heart failure",
+      "benefitsReview": "slowed the progression of left ventricular dysfunction into overt heart failure \r\r\nalone or with oth",
+      "sideEffectsReview": "cough, hypotension , proteinuria, impotence , renal failure , angina pectoris , tachycardia , eosino",
+      "commentsReview": "monitor blood pressure , weight and asses for resolution of fluid"
+    },
+    {
+      "urlDrugName": "ortho-tri-cyclen",
+      "condition": "birth prevention",
+      "benefitsReview": "Although this type of birth control has more cons than pros, it did help with my cramps. It's also e",
+      "sideEffectsReview": "Heavy Cycle, Cramps, Hot Flashes, Fatigue, Long Lasting Cycles. It's only been 5 1/2 months, but i'm",
+      "commentsReview": "I Hate This Birth Control, I Would Not Suggest This To Anyone."
+    },
+    {
+      "urlDrugName": "ponstel",
+      "condition": "menstrual cramps",
+      "benefitsReview": "I was used to having cramps so badly that they would leave me balled up in bed for at least 2 days. ",
+      "sideEffectsReview": "Heavier bleeding and clotting than normal.",
+      "commentsReview": "I took 2 pills at the onset of my menstrual cramps and then every 8-12 hours took 1 pill as needed f"
+    }
+  ],
+  "output_kind": "binary_probability",
+  "positive_class": 1,
+  "task_metadata": {
+    "text_columns": [
+      "benefitsReview",
+      "sideEffectsReview",
+      "commentsReview"
+    ]
+  },
+  "text_columns": [
+    "benefitsReview",
+    "sideEffectsReview",
+    "commentsReview"
+  ],
+  "ignored_test_columns": [],
+  "positive_class_source": "default_last_sorted_class",
+  "input_files": {
+    "train.csv": "data/train.csv",
+    "test.csv": "data/test.csv",
+    "data_dictionary.csv": "data/data_dictionary.csv",
+    "sample_submission.csv": "data/sample_submission.csv"
+  },
+  "selection_metric": "roc_auc",
+  "selection_kind": "supervised_validation",
+  "compound_history_features": {
+    "allowed": false,
+    "rule": "Observed marginal test categories, including missingness, must have training support; this does not guarantee support for category combinations; no test labels are used"
+  },
+  "temporal_history_hypothesis": {
+    "eligible": false
+  }
+}

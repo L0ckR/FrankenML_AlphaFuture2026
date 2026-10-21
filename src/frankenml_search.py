@@ -9,6 +9,7 @@ import copy
 import math
 import random
 from frankenml_journal import fingerprint
+from frankenml_candidates import effective_config, effective_diff, semantic_fingerprint
 
 FAMILIES = {"catboost", "lightgbm", "xgboost", "extra_trees", "linear", "histgb", "text_linear",
             "kmeans", "minibatch_kmeans", "gaussian_mixture", "anomaly_ensemble", "isolation_forest",
@@ -24,11 +25,11 @@ PARAMS = {
     "kmeans": {"n_clusters", "n_init", "max_iter", "tol"},
     "minibatch_kmeans": {"n_clusters", "n_init", "max_iter", "batch_size", "tol"},
     "gaussian_mixture": {"n_clusters", "covariance_type", "reg_covar", "max_iter", "n_init", "tol"},
-    "anomaly_ensemble": {"n_estimators", "max_samples", "include_lof", "n_neighbors"},
+    "anomaly_ensemble": {"n_estimators", "max_samples", "max_features", "include_lof", "n_neighbors"},
     "isolation_forest": {"n_estimators", "max_samples", "max_features"},
-    "ecod": set(), "lof": {"n_neighbors"},
-    "lightgbm_ranker": {"n_estimators", "num_leaves", "learning_rate", "max_depth", "min_child_samples", "reg_lambda", "reg_alpha", "colsample_bytree", "early_stopping_rounds", "best_iteration"},
-    "catboost_ranker": {"iterations", "depth", "learning_rate", "l2_leaf_reg", "early_stopping_rounds", "best_iteration"},
+    "ecod": set(), "lof": {"n_neighbors", "p"},
+    "lightgbm_ranker": {"n_estimators", "num_leaves", "learning_rate", "max_depth", "min_child_samples", "reg_lambda", "reg_alpha", "colsample_bytree", "subsample", "subsample_freq", "objective", "lambdarank_truncation_level", "lambdarank_norm", "early_stopping_rounds", "best_iteration"},
+    "catboost_ranker": {"iterations", "n_estimators", "depth", "learning_rate", "l2_leaf_reg", "random_strength", "border_count", "early_stopping_rounds", "best_iteration"},
 }
 
 
@@ -53,9 +54,9 @@ def sanitize(candidate: dict, *, refit: bool = False) -> dict:
     for key in ("depth", "max_depth"):
         if key in p and p[key] is not None:
             if key == "max_depth" and int(p[key]) <= 0:
-                p[key] = -1 if family == "lightgbm" else None
+                p[key] = -1 if family in {"lightgbm", "lightgbm_ranker"} else None
             else:
-                limit = 32 if family == "extra_trees" else 10 if family == "catboost" else 12
+                limit = 32 if family == "extra_trees" else 10 if family in {"catboost", "catboost_ranker"} else 12
                 p[key] = min(limit, max(2, int(p[key])))
     if "num_leaves" in p:
         p["num_leaves"] = min(1024, max(4, int(p["num_leaves"])))
@@ -93,9 +94,16 @@ def initial_portfolio(task_type: str, metric: str) -> list[dict]:
                     "features": {"scaling": "standard"}, "hypothesis": "Inductive cluster assignment; compare in one fixed train-fitted metric geometry"}))
         return recipes
     if task_type == "anomaly_detection":
-        # There is no target with which to tune these weights or rank recipes.
-        return [sanitize({"family": "anomaly_ensemble", "params": {"n_estimators": 200, "max_samples": 256, "include_lof": False},
-                          "features": {}, "hypothesis": "Fixed equal-weight training-percentile ensemble of isolation and empirical-tail scores, without label-based selection"})]
+        # Diverse fixed controls support feature-only diagnostics. Their order
+        # is declared before fitting; no hidden anomaly labels rank these trials.
+        return [sanitize({"family": family, "params": params, "features": {}, "hypothesis": hypothesis})
+                for family, params, hypothesis in (
+                    ("anomaly_ensemble", {"n_estimators": 200, "max_samples": 256, "include_lof": False},
+                     "Fixed anchor: equal-weight training-percentile isolation and empirical-tail scores, without label-based selection"),
+                    ("isolation_forest", {"n_estimators": 200, "max_samples": 256},
+                     "Fixed isolation control; compare unlabeled score disagreement and stability, not unknown AUC"),
+                    ("lof", {"n_neighbors": 35},
+                     "Fixed local-density control; compare unlabeled score disagreement and stability, not unknown AUC"))]
     if task_type == "ranking":
         return [sanitize({"family": family, "params": params, "features": {}, "hypothesis": hypothesis})
                 for family, params, hypothesis in (
@@ -154,7 +162,7 @@ def text_portfolio() -> list[dict]:
 
 class ExperimentGraph:
     def __init__(self, task_type: str, metric: str, policy: str, seed: int, llm_loop: str = "legacy",
-                 allow_compound_history_features: bool = False):
+                 allow_compound_history_features: bool = False, task_metadata: dict | None = None):
         self.task_type, self.metric, self.policy = task_type, metric, policy
         self.random = random.Random(seed)
         self.drafts = initial_portfolio(task_type, metric)
@@ -167,8 +175,35 @@ class ExperimentGraph:
         self.external_streak = 0
         self.proposal_rejections_by_reason: dict[str, int] = {}
         self.last_enqueue_rejections: list[dict] = []
+        self.task_metadata = dict(task_metadata or {})
+        self._semantic_seen: set[str] = set()
+
+    def semantic_fingerprint(self, candidate: dict) -> str:
+        return semantic_fingerprint(candidate, task_type=self.task_type, metric=self.metric,
+                                    task_metadata=self.task_metadata)
+
+    def effective_config(self, candidate: dict) -> dict:
+        return effective_config(candidate, task_type=self.task_type, metric=self.metric,
+                                task_metadata=self.task_metadata)
+
+    def mark_seen(self, candidate: dict) -> None:
+        self.seen.add(fingerprint(candidate))
+        try:
+            self._semantic_seen.add(self.semantic_fingerprint(candidate))
+        except (ValueError, TypeError, OverflowError):
+            # A worker error is still journaled/seen even when its invalid
+            # recipe cannot have a meaningful normalized execution identity.
+            pass
+
+    def is_seen(self, candidate: dict) -> bool:
+        # Historical callers directly populate the public legacy set. Preserve
+        # that API while keeping effective identities separate and unambiguous.
+        return (fingerprint(candidate) in self.seen
+                or self.semantic_fingerprint(candidate) in self._semantic_seen)
 
     def observe(self, record: dict) -> None:
+        if record.get("candidate"):
+            self.mark_seen(record["candidate"])
         self.records.append(record)
         self.external_streak = self.external_streak + 1 if record.get("origin", record.get("candidate", {}).get("origin")) == "llm" else 0
         parent = record.get("candidate", {}).get("parent_id")
@@ -177,21 +212,21 @@ class ExperimentGraph:
 
     def enqueue(self, candidates: list[dict]) -> int:
         accepted = 0
-        queued = {fingerprint(item) for item in self.external}
-        builtin = {fingerprint(item) for item in self.drafts}
+        queued = {self.semantic_fingerprint(item) for item in self.external}
+        builtin = {self.semantic_fingerprint(item) for item in self.drafts}
         self.last_enqueue_rejections = []
         for c in candidates:
             reason = None
             key = None
             try:
                 clean = sanitize(c)
+                key = self.semantic_fingerprint(clean)
             except (ValueError, TypeError, OverflowError):
                 reason = "invalid_candidate"
             else:
-                key = fingerprint(clean)
                 if key in builtin:
                     reason = "builtin_duplicate"
-                elif key in self.seen:
+                elif self.is_seen(clean):
                     reason = "seen_duplicate"
                 elif key in queued:
                     reason = "queued_duplicate"
@@ -204,22 +239,31 @@ class ExperimentGraph:
                 accepted += 1
             else:
                 self.proposal_rejections_by_reason[reason] = self.proposal_rejections_by_reason.get(reason, 0) + 1
-                self.last_enqueue_rejections.append({"reason": reason, "fingerprint": key,
-                    "family": c.get("family") if isinstance(c, dict) else None})
+                rejection = {"reason": reason, "fingerprint": key,
+                             "family": c.get("family") if isinstance(c, dict) else None}
+                if key is not None:
+                    rejection["effective_config"] = self.effective_config(clean)
+                    parent = next((r.get("candidate") for r in self.records
+                                   if r.get("trial_id") == clean.get("parent_id")), None)
+                    if parent is not None:
+                        rejection["parent_effective_diff"] = effective_diff(clean, parent,
+                            task_type=self.task_type, metric=self.metric, task_metadata=self.task_metadata)
+                self.last_enqueue_rejections.append(rejection)
         return accepted
 
     def remaining_builtin_recipes(self) -> list[dict]:
         keys = ("family", "params", "features", "target_transform", "class_weight_power")
-        return [{"fingerprint": fingerprint(item), **{key: item[key] for key in keys if key in item}}
-                for item in self.drafts if fingerprint(item) not in self.seen]
+        return [{"fingerprint": fingerprint(item), "semantic_fingerprint": self.semantic_fingerprint(item),
+                 "effective_config": self.effective_config(item), **{key: item[key] for key in keys if key in item}}
+                for item in self.drafts if not self.is_seen(item)]
 
     @property
     def pending_count(self) -> int:
-        return len({fingerprint(item) for item in self.external if fingerprint(item) not in self.seen})
+        return len({self.semantic_fingerprint(item) for item in self.external if not self.is_seen(item)})
 
     @property
     def has_unseen_drafts(self) -> bool:
-        return any(fingerprint(item) not in self.seen for item in self.drafts)
+        return any(not self.is_seen(item) for item in self.drafts)
 
     def ranked(self) -> list[dict]:
         return sorted((r for r in self.records if r.get("status") == "ok" and r.get("utility") is not None),
@@ -403,7 +447,7 @@ class ExperimentGraph:
                 pool.extend(self._mutations(self._parent(ranked, progress), ranked))
                 pool.extend(self.drafts)
         if self.policy == "portfolio" and ranked and not any(
-                fingerprint(c) not in self.seen and self.expected_cost(c) <= .8 * remaining
+                not self.is_seen(c) and self.expected_cost(c) <= .8 * remaining
                 for c in self.drafts):
             # Exhausted or currently unaffordable drafts must not strand cheap
             # local changes. Keep expensive drafts unseen for a later allowance
@@ -415,13 +459,13 @@ class ExperimentGraph:
             for parent in parents:
                 pool.extend(self._mutations(parent, ranked))
         for c in pool:
-            key = fingerprint(c)
-            if key in self.seen:
+            key = self.semantic_fingerprint(c)
+            if self.is_seen(c):
                 continue
             if ranked and self.expected_cost(c) > .8 * remaining:
                 continue
-            self.seen.add(key)
-            self.external = [queued for queued in self.external if fingerprint(queued) != key]
+            self.mark_seen(c)
+            self.external = [queued for queued in self.external if self.semantic_fingerprint(queued) != key]
             return c
         return None
 

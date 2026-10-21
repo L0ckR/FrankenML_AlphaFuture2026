@@ -1,0 +1,309 @@
+{
+  "audit": "v15_development_anomaly_live_and_static_review",
+  "created_utc": "2026-10-21T16:07:45.948666+00:00",
+  "scope": "Development Shuttle only, previously used case. Read code, scalar run evidence and proposals. No outer arrays or labels opened; no quality scores computed; no secret files read.",
+  "pilot_protocol": {
+    "development_only": true,
+    "previously_used_case": "shuttle_anomaly",
+    "archive_sha256": "38f4f43021a886babf9aa5681e0e22d36aa3cc4847eb28e0b1b72433b3f8f0e5",
+    "settings": {
+      "FRANKEN_LLM_PROVIDER_HEADERS": "opencode_go",
+      "FRANKEN_SECONDS": "720",
+      "FRANKEN_MAX_TRIALS": "14",
+      "FRANKEN_THREADS": "4",
+      "FRANKEN_MEMORY_MB": "8192",
+      "FRANKEN_SEED": "20261024",
+      "FRANKEN_LLM": "1",
+      "FRANKEN_LLM_LOOP": "adaptive",
+      "FRANKEN_LLM_MAX_CALLS": "6",
+      "FRANKEN_LLM_MAX_TOKENS": "32000",
+      "FRANKEN_LLM_CONTEXT_CHARS": "18000"
+    },
+    "model": "glm-5.3",
+    "outer_labels_opened": false
+  },
+  "pilot_result": {
+    "returncode": 0,
+    "wall_seconds": 234.19336578100047,
+    "outer_labels_opened": false
+  },
+  "trials": 5,
+  "llm_trials": [
+    {
+      "trial_id": "t003_7dc57022",
+      "status": "ok",
+      "training_completed": true,
+      "feature_applied": true,
+      "feature_delta": {
+        "added_columns": [
+          "channel_contrast"
+        ],
+        "removed_columns": [],
+        "changed_original_columns": [],
+        "dtype_changed_columns": [],
+        "changed": true,
+        "rows_checked": 2048,
+        "scope": "training_features_only_first_rows",
+        "numeric_rtol": 1e-12,
+        "numeric_atol": 1e-14,
+        "columns_before": 9,
+        "columns_after": 10
+      },
+      "effective_parent_diff": {
+        "semantic_change": true,
+        "changes": [
+          {
+            "path": "feature_code_sha256",
+            "before_present": false,
+            "after": "e541b1dc373246719c41c835d63f5d3112b20a35012bb30238fff26c229786b7"
+          }
+        ],
+        "candidate_fingerprint": "af55dd26823bd863",
+        "parent_fingerprint": "129b2b01579b7f55"
+      },
+      "claims_match_measured_records": true,
+      "visible_catalog_independently_replayable": false,
+      "original_hypothesis_verbatim": "The unchanged parent (anomaly_ensemble, n_estimators=200, max_samples=256, max_features=1) builds each base tree on a single measurement, and its empirical-tail component is also per-feature, so its score can only blend marginal extremeness. Its measured top-score behavior is already coordinated: among its highest-scoring validation rows, measurement_8 sits +10.875 train-IQR above the rest, measurement_0 +2.962, measurement_7 +2.6, measurement_2 +0.5, while measurement_4 is -3.917 and measurement_6 -3.5 - yet no single-feature tree can reward that co-occurrence. Shuttle telemetry faults are plausibly joint multi-sensor state shifts, so this signed contrast compresses the coordinated pattern into one axis the unchanged forest can isolate, potentially ranking rows whose channels are each only mildly unusual but jointly coordinated above rows with a single extreme channel. These contrasts are observations of parent behavior, not verified anomaly labels, so the hypothesis is strictly falsifiable on the unchanged validation split: if the evaluator-only ROC_AUC does not increase, the contrast adds nothing beyond the marginals and the hypothesis is rejected. Since labels_used=false there is no label information to tune on; the parent's nondegenerate, perturbation-stable scores (rank correlation 0.951863511645474 under 0.01*IQR noise) mean the new deterministic feature is tested against a stable baseline rather than repairing degeneracy or noise sensitivity.",
+      "evidence_claims": [
+        {
+          "fact_id": "t000_7427be3a:anomaly.nondegenerate",
+          "value": true
+        },
+        {
+          "fact_id": "t000_7427be3a:anomaly.labels_used",
+          "value": false
+        },
+        {
+          "fact_id": "t000_7427be3a:anomaly.perturbation_probe.rank_correlation",
+          "value": 0.951863511645474
+        },
+        {
+          "fact_id": "t000_7427be3a:status",
+          "value": "ok"
+        }
+      ]
+    },
+    {
+      "trial_id": "t004_fe92b6c0",
+      "status": "ok",
+      "training_completed": true,
+      "feature_applied": false,
+      "feature_delta": null,
+      "effective_parent_diff": {
+        "semantic_change": true,
+        "changes": [
+          {
+            "path": "params.include_lof",
+            "before": false,
+            "after": true
+          },
+          {
+            "path": "params.n_neighbors",
+            "before_present": false,
+            "after": 35
+          }
+        ],
+        "candidate_fingerprint": "86fb421142bede68",
+        "parent_fingerprint": "129b2b01579b7f55"
+      },
+      "claims_match_measured_records": true,
+      "visible_catalog_independently_replayable": false,
+      "original_hypothesis_verbatim": "Observed weakness: every component of the fixed anchor is marginal-only - the isolation part builds each tree on a single measurement (max_features=1) and the empirical-tail part is per-feature - so the score can only blend per-column extremeness. Measured support: the pure single-feature isolation_forest control (t001) has baseline rank correlation 0.9795136593980779 with the anchor, and the anchor's top-score contrasts are single-measurement shifts dominated by measurement_8 (about +10.9 train IQR). Copy the complete parent and change exactly one component: enable the fixed local-neighbor LOF part (include_lof=true, all other params and feature settings unchanged) so the equal-weight blend also sees joint 9-dimensional local density, a signal marginal scores cannot express. Inner refutation: if the new score's baseline rank correlation against the anchor stays near 0.99+ (the local component added no complementary information), or its perturbation rank correlation falls well below the parent's 0.951863511645474, or the score becomes degenerate, then the added local component is instability without new signal and this idea should be dropped. No AUC or ground-truth quality is claimed, since anomaly labels are unobservable.",
+      "evidence_claims": [
+        {
+          "fact_id": "t001_59a3b8f1:anomaly.baseline_rank_correlation",
+          "value": 0.9795136593980779
+        },
+        {
+          "fact_id": "t000_7427be3a:anomaly.perturbation_probe.rank_correlation",
+          "value": 0.951863511645474
+        },
+        {
+          "fact_id": "t000_7427be3a:anomaly.nondegenerate",
+          "value": true
+        }
+      ]
+    }
+  ],
+  "usage": {
+    "calls": 3,
+    "available": true,
+    "max_calls": 6,
+    "output_budget_charged": 15093,
+    "max_output_tokens": 32000,
+    "successful_calls": 3,
+    "calls_by_purpose": {
+      "feature_hypothesis": {
+        "attempted": 1,
+        "http_successful": 1,
+        "parsed": 1
+      },
+      "feature_coder": {
+        "attempted": 1,
+        "http_successful": 1,
+        "parsed": 1
+      },
+      "planner": {
+        "attempted": 1,
+        "http_successful": 1,
+        "parsed": 1
+      }
+    }
+  },
+  "selection_guard": {
+    "kind": "fixed_bounded_label_free_exploration",
+    "baseline_weight": 0.75,
+    "exploratory_weight_cap": 0.25,
+    "admitted_trial_ids": [
+      "t003_7dc57022",
+      "t004_fe92b6c0"
+    ],
+    "rejected": [],
+    "labels_used": false,
+    "quality_selected": false,
+    "limitation": "Stability and nondegeneracy do not establish detection quality; exploration may hurt."
+  },
+  "selected_weights": [
+    {
+      "trial_id": "t000_7427be3a",
+      "weight": 0.75
+    },
+    {
+      "trial_id": "t003_7dc57022",
+      "weight": 0.125
+    },
+    {
+      "trial_id": "t004_fe92b6c0",
+      "weight": 0.125
+    }
+  ],
+  "all_scores_unobserved": true,
+  "all_training_target_row_counts_zero": true,
+  "findings": [
+    {
+      "id": "idle_planning_cadence",
+      "severity": "high",
+      "status": "confirmed",
+      "evidence": "Run stopped after 5 trials and 3 API calls with available=true, max_calls=6, output budget 15093/32000 and wall 234/720s. _ask requires two new records; the last one-candidate proposal left only one, then empty built-in graph ended search.",
+      "impact": "Final LLM trial receives no feedback although budgets remain.",
+      "action": "Permit a bounded forced planning round when no affordable built-in or queued trial remains; stop after empty/rejected responses.",
+      "verification": "The pilot-specific empty-graph cadence is corrected: Engine.run requests idle planning after next() exhausts, and _ask(idle=True) admits one new measured record only once. The regression test verifies an empty response does not cause another call on unchanged evidence. This is a local code/test confirmation, not a new live replay.",
+      "confirmation_scope": "current_source_and_local_regression_tests_not_live_replay"
+    },
+    {
+      "id": "fraction_presentation",
+      "severity": "high",
+      "status": "confirmed",
+      "evidence": "Both accepted hypotheses state max_features=1 makes every IsolationForest tree use one measurement. Worker coerces this parameter to float1.0, which means all columns.",
+      "impact": "Structured measured citations pass, but central model interpretation is false.",
+      "action": "Preserve actual float parameter presentation, normalize numbers only in hash, and state the exact family-specific parameter contract.",
+      "verification": "Effective configs preserve float 1.0 for IsolationForest feature fractions while semantic hashes normalize equivalent numeric values. The current vocabulary explicitly says 1 or 1.0 means ALL features and documents integer/auto sample counts. Thirteen effective-config tests pass. Original false pilot hypotheses remain unchanged below.",
+      "confirmation_scope": "current_source_and_local_regression_tests_not_live_replay"
+    },
+    {
+      "id": "unobservable_refutation",
+      "severity": "medium",
+      "status": "limitation",
+      "evidence": "t003 hypothesis proposes rejecting its idea if evaluator-only ROC_AUC does not increase. That score is unavailable inside this anomaly agent.",
+      "impact": "The stated refutation is not executable by the agent; valid evidence citations do not validate the free-form plan.",
+      "action": "Explicitly require anomaly refutation criteria to be observable unlabeled diagnostics, and retain this original error in the report.",
+      "verification": "The shared policy states no anomaly AUC/AP or error rate is observed; exact structured fact citations are checked. Free-form proposed refutation and causal interpretation are still not machine-verified, and no new live response establishes correction of this pilot reasoning error.",
+      "confirmation_scope": "current_source_and_local_regression_tests_not_live_replay"
+    },
+    {
+      "id": "context_diagnostic_loss",
+      "severity": "medium",
+      "status": "confirmed",
+      "evidence": "_compact_payload pressure branch retains query_error_summary alone and otherwise drops diagnostics, removing paired query uncertainty or anomaly perturbation summaries.",
+      "impact": "Larger table schemas can erase the feedback intended to guide the new planner.",
+      "action": "Preserve compact paired/anomaly aggregates under pressure before dropping other context.",
+      "verification": "Compact payload retains paired query uncertainty and anomaly distribution/probe aggregates under normal context pressure. Regression tests for ranking and anomalies at 8000 and 18000 characters pass; observed fact IDs/values are generated from retained evidence only.",
+      "confirmation_scope": "current_source_and_local_regression_tests_not_live_replay"
+    },
+    {
+      "id": "legacy_invisible_catalog",
+      "severity": "medium",
+      "status": "confirmed",
+      "evidence": "Verified-evidence contract is enabled by Engine for legacy mode too, but legacy propose payload lacks observed_facts while system requires copied fact IDs. Validator silently rebuilds a catalog not shown to the model.",
+      "action": "Attach the final observed catalog in legacy verified mode or scope the new contract explicitly to adaptive mode.",
+      "verification": "Legacy propose now supplies observed_facts in the actual payload. A mocked provider copies t0:score from that payload and the verified candidate is accepted.",
+      "confirmation_scope": "current_source_and_local_regression_tests_not_live_replay"
+    },
+    {
+      "id": "noop_perturbation",
+      "severity": "high",
+      "status": "confirmed",
+      "evidence": "A synthetic all-categorical40-row frame gave available=true,perturbed_numeric_columns=0,rank_correlation=1.0; selection admitted the candidate at25%weight. No model training or labels were used in this reproduction.",
+      "action": "Mark unavailable when zero columns changed; require positive perturbation count and finite correlation for admission.",
+      "verification": "Zero changed numeric columns now returns available=false without predicting; final selection additionally requires at least one perturbed column and finite sufficient correlation. The original all-categorical reproduction is now covered by a passing test.",
+      "confirmation_scope": "current_source_and_local_regression_tests_not_live_replay"
+    },
+    {
+      "id": "generated_space_probe_scope",
+      "severity": "medium",
+      "status": "limitation",
+      "evidence": "The worker receives already generated feature columns and perturbs them independently; derived columns are not recomputed from perturbed original inputs.",
+      "impact": "This is model-input-space robustness, not end-to-end feature-pipeline robustness; discontinuous transformations may evade the check.",
+      "action": "Either perturb raw rows then execute the same isolated transformation before prediction, or state the narrower scope and limitation explicitly.",
+      "verification": "The probe remains a model-input-space check after generated features. Its source docstring and emitted scope/interpretation explicitly state generated code is not rerun on perturbed raw rows. End-to-end transformation robustness is not established.",
+      "confirmation_scope": "current_source_and_local_regression_tests_not_live_replay"
+    },
+    {
+      "id": "catalog_replayability",
+      "severity": "medium",
+      "status": "confirmed",
+      "evidence": "Requests store payload hashes, trial IDs and diagnostic field names; exact post-trim observed_facts are not persisted.",
+      "impact": "Auditor can compare accepted citations against measured records but cannot replay exact fact visibility after truncation.",
+      "action": "Log the compact observed fact catalog and its hash in request_evidence_summary.",
+      "verification": "New requests persist exact post-trim observed_facts and a canonical SHA256, with tests comparing the logged catalog to the actual mocked SDK payload and binding audits to successful retries. The original pilot did not persist this catalog, so its exact historical visibility remains unrecoverable.",
+      "confirmation_scope": "current_source_and_local_regression_tests_not_live_replay"
+    }
+  ],
+  "conclusion": "The original live pilot executed two LLM-origin trained proposals, including new feature code, with measured citations and bounded label-free exploration. Its original reasoning mistakes and early termination remain preserved. Current regression tests confirm six integration fixes; free-form reasoning, end-to-end feature robustness and old catalog visibility remain limitations. No anomaly-quality improvement or corrected live behavior is established by this review.",
+  "post_fix_review": {
+    "reviewed_utc": "2026-10-21T16:14:27.686610+00:00",
+    "source_archive_reused": false,
+    "original_pilot_archive_sha256": "38f4f43021a886babf9aa5681e0e22d36aa3cc4847eb28e0b1b72433b3f8f0e5",
+    "original_pilot_evidence_changed": false,
+    "new_api_calls": 0,
+    "outer_arrays_or_labels_opened": false,
+    "tests": [
+      {
+        "file": "tests/test_coder_semantics_v15.py",
+        "passed": 3
+      },
+      {
+        "file": "tests/test_agent_research_v15.py",
+        "passed": 9
+      },
+      {
+        "file": "tests/test_context_evidence_v15.py",
+        "passed": 5
+      },
+      {
+        "file": "tests/test_effective_candidates_v15.py",
+        "passed": 13
+      },
+      {
+        "file": "tests/test_research_v15.py",
+        "passed": 10
+      }
+    ],
+    "total_passed": 40,
+    "additional_confirmations": [
+      "Actual Engine.run with real ExperimentGraph rejects repeated generated code before run_trial on both queued and dedicated-hypothesis routes.",
+      "Different generated code or a real model parameter change remains admissible; pending request identity is not confused with completed code identity.",
+      "Final anomaly anchor identification now requires a successful original builtin recipe. A missing anchor is reported as emergency_first_successful_model, without a fabricated baseline_weight."
+    ],
+    "remaining_limitations": [
+      "No new live LLM replay or anomaly quality estimate was performed in this independent review.",
+      "Structured observation checks do not prove free-form scientific interpretation or causal claims.",
+      "The old pilot exact visible fact catalog cannot be reconstructed from its saved event schema.",
+      "The probe does not test end-to-end generated feature robustness to perturbations of raw inputs."
+    ],
+    "minor_followups_reported_to_root": [
+      "Make the report baseline-weight sentence conditional on an initial builtin anchor succeeding.",
+      "An idle portfolio fairness guard can still block planning when remaining unseen drafts are unaffordable; let idle bypass that fairness gate or check affordability."
+    ]
+  }
+}

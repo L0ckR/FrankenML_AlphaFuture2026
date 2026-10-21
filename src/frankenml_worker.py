@@ -47,6 +47,19 @@ def main(request_path: Path):
     outputs = {"test_pred": result["test_pred"]}
     if result.get("valid_pred") is not None:
         outputs["valid_pred"] = result["valid_pred"]
+    if data.get("X_confirmation") is not None:
+        # Prediction-only rows: no confirmation labels or metric enter fitting.
+        if request["task_type"] != "ranking":
+            raise ValueError("Confirmation transport is restricted to query ranking")
+        outputs["confirmation_pred"] = result["model"].predict(data["X_confirmation"])
+    if request["task_type"] == "anomaly_detection" and data.get("X_valid") is not None:
+        from frankenml_anomaly import perturbation_probe
+        try:
+            result.setdefault("metadata", {})["perturbation_probe"] = perturbation_probe(
+                result["model"], data["X_train"], data["X_valid"], result["valid_pred"], request["seed"])
+        except (ValueError, TypeError, ArithmeticError) as exc:
+            result.setdefault("metadata", {})["perturbation_probe"] = {
+                "available": False, "reason": type(exc).__name__}
     np.savez_compressed(directory / "predictions.npz", **outputs)
     if request.get("save_model", True):
         # The parent never unpickles a file produced by arbitrary Python.
@@ -57,6 +70,7 @@ def main(request_path: Path):
     report["actual_training_target_rows"] = len(data["y_train"]) if data["y_train"] is not None else 0
     report["actual_validation_rows"] = len(data["X_valid"]) if data.get("X_valid") is not None else 0
     report["actual_test_rows"] = len(data["X_test"])
+    report["actual_confirmation_rows"] = len(data["X_confirmation"]) if data.get("X_confirmation") is not None else 0
     report["worker_elapsed_seconds"] = time.monotonic() - started
     report["isolation"] = isolation
     from frankenml_journal import atomic_json

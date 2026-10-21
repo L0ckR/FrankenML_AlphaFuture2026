@@ -32,7 +32,7 @@ _PARAMS = {
     "lof": {"n_neighbors", "p"},
     "ecod": set(),
     "anomaly_ensemble": {"n_estimators", "max_samples", "max_features", "include_lof", "n_neighbors"},
-    "lightgbm_ranker": {"n_estimators", "best_iteration", "learning_rate", "num_leaves", "max_depth", "min_child_samples", "colsample_bytree", "subsample", "subsample_freq", "reg_alpha", "reg_lambda", "early_stopping_rounds"},
+    "lightgbm_ranker": {"n_estimators", "best_iteration", "learning_rate", "num_leaves", "max_depth", "min_child_samples", "colsample_bytree", "subsample", "subsample_freq", "reg_alpha", "reg_lambda", "early_stopping_rounds", "objective", "lambdarank_truncation_level", "lambdarank_norm"},
     "catboost_ranker": {"iterations", "n_estimators", "best_iteration", "depth", "learning_rate", "l2_leaf_reg", "random_strength", "border_count", "early_stopping_rounds"},
 }
 
@@ -338,6 +338,14 @@ def _fit_ranker(X_train, y_train, X_valid, y_valid, groups_train, groups_valid,
         params["learning_rate"] = _number(params["learning_rate"], 1e-4, 1., "learning_rate")
     if family == "lightgbm_ranker":
         import lightgbm as lgb
+        objective = params.pop("objective", "lambdarank")
+        if objective not in {"lambdarank", "rank_xendcg"}:
+            raise ValueError("Ranking objective must be lambdarank or rank_xendcg")
+        truncation = _integer(params.pop("lambdarank_truncation_level", cutoff + 3),
+                              1, 10003, "lambdarank_truncation_level")
+        norm = params.pop("lambdarank_norm", True)
+        if not isinstance(norm, (bool, np.bool_)):
+            raise ValueError("lambdarank_norm must be boolean")
         for name, low, high in (("num_leaves", 2, 255), ("max_depth", -1, 16),
                                 ("min_child_samples", 1, 10000), ("subsample_freq", 0, 100)):
             if name in params:
@@ -350,7 +358,9 @@ def _fit_ranker(X_train, y_train, X_valid, y_valid, groups_train, groups_valid,
                 params[name] = _number(params[name], 0., 10000., name)
         defaults = dict(num_leaves=31, learning_rate=.05, min_child_samples=20)
         defaults.update(params)
-        defaults.update(n_estimators=count, objective="lambdarank", metric="ndcg",
+        if objective == "lambdarank":
+            defaults.update(lambdarank_truncation_level=truncation, lambdarank_norm=bool(norm))
+        defaults.update(n_estimators=count, objective=objective, metric="ndcg",
                         label_gain=[2. ** i - 1. for i in range(31)], random_state=seed,
                         n_jobs=threads, verbosity=-1, force_col_wise=True)
         estimator = lgb.LGBMRanker(**defaults)

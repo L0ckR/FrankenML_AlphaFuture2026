@@ -1,0 +1,264 @@
+{
+  "weights": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.09999999999999998,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.585,
+    0.0,
+    0.31499999999999995,
+    0.0
+  ],
+  "score": 0.8212601078167117,
+  "single_best_score": 0.8176862726222563,
+  "single_best_trial": "t020_064278fa",
+  "postprocess": {
+    "kind": "identity",
+    "accepted": false
+  },
+  "selection_guard": {
+    "kind": "final_only_builtin_pool_guard",
+    "chosen_pool": "family_diverse",
+    "all_pool_score": 0.8211036773199847,
+    "builtin_pool_score": 0.8211036773199847,
+    "family_diverse_pool_score": 0.8212601078167117,
+    "incumbent_score": 0.8176862726222563,
+    "gain_vs_all_pool": 0.00015643049672697806,
+    "all_pool_trial_ids": [
+      "t020_064278fa",
+      "t014_b5e63eb0",
+      "t015_ca64c1d3",
+      "t021_643d7821",
+      "t006_8b9fe0f8",
+      "t003_b0a6e290",
+      "t016_2f92ecae",
+      "t022_fcd58cba"
+    ],
+    "builtin_pool_trial_ids": [
+      "t020_064278fa",
+      "t014_b5e63eb0",
+      "t015_ca64c1d3",
+      "t021_643d7821",
+      "t016_2f92ecae",
+      "t022_fcd58cba",
+      "t019_376ab182",
+      "t018_2112930c"
+    ],
+    "family_diverse_pool_trial_ids": [
+      "t020_064278fa",
+      "t014_b5e63eb0",
+      "t015_ca64c1d3",
+      "t021_643d7821",
+      "t006_8b9fe0f8",
+      "t003_b0a6e290",
+      "t016_2f92ecae",
+      "t022_fcd58cba",
+      "t005_313ae1c7",
+      "t013_1de3835b",
+      "t004_626acf70",
+      "t010_d7f9e63b",
+      "t009_5f93e661"
+    ],
+    "builtin_pool_reused_all_pool": false,
+    "scope": "builtin_and_family_diverse_pools_and_materialized_incumbent_at_finalization"
+  },
+  "members": [
+    {
+      "trial_id": "t005_313ae1c7",
+      "weight": 0.09999999999999998,
+      "candidate": {
+        "family": "catboost",
+        "params": {
+          "iterations": 1200,
+          "depth": 6,
+          "learning_rate": 0.055,
+          "l2_leaf_reg": 5.0,
+          "border_count": 128
+        },
+        "features": {},
+        "class_weight_power": 0.0,
+        "target_transform": "none",
+        "hypothesis": "Diverse initial catboost model; native categorical and missing-value handling where supported",
+        "changed_component": "draft",
+        "parent_id": null,
+        "reference_ids": []
+      },
+      "best_iteration": 38,
+      "trial_seconds": 0.8216421340002853
+    },
+    {
+      "trial_id": "t020_064278fa",
+      "weight": 0.585,
+      "candidate": {
+        "family": "text_linear",
+        "params": {
+          "C": 0.5,
+          "alpha": 2.0,
+          "max_iter": 300,
+          "tol": 0.0001
+        },
+        "features": {
+          "text_char_ngrams": true,
+          "text_max_features": 40000,
+          "text_char_max_features": 30000
+        },
+        "target_transform": "none",
+        "class_weight_power": 0.0,
+        "hypothesis": "Sparse text model regularization on the same inner split",
+        "parent_id": "t003_b0a6e290",
+        "reference_ids": [],
+        "origin": "builtin",
+        "evidence_claims": [
+          {
+            "fact_id": "t001_f799a79d:score",
+            "value": 0.7899138428956488
+          },
+          {
+            "fact_id": "t001_f799a79d:status",
+            "value": "ok"
+          },
+          {
+            "fact_id": "t001_f799a79d:utility",
+            "value": 0.7899138428956488
+          }
+        ],
+        "feature_request": "Add one new row-wise numeric column 'side_effect_negativity': per row, treat missing or NaN text as the empty string, lowercase sideEffectsReview and commentsReview, count occurrences (word/substring matches) of a literal negative lexicon NEG = {severe, worst, terrible, horrible, awful, miserable, hate, hate it, pain, painful, cramps, nausea, nauseous, dizzy, headache, migraine, vomiting, insomnia, anxiety, panic, depression, fatigue, rash, hair loss, weight gain, bleeding, allergic, reaction, stopped, discontinued, quit, switched, emergency, hospital} and a literal benign/no-side-effect lexicon BEN = {no side, none, nothing, minimal, mild, slight, tolerable, no problem, no issues, great, wonderful, amazing, excellent, perfect, love, happy, helped, worked, miracle, life saver, good}, then output (NEG_count - BEN_count) / (1 + NEG_count + BEN_count) for that row; constants only, no fitting, no cross-row information, parent model parameters and built-in features unchanged.",
+        "changed_component": "regularization",
+        "evidence_audit": {
+          "status": "passed",
+          "passed": true,
+          "checks": [
+            {
+              "claim_index": 0,
+              "passed": true,
+              "fact_id": "t001_f799a79d:score",
+              "observed_value": 0.7899138428956488,
+              "claimed_value": 0.7899138428956488
+            },
+            {
+              "claim_index": 1,
+              "passed": true,
+              "fact_id": "t001_f799a79d:status",
+              "observed_value": "ok",
+              "claimed_value": "ok"
+            },
+            {
+              "claim_index": 2,
+              "passed": true,
+              "fact_id": "t001_f799a79d:utility",
+              "observed_value": 0.7899138428956488,
+              "claimed_value": 0.7899138428956488
+            }
+          ],
+          "errors": [],
+          "claims_checked": 3,
+          "facts_available": 3,
+          "claim_requirement_active": true,
+          "scope": "Structured observed-fact citations only; free-form reasoning and causal claims are not verified.",
+          "call": 1,
+          "request_sha256": "6b712d30273061809ef5cca03bdc21022989b5d374253ab8af89e270d649d979",
+          "observed_facts_sha256": "c6a270a038cfcdfd9d8eaa5c50563b241dcc77cf32647cf15616a69e6673bf18"
+        },
+        "feature_code": "import pandas as pd\nimport numpy as np\n\ndef transform(X):\n    out = X.copy()\n    NEG = 'hate it|hair loss|weight gain|discontinued|painful|nauseous|cramps|nausea|severe|worst|terrible|horrible|awful|miserable|hate|pain|dizzy|headache|migraine|vomiting|insomnia|anxiety|panic|depression|fatigue|rash|bleeding|allergic|reaction|stopped|quit|switched|emergency|hospital'\n    BEN = 'no side|no problem|no issues|life saver|nothing|minimal|tolerable|wonderful|excellent|perfect|helped|worked|miracle|none|mild|slight|great|amazing|love|happy|good'\n    neg = np.zeros(len(out), dtype=float)\n    ben = np.zeros(len(out), dtype=float)\n    for col in ('sideEffectsReview', 'commentsReview'):\n        if col not in out.columns:\n            continue\n        s = out[col].fillna('').astype(str).str.lower()\n        neg = neg + s.str.count(NEG).fillna(0).to_numpy(dtype=float)\n        ben = ben + s.str.count(BEN).fillna(0).to_numpy(dtype=float)\n    out['side_effect_negativity'] = (neg - ben) / (1.0 + neg + ben)\n    return out",
+        "parent_origin": "llm"
+      },
+      "best_iteration": 35,
+      "trial_seconds": 4.323387942000409
+    },
+    {
+      "trial_id": "t022_fcd58cba",
+      "weight": 0.31499999999999995,
+      "candidate": {
+        "family": "text_linear",
+        "params": {
+          "C": 8.0,
+          "alpha": 0.125,
+          "max_iter": 300,
+          "tol": 0.0001
+        },
+        "features": {
+          "text_char_ngrams": true,
+          "text_max_features": 40000,
+          "text_char_max_features": 30000
+        },
+        "target_transform": "none",
+        "class_weight_power": 0.0,
+        "hypothesis": "Sparse text model regularization on the same inner split",
+        "parent_id": "t020_064278fa",
+        "reference_ids": [],
+        "origin": "builtin",
+        "evidence_claims": [
+          {
+            "fact_id": "t001_f799a79d:score",
+            "value": 0.7899138428956488
+          },
+          {
+            "fact_id": "t001_f799a79d:status",
+            "value": "ok"
+          },
+          {
+            "fact_id": "t001_f799a79d:utility",
+            "value": 0.7899138428956488
+          }
+        ],
+        "feature_request": "Add one new row-wise numeric column 'side_effect_negativity': per row, treat missing or NaN text as the empty string, lowercase sideEffectsReview and commentsReview, count occurrences (word/substring matches) of a literal negative lexicon NEG = {severe, worst, terrible, horrible, awful, miserable, hate, hate it, pain, painful, cramps, nausea, nauseous, dizzy, headache, migraine, vomiting, insomnia, anxiety, panic, depression, fatigue, rash, hair loss, weight gain, bleeding, allergic, reaction, stopped, discontinued, quit, switched, emergency, hospital} and a literal benign/no-side-effect lexicon BEN = {no side, none, nothing, minimal, mild, slight, tolerable, no problem, no issues, great, wonderful, amazing, excellent, perfect, love, happy, helped, worked, miracle, life saver, good}, then output (NEG_count - BEN_count) / (1 + NEG_count + BEN_count) for that row; constants only, no fitting, no cross-row information, parent model parameters and built-in features unchanged.",
+        "changed_component": "regularization",
+        "evidence_audit": {
+          "status": "passed",
+          "passed": true,
+          "checks": [
+            {
+              "claim_index": 0,
+              "passed": true,
+              "fact_id": "t001_f799a79d:score",
+              "observed_value": 0.7899138428956488,
+              "claimed_value": 0.7899138428956488
+            },
+            {
+              "claim_index": 1,
+              "passed": true,
+              "fact_id": "t001_f799a79d:status",
+              "observed_value": "ok",
+              "claimed_value": "ok"
+            },
+            {
+              "claim_index": 2,
+              "passed": true,
+              "fact_id": "t001_f799a79d:utility",
+              "observed_value": 0.7899138428956488,
+              "claimed_value": 0.7899138428956488
+            }
+          ],
+          "errors": [],
+          "claims_checked": 3,
+          "facts_available": 3,
+          "claim_requirement_active": true,
+          "scope": "Structured observed-fact citations only; free-form reasoning and causal claims are not verified.",
+          "call": 1,
+          "request_sha256": "6b712d30273061809ef5cca03bdc21022989b5d374253ab8af89e270d649d979",
+          "observed_facts_sha256": "c6a270a038cfcdfd9d8eaa5c50563b241dcc77cf32647cf15616a69e6673bf18"
+        },
+        "feature_code": "import pandas as pd\nimport numpy as np\n\ndef transform(X):\n    out = X.copy()\n    NEG = 'hate it|hair loss|weight gain|discontinued|painful|nauseous|cramps|nausea|severe|worst|terrible|horrible|awful|miserable|hate|pain|dizzy|headache|migraine|vomiting|insomnia|anxiety|panic|depression|fatigue|rash|bleeding|allergic|reaction|stopped|quit|switched|emergency|hospital'\n    BEN = 'no side|no problem|no issues|life saver|nothing|minimal|tolerable|wonderful|excellent|perfect|helped|worked|miracle|none|mild|slight|great|amazing|love|happy|good'\n    neg = np.zeros(len(out), dtype=float)\n    ben = np.zeros(len(out), dtype=float)\n    for col in ('sideEffectsReview', 'commentsReview'):\n        if col not in out.columns:\n            continue\n        s = out[col].fillna('').astype(str).str.lower()\n        neg = neg + s.str.count(NEG).fillna(0).to_numpy(dtype=float)\n        ben = ben + s.str.count(BEN).fillna(0).to_numpy(dtype=float)\n    out['side_effect_negativity'] = (neg - ben) / (1.0 + neg + ben)\n    return out",
+        "parent_origin": "builtin"
+      },
+      "best_iteration": 76,
+      "trial_seconds": 4.73084990499774
+    }
+  ]
+}

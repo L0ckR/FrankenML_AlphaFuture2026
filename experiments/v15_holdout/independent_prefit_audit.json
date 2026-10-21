@@ -1,0 +1,88 @@
+{
+  "audit": "independent_static_reference_protocol_review_v15",
+  "created_utc": "2026-10-21T15:56:57.250631+00:00",
+  "scope": "Read source, manifest, input headers and file hashes; no fitting, no outer-array decoding, no outer metric computation. Unit tests use mocked worker training and unread evaluator sentinels.",
+  "sources": {
+    "scripts/run_v15_references.py": "caa72af771722235af671567f616fc2bf073a3eba6b82ac7e935265971dbd2d2",
+    "scripts/prepare_v15_holdout.py": "ae29b04ea5b365bce0955a968ff6bf9143cfebcfe8762cfa66df2dcbccb6341d",
+    "scripts/run_v13_supervised_reference.py": "05afe1348bdcb6f57d3f94a31fab41d35fea78a4b497f53a9bb98eb4f73a9c92",
+    "scripts/run_v12_special_reference.py": "cd74dfff30fc78dd13482ff309717d30c8c53cae8b2747ae6dc800f9a3b5f65c",
+    "scripts/prepare_v13_holdout.py": "f8c20337d7996b8af78f7b21715acdcf0182a521f42c3b8eece2e24a45ce5e76",
+    "scripts/run_external_benchmark.py": "31652a086fba1cbf978e2a353b0941771327a336176935e9c007e833d4d2944d",
+    "requirements.txt": "9173b0388532fbd2a709e4f4b3029e3b9ccab685fce43a85261ffa1ba95efbe6"
+  },
+  "data_manifest_sha256": "926bb08f49ea2405de6148b620d0e2802f8a878f87fec157b5552b6775a005c2",
+  "source_and_helper_hashes_match": true,
+  "cases_disjoint_prior": true,
+  "case_contracts": [
+    {
+      "case": "mq2008_rank",
+      "manifest_metadata_matches": true,
+      "all_case_hashes_match": true,
+      "task_hash_matches": true,
+      "preparation_hash_matches": true,
+      "evaluator_bytes_hash_matches": true,
+      "test_target_absent": true,
+      "anomaly_train_header_contains_only_test_features": true
+    },
+    {
+      "case": "cardio_anomaly",
+      "manifest_metadata_matches": true,
+      "all_case_hashes_match": true,
+      "task_hash_matches": true,
+      "preparation_hash_matches": true,
+      "evaluator_bytes_hash_matches": true,
+      "test_target_absent": true,
+      "anomaly_train_header_contains_only_test_features": true
+    },
+    {
+      "case": "wine_red",
+      "manifest_metadata_matches": true,
+      "all_case_hashes_match": true,
+      "task_hash_matches": true,
+      "preparation_hash_matches": true,
+      "evaluator_bytes_hash_matches": true,
+      "test_target_absent": true,
+      "anomaly_train_header_contains_only_test_features": true
+    },
+    {
+      "case": "druglib_text",
+      "manifest_metadata_matches": true,
+      "all_case_hashes_match": true,
+      "task_hash_matches": true,
+      "preparation_hash_matches": true,
+      "evaluator_bytes_hash_matches": true,
+      "test_target_absent": true,
+      "anomaly_train_header_contains_only_test_features": true
+    }
+  ],
+  "reference_tests": {
+    "passed": 5,
+    "models_fitted": 0,
+    "outer_arrays_loaded": 0
+  },
+  "reference_selection": {
+    "supervised": "Original inner metric, completed fixed contenders only, exact ties preserve order. Winner full-refit on supplied training rows.",
+    "ranking": "Independent whole-query inner NDCG@10 picks among LightGBM, CatBoost and XGBoost; all complete full refits.",
+    "anomaly": "Fixed IF+ECOD training-percentile ensemble primary; other predeclared methods descriptive only."
+  },
+  "resolved_findings": [
+    {
+      "severity": "medium",
+      "finding": "The original contract overstated per-fit budget enforcement and refit reserve.",
+      "resolution": "Author corrected contract/docs before freeze: allocation shares advisory, callbacks only where implemented; only overall worker timeout is hard. Incomplete runs fail."
+    }
+  ],
+  "orchestration_requirements": [
+    "Freeze the release and both agent/reference protocols before the first fit.",
+    "Complete all agent modes and all reference cases before calling either outer evaluator; each evaluator only enforces its own matrix.",
+    "Do not treat secondary anomaly outer winners as the preregistered primary."
+  ],
+  "limitations": [
+    "This is a pre-run source/data audit; actual elapsed budgets, fitted contenders, prediction hashes and run completion remain to be verified after execution.",
+    "Reference hard wall timeout and CPU affinity are enforced; no explicit reference RSS limit is present.",
+    "Public data may have been seen in LLM pretraining, and these fixed contenders do not establish global SOTA."
+  ],
+  "run_result_count_at_audit": 0,
+  "passed_static_checks": true
+}

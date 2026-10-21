@@ -1,0 +1,321 @@
+{
+  "passed": true,
+  "case_count": 4,
+  "cases": [
+    {
+      "case": "mq2008_rank",
+      "passed": true,
+      "checks": {
+        "no_test_target": true,
+        "row_ids_disjoint": true,
+        "sample_ids_ordered": true,
+        "input_hashes_match": true,
+        "group_ids_disjoint": true,
+        "anomaly_target_absent": true
+      },
+      "train_rows": 12337,
+      "test_rows": 2874,
+      "feature_count": 46,
+      "exact_predictor_group_overlap": 0,
+      "recipe": {
+        "route": "ranking",
+        "methods": [
+          "lightgbm",
+          "catboost",
+          "xgboost"
+        ],
+        "selection": "Highest independent inner query-mean NDCG@10; exact ties retain declared order",
+        "inner_split": "Whole query groups,75/25,one seed,no retries",
+        "gain": "2**relevance-1",
+        "discount": "log2(rank+1)",
+        "ties": "Average tied permutations",
+        "zero_ideal_or_singleton": 1,
+        "lightgbm": {
+          "trees": 1000,
+          "learning_rate": 0.05,
+          "num_leaves": 31,
+          "min_child_samples": 20
+        },
+        "catboost": {
+          "trees": 800,
+          "learning_rate": 0.05,
+          "depth": 6,
+          "l2_leaf_reg": 3.0,
+          "loss": "YetiRank:mode=NDCG;top=10;dcg_type=Exp;dcg_denominator=LogPosition"
+        },
+        "xgboost": {
+          "trees": 1000,
+          "learning_rate": 0.05,
+          "max_depth": 6,
+          "subsample": 0.8,
+          "colsample_bytree": 0.8,
+          "objective": "rank:ndcg",
+          "tree_method": "hist",
+          "lambdarank_pair_method": "topk",
+          "lambdarank_num_pair_per_sample": 10
+        },
+        "early_stopping_rounds": 80,
+        "refit": "Every completed candidate on all train using exact effective tree count",
+        "preprocessing": "Training median numeric values; training categorical vocabularies; query and row identifiers excluded"
+      }
+    },
+    {
+      "case": "cardio_anomaly",
+      "passed": true,
+      "checks": {
+        "no_test_target": true,
+        "row_ids_disjoint": true,
+        "sample_ids_ordered": true,
+        "input_hashes_match": true,
+        "group_ids_disjoint": true,
+        "anomaly_target_absent": true
+      },
+      "train_rows": 1466,
+      "test_rows": 365,
+      "feature_count": 21,
+      "exact_predictor_group_overlap": 0,
+      "recipe": {
+        "route": "anomaly_detection",
+        "primary_method": "if_ecod_rank",
+        "selection": "None; primary fixed before reading hidden labels",
+        "methods": [
+          "isolation_forest",
+          "lof",
+          "ecod_inductive",
+          "ledoit_wolf_mahalanobis",
+          "if_ecod_rank"
+        ],
+        "isolation_forest": {
+          "n_estimators": 300,
+          "max_samples": 256,
+          "contamination": "auto"
+        },
+        "lof": {
+          "n_neighbors": 35,
+          "novelty": true
+        },
+        "ecod": "Train-fitted empirical marginal tails and skew; independent inductive implementation",
+        "covariance": "LedoitWolf shrinkage covariance, squared Mahalanobis distance",
+        "ensemble": "0.5 * IF training-reference midpercentile + 0.5 * ECOD training-reference midpercentile",
+        "preprocessing": "Training median imputation and StandardScaler; all original rows, no target-based filters",
+        "labels_used_for_fit_or_selection": false
+      }
+    },
+    {
+      "case": "wine_red",
+      "passed": true,
+      "checks": {
+        "no_test_target": true,
+        "row_ids_disjoint": true,
+        "sample_ids_ordered": true,
+        "input_hashes_match": true,
+        "group_ids_disjoint": true,
+        "anomaly_target_absent": true
+      },
+      "train_rows": 1287,
+      "test_rows": 312,
+      "feature_count": 11,
+      "exact_predictor_group_overlap": 0,
+      "recipe": {
+        "route": "regression",
+        "recipes": [
+          {
+            "name": "lightgbm_31",
+            "family": "lightgbm",
+            "trees": 1000,
+            "num_leaves": 31
+          },
+          {
+            "name": "catboost_6",
+            "family": "catboost",
+            "trees": 1000,
+            "depth": 6
+          },
+          {
+            "name": "extra_trees",
+            "family": "extra_trees",
+            "trees": 400
+          },
+          {
+            "name": "lightgbm_63",
+            "family": "lightgbm",
+            "trees": 1000,
+            "num_leaves": 63
+          },
+          {
+            "name": "catboost_8",
+            "family": "catboost",
+            "trees": 1000,
+            "depth": 8
+          },
+          {
+            "name": "xgboost_6",
+            "family": "xgboost",
+            "trees": 1000,
+            "max_depth": 6
+          },
+          {
+            "name": "svr_c1",
+            "family": "svr",
+            "C": 1.0,
+            "epsilon": 0.1,
+            "gamma": "scale"
+          },
+          {
+            "name": "svr_c10",
+            "family": "svr",
+            "C": 10.0,
+            "epsilon": 0.1,
+            "gamma": "scale"
+          }
+        ],
+        "selection": "One winner by original inner metric; exact ties retain recipe order",
+        "inner_split": "Exact-predictor groups,80/20,one seed, no retries",
+        "preprocessing": "All imputers, scales, vocabularies, NB ratios and encoders fitted on training partition only",
+        "refit": "Winner fitted on all supplied training rows using exact inner selected tree count",
+        "time_allocation": "Advisory target: 60 percent for inner candidates and up to 35 percent for winner refit. Cooperative callbacks cover CatBoost and inner LightGBM only; other fits can consume the target reserve. Only the total worker timeout is a hard bound; incomplete refit fails the case.",
+        "numeric_defaults": {
+          "boosting_learning_rate": 0.05,
+          "early_stopping_rounds": 80,
+          "catboost_l2_leaf_reg": 3.0,
+          "lightgbm_min_child_samples": 20,
+          "extra_trees_min_samples_leaf": 1,
+          "extra_trees_max_features": 1.0
+        },
+        "text_defaults": {
+          "word_ngram_range": [
+            1,
+            2
+          ],
+          "char_analyzer": "char_wb",
+          "char_ngram_range": [
+            3,
+            5
+          ],
+          "max_features_each": 30000,
+          "min_df": 2,
+          "sublinear_tf": true,
+          "logistic_solver": "liblinear",
+          "logistic_max_iter": 1000,
+          "numeric": "training median imputation with missing indicators followed by training standard deviation scaling; no centering",
+          "categorical": "training-fitted sparse one-hot; unseen categories ignored",
+          "representation": "Sparse horizontal concatenation of TF-IDF text, imputed/scaled numeric, and categorical one-hot features",
+          "nb_ratio": "log of add-one normalized TEXT feature sums for positive versus negative inner-training rows; numeric/category features are not rescaled by NB"
+        },
+        "xgboost_defaults": {
+          "learning_rate": 0.05,
+          "max_depth": 6,
+          "subsample": 0.8,
+          "colsample_bytree": 0.8,
+          "tree_method": "hist",
+          "early_stopping_rounds": 80
+        },
+        "svr_defaults": {
+          "kernel": "rbf",
+          "training_median_impute": true,
+          "standard_scale": true,
+          "cache_size_mb": 512
+        }
+      }
+    },
+    {
+      "case": "druglib_text",
+      "passed": true,
+      "checks": {
+        "no_test_target": true,
+        "row_ids_disjoint": true,
+        "sample_ids_ordered": true,
+        "input_hashes_match": true,
+        "group_ids_disjoint": true,
+        "anomaly_target_absent": true
+      },
+      "train_rows": 3091,
+      "test_rows": 1036,
+      "feature_count": 5,
+      "exact_predictor_group_overlap": 0,
+      "recipe": {
+        "route": "classification",
+        "recipes": [
+          {
+            "name": "word_linear",
+            "family": "text",
+            "char": false,
+            "nb_ratio": false,
+            "C": 4.0
+          },
+          {
+            "name": "word_char_linear",
+            "family": "text",
+            "char": true,
+            "nb_ratio": false,
+            "C": 4.0
+          },
+          {
+            "name": "word_nb_svm",
+            "family": "text",
+            "char": false,
+            "nb_ratio": true,
+            "C": 4.0
+          },
+          {
+            "name": "word_char_regularized",
+            "family": "text",
+            "char": true,
+            "nb_ratio": false,
+            "C": 1.0
+          }
+        ],
+        "selection": "One winner by original inner metric; exact ties retain recipe order",
+        "inner_split": "Exact-predictor groups,80/20,one seed, no retries",
+        "preprocessing": "All imputers, scales, vocabularies, NB ratios and encoders fitted on training partition only",
+        "refit": "Winner fitted on all supplied training rows using exact inner selected tree count",
+        "time_allocation": "Advisory target: 60 percent for inner candidates and up to 35 percent for winner refit. Cooperative callbacks cover CatBoost and inner LightGBM only; other fits can consume the target reserve. Only the total worker timeout is a hard bound; incomplete refit fails the case.",
+        "numeric_defaults": {
+          "boosting_learning_rate": 0.05,
+          "early_stopping_rounds": 80,
+          "catboost_l2_leaf_reg": 3.0,
+          "lightgbm_min_child_samples": 20,
+          "extra_trees_min_samples_leaf": 1,
+          "extra_trees_max_features": 1.0
+        },
+        "text_defaults": {
+          "word_ngram_range": [
+            1,
+            2
+          ],
+          "char_analyzer": "char_wb",
+          "char_ngram_range": [
+            3,
+            5
+          ],
+          "max_features_each": 30000,
+          "min_df": 2,
+          "sublinear_tf": true,
+          "logistic_solver": "liblinear",
+          "logistic_max_iter": 1000,
+          "numeric": "training median imputation with missing indicators followed by training standard deviation scaling; no centering",
+          "categorical": "training-fitted sparse one-hot; unseen categories ignored",
+          "representation": "Sparse horizontal concatenation of TF-IDF text, imputed/scaled numeric, and categorical one-hot features",
+          "nb_ratio": "log of add-one normalized TEXT feature sums for positive versus negative inner-training rows; numeric/category features are not rescaled by NB"
+        },
+        "xgboost_defaults": {
+          "learning_rate": 0.05,
+          "max_depth": 6,
+          "subsample": 0.8,
+          "colsample_bytree": 0.8,
+          "tree_method": "hist",
+          "early_stopping_rounds": 80
+        },
+        "svr_defaults": {
+          "kernel": "rbf",
+          "training_median_impute": true,
+          "standard_scale": true,
+          "cache_size_mb": 512
+        }
+      }
+    }
+  ],
+  "models_fit": 0,
+  "evaluator_arrays_loaded": false,
+  "manifest_sha256": "926bb08f49ea2405de6148b620d0e2802f8a878f87fec157b5552b6775a005c2"
+}

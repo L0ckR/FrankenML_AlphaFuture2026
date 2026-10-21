@@ -1,0 +1,788 @@
+[
+  {
+    "trial_id": "refit_t017_19eec62f",
+    "candidate": {
+      "family": "catboost",
+      "params": {
+        "iterations": 108,
+        "depth": 6,
+        "learning_rate": 0.05,
+        "l2_leaf_reg": 6.0,
+        "random_strength": 0.5,
+        "border_count": 254,
+        "early_stopping_rounds": 75
+      },
+      "features": {
+        "domain_weighting": "none",
+        "frequency_encoding": false,
+        "row_aggregates": false,
+        "drop_constant": true,
+        "numeric_coercion": true,
+        "parse_datetimes": false,
+        "missing_count": false,
+        "missing_indicators": false,
+        "numeric_coercion_threshold": 0.98,
+        "max_categories": 4096,
+        "min_category_count": 1,
+        "log_skew": false,
+        "category_interactions": true,
+        "pairwise": [
+          {
+            "left": "total_sulfur_dioxide",
+            "right": "free_sulfur_dioxide",
+            "op": "difference"
+          },
+          {
+            "left": "free_sulfur_dioxide",
+            "right": "alcohol",
+            "op": "product"
+          },
+          {
+            "left": "alcohol",
+            "right": "volatile_acidity",
+            "op": "product"
+          }
+        ],
+        "max_pairwise_features": 12,
+        "frequency": true
+      },
+      "target_transform": "log1p",
+      "class_weight_power": 0.0,
+      "hypothesis": "Compare original and log target while scoring in original units",
+      "parent_id": "t014_13a4b3f8",
+      "reference_ids": [],
+      "origin": "builtin",
+      "evidence_claims": [
+        {
+          "fact_id": "t006_6d19bd05:score",
+          "value": 0.6043883714901204
+        },
+        {
+          "fact_id": "t006_6d19bd05:parent_comparison.utility_delta",
+          "value": 0.004877193057352902
+        },
+        {
+          "fact_id": "t008_08611083:parent_comparison.utility_delta",
+          "value": -0.002559568562671477
+        },
+        {
+          "fact_id": "t006_6d19bd05:status",
+          "value": "ok"
+        }
+      ],
+      "feature_code": "import numpy as np\n\n\ndef transform(X):\n    \"\"\"Row-wise feature engineering: expose the free/bound sulfur-dioxide axis.\n\n    Adds one new column, free_to_total_so2_ratio, computed entirely within each\n    row as free_sulfur_dioxide divided by a literal-floored total_sulfur_dioxide\n    (max(total, 1.0) keeps the ratio finite for every row). All original\n    columns, row order and index are preserved.\n    \"\"\"\n    out = X.copy()\n\n    tot = out[\"total_sulfur_dioxide\"].astype(\"float64\")\n    free = out[\"free_sulfur_dioxide\"].astype(\"float64\")\n\n    denom = np.maximum(tot, 1.0)\n    out[\"free_to_total_so2_ratio\"] = free / denom\n\n    return out\n",
+      "evidence_audit": {
+        "status": "passed",
+        "passed": true,
+        "checks": [
+          {
+            "claim_index": 0,
+            "passed": true,
+            "fact_id": "t006_6d19bd05:score",
+            "observed_value": 0.6043883714901204,
+            "claimed_value": 0.6043883714901204
+          },
+          {
+            "claim_index": 1,
+            "passed": true,
+            "fact_id": "t006_6d19bd05:parent_comparison.utility_delta",
+            "observed_value": 0.004877193057352902,
+            "claimed_value": 0.004877193057352902
+          },
+          {
+            "claim_index": 2,
+            "passed": true,
+            "fact_id": "t008_08611083:parent_comparison.utility_delta",
+            "observed_value": -0.002559568562671477,
+            "claimed_value": -0.002559568562671477
+          },
+          {
+            "claim_index": 3,
+            "passed": true,
+            "fact_id": "t006_6d19bd05:status",
+            "observed_value": "ok",
+            "claimed_value": "ok"
+          }
+        ],
+        "errors": [],
+        "claims_checked": 4,
+        "facts_available": 8,
+        "claim_requirement_active": true,
+        "scope": "Structured observed-fact citations only; free-form reasoning and causal claims are not verified.",
+        "call": 6,
+        "request_sha256": "9eaa738665747a481033b92a164a9d59ebaa18587c21f7dfa6b9722357d1343d",
+        "observed_facts_sha256": "8e901a09d5558a90cdc38a66f473cb0025aaf7857dd632a1933fd6b94f4bee6d"
+      },
+      "effective_config": {
+        "family": "catboost",
+        "params": {
+          "iterations": 1500,
+          "depth": 6,
+          "learning_rate": 0.05,
+          "l2_leaf_reg": 6.0,
+          "random_strength": 0.5,
+          "border_count": 254,
+          "early_stopping_rounds": 75
+        },
+        "features": {
+          "domain_weighting": "none",
+          "frequency_encoding": false,
+          "row_aggregates": false,
+          "drop_constant": true,
+          "numeric_coercion": true,
+          "parse_datetimes": false,
+          "missing_count": false,
+          "missing_indicators": false,
+          "numeric_coercion_threshold": 0.98,
+          "max_categories": 4096,
+          "min_category_count": 1,
+          "log_skew": false,
+          "category_interactions": false,
+          "pairwise": [
+            {
+              "left": "total_sulfur_dioxide",
+              "right": "free_sulfur_dioxide",
+              "op": "difference"
+            },
+            {
+              "left": "free_sulfur_dioxide",
+              "right": "alcohol",
+              "op": "product"
+            },
+            {
+              "left": "alcohol",
+              "right": "volatile_acidity",
+              "op": "product"
+            }
+          ],
+          "max_pairwise_features": 12
+        },
+        "target_transform": "none",
+        "feature_code_sha256": "3a5ca0061887d2b4ddb13585fe8db3ad9bbe00c5e40cf2ccc19ba198dff9e581"
+      },
+      "changed_component": "target",
+      "parent_origin": "builtin"
+    },
+    "fingerprint": "6868a0dbdc554ccc",
+    "effective_config": {
+      "family": "catboost",
+      "params": {
+        "iterations": 108,
+        "depth": 6,
+        "learning_rate": 0.05,
+        "l2_leaf_reg": 6.0,
+        "random_strength": 0.5,
+        "border_count": 254,
+        "early_stopping_rounds": 75
+      },
+      "features": {
+        "domain_weighting": "none",
+        "frequency_encoding": false,
+        "row_aggregates": false,
+        "drop_constant": true,
+        "numeric_coercion": true,
+        "parse_datetimes": false,
+        "missing_count": false,
+        "missing_indicators": false,
+        "numeric_coercion_threshold": 0.98,
+        "max_categories": 4096,
+        "min_category_count": 1,
+        "log_skew": false,
+        "category_interactions": true,
+        "pairwise": [
+          {
+            "left": "total_sulfur_dioxide",
+            "right": "free_sulfur_dioxide",
+            "op": "difference"
+          },
+          {
+            "left": "free_sulfur_dioxide",
+            "right": "alcohol",
+            "op": "product"
+          },
+          {
+            "left": "alcohol",
+            "right": "volatile_acidity",
+            "op": "product"
+          }
+        ],
+        "max_pairwise_features": 12,
+        "max_category_interactions": 6,
+        "interaction_max_cardinality": 4096
+      },
+      "target_transform": "log1p",
+      "feature_code_sha256": "3a5ca0061887d2b4ddb13585fe8db3ad9bbe00c5e40cf2ccc19ba198dff9e581"
+    },
+    "semantic_fingerprint": "5714196408b46176",
+    "split_hash": "full_training",
+    "status": "ok",
+    "score": null,
+    "utility": null,
+    "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v15_holdout/agents/runs/adaptive/wine_red/task/frankenml_runs/20261021T163326_69f974a1168b44ec9190eefed7d519be/refits/refit_t017_19eec62f",
+    "origin": "builtin",
+    "feature_requested": true,
+    "feature_execution_attempted": true,
+    "feature_executed": true,
+    "feature_applied": true,
+    "feature_cached": false,
+    "training_started": true,
+    "training_completed": true,
+    "worker_started": true,
+    "effective_parent_diff": {
+      "semantic_change": true,
+      "changes": [
+        {
+          "path": "params.iterations",
+          "before": 1500,
+          "after": 108
+        },
+        {
+          "path": "target_transform",
+          "before": "none",
+          "after": "log1p"
+        }
+      ],
+      "candidate_fingerprint": "5714196408b46176",
+      "parent_fingerprint": "d2e09370f9a0dedd"
+    },
+    "evidence_audit": {
+      "status": "passed",
+      "passed": true,
+      "checks": [
+        {
+          "claim_index": 0,
+          "passed": true,
+          "fact_id": "t006_6d19bd05:score",
+          "observed_value": 0.6043883714901204,
+          "claimed_value": 0.6043883714901204
+        },
+        {
+          "claim_index": 1,
+          "passed": true,
+          "fact_id": "t006_6d19bd05:parent_comparison.utility_delta",
+          "observed_value": 0.004877193057352902,
+          "claimed_value": 0.004877193057352902
+        },
+        {
+          "claim_index": 2,
+          "passed": true,
+          "fact_id": "t008_08611083:parent_comparison.utility_delta",
+          "observed_value": -0.002559568562671477,
+          "claimed_value": -0.002559568562671477
+        },
+        {
+          "claim_index": 3,
+          "passed": true,
+          "fact_id": "t006_6d19bd05:status",
+          "observed_value": "ok",
+          "claimed_value": "ok"
+        }
+      ],
+      "errors": [],
+      "claims_checked": 4,
+      "facts_available": 8,
+      "claim_requirement_active": true,
+      "scope": "Structured observed-fact citations only; free-form reasoning and causal claims are not verified.",
+      "call": 6,
+      "request_sha256": "9eaa738665747a481033b92a164a9d59ebaa18587c21f7dfa6b9722357d1343d",
+      "observed_facts_sha256": "8e901a09d5558a90cdc38a66f473cb0025aaf7857dd632a1933fd6b94f4bee6d"
+    },
+    "feature_code_sha256": "3a5ca0061887d2b4ddb13585fe8db3ad9bbe00c5e40cf2ccc19ba198dff9e581",
+    "feature_delta": {
+      "added_columns": [
+        "free_to_total_so2_ratio"
+      ],
+      "removed_columns": [],
+      "changed_original_columns": [],
+      "dtype_changed_columns": [],
+      "changed": true,
+      "rows_checked": 1287,
+      "scope": "training_features_only_first_rows",
+      "numeric_rtol": 1e-12,
+      "numeric_atol": 1e-14,
+      "columns_before": 11,
+      "columns_after": 12
+    },
+    "execution": {
+      "status": "ok",
+      "returncode": 0,
+      "elapsed_seconds": 0.6054734450008254,
+      "peak_rss_mb": 155.00390625,
+      "stdout_tail": "{\"status\": \"ok\", \"seconds\": 0.43516028799786, \"best_iteration\": 108}\n",
+      "stderr_tail": "FRANKEN_ISOLATION={\"sandboxed\": true, \"filesystem_isolated\": true, \"network_isolated\": true, \"reason\": \"\", \"landlock_abi\": 7}\n/home/lockr/projects/FrankenML_AlphaFuture2026/.venv/lib/python3.12/site-packages/catboost/core.py:2321: UserWarning: Failed to import numba for optimizing custom metrics and objectives\n  _check_train_params(params)\n",
+      "sandboxed": true
+    },
+    "best_iteration": 108,
+    "feature_importance": {
+      "fixed_acidity": 0.015094087989519453,
+      "volatile_acidity": 0.11847862405723687,
+      "citric_acid": 0.012420389200824153,
+      "residual_sugar": 0.02669818114991794,
+      "chlorides": 0.04500774508152472,
+      "free_sulfur_dioxide": 0.015833411846397843,
+      "total_sulfur_dioxide": 0.027991351905533667,
+      "density": 0.01685080453704508,
+      "pH": 0.04558270421729044,
+      "sulphates": 0.19626046216592233,
+      "alcohol": 0.29200849119075556,
+      "free_to_total_so2_ratio": 0.051104573198596626,
+      "difference::20:total_sulfur_dioxide::free_sulfur_dioxide": 0.0423349222562239,
+      "product::19:free_sulfur_dioxide::alcohol": 0.03755548325330777,
+      "product::7:alcohol::volatile_acidity": 0.05677876794990373
+    },
+    "metadata": {
+      "family": "catboost",
+      "target_transform": "log1p",
+      "target_baseline": null,
+      "residual_loss": null,
+      "fair_c": null,
+      "fair_c_source": null,
+      "class_weight_power": 0.0,
+      "domain_weighting": {
+        "requested": false,
+        "applied": false
+      },
+      "ignored_parameters": [],
+      "feature_seconds": 0.004753164001158439,
+      "validation_rows_with_unseen_training_class": 0,
+      "classes_seen": [],
+      "selection_metric": "rmse",
+      "selection_scale": "original_target",
+      "features": {
+        "n_input_features": 12,
+        "n_output_features": 15,
+        "n_categorical_features": 0,
+        "dropped_columns": [],
+        "log_columns": [],
+        "category_interactions": [],
+        "numeric_interactions": [
+          [
+            "total_sulfur_dioxide",
+            "free_sulfur_dioxide",
+            "difference"
+          ],
+          [
+            "free_sulfur_dioxide",
+            "alcohol",
+            "product"
+          ],
+          [
+            "alcohol",
+            "volatile_acidity",
+            "product"
+          ]
+        ],
+        "category_cardinalities": {}
+      },
+      "temporal_history": {
+        "enabled": false
+      },
+      "early_stopping_metric": "raw_rmse",
+      "cooperative_deadline_reached": false,
+      "total_seconds": 0.1645448880008189,
+      "requested_max_seconds": 357.9665900869986,
+      "threads": 4
+    },
+    "actual_training_rows": 1287,
+    "actual_training_target_rows": 1287,
+    "actual_validation_rows": 0,
+    "actual_test_rows": 312,
+    "elapsed_seconds": 0.8987007249997987
+  },
+  {
+    "trial_id": "refit_t006_6d19bd05",
+    "candidate": {
+      "family": "lightgbm",
+      "params": {
+        "n_estimators": 97,
+        "learning_rate": 0.05,
+        "num_leaves": 31,
+        "min_child_samples": 25,
+        "colsample_bytree": 0.9,
+        "subsample": 0.85,
+        "subsample_freq": 1,
+        "reg_alpha": 0.05,
+        "reg_lambda": 2.0,
+        "max_bin": 127,
+        "max_depth": -1,
+        "min_child_weight": 0.001,
+        "min_split_gain": 0.0,
+        "early_stopping_rounds": 75,
+        "residual_loss": "squared"
+      },
+      "features": {
+        "domain_weighting": "none",
+        "frequency_encoding": false,
+        "row_aggregates": false,
+        "drop_constant": true,
+        "numeric_coercion": true,
+        "parse_datetimes": false,
+        "missing_count": false,
+        "missing_indicators": false,
+        "numeric_coercion_threshold": 0.98,
+        "max_categories": 4096,
+        "min_category_count": 1,
+        "log_skew": false,
+        "category_interactions": false,
+        "pairwise": [
+          {
+            "left": "total_sulfur_dioxide",
+            "right": "free_sulfur_dioxide",
+            "op": "difference"
+          },
+          {
+            "left": "free_sulfur_dioxide",
+            "right": "alcohol",
+            "op": "product"
+          },
+          {
+            "left": "alcohol",
+            "right": "volatile_acidity",
+            "op": "product"
+          }
+        ]
+      },
+      "target_transform": "none",
+      "class_weight_power": 0.0,
+      "hypothesis": "Observed weakness in the best parent t003_c7f078e0 (inner RMSE 0.6092655645474733): the free_sulfur_dioxide<7 slice (49/256 rows, 19.1%) has loss_ratio 1.70 with mean_residual +0.124 (overprediction), and total_sulfur_dioxide<21 has loss_ratio 1.66, so low-SO2 wines are systematically overpredicted even though the parent's generated free_to_total_so2_ratio already improved RMSE (utility delta +0.002031342108837486 over t000). Keeping the parent's exact params and generated code, I add only three explicit pairwise features (one component change): a total-minus-free difference (bound SO2, separating both-low-SO2 wines from high-bound-SO2 wines without duplicating the existing ratio), and products of the strongest observed drivers (alcohol, volatile_acidity per top_features) with free_sulfur_dioxide, giving the boosted trees non-decomposable splits to adjust the overpredicted low-SO2 region. Refuted if inner validation RMSE does not improve below 0.6092655645474733 or if the low-SO2 slice mean loss and residual remain at or above the parent's diagnostic levels; a worse child score is evidence against this feature idea.",
+      "parent_id": "t003_c7f078e0",
+      "reference_ids": [
+        "t003_c7f078e0"
+      ],
+      "origin": "llm",
+      "evidence_claims": [
+        {
+          "fact_id": "t003_c7f078e0:score",
+          "value": 0.6092655645474733
+        },
+        {
+          "fact_id": "t003_c7f078e0:parent_comparison.utility_delta",
+          "value": 0.002031342108837486
+        }
+      ],
+      "feature_code": "import numpy as np\n\n\ndef transform(X):\n    \"\"\"Row-wise feature engineering: expose the free/bound sulfur-dioxide axis.\n\n    Adds one new column, free_to_total_so2_ratio, computed entirely within each\n    row as free_sulfur_dioxide divided by a literal-floored total_sulfur_dioxide\n    (max(total, 1.0) keeps the ratio finite for every row). All original\n    columns, row order and index are preserved.\n    \"\"\"\n    out = X.copy()\n\n    tot = out[\"total_sulfur_dioxide\"].astype(\"float64\")\n    free = out[\"free_sulfur_dioxide\"].astype(\"float64\")\n\n    denom = np.maximum(tot, 1.0)\n    out[\"free_to_total_so2_ratio\"] = free / denom\n\n    return out\n",
+      "evidence_audit": {
+        "status": "passed",
+        "passed": true,
+        "checks": [
+          {
+            "claim_index": 0,
+            "passed": true,
+            "fact_id": "t003_c7f078e0:score",
+            "observed_value": 0.6092655645474733,
+            "claimed_value": 0.6092655645474733
+          },
+          {
+            "claim_index": 1,
+            "passed": true,
+            "fact_id": "t003_c7f078e0:parent_comparison.utility_delta",
+            "observed_value": 0.002031342108837486,
+            "claimed_value": 0.002031342108837486
+          }
+        ],
+        "errors": [],
+        "claims_checked": 2,
+        "facts_available": 8,
+        "claim_requirement_active": true,
+        "scope": "Structured observed-fact citations only; free-form reasoning and causal claims are not verified.",
+        "call": 4,
+        "request_sha256": "d1b2288ea05a0ba65160c5ebfb8f980656550dfc84e704373416400bf9c95192",
+        "observed_facts_sha256": "b25981c305bd97fe34bfc6ce8f7d19c570d9467b774e0cb5752c21032ebceeb1"
+      },
+      "effective_config": {
+        "family": "lightgbm",
+        "params": {
+          "n_estimators": 1200,
+          "learning_rate": 0.05,
+          "num_leaves": 31,
+          "min_child_samples": 25,
+          "colsample_bytree": 0.9,
+          "subsample": 0.85,
+          "subsample_freq": 1,
+          "reg_alpha": 0.05,
+          "reg_lambda": 2.0,
+          "max_bin": 127,
+          "max_depth": -1,
+          "min_child_weight": 0.001,
+          "min_split_gain": 0,
+          "early_stopping_rounds": 75,
+          "residual_loss": "squared"
+        },
+        "features": {
+          "domain_weighting": "none",
+          "frequency_encoding": false,
+          "row_aggregates": false,
+          "drop_constant": true,
+          "numeric_coercion": true,
+          "parse_datetimes": false,
+          "missing_count": false,
+          "missing_indicators": false,
+          "numeric_coercion_threshold": 0.98,
+          "max_categories": 4096,
+          "min_category_count": 1,
+          "log_skew": false,
+          "category_interactions": false,
+          "pairwise": [
+            {
+              "left": "total_sulfur_dioxide",
+              "right": "free_sulfur_dioxide",
+              "op": "difference"
+            },
+            {
+              "left": "free_sulfur_dioxide",
+              "right": "alcohol",
+              "op": "product"
+            },
+            {
+              "left": "alcohol",
+              "right": "volatile_acidity",
+              "op": "product"
+            }
+          ],
+          "max_pairwise_features": 12
+        },
+        "target_transform": "none",
+        "feature_code_sha256": "3a5ca0061887d2b4ddb13585fe8db3ad9bbe00c5e40cf2ccc19ba198dff9e581"
+      }
+    },
+    "fingerprint": "451be638be9ec805",
+    "effective_config": {
+      "family": "lightgbm",
+      "params": {
+        "n_estimators": 97,
+        "learning_rate": 0.05,
+        "num_leaves": 31,
+        "min_child_samples": 25,
+        "colsample_bytree": 0.9,
+        "subsample": 0.85,
+        "subsample_freq": 1,
+        "reg_alpha": 0.05,
+        "reg_lambda": 2.0,
+        "max_bin": 127,
+        "max_depth": -1,
+        "min_child_weight": 0.001,
+        "min_split_gain": 0,
+        "early_stopping_rounds": 75,
+        "residual_loss": "squared"
+      },
+      "features": {
+        "domain_weighting": "none",
+        "frequency_encoding": false,
+        "row_aggregates": false,
+        "drop_constant": true,
+        "numeric_coercion": true,
+        "parse_datetimes": false,
+        "missing_count": false,
+        "missing_indicators": false,
+        "numeric_coercion_threshold": 0.98,
+        "max_categories": 4096,
+        "min_category_count": 1,
+        "log_skew": false,
+        "category_interactions": false,
+        "pairwise": [
+          {
+            "left": "total_sulfur_dioxide",
+            "right": "free_sulfur_dioxide",
+            "op": "difference"
+          },
+          {
+            "left": "free_sulfur_dioxide",
+            "right": "alcohol",
+            "op": "product"
+          },
+          {
+            "left": "alcohol",
+            "right": "volatile_acidity",
+            "op": "product"
+          }
+        ],
+        "max_pairwise_features": 12
+      },
+      "target_transform": "none",
+      "feature_code_sha256": "3a5ca0061887d2b4ddb13585fe8db3ad9bbe00c5e40cf2ccc19ba198dff9e581"
+    },
+    "semantic_fingerprint": "983f488a8cc21615",
+    "split_hash": "full_training",
+    "status": "ok",
+    "score": null,
+    "utility": null,
+    "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v15_holdout/agents/runs/adaptive/wine_red/task/frankenml_runs/20261021T163326_69f974a1168b44ec9190eefed7d519be/refits/refit_t006_6d19bd05",
+    "origin": "llm",
+    "feature_requested": true,
+    "feature_execution_attempted": false,
+    "feature_executed": false,
+    "feature_applied": true,
+    "feature_cached": true,
+    "training_started": true,
+    "training_completed": true,
+    "worker_started": true,
+    "effective_parent_diff": {
+      "semantic_change": true,
+      "changes": [
+        {
+          "path": "features.max_pairwise_features",
+          "before_present": false,
+          "after": 12
+        },
+        {
+          "path": "features.pairwise",
+          "before": [],
+          "after": [
+            {
+              "left": "total_sulfur_dioxide",
+              "right": "free_sulfur_dioxide",
+              "op": "difference"
+            },
+            {
+              "left": "free_sulfur_dioxide",
+              "right": "alcohol",
+              "op": "product"
+            },
+            {
+              "left": "alcohol",
+              "right": "volatile_acidity",
+              "op": "product"
+            }
+          ]
+        },
+        {
+          "path": "params.n_estimators",
+          "before": 1200,
+          "after": 97
+        }
+      ],
+      "candidate_fingerprint": "983f488a8cc21615",
+      "parent_fingerprint": "5aedcbb3f4d4be49"
+    },
+    "evidence_audit": {
+      "status": "passed",
+      "passed": true,
+      "checks": [
+        {
+          "claim_index": 0,
+          "passed": true,
+          "fact_id": "t003_c7f078e0:score",
+          "observed_value": 0.6092655645474733,
+          "claimed_value": 0.6092655645474733
+        },
+        {
+          "claim_index": 1,
+          "passed": true,
+          "fact_id": "t003_c7f078e0:parent_comparison.utility_delta",
+          "observed_value": 0.002031342108837486,
+          "claimed_value": 0.002031342108837486
+        }
+      ],
+      "errors": [],
+      "claims_checked": 2,
+      "facts_available": 8,
+      "claim_requirement_active": true,
+      "scope": "Structured observed-fact citations only; free-form reasoning and causal claims are not verified.",
+      "call": 4,
+      "request_sha256": "d1b2288ea05a0ba65160c5ebfb8f980656550dfc84e704373416400bf9c95192",
+      "observed_facts_sha256": "b25981c305bd97fe34bfc6ce8f7d19c570d9467b774e0cb5752c21032ebceeb1"
+    },
+    "feature_code_sha256": "3a5ca0061887d2b4ddb13585fe8db3ad9bbe00c5e40cf2ccc19ba198dff9e581",
+    "feature_delta": {
+      "added_columns": [
+        "free_to_total_so2_ratio"
+      ],
+      "removed_columns": [],
+      "changed_original_columns": [],
+      "dtype_changed_columns": [],
+      "changed": true,
+      "rows_checked": 1287,
+      "scope": "training_features_only_first_rows",
+      "numeric_rtol": 1e-12,
+      "numeric_atol": 1e-14,
+      "columns_before": 11,
+      "columns_after": 12
+    },
+    "execution": {
+      "status": "ok",
+      "returncode": 0,
+      "elapsed_seconds": 0.8014209360007953,
+      "peak_rss_mb": 187.4296875,
+      "stdout_tail": "{\"status\": \"ok\", \"seconds\": 0.6039261309997528, \"best_iteration\": 97}\n",
+      "stderr_tail": "FRANKEN_ISOLATION={\"sandboxed\": true, \"filesystem_isolated\": true, \"network_isolated\": true, \"reason\": \"\", \"landlock_abi\": 7}\n",
+      "sandboxed": true
+    },
+    "best_iteration": 97,
+    "feature_importance": {
+      "fixed_acidity": 0.06052269601100413,
+      "volatile_acidity": 0.06292984869325997,
+      "citric_acid": 0.06740027510316368,
+      "residual_sugar": 0.047111416781292985,
+      "chlorides": 0.07909215955983494,
+      "free_sulfur_dioxide": 0.030261348005502064,
+      "total_sulfur_dioxide": 0.06740027510316368,
+      "density": 0.06843191196698763,
+      "pH": 0.06705639614855571,
+      "sulphates": 0.08631361760660247,
+      "alcohol": 0.08321870701513068,
+      "free_to_total_so2_ratio": 0.08562585969738652,
+      "difference::20:total_sulfur_dioxide::free_sulfur_dioxide": 0.05983493810178817,
+      "product::19:free_sulfur_dioxide::alcohol": 0.06155433287482806,
+      "product::7:alcohol::volatile_acidity": 0.07324621733149932
+    },
+    "metadata": {
+      "family": "lightgbm",
+      "target_transform": "none",
+      "target_baseline": null,
+      "residual_loss": null,
+      "fair_c": null,
+      "fair_c_source": null,
+      "class_weight_power": 0.0,
+      "domain_weighting": {
+        "requested": false,
+        "applied": false
+      },
+      "ignored_parameters": [],
+      "feature_seconds": 0.0047160340000118595,
+      "validation_rows_with_unseen_training_class": 0,
+      "classes_seen": [],
+      "selection_metric": "rmse",
+      "selection_scale": "original_target",
+      "features": {
+        "n_input_features": 12,
+        "n_output_features": 15,
+        "n_categorical_features": 0,
+        "dropped_columns": [],
+        "log_columns": [],
+        "category_interactions": [],
+        "numeric_interactions": [
+          [
+            "total_sulfur_dioxide",
+            "free_sulfur_dioxide",
+            "difference"
+          ],
+          [
+            "free_sulfur_dioxide",
+            "alcohol",
+            "product"
+          ],
+          [
+            "alcohol",
+            "volatile_acidity",
+            "product"
+          ]
+        ],
+        "category_cardinalities": {}
+      },
+      "temporal_history": {
+        "enabled": false
+      },
+      "training_objective": "regression",
+      "early_stopping_metric": "unweighted_rmse",
+      "cooperative_deadline_reached": false,
+      "total_seconds": 0.32991578099972685,
+      "requested_max_seconds": 715.0171953089994,
+      "threads": 4
+    },
+    "actual_training_rows": 1287,
+    "actual_training_target_rows": 1287,
+    "actual_validation_rows": 0,
+    "actual_test_rows": 312,
+    "elapsed_seconds": 0.8165122219979821
+  }
+]

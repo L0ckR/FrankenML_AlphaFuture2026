@@ -1,0 +1,221 @@
+{
+  "weights": [
+    0.75,
+    0.0,
+    0.0,
+    0.125,
+    0.125
+  ],
+  "score": null,
+  "single_best_score": null,
+  "single_best_trial": "t000_7427be3a",
+  "postprocess": {
+    "kind": "identity"
+  },
+  "selection_guard": {
+    "kind": "fixed_bounded_label_free_exploration",
+    "baseline_weight": 0.75,
+    "exploratory_weight_cap": 0.25,
+    "admitted_trial_ids": [
+      "t003_7dc57022",
+      "t004_fe92b6c0"
+    ],
+    "rejected": [],
+    "labels_used": false,
+    "quality_selected": false,
+    "limitation": "Stability and nondegeneracy do not establish detection quality; exploration may hurt."
+  },
+  "members": [
+    {
+      "trial_id": "t000_7427be3a",
+      "weight": 0.75,
+      "candidate": {
+        "family": "anomaly_ensemble",
+        "params": {
+          "n_estimators": 200,
+          "max_samples": 256,
+          "include_lof": false
+        },
+        "features": {},
+        "hypothesis": "Fixed anchor: equal-weight training-percentile isolation and empirical-tail scores, without label-based selection",
+        "class_weight_power": 0.0,
+        "target_transform": "none",
+        "reference_ids": []
+      },
+      "best_iteration": null,
+      "trial_seconds": 1.2243361690016172
+    },
+    {
+      "trial_id": "t003_7dc57022",
+      "weight": 0.125,
+      "candidate": {
+        "family": "anomaly_ensemble",
+        "params": {
+          "n_estimators": 200,
+          "max_samples": 256,
+          "include_lof": false
+        },
+        "features": {},
+        "target_transform": "none",
+        "class_weight_power": 0.0,
+        "hypothesis": "The unchanged parent (anomaly_ensemble, n_estimators=200, max_samples=256, max_features=1) builds each base tree on a single measurement, and its empirical-tail component is also per-feature, so its score can only blend marginal extremeness. Its measured top-score behavior is already coordinated: among its highest-scoring validation rows, measurement_8 sits +10.875 train-IQR above the rest, measurement_0 +2.962, measurement_7 +2.6, measurement_2 +0.5, while measurement_4 is -3.917 and measurement_6 -3.5 - yet no single-feature tree can reward that co-occurrence. Shuttle telemetry faults are plausibly joint multi-sensor state shifts, so this signed contrast compresses the coordinated pattern into one axis the unchanged forest can isolate, potentially ranking rows whose channels are each only mildly unusual but jointly coordinated above rows with a single extreme channel. These contrasts are observations of parent behavior, not verified anomaly labels, so the hypothesis is strictly falsifiable on the unchanged validation split: if the evaluator-only ROC_AUC does not increase, the contrast adds nothing beyond the marginals and the hypothesis is rejected. Since labels_used=false there is no label information to tune on; the parent's nondegenerate, perturbation-stable scores (rank correlation 0.951863511645474 under 0.01*IQR noise) mean the new deterministic feature is tested against a stable baseline rather than repairing degeneracy or noise sensitivity.",
+        "parent_id": "t000_7427be3a",
+        "reference_ids": [
+          "t000_7427be3a"
+        ],
+        "origin": "llm",
+        "evidence_claims": [
+          {
+            "fact_id": "t000_7427be3a:anomaly.nondegenerate",
+            "value": true
+          },
+          {
+            "fact_id": "t000_7427be3a:anomaly.labels_used",
+            "value": false
+          },
+          {
+            "fact_id": "t000_7427be3a:anomaly.perturbation_probe.rank_correlation",
+            "value": 0.951863511645474
+          },
+          {
+            "fact_id": "t000_7427be3a:status",
+            "value": "ok"
+          }
+        ],
+        "feature_request": "Append one new row-wise column `channel_contrast` computed per row as (measurement_8 + measurement_0 + measurement_2 + measurement_7) - (measurement_4 + measurement_6), using only the row's own integer measurements and literal +/-1 weights. Exclude measurement_1 and measurement_3 (wide bipolar channels whose thousands-scale values would swamp the sum) and measurement_5 (no top-score contrast). No training statistics, no cross-row values, no missing-value handling needed (all inputs are complete int64). Keep all existing columns, the standard scaling, and every parent ensemble parameter unchanged.",
+        "changed_component": "generated_features",
+        "evidence_audit": {
+          "status": "passed",
+          "passed": true,
+          "checks": [
+            {
+              "claim_index": 0,
+              "passed": true,
+              "fact_id": "t000_7427be3a:anomaly.nondegenerate",
+              "observed_value": true,
+              "claimed_value": true
+            },
+            {
+              "claim_index": 1,
+              "passed": true,
+              "fact_id": "t000_7427be3a:anomaly.labels_used",
+              "observed_value": false,
+              "claimed_value": false
+            },
+            {
+              "claim_index": 2,
+              "passed": true,
+              "fact_id": "t000_7427be3a:anomaly.perturbation_probe.rank_correlation",
+              "observed_value": 0.951863511645474,
+              "claimed_value": 0.951863511645474
+            },
+            {
+              "claim_index": 3,
+              "passed": true,
+              "fact_id": "t000_7427be3a:status",
+              "observed_value": "ok",
+              "claimed_value": "ok"
+            }
+          ],
+          "errors": [],
+          "claims_checked": 4,
+          "facts_available": 8,
+          "claim_requirement_active": true,
+          "scope": "Structured observed-fact citations only; free-form reasoning and causal claims are not verified."
+        },
+        "feature_code": "import pandas as pd\nimport numpy as np\n\n\ndef transform(X):\n    out = X.copy()\n    m0 = out[\"measurement_0\"].to_numpy(dtype=np.float64)\n    m2 = out[\"measurement_2\"].to_numpy(dtype=np.float64)\n    m4 = out[\"measurement_4\"].to_numpy(dtype=np.float64)\n    m6 = out[\"measurement_6\"].to_numpy(dtype=np.float64)\n    m7 = out[\"measurement_7\"].to_numpy(dtype=np.float64)\n    m8 = out[\"measurement_8\"].to_numpy(dtype=np.float64)\n    contrast = (m8 + m0 + m2 + m7) - (m4 + m6)\n    out[\"channel_contrast\"] = contrast\n    return out\n"
+      },
+      "best_iteration": null,
+      "trial_seconds": 1.5365089899969462
+    },
+    {
+      "trial_id": "t004_fe92b6c0",
+      "weight": 0.125,
+      "candidate": {
+        "family": "anomaly_ensemble",
+        "params": {
+          "n_estimators": 200,
+          "max_samples": 256,
+          "include_lof": true,
+          "max_features": 1
+        },
+        "features": {
+          "scaling": "standard",
+          "log1p": false
+        },
+        "target_transform": "none",
+        "class_weight_power": 0.0,
+        "hypothesis": "Observed weakness: every component of the fixed anchor is marginal-only - the isolation part builds each tree on a single measurement (max_features=1) and the empirical-tail part is per-feature - so the score can only blend per-column extremeness. Measured support: the pure single-feature isolation_forest control (t001) has baseline rank correlation 0.9795136593980779 with the anchor, and the anchor's top-score contrasts are single-measurement shifts dominated by measurement_8 (about +10.9 train IQR). Copy the complete parent and change exactly one component: enable the fixed local-neighbor LOF part (include_lof=true, all other params and feature settings unchanged) so the equal-weight blend also sees joint 9-dimensional local density, a signal marginal scores cannot express. Inner refutation: if the new score's baseline rank correlation against the anchor stays near 0.99+ (the local component added no complementary information), or its perturbation rank correlation falls well below the parent's 0.951863511645474, or the score becomes degenerate, then the added local component is instability without new signal and this idea should be dropped. No AUC or ground-truth quality is claimed, since anomaly labels are unobservable.",
+        "parent_id": "t000_7427be3a",
+        "reference_ids": [
+          "t000_7427be3a",
+          "t001_59a3b8f1"
+        ],
+        "origin": "llm",
+        "evidence_claims": [
+          {
+            "fact_id": "t001_59a3b8f1:anomaly.baseline_rank_correlation",
+            "value": 0.9795136593980779
+          },
+          {
+            "fact_id": "t000_7427be3a:anomaly.perturbation_probe.rank_correlation",
+            "value": 0.951863511645474
+          },
+          {
+            "fact_id": "t000_7427be3a:anomaly.nondegenerate",
+            "value": true
+          }
+        ],
+        "evidence_audit": {
+          "status": "passed",
+          "passed": true,
+          "checks": [
+            {
+              "claim_index": 0,
+              "passed": true,
+              "fact_id": "t001_59a3b8f1:anomaly.baseline_rank_correlation",
+              "observed_value": 0.9795136593980779,
+              "claimed_value": 0.9795136593980779
+            },
+            {
+              "claim_index": 1,
+              "passed": true,
+              "fact_id": "t000_7427be3a:anomaly.perturbation_probe.rank_correlation",
+              "observed_value": 0.951863511645474,
+              "claimed_value": 0.951863511645474
+            },
+            {
+              "claim_index": 2,
+              "passed": true,
+              "fact_id": "t000_7427be3a:anomaly.nondegenerate",
+              "observed_value": true,
+              "claimed_value": true
+            }
+          ],
+          "errors": [],
+          "claims_checked": 3,
+          "facts_available": 27,
+          "claim_requirement_active": true,
+          "scope": "Structured observed-fact citations only; free-form reasoning and causal claims are not verified."
+        },
+        "effective_config": {
+          "family": "anomaly_ensemble",
+          "params": {
+            "n_estimators": 200,
+            "max_samples": 256,
+            "include_lof": true,
+            "max_features": 1,
+            "n_neighbors": 35
+          },
+          "features": {
+            "scaling": "standard",
+            "log1p": false
+          },
+          "target_transform": "none"
+        }
+      },
+      "best_iteration": null,
+      "trial_seconds": 1.5795292219991097
+    }
+  ]
+}

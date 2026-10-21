@@ -192,8 +192,10 @@ def score_predictions(y: Any, pred: Any, metric: str, n_classes: int | None = No
             raise ValueError("NDCG requires one nonmissing query group per row")
         gain = np.exp2(truth) - 1
         scores = []
-        for q in pd.unique(group):
-            ix = np.flatnonzero(group == q)
+        codes, unique = pd.factorize(group, sort=False)
+        ordered = np.argsort(codes, kind="stable")
+        boundaries = np.cumsum(np.bincount(codes, minlength=len(unique)))[:-1]
+        for ix in np.split(ordered, boundaries):
             scores.append(1. if len(ix) == 1 or not np.any(gain[ix]) else
                           float(skm.ndcg_score(gain[ix][None, :], checked[ix][None, :],
                                               k=int(metric.rsplit('_', 1)[1]), ignore_ties=False)))

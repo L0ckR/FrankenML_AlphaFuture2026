@@ -73,7 +73,13 @@ class VocabularyContractTests(unittest.TestCase):
     def test_execution_budget_and_generated_code_restrictions_stay_explicit(self):
         vocabulary = experiment_vocabulary()
         rules = " ".join(vocabulary["model_parameters"]["rules"])
-        self.assertIn("No metric/objective/device/thread/path/callback settings", rules)
+        self.assertIn("No metric/device/thread/path/callback settings", rules)
+        self.assertIn("Objective is restricted to the two declared LightGBMRanker options", rules)
+        self.assertEqual([family for family, names in PARAMS.items() if "objective" in names],
+                         ["lightgbm_ranker"])
+        objective = vocabulary["model_parameters"]["types_and_limits"]["objective"]
+        self.assertIn("'lambdarank'", objective)
+        self.assertIn("'rank_xendcg'", objective)
         self.assertIn("remaining budget", rules)
         self.assertIn("deadline", rules)
         code = vocabulary["feature_code_contract"]

@@ -1,0 +1,726 @@
+[
+  {
+    "trial_id": "refit_t020_064278fa",
+    "candidate": {
+      "family": "text_linear",
+      "params": {
+        "C": 0.5,
+        "alpha": 2.0,
+        "max_iter": 35,
+        "tol": 0.0001
+      },
+      "features": {
+        "text_char_ngrams": true,
+        "text_max_features": 40000,
+        "text_char_max_features": 30000
+      },
+      "target_transform": "none",
+      "class_weight_power": 0.0,
+      "hypothesis": "Sparse text model regularization on the same inner split",
+      "parent_id": "t003_b0a6e290",
+      "reference_ids": [],
+      "origin": "builtin",
+      "evidence_claims": [
+        {
+          "fact_id": "t001_f799a79d:score",
+          "value": 0.7899138428956488
+        },
+        {
+          "fact_id": "t001_f799a79d:status",
+          "value": "ok"
+        },
+        {
+          "fact_id": "t001_f799a79d:utility",
+          "value": 0.7899138428956488
+        }
+      ],
+      "feature_request": "Add one new row-wise numeric column 'side_effect_negativity': per row, treat missing or NaN text as the empty string, lowercase sideEffectsReview and commentsReview, count occurrences (word/substring matches) of a literal negative lexicon NEG = {severe, worst, terrible, horrible, awful, miserable, hate, hate it, pain, painful, cramps, nausea, nauseous, dizzy, headache, migraine, vomiting, insomnia, anxiety, panic, depression, fatigue, rash, hair loss, weight gain, bleeding, allergic, reaction, stopped, discontinued, quit, switched, emergency, hospital} and a literal benign/no-side-effect lexicon BEN = {no side, none, nothing, minimal, mild, slight, tolerable, no problem, no issues, great, wonderful, amazing, excellent, perfect, love, happy, helped, worked, miracle, life saver, good}, then output (NEG_count - BEN_count) / (1 + NEG_count + BEN_count) for that row; constants only, no fitting, no cross-row information, parent model parameters and built-in features unchanged.",
+      "changed_component": "regularization",
+      "evidence_audit": {
+        "status": "passed",
+        "passed": true,
+        "checks": [
+          {
+            "claim_index": 0,
+            "passed": true,
+            "fact_id": "t001_f799a79d:score",
+            "observed_value": 0.7899138428956488,
+            "claimed_value": 0.7899138428956488
+          },
+          {
+            "claim_index": 1,
+            "passed": true,
+            "fact_id": "t001_f799a79d:status",
+            "observed_value": "ok",
+            "claimed_value": "ok"
+          },
+          {
+            "claim_index": 2,
+            "passed": true,
+            "fact_id": "t001_f799a79d:utility",
+            "observed_value": 0.7899138428956488,
+            "claimed_value": 0.7899138428956488
+          }
+        ],
+        "errors": [],
+        "claims_checked": 3,
+        "facts_available": 3,
+        "claim_requirement_active": true,
+        "scope": "Structured observed-fact citations only; free-form reasoning and causal claims are not verified.",
+        "call": 1,
+        "request_sha256": "6b712d30273061809ef5cca03bdc21022989b5d374253ab8af89e270d649d979",
+        "observed_facts_sha256": "c6a270a038cfcdfd9d8eaa5c50563b241dcc77cf32647cf15616a69e6673bf18"
+      },
+      "feature_code": "import pandas as pd\nimport numpy as np\n\ndef transform(X):\n    out = X.copy()\n    NEG = 'hate it|hair loss|weight gain|discontinued|painful|nauseous|cramps|nausea|severe|worst|terrible|horrible|awful|miserable|hate|pain|dizzy|headache|migraine|vomiting|insomnia|anxiety|panic|depression|fatigue|rash|bleeding|allergic|reaction|stopped|quit|switched|emergency|hospital'\n    BEN = 'no side|no problem|no issues|life saver|nothing|minimal|tolerable|wonderful|excellent|perfect|helped|worked|miracle|none|mild|slight|great|amazing|love|happy|good'\n    neg = np.zeros(len(out), dtype=float)\n    ben = np.zeros(len(out), dtype=float)\n    for col in ('sideEffectsReview', 'commentsReview'):\n        if col not in out.columns:\n            continue\n        s = out[col].fillna('').astype(str).str.lower()\n        neg = neg + s.str.count(NEG).fillna(0).to_numpy(dtype=float)\n        ben = ben + s.str.count(BEN).fillna(0).to_numpy(dtype=float)\n    out['side_effect_negativity'] = (neg - ben) / (1.0 + neg + ben)\n    return out",
+      "parent_origin": "llm"
+    },
+    "fingerprint": "e742d22db6570bd2",
+    "effective_config": {
+      "family": "text_linear",
+      "params": {
+        "C": 0.5,
+        "max_iter": 35,
+        "tol": 0.0001
+      },
+      "features": {
+        "text_char_ngrams": true,
+        "text_max_features": 40000,
+        "text_char_max_features": 30000,
+        "domain_weighting": "none",
+        "text_min_df": 2,
+        "text_max_chars": 4096,
+        "onehot_min_frequency": 2,
+        "onehot_max_categories": 256
+      },
+      "target_transform": "none",
+      "class_weight_power": 0.0,
+      "feature_code_sha256": "8f38406ebfff50a7d67cc87da5c4b768e0e8104e93a87b9598e9eaaa21da1ae5"
+    },
+    "semantic_fingerprint": "2439cacbe8a8e552",
+    "split_hash": "full_training",
+    "status": "ok",
+    "score": null,
+    "utility": null,
+    "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v15_holdout/agents/runs/adaptive/druglib_text/task/frankenml_runs/20261021T162415_f2c60f78c99f4731bd1f563f6ed1cf78/refits/refit_t020_064278fa",
+    "origin": "builtin",
+    "feature_requested": true,
+    "feature_execution_attempted": true,
+    "feature_executed": true,
+    "feature_applied": true,
+    "feature_cached": false,
+    "training_started": true,
+    "training_completed": true,
+    "worker_started": true,
+    "effective_parent_diff": {
+      "semantic_change": true,
+      "changes": [
+        {
+          "path": "params.C",
+          "before": 4.0,
+          "after": 0.5
+        },
+        {
+          "path": "params.max_iter",
+          "before": 300,
+          "after": 35
+        }
+      ],
+      "candidate_fingerprint": "2439cacbe8a8e552",
+      "parent_fingerprint": "04c00d03eef712f6"
+    },
+    "evidence_audit": {
+      "status": "passed",
+      "passed": true,
+      "checks": [
+        {
+          "claim_index": 0,
+          "passed": true,
+          "fact_id": "t001_f799a79d:score",
+          "observed_value": 0.7899138428956488,
+          "claimed_value": 0.7899138428956488
+        },
+        {
+          "claim_index": 1,
+          "passed": true,
+          "fact_id": "t001_f799a79d:status",
+          "observed_value": "ok",
+          "claimed_value": "ok"
+        },
+        {
+          "claim_index": 2,
+          "passed": true,
+          "fact_id": "t001_f799a79d:utility",
+          "observed_value": 0.7899138428956488,
+          "claimed_value": 0.7899138428956488
+        }
+      ],
+      "errors": [],
+      "claims_checked": 3,
+      "facts_available": 3,
+      "claim_requirement_active": true,
+      "scope": "Structured observed-fact citations only; free-form reasoning and causal claims are not verified.",
+      "call": 1,
+      "request_sha256": "6b712d30273061809ef5cca03bdc21022989b5d374253ab8af89e270d649d979",
+      "observed_facts_sha256": "c6a270a038cfcdfd9d8eaa5c50563b241dcc77cf32647cf15616a69e6673bf18"
+    },
+    "feature_code_sha256": "8f38406ebfff50a7d67cc87da5c4b768e0e8104e93a87b9598e9eaaa21da1ae5",
+    "feature_delta": {
+      "added_columns": [
+        "side_effect_negativity"
+      ],
+      "removed_columns": [],
+      "changed_original_columns": [],
+      "dtype_changed_columns": [],
+      "changed": true,
+      "rows_checked": 2048,
+      "scope": "training_features_only_first_rows",
+      "numeric_rtol": 1e-12,
+      "numeric_atol": 1e-14,
+      "columns_before": 5,
+      "columns_after": 6
+    },
+    "execution": {
+      "status": "ok",
+      "returncode": 0,
+      "elapsed_seconds": 4.798137195997697,
+      "peak_rss_mb": 349.31640625,
+      "stdout_tail": "{\"status\": \"ok\", \"seconds\": 4.60352086399871, \"best_iteration\": 30}\n",
+      "stderr_tail": "FRANKEN_ISOLATION={\"sandboxed\": true, \"filesystem_isolated\": true, \"network_isolated\": true, \"reason\": \"\", \"landlock_abi\": 7}\n",
+      "sandboxed": true
+    },
+    "best_iteration": 30,
+    "feature_importance": {
+      "benefitsReview": 0.9558778840100384,
+      "sideEffectsReview": 0.0,
+      "commentsReview": 0.0,
+      "urlDrugName": 0.024925418882284143,
+      "condition": 0.01892294484219004,
+      "side_effect_negativity": 0.000273752265487357
+    },
+    "metadata": {
+      "family": "text_linear",
+      "target_transform": "none",
+      "target_baseline": null,
+      "residual_loss": null,
+      "fair_c": null,
+      "fair_c_source": null,
+      "class_weight_power": 0.0,
+      "domain_weighting": {
+        "requested": false,
+        "applied": false
+      },
+      "ignored_parameters": [],
+      "feature_seconds": 0.039287956002226565,
+      "validation_rows_with_unseen_training_class": 0,
+      "classes_seen": [
+        0,
+        1
+      ],
+      "selection_metric": "roc_auc",
+      "selection_scale": "original_target",
+      "features": {
+        "text_columns": [
+          "benefitsReview",
+          "sideEffectsReview",
+          "commentsReview"
+        ],
+        "source_columns": [
+          "benefitsReview",
+          "sideEffectsReview",
+          "commentsReview",
+          "urlDrugName",
+          "condition",
+          "side_effect_negativity"
+        ],
+        "dropped_columns": [],
+        "output_features": 6,
+        "transformation": "Raw selected columns retained for train-only sparse text/tabular encoding"
+      },
+      "temporal_history": {
+        "enabled": false
+      },
+      "text_encoding": {
+        "text_columns": [
+          "benefitsReview",
+          "sideEffectsReview",
+          "commentsReview"
+        ],
+        "numeric_columns": [
+          "side_effect_negativity"
+        ],
+        "categorical_columns": [
+          "urlDrugName",
+          "condition"
+        ],
+        "word_ngrams": [
+          1,
+          2
+        ],
+        "char_ngrams": [
+          3,
+          5
+        ],
+        "vocabulary_sizes": {
+          "word": 40000,
+          "char_wb": 30000
+        },
+        "vocabulary_fit_rows": 3091,
+        "vocabulary_fit_characters": 2036507,
+        "vocabulary_and_idf_source": "Training features only; deterministic bounded subset if needed",
+        "category_fit_rows": 3091,
+        "numeric_fit_source": "All training features only",
+        "max_document_characters": 4096,
+        "max_sparse_entries": 20000000,
+        "training_sparse_entries": 3036784,
+        "output_features": 70496,
+        "empty_vocabulary_blocks": [],
+        "empty_input_fallback": false,
+        "text_importance_aggregation": "Shared text vocabulary attributed to the first text column as a combined block"
+      },
+      "text_solver": {
+        "solver": "lbfgs",
+        "iteration_cap": 35,
+        "converged": true,
+        "deadline_checks": "Between at most 20 optimizer iterations; outer worker hard deadline"
+      },
+      "cooperative_deadline_reached": false,
+      "total_seconds": 4.243702645002486,
+      "requested_max_seconds": 152.61585150900038,
+      "threads": 4
+    },
+    "actual_training_rows": 3091,
+    "actual_training_target_rows": 3091,
+    "actual_validation_rows": 0,
+    "actual_test_rows": 1036,
+    "elapsed_seconds": 5.35797105200254
+  },
+  {
+    "trial_id": "refit_t022_fcd58cba",
+    "candidate": {
+      "family": "text_linear",
+      "params": {
+        "C": 8.0,
+        "alpha": 0.125,
+        "max_iter": 76,
+        "tol": 0.0001
+      },
+      "features": {
+        "text_char_ngrams": true,
+        "text_max_features": 40000,
+        "text_char_max_features": 30000
+      },
+      "target_transform": "none",
+      "class_weight_power": 0.0,
+      "hypothesis": "Sparse text model regularization on the same inner split",
+      "parent_id": "t020_064278fa",
+      "reference_ids": [],
+      "origin": "builtin",
+      "evidence_claims": [
+        {
+          "fact_id": "t001_f799a79d:score",
+          "value": 0.7899138428956488
+        },
+        {
+          "fact_id": "t001_f799a79d:status",
+          "value": "ok"
+        },
+        {
+          "fact_id": "t001_f799a79d:utility",
+          "value": 0.7899138428956488
+        }
+      ],
+      "feature_request": "Add one new row-wise numeric column 'side_effect_negativity': per row, treat missing or NaN text as the empty string, lowercase sideEffectsReview and commentsReview, count occurrences (word/substring matches) of a literal negative lexicon NEG = {severe, worst, terrible, horrible, awful, miserable, hate, hate it, pain, painful, cramps, nausea, nauseous, dizzy, headache, migraine, vomiting, insomnia, anxiety, panic, depression, fatigue, rash, hair loss, weight gain, bleeding, allergic, reaction, stopped, discontinued, quit, switched, emergency, hospital} and a literal benign/no-side-effect lexicon BEN = {no side, none, nothing, minimal, mild, slight, tolerable, no problem, no issues, great, wonderful, amazing, excellent, perfect, love, happy, helped, worked, miracle, life saver, good}, then output (NEG_count - BEN_count) / (1 + NEG_count + BEN_count) for that row; constants only, no fitting, no cross-row information, parent model parameters and built-in features unchanged.",
+      "changed_component": "regularization",
+      "evidence_audit": {
+        "status": "passed",
+        "passed": true,
+        "checks": [
+          {
+            "claim_index": 0,
+            "passed": true,
+            "fact_id": "t001_f799a79d:score",
+            "observed_value": 0.7899138428956488,
+            "claimed_value": 0.7899138428956488
+          },
+          {
+            "claim_index": 1,
+            "passed": true,
+            "fact_id": "t001_f799a79d:status",
+            "observed_value": "ok",
+            "claimed_value": "ok"
+          },
+          {
+            "claim_index": 2,
+            "passed": true,
+            "fact_id": "t001_f799a79d:utility",
+            "observed_value": 0.7899138428956488,
+            "claimed_value": 0.7899138428956488
+          }
+        ],
+        "errors": [],
+        "claims_checked": 3,
+        "facts_available": 3,
+        "claim_requirement_active": true,
+        "scope": "Structured observed-fact citations only; free-form reasoning and causal claims are not verified.",
+        "call": 1,
+        "request_sha256": "6b712d30273061809ef5cca03bdc21022989b5d374253ab8af89e270d649d979",
+        "observed_facts_sha256": "c6a270a038cfcdfd9d8eaa5c50563b241dcc77cf32647cf15616a69e6673bf18"
+      },
+      "feature_code": "import pandas as pd\nimport numpy as np\n\ndef transform(X):\n    out = X.copy()\n    NEG = 'hate it|hair loss|weight gain|discontinued|painful|nauseous|cramps|nausea|severe|worst|terrible|horrible|awful|miserable|hate|pain|dizzy|headache|migraine|vomiting|insomnia|anxiety|panic|depression|fatigue|rash|bleeding|allergic|reaction|stopped|quit|switched|emergency|hospital'\n    BEN = 'no side|no problem|no issues|life saver|nothing|minimal|tolerable|wonderful|excellent|perfect|helped|worked|miracle|none|mild|slight|great|amazing|love|happy|good'\n    neg = np.zeros(len(out), dtype=float)\n    ben = np.zeros(len(out), dtype=float)\n    for col in ('sideEffectsReview', 'commentsReview'):\n        if col not in out.columns:\n            continue\n        s = out[col].fillna('').astype(str).str.lower()\n        neg = neg + s.str.count(NEG).fillna(0).to_numpy(dtype=float)\n        ben = ben + s.str.count(BEN).fillna(0).to_numpy(dtype=float)\n    out['side_effect_negativity'] = (neg - ben) / (1.0 + neg + ben)\n    return out",
+      "parent_origin": "builtin"
+    },
+    "fingerprint": "c4599c8ecc32c3f9",
+    "effective_config": {
+      "family": "text_linear",
+      "params": {
+        "C": 8.0,
+        "max_iter": 76,
+        "tol": 0.0001
+      },
+      "features": {
+        "text_char_ngrams": true,
+        "text_max_features": 40000,
+        "text_char_max_features": 30000,
+        "domain_weighting": "none",
+        "text_min_df": 2,
+        "text_max_chars": 4096,
+        "onehot_min_frequency": 2,
+        "onehot_max_categories": 256
+      },
+      "target_transform": "none",
+      "class_weight_power": 0.0,
+      "feature_code_sha256": "8f38406ebfff50a7d67cc87da5c4b768e0e8104e93a87b9598e9eaaa21da1ae5"
+    },
+    "semantic_fingerprint": "bd20e3c3030a87a5",
+    "split_hash": "full_training",
+    "status": "ok",
+    "score": null,
+    "utility": null,
+    "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v15_holdout/agents/runs/adaptive/druglib_text/task/frankenml_runs/20261021T162415_f2c60f78c99f4731bd1f563f6ed1cf78/refits/refit_t022_fcd58cba",
+    "origin": "builtin",
+    "feature_requested": true,
+    "feature_execution_attempted": false,
+    "feature_executed": false,
+    "feature_applied": true,
+    "feature_cached": true,
+    "training_started": true,
+    "training_completed": true,
+    "worker_started": true,
+    "effective_parent_diff": {
+      "semantic_change": true,
+      "changes": [
+        {
+          "path": "params.C",
+          "before": 0.5,
+          "after": 8.0
+        },
+        {
+          "path": "params.max_iter",
+          "before": 300,
+          "after": 76
+        }
+      ],
+      "candidate_fingerprint": "bd20e3c3030a87a5",
+      "parent_fingerprint": "1fcbe9eee1bdd4fd"
+    },
+    "evidence_audit": {
+      "status": "passed",
+      "passed": true,
+      "checks": [
+        {
+          "claim_index": 0,
+          "passed": true,
+          "fact_id": "t001_f799a79d:score",
+          "observed_value": 0.7899138428956488,
+          "claimed_value": 0.7899138428956488
+        },
+        {
+          "claim_index": 1,
+          "passed": true,
+          "fact_id": "t001_f799a79d:status",
+          "observed_value": "ok",
+          "claimed_value": "ok"
+        },
+        {
+          "claim_index": 2,
+          "passed": true,
+          "fact_id": "t001_f799a79d:utility",
+          "observed_value": 0.7899138428956488,
+          "claimed_value": 0.7899138428956488
+        }
+      ],
+      "errors": [],
+      "claims_checked": 3,
+      "facts_available": 3,
+      "claim_requirement_active": true,
+      "scope": "Structured observed-fact citations only; free-form reasoning and causal claims are not verified.",
+      "call": 1,
+      "request_sha256": "6b712d30273061809ef5cca03bdc21022989b5d374253ab8af89e270d649d979",
+      "observed_facts_sha256": "c6a270a038cfcdfd9d8eaa5c50563b241dcc77cf32647cf15616a69e6673bf18"
+    },
+    "feature_code_sha256": "8f38406ebfff50a7d67cc87da5c4b768e0e8104e93a87b9598e9eaaa21da1ae5",
+    "feature_delta": {
+      "added_columns": [
+        "side_effect_negativity"
+      ],
+      "removed_columns": [],
+      "changed_original_columns": [],
+      "dtype_changed_columns": [],
+      "changed": true,
+      "rows_checked": 2048,
+      "scope": "training_features_only_first_rows",
+      "numeric_rtol": 1e-12,
+      "numeric_atol": 1e-14,
+      "columns_before": 5,
+      "columns_after": 6
+    },
+    "execution": {
+      "status": "ok",
+      "returncode": 0,
+      "elapsed_seconds": 5.235514582000178,
+      "peak_rss_mb": 410.6328125,
+      "stdout_tail": "{\"status\": \"ok\", \"seconds\": 5.039969922996534, \"best_iteration\": 75}\n",
+      "stderr_tail": "FRANKEN_ISOLATION={\"sandboxed\": true, \"filesystem_isolated\": true, \"network_isolated\": true, \"reason\": \"\", \"landlock_abi\": 7}\n",
+      "sandboxed": true
+    },
+    "best_iteration": 75,
+    "feature_importance": {
+      "benefitsReview": 0.9714649866283048,
+      "sideEffectsReview": 0.0,
+      "commentsReview": 0.0,
+      "urlDrugName": 0.014808600068044301,
+      "condition": 0.013648157530511193,
+      "side_effect_negativity": 7.825577313966205e-05
+    },
+    "metadata": {
+      "family": "text_linear",
+      "target_transform": "none",
+      "target_baseline": null,
+      "residual_loss": null,
+      "fair_c": null,
+      "fair_c_source": null,
+      "class_weight_power": 0.0,
+      "domain_weighting": {
+        "requested": false,
+        "applied": false
+      },
+      "ignored_parameters": [],
+      "feature_seconds": 0.0369494129990926,
+      "validation_rows_with_unseen_training_class": 0,
+      "classes_seen": [
+        0,
+        1
+      ],
+      "selection_metric": "roc_auc",
+      "selection_scale": "original_target",
+      "features": {
+        "text_columns": [
+          "benefitsReview",
+          "sideEffectsReview",
+          "commentsReview"
+        ],
+        "source_columns": [
+          "benefitsReview",
+          "sideEffectsReview",
+          "commentsReview",
+          "urlDrugName",
+          "condition",
+          "side_effect_negativity"
+        ],
+        "dropped_columns": [],
+        "output_features": 6,
+        "transformation": "Raw selected columns retained for train-only sparse text/tabular encoding"
+      },
+      "temporal_history": {
+        "enabled": false
+      },
+      "text_encoding": {
+        "text_columns": [
+          "benefitsReview",
+          "sideEffectsReview",
+          "commentsReview"
+        ],
+        "numeric_columns": [
+          "side_effect_negativity"
+        ],
+        "categorical_columns": [
+          "urlDrugName",
+          "condition"
+        ],
+        "word_ngrams": [
+          1,
+          2
+        ],
+        "char_ngrams": [
+          3,
+          5
+        ],
+        "vocabulary_sizes": {
+          "word": 40000,
+          "char_wb": 30000
+        },
+        "vocabulary_fit_rows": 3091,
+        "vocabulary_fit_characters": 2036507,
+        "vocabulary_and_idf_source": "Training features only; deterministic bounded subset if needed",
+        "category_fit_rows": 3091,
+        "numeric_fit_source": "All training features only",
+        "max_document_characters": 4096,
+        "max_sparse_entries": 20000000,
+        "training_sparse_entries": 3036784,
+        "output_features": 70496,
+        "empty_vocabulary_blocks": [],
+        "empty_input_fallback": false,
+        "text_importance_aggregation": "Shared text vocabulary attributed to the first text column as a combined block"
+      },
+      "text_solver": {
+        "solver": "lbfgs",
+        "iteration_cap": 76,
+        "converged": true,
+        "deadline_checks": "Between at most 20 optimizer iterations; outer worker hard deadline"
+      },
+      "cooperative_deadline_reached": false,
+      "total_seconds": 4.684857332998945,
+      "requested_max_seconds": 226.2347686765006,
+      "threads": 4
+    },
+    "actual_training_rows": 3091,
+    "actual_training_target_rows": 3091,
+    "actual_validation_rows": 0,
+    "actual_test_rows": 1036,
+    "elapsed_seconds": 5.2532094640009745
+  },
+  {
+    "trial_id": "refit_t005_313ae1c7",
+    "candidate": {
+      "family": "catboost",
+      "params": {
+        "iterations": 38,
+        "depth": 6,
+        "learning_rate": 0.055,
+        "l2_leaf_reg": 5.0,
+        "border_count": 128
+      },
+      "features": {},
+      "class_weight_power": 0.0,
+      "target_transform": "none",
+      "hypothesis": "Diverse initial catboost model; native categorical and missing-value handling where supported",
+      "changed_component": "draft",
+      "parent_id": null,
+      "reference_ids": []
+    },
+    "fingerprint": "d3f2f0f9a9dd9a5b",
+    "effective_config": {
+      "family": "catboost",
+      "params": {
+        "iterations": 38,
+        "depth": 6,
+        "learning_rate": 0.055,
+        "l2_leaf_reg": 5.0,
+        "random_strength": 0.5,
+        "border_count": 128,
+        "early_stopping_rounds": 75
+      },
+      "features": {
+        "domain_weighting": "none",
+        "frequency_encoding": false,
+        "row_aggregates": false,
+        "drop_constant": true,
+        "numeric_coercion": true,
+        "parse_datetimes": false,
+        "missing_count": false,
+        "missing_indicators": false,
+        "numeric_coercion_threshold": 0.98,
+        "max_categories": 4096,
+        "min_category_count": 1,
+        "log_skew": false,
+        "category_interactions": false,
+        "pairwise": []
+      },
+      "target_transform": "none",
+      "class_weight_power": 0.0
+    },
+    "semantic_fingerprint": "7af3ffffc7824e38",
+    "split_hash": "full_training",
+    "status": "ok",
+    "score": null,
+    "utility": null,
+    "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v15_holdout/agents/runs/adaptive/druglib_text/task/frankenml_runs/20261021T162415_f2c60f78c99f4731bd1f563f6ed1cf78/refits/refit_t005_313ae1c7",
+    "origin": "builtin",
+    "feature_requested": false,
+    "feature_execution_attempted": false,
+    "feature_executed": false,
+    "feature_applied": false,
+    "feature_cached": false,
+    "training_started": true,
+    "training_completed": true,
+    "worker_started": true,
+    "execution": {
+      "status": "ok",
+      "returncode": 0,
+      "elapsed_seconds": 0.6345067500005825,
+      "peak_rss_mb": 172.55078125,
+      "stdout_tail": "{\"status\": \"ok\", \"seconds\": 0.4632071960004396, \"best_iteration\": 38}\n",
+      "stderr_tail": "FRANKEN_ISOLATION={\"sandboxed\": true, \"filesystem_isolated\": true, \"network_isolated\": true, \"reason\": \"\", \"landlock_abi\": 7}\n",
+      "sandboxed": true
+    },
+    "best_iteration": 38,
+    "feature_importance": {
+      "urlDrugName": 0.2067912862515796,
+      "condition": 0.0,
+      "benefitsReview": 0.5263519906957488,
+      "sideEffectsReview": 0.2668567230526716,
+      "commentsReview": 0.0
+    },
+    "metadata": {
+      "family": "catboost",
+      "target_transform": "none",
+      "target_baseline": null,
+      "residual_loss": null,
+      "fair_c": null,
+      "fair_c_source": null,
+      "class_weight_power": 0.0,
+      "domain_weighting": {
+        "requested": false,
+        "applied": false
+      },
+      "ignored_parameters": [],
+      "feature_seconds": 0.056305564001377206,
+      "validation_rows_with_unseen_training_class": 0,
+      "classes_seen": [
+        0,
+        1
+      ],
+      "selection_metric": "roc_auc",
+      "selection_scale": "original_target",
+      "features": {
+        "n_input_features": 5,
+        "n_output_features": 5,
+        "n_categorical_features": 5,
+        "dropped_columns": [],
+        "log_columns": [],
+        "category_interactions": [],
+        "numeric_interactions": [],
+        "category_cardinalities": {
+          "urlDrugName": 503,
+          "condition": 1426,
+          "benefitsReview": 3019,
+          "sideEffectsReview": 2802,
+          "commentsReview": 3034
+        }
+      },
+      "temporal_history": {
+        "enabled": false
+      },
+      "early_stopping_metric": "AUC",
+      "cooperative_deadline_reached": false,
+      "total_seconds": 0.1856547080024029,
+      "requested_max_seconds": 447.1962216300017,
+      "threads": 4
+    },
+    "actual_training_rows": 3091,
+    "actual_training_target_rows": 3091,
+    "actual_validation_rows": 0,
+    "actual_test_rows": 1036,
+    "elapsed_seconds": 0.6485198049995233
+  }
+]

@@ -6,7 +6,8 @@
 
 | Материалы | Расположение | Что подтверждают |
 | --- | --- | --- |
-| Актуальный плоский агент v14 | [`../src/`](../src/), [ZIP](../submissions/frankenml_solution_v14_flat.zip) | Измеренные ошибки для LLM, генерация признаков, исправление строкового AST; root-only загрузчик |
+| Четыре новые задачи, v15 | [Результаты](LOCAL_V15_RESULTS.md), [протокол](V15_LLM_PROTOCOL.md), [артефакты](../experiments/v15_holdout/) | Все 16 runs завершены; LLM к offline: 1 лучше / 2 хуже / 1 равно. Druglib +0.005277 AUC, Cardio −0.017471 AUC, Wine RMSE хуже на 0.000010, ranking равен; v15 ranking хуже v14. Source frozen до fit, ответы раскрыты после общего барьера |
+| Актуальный плоский агент v15 | [`../src/`](../src/), [ZIP](../submissions/frankenml_solution_v15_flat.zip) | Effective defaults и дедупликация, подтверждённые наблюдения, ranking confirmation, LLM для аномалий; root-only загрузчик |
 | Живая LLM, восемь новых задач v13 | [Отчёт](LOCAL_V13_RESULTS.md), [артефакты](../experiments/v13_llm/) | 5 улучшений / 1 ухудшение в шести валидных LLM-парах; text gate FAIL; anomaly без LLM |
 | Новая текстовая задача v14 | [Отчёт](LOCAL_V14_RESULTS.md), [артефакты](../experiments/v14_text/) | Отдельная проверка общего исправления после фиксации новой версии |
 | Исследование для v13 | [Статьи и публичные notebooks](V13_REFERENCE_RESEARCH.md) | Источники независимых контрольных решений и границы сравнения с SOTA |

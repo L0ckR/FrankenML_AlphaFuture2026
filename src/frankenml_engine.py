@@ -27,6 +27,9 @@ from frankenml_search import ExperimentGraph, sanitize, text_portfolio
 from frankenml_hypotheses import temporal_history_hypotheses
 from frankenml_submission_state import new_run_id, run_directory, file_sha256, write_state
 from frankenml_diagnostics import feature_delta, feature_error_slices, query_error_summary
+from frankenml_candidates import effective_config, effective_diff, semantic_fingerprint
+from frankenml_anomaly import anomaly_diagnostics, exploratory_anomaly_selection
+from frankenml_ranking import make_ranking_confirmation_split, paired_query_comparison, ranking_confirmation_decision
 
 
 class Engine:
@@ -42,9 +45,42 @@ class Engine:
         self.task_sha256 = file_sha256(self.task.task_path)
         self.journal = Journal(self.directory, start)
         self.train_idx, self.valid_idx, self.split_info = make_split(self.task, seed=self.config.seed)
+        self.confirmation_idx = np.empty(0, dtype=np.int64)
+        self.confirmation_predictions = {}
+        if self.task.task_type == "ranking":
+            self.train_idx, self.confirmation_idx, confirmation = make_ranking_confirmation_split(
+                self.train_idx, self.valid_idx, self.task.groups, seed=self.config.seed)
+            self.split_info["confirmation"] = confirmation
+            if len(self.confirmation_idx):
+                # The original profile predates the reservation. Recompute its
+                # only target-derived fields without any reserved labels before
+                # a planner, generated-feature hypothesis or journal can see it.
+                fit_target = self.task.y[self.train_idx]
+                self.task.profile["target_summary"] = {
+                    "type": "ranking", "scope": "search_training_only",
+                    "mean": float(fit_target.mean()), "std": float(fit_target.std()),
+                    "quantiles": {str(q): float(np.quantile(fit_target, q))
+                                  for q in (0, .01, .1, .5, .9, .99, 1)}}
+                hashes = pd.util.hash_pandas_object(self.task.X.iloc[self.train_idx], index=False).to_numpy()
+                conflicts = pd.DataFrame({"group": hashes, "target": fit_target}).groupby("group")["target"].nunique()
+                self.task.profile["duplicates"]["conflicting_target_groups"] = int((conflicts > 1).sum())
+                self.task.profile["duplicates"]["target_conflict_scope"] = "search_training_only"
+                self.split_info["target_distribution"]["train"] = {
+                    "mean": float(fit_target.mean()), "std": float(fit_target.std())}
+                self.split_info["n_train"] = int(len(self.train_idx))
+                self.split_info["n_confirmation"] = int(len(self.confirmation_idx))
+                self.split_info["excluded_rows"] = int(len(self.task.X) - len(self.train_idx)
+                                                       - len(self.valid_idx) - len(self.confirmation_idx))
+                self.split_info["details"]["original_train_queries"] = confirmation["original_train_queries"]
+                self.split_info["details"]["train_queries"] = confirmation["fit_queries"]
         self.split_hash = hashlib.sha256(np.asarray(self.train_idx, dtype=np.int64).tobytes() +
-                                         np.asarray(self.valid_idx, dtype=np.int64).tobytes()).hexdigest()
-        np.savez_compressed(self.directory / "split.npz", train_idx=self.train_idx, valid_idx=self.valid_idx)
+                                         np.asarray(self.valid_idx, dtype=np.int64).tobytes() +
+                                         np.asarray(self.confirmation_idx, dtype=np.int64).tobytes()).hexdigest()
+        if len(self.confirmation_idx):
+            self.split_info["pre_confirmation_split_hash"] = self.split_info["split_hash"]
+            self.split_info["split_hash"] = self.split_hash
+        np.savez_compressed(self.directory / "split.npz", train_idx=self.train_idx, valid_idx=self.valid_idx,
+                            confirmation_idx=self.confirmation_idx)
         self.y_valid = self.task.y[self.valid_idx] if self.task.y is not None else None
         self.selection_metric = self.task.metric
         if self.task.task_type == "clustering":
@@ -58,6 +94,7 @@ class Engine:
             self.selection_metric = None
         self.graph = ExperimentGraph(self.task.task_type, self.task.metric, self.config.policy, self.config.seed,
                                      llm_loop=self.config.llm_loop,
+                                     task_metadata=self.task.task_metadata,
                                      allow_compound_history_features=self._known_category_support(self.task.profile))
         if self.task.task_metadata.get("text_columns") and self.task.task_type in {"classification", "regression"}:
             self.graph.drafts[:0] = text_portfolio()
@@ -67,7 +104,7 @@ class Engine:
                 recipe["params"]["n_clusters"] = k or min(recipe["params"]["n_clusters"], max(2, len(self.train_idx) - 1))
             self.graph.drafts = list({fingerprint(r): r for r in self.graph.drafts}.values())
         self.task.profile["selection_metric"] = self.selection_metric
-        self.task.profile["selection_kind"] = ("label_free_fixed_recipe" if self.task.task_type == "anomaly_detection"
+        self.task.profile["selection_kind"] = ("bounded_label_free_exploration" if self.task.task_type == "anomaly_detection"
                                                 else "fixed_geometry_validation" if self.task.task_type == "clustering"
                                                 else "query_group_validation" if self.task.task_type == "ranking"
                                                 else "supervised_validation")
@@ -79,6 +116,7 @@ class Engine:
         if os.environ.get("FRANKEN_TEMPORAL_HISTORY", "1") == "0":
             history_recipes = []
         self.graph.drafts[3:3] = history_recipes
+        self.initial_recipe_keys = {self.graph.semantic_fingerprint(r) for r in self.graph.drafts}
         self.task.profile["temporal_history_hypothesis"] = history_evidence
         self.records = []
         self.successes = []
@@ -98,6 +136,7 @@ class Engine:
         self._coding_phase_outcome = "not_started"
         self.planner = Planner(
             task={"description": self.task.description, "task_type": self.task.task_type,
+                  "research_contract": "verified_evidence_v1",
                   "target": self.task.target, "metric": self.task.metric,
                   "selection_metric": self.selection_metric, "task_metadata": self.task.task_metadata,
                   "classes": self.task.classes, "validation": self.split_info},
@@ -213,6 +252,8 @@ class Engine:
         else:
             frames = [self.task.X.iloc[self.train_idx].reset_index(drop=True),
                       self.task.X.iloc[self.valid_idx].reset_index(drop=True), self.task.X_test.copy()]
+            if len(getattr(self, "confirmation_idx", ())):
+                frames.insert(-1, self.task.X.iloc[self.confirmation_idx].reset_index(drop=True))
         if not code:
             return frames
         from frankenml_sandbox import transform_features_isolated
@@ -262,6 +303,8 @@ class Engine:
         directory = self.directory / ("refits" if full else "trials") / trial_id
         directory.mkdir(parents=True, exist_ok=True)
         record = {"trial_id": trial_id, "candidate": candidate, "fingerprint": fingerprint(candidate),
+                  "effective_config": self.graph.effective_config(candidate),
+                  "semantic_fingerprint": self.graph.semantic_fingerprint(candidate),
                   "split_hash": "full_training" if full else self.split_hash,
                   "status": "failed", "score": None, "utility": None, "path": str(directory),
                   "origin": "llm" if candidate.get("origin") == "llm" else "builtin",
@@ -270,6 +313,14 @@ class Engine:
                   "feature_execution_attempted": False, "feature_executed": False,
                   "feature_applied": False, "feature_cached": False, "training_started": False,
                   "training_completed": False, "worker_started": False}
+        parent = next((r for r in self.records if r["trial_id"] == candidate.get("parent_id")), None)
+        if parent is not None:
+            record["effective_parent_diff"] = effective_diff(candidate, parent["candidate"],
+                task_type=self.task.task_type, metric=self.task.metric, task_metadata=self.task.task_metadata)
+        if candidate.get("generation_failure"):
+            record["failure"] = copy.deepcopy(candidate["generation_failure"])
+        if candidate.get("evidence_audit"):
+            record["evidence_audit"] = copy.deepcopy(candidate["evidence_audit"])
         atomic_json(directory / "candidate.json", candidate)
         if candidate.get("feature_code"):
             (directory / "features.py").write_text(candidate["feature_code"], encoding="utf-8")
@@ -299,6 +350,8 @@ class Engine:
                        "X_valid": None if full else frames[1],
                        "y_valid": None if full else self.y_valid,
                        "X_test": frames[-1]}
+            if not full and len(self.confirmation_idx):
+                payload["X_confirmation"] = frames[2]
             if self.task.groups is not None:
                 payload["groups_train"] = self.task.groups if full else self.task.groups[self.train_idx]
                 payload["groups_valid"] = None if full else self.task.groups[self.valid_idx]
@@ -335,6 +388,11 @@ class Engine:
                                                  self.task.task_type, len(self.task.classes))
                 valid_pred = None if full else validate_predictions(outputs["valid_pred"], len(self.valid_idx),
                                                  self.task.task_type, len(self.task.classes))
+                if not full and len(self.confirmation_idx):
+                    confirmation_pred = validate_predictions(outputs["confirmation_pred"], len(self.confirmation_idx),
+                                                             self.task.task_type, len(self.task.classes))
+                    self.confirmation_predictions[trial_id] = query_rank_normalize(
+                        confirmation_pred, self.task.groups[self.confirmation_idx])
             if self.task.task_type == "ranking":
                 test_pred = query_rank_normalize(test_pred, self.task.test_groups)
                 if valid_pred is not None:
@@ -351,8 +409,11 @@ class Engine:
                 record[key] = result.get(key)
             if not full:
                 if self.task.task_type == "anomaly_detection":
-                    record.update(score=None, utility=0., diagnostics={"selection_kind": "label_free_fixed_recipe",
-                                  "external_metric_not_observable": self.task.metric, "labels_used": False})
+                    detail = anomaly_diagnostics(frames[0], frames[1], valid_pred,
+                        baseline=self.successes[0][1] if self.successes else None,
+                        probe=(result.get("metadata") or {}).get("perturbation_probe"))
+                    record.update(score=None, utility=0., diagnostics={"selection_kind": "bounded_label_free_exploration",
+                                  "external_metric_not_observable": self.task.metric, "labels_used": False, "anomaly": detail})
                 elif self.task.task_type == "clustering":
                     score = score_predictions(None, valid_pred[self.cluster_geometry_indices], self.selection_metric,
                                               geometry=self.cluster_geometry)
@@ -379,6 +440,10 @@ class Engine:
                     elif self.task.task_type == "ranking":
                         record["diagnostics"]["query_error_summary"] = query_error_summary(
                             self.y_valid, valid_pred, self.task.groups[self.valid_idx], self.task.metric)
+                        prior = next((p for r, p, _ in self.successes if r["trial_id"] == candidate.get("parent_id")), None)
+                        if prior is not None:
+                            record["diagnostics"]["paired_queries"] = paired_query_comparison(
+                                self.y_valid, valid_pred, prior, self.task.groups[self.valid_idx], self.task.metric)
                 except (ValueError, TypeError, KeyError, ArithmeticError) as exc:
                     record["diagnostics"]["feedback_unavailable"] = type(exc).__name__
             record["elapsed_seconds"] = time.monotonic() - started
@@ -397,6 +462,14 @@ class Engine:
             record["utility"] = None
             record["elapsed_seconds"] = time.monotonic() - started
             record["error"] = str(exc)[-5500:]
+            if "failure" not in record:
+                category = ("feature_execution" if record["feature_execution_attempted"] and not record["feature_applied"]
+                            else "worker_timeout" if record["status"] == "timeout"
+                            else "worker_execution" if record["worker_started"]
+                            else "configuration_or_budget")
+                record["failure"] = {"category": category, "exception_type": type(exc).__name__,
+                                     "stage": "fit" if record["worker_started"] else "pre_fit",
+                                     "quality_measured": False, "message": record["error"][-1500:]}
             atomic_json(directory / "evidence.json", record)
             self.journal.emit("trial_failed", trial_id=trial_id, family=candidate["family"],
                               status=record["status"], origin=record["origin"],
@@ -463,9 +536,22 @@ class Engine:
     def select(self, final=False):
         if not self.successes:
             return None
+        if final and self.task.task_type == "ranking" and getattr(self, "_ranking_selection_lock", None):
+            previous_count, locked_state = self._ranking_selection_lock
+            if previous_count != len(self.successes):
+                raise RuntimeError("Ranking confirmation already consumed; further adaptive selection is forbidden")
+            return copy.deepcopy(locked_state)
         predictions = [r[1] for r in self.successes]
         selection_guard = None
-        if self.config.ensemble and final and self.task.task_type not in {"clustering", "anomaly_detection"}:
+        if final and self.task.task_type == "anomaly_detection":
+            baseline = next((i for i, (record, _, _) in enumerate(self.successes)
+                             if record.get("origin") == "builtin"
+                             and not record["candidate"].get("parent_id")
+                             and not record["candidate"].get("feature_code")
+                             and record.get("semantic_fingerprint") in self.initial_recipe_keys), None)
+            selected = exploratory_anomaly_selection(self.successes, baseline_index=baseline)
+            selection_guard = selected["guard"]
+        elif self.config.ensemble and final and self.task.task_type not in {"clustering", "anomaly_detection"}:
             # Extra ensembles are evaluated only after search has finished.
             # Keep the original bounded selector, with the available builtin
             # pool as a feasible alternative when LLM trials displace its members.
@@ -512,6 +598,36 @@ class Engine:
             score = self.successes[best][0]["score"]
             selected = {"weights": weights, "prediction": predictions[best], "score": score,
                         "single_best_index": best, "single_best_score": score}
+        if final and self.task.task_type == "ranking":
+            # Lock the search-selected proposal and clean baseline before opening
+            # reserved labels. Exactly one comparison; never tune blends here.
+            clean = [i for i, (record, _, _) in enumerate(self.successes)
+                     if record.get("origin") == "builtin"
+                     and record["candidate"].get("parent_id") is None
+                     and not record["candidate"].get("feature_code")
+                     and record.get("semantic_fingerprint") in self.initial_recipe_keys]
+            baseline = max(clean, key=lambda i: self.successes[i][0]["utility"]) if clean else 0
+            baseline_id = self.successes[baseline][0]["trial_id"]
+            proposal_ids = [r["trial_id"] for w, (r, _, _) in zip(selected["weights"], self.successes) if w > 1e-8]
+            guard = {"kind": "single_reserved_query_confirmation", "baseline_trial_id": baseline_id,
+                     "clean_initial_baseline": bool(clean), "proposal_trial_ids": proposal_ids,
+                     "proposal_weights_locked_before_labels": selected["weights"].tolist(),
+                     "proposal_search_score": selected["score"], "confirmation_used_for_search": False}
+            if (clean and len(self.confirmation_idx)
+                    and all(k in self.confirmation_predictions for k in [baseline_id] + proposal_ids)):
+                proposal = sum(w * self.confirmation_predictions[r["trial_id"]]
+                               for w, (r, _, _) in zip(selected["weights"], self.successes) if w > 1e-8)
+                guard["decision"] = ranking_confirmation_decision(
+                    self.task.y[self.confirmation_idx], proposal, self.confirmation_predictions[baseline_id],
+                    self.task.groups[self.confirmation_idx], self.task.metric)
+            else:
+                guard["decision"] = {"accepted": False, "reason": "independent_confirmation_unavailable"}
+            if not guard["decision"]["accepted"]:
+                weights = np.zeros(len(self.successes)); weights[baseline] = 1.
+                selected = {"weights": weights, "prediction": predictions[baseline],
+                            "score": self.successes[baseline][0]["score"], "single_best_index": baseline,
+                            "single_best_score": self.successes[baseline][0]["score"]}
+            selection_guard = guard
         state = {"weights": selected["weights"], "score": selected["score"],
                  "single_best_score": selected["single_best_score"],
                  "single_best_trial": self.successes[selected["single_best_index"]][0]["trial_id"],
@@ -535,6 +651,8 @@ class Engine:
         # y_valid is deliberately kept outside every generated-code input.
         atomic_json(self.directory / "selection.json", state)
         self.best_state = state
+        if final and self.task.task_type == "ranking":
+            self._ranking_selection_lock = (len(self.successes), copy.deepcopy(state))
         return state
 
     def reserve(self):
@@ -575,9 +693,7 @@ class Engine:
         finally:
             self.planner.max_calls = total_limit
 
-    def _ask(self):
-        if self.task.task_type == "anomaly_detection":
-            return False  # No observed labels or validated proxy for recipe selection.
+    def _ask(self, *, idle=False):
         if not self.planner.available:
             return False
         # Reserve a hypothesis and coding call until the measured-baseline
@@ -594,9 +710,13 @@ class Engine:
             if self.graph.pending_count:
                 self._planning_skipped_pending += 1
                 return False
-            if len(self.records) - self._last_plan_record_count < 2:
+            # Once executable recipes are exhausted, a single new result still
+            # deserves feedback. Never request again on the same evidence:
+            # rejected/empty proposals cannot create an unbounded idle loop.
+            if len(self.records) - self._last_plan_record_count < (1 if idle else 2):
                 return False
-            if self.config.policy == "portfolio" and self.graph.external_streak >= 2 and self.graph.has_unseen_drafts:
+            if (not idle and self.config.policy == "portfolio" and self.graph.external_streak >= 2
+                    and self.graph.has_unseen_drafts):
                 return False
         allowance = self._llm_allowance()
         if allowance < 20:
@@ -612,6 +732,7 @@ class Engine:
                              "refit_reserve_seconds": round(self.reserve(), 2),
                              "trial_slots_remaining": slots, "max_new_candidates": min(slots, 1 if self.config.llm_loop == "adaptive" else 3),
                              "pending_candidates": self.graph.pending_count,
+                             "recent_proposal_rejections": self.graph.last_enqueue_rejections[-3:],
                              "remaining_builtin_recipes": self.graph.remaining_builtin_recipes()})
             queued = self.graph.enqueue(proposed[:slots])
             self._proposals_enqueued += queued
@@ -626,8 +747,6 @@ class Engine:
             return False
 
     def _coding_candidate(self):
-        if self.task.task_type == "anomaly_detection":
-            return None
         """Ask the LLM for a new transformation grounded in a real model result.
 
         This phase has its own scheduling slot. A ready-made feature formula is
@@ -664,7 +783,7 @@ class Engine:
             if not candidate.get("feature_request"):
                 raise ValueError("Coding hypothesis did not include feature_request")
             self._coding_phase_outcome = "scheduled"
-            self.graph.seen.add(fingerprint(candidate))
+            self.graph.mark_seen(candidate)
             self.journal.emit("coding_hypothesis_selected", parent_id=parent["trial_id"],
                               hypothesis=candidate.get("hypothesis"))
             return candidate
@@ -731,6 +850,11 @@ class Engine:
                 break
             allowance = min(self.config.trial_seconds, max(5., remaining - reserve))
             candidate = coding_candidate or self.graph.next(1 - remaining / self.config.seconds, allowance)
+            if candidate is None and self.config.llm_loop == "adaptive" and self._ask(idle=True):
+                remaining = self.remaining()
+                if remaining > self.reserve() + 8:
+                    allowance = min(self.config.trial_seconds, max(5., remaining - self.reserve()))
+                    candidate = self.graph.next(1 - remaining / self.config.seconds, allowance)
             if candidate is None:
                 self.journal.emit("search_exhausted")
                 break
@@ -752,7 +876,17 @@ class Engine:
                 except (ValueError, TypeError, OverflowError) as exc:
                     candidate = {**candidate, "feature_code_rejected": str(exc)}
                     candidate.pop("feature_code", None)
-                self.graph.seen.add(fingerprint(candidate))
+                if candidate.get("feature_code") and self.graph.is_seen(candidate):
+                    rejection = {
+                        "reason": "generated_semantic_duplicate",
+                        "semantic_fingerprint": self.graph.semantic_fingerprint(candidate),
+                        "detail": "Generated code resolves to an already attempted effective configuration"}
+                    self.graph.last_enqueue_rejections.append(rejection)
+                    counts = self.graph.proposal_rejections_by_reason
+                    counts[rejection["reason"]] = counts.get(rejection["reason"], 0) + 1
+                    self.journal.emit("llm_proposals_rejected", reasons=[rejection])
+                    continue
+                self.graph.mark_seen(candidate)
             # Coder wall time belongs to this run. Recompute the fit allowance
             # so a slow completion cannot spend the previously reserved refit.
             allowance = min(self.config.trial_seconds, max(0., self.remaining() - self.reserve() - 3.))
@@ -802,7 +936,9 @@ class Engine:
                         for record in self.records)}
         limitations = []
         if self.task.task_type == "anomaly_detection":
-            limitations.append("Anomaly recipes use a fixed label-free ensemble; no internal ROC AUC or AP is observable and no LLM quality selection was attempted.")
+            limitations.append("Anomaly LLM exploration uses label-free score/perturbation diagnostics, not observed ROC AUC/AP. When an initial built-in anchor succeeds it retains at least 75% final weight; otherwise an emergency fallback is reported. Exploratory changes can still hurt detection quality.")
+        if self.task.task_type == "ranking":
+            limitations.append("Ranking uses one reserved-query confirmation comparison after search. Small samples and full-data refitting still prevent any guarantee of outer improvement.")
         if self.task.task_type == "clustering":
             limitations.append("Cluster selection uses a bounded sample in one fixed train-fitted geometry; cluster identifiers are not averaged. It does not establish semantic ground-truth clusters.")
         if not usage.get("successful_calls", 0):

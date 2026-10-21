@@ -1,0 +1,367 @@
+"""Effective candidate identity shared by search and evidence consumers.
+
+This is an execution description, not a replacement candidate: it resolves only
+executor-proven defaults, aliases and inactive settings. Data-dependent equality
+(e.g. a requested feature absent from a frame) still needs measured feature
+checks. Dependency defaults not fixed by this repository are kept conservative.
+"""
+from __future__ import annotations
+
+import copy
+import hashlib
+import json
+import re
+
+
+_SUPERVISED = {"catboost", "lightgbm", "xgboost", "extra_trees", "histgb", "linear", "text_linear"}
+_DISTANCE = {"kmeans", "minibatch_kmeans", "gaussian_mixture", "isolation_forest", "anomaly_ensemble", "ecod", "lof"}
+_TREE_DEFAULTS = {
+    "catboost": dict(iterations=600, depth=6, learning_rate=.06, l2_leaf_reg=5., random_strength=.5),
+    "lightgbm": dict(n_estimators=1200, learning_rate=.04, num_leaves=31, min_child_samples=30,
+        colsample_bytree=.9, subsample=.85, subsample_freq=1, reg_alpha=.05, reg_lambda=3., max_bin=255,
+        max_depth=-1, min_child_weight=.001, min_split_gain=0.),
+    "xgboost": dict(n_estimators=1000, max_depth=6, learning_rate=.05, min_child_weight=3.,
+        subsample=.85, colsample_bytree=.9, reg_alpha=.02, reg_lambda=5., max_bin=256),
+    "extra_trees": dict(n_estimators=256, min_samples_leaf=2, min_samples_split=2, max_features=.85,
+        bootstrap=False, max_depth=None),
+    "histgb": dict(max_iter=400, learning_rate=.08, max_leaf_nodes=31, min_samples_leaf=25,
+        l2_regularization=1., max_bins=255, max_depth=None, max_features=1.),
+    "lightgbm_ranker": dict(n_estimators=600, num_leaves=31, learning_rate=.05, min_child_samples=20,
+        max_depth=-1, colsample_bytree=1., subsample=1., subsample_freq=0, reg_alpha=0., reg_lambda=0.),
+    "catboost_ranker": dict(iterations=600, depth=6, learning_rate=.05, l2_leaf_reg=3.),
+}
+_TEXT_DEFAULTS = dict(text_min_df=2, text_max_chars=4096, text_max_features=40000,
+    text_char_ngrams=False, text_char_max_features=30000, onehot_min_frequency=2, onehot_max_categories=256)
+_TEXT_LIMITS = dict(text_min_df=(1, 50), text_max_chars=(256, 8192), text_max_features=(256, 80000),
+    text_char_max_features=(256, 60000), onehot_min_frequency=(1, 1000), onehot_max_categories=(8, 1024))
+_TABULAR_KEYS = {"drop_constant", "numeric_coercion", "numeric_coercion_threshold", "parse_datetimes",
+    "frequency_encoding", "frequency", "missing_count", "missing_indicators", "row_aggregates",
+    "numeric_row_aggregates", "log_skew", "log_skewed", "log_skew_threshold", "max_log_features",
+    "max_categories", "min_category_count", "rare_min_count", "category_interactions",
+    "max_category_interactions", "interaction_max_cardinality", "pairwise", "numeric_interactions",
+    "max_pairwise_features"}
+
+
+def _number(value, *, normalize_floats=True):
+    # JSON's 2 versus 2.0 is not a model change after executor numeric coercion.
+    # Normalize only hash payloads: display must preserve the actual float type
+    # for parameters whose library interpretation distinguishes counts/fractions.
+    if normalize_floats and isinstance(value, float) and value.is_integer():
+        return int(value)
+    if isinstance(value, dict):
+        return {str(k): _number(v, normalize_floats=normalize_floats) for k, v in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [_number(v, normalize_floats=normalize_floats) for v in value]
+    return value
+
+
+def _bounded_int(value, low, high):
+    return min(high, max(low, int(value)))
+
+
+def _feature_config(candidate, params):
+    family = candidate["family"]
+    f = copy.deepcopy(candidate.get("features") or {})
+    if family in _DISTANCE:
+        # Unknown settings must survive: the executor rejects them, rather than
+        # silently treating an invalid candidate as a valid existing recipe.
+        f.setdefault("scaling", "standard")
+        f["log1p"] = bool(f.get("log1p", False))
+        return f
+    for key in ("drop_columns", "selected_columns"):
+        if f.get(key) is not None:
+            f[key] = sorted({str(v) for v in f[key]})
+    if not f.get("drop_columns"):
+        f.pop("drop_columns", None)
+    if f.get("selected_columns", object()) is None:
+        f.pop("selected_columns")
+    f.setdefault("domain_weighting", "none")
+    # Ranking FeatureBuilder does not use supervised weighting/history.
+    if family.endswith("_ranker"):
+        f.pop("domain_weighting", None)
+        f.pop("temporal_history", None)
+    elif not f.get("temporal_history"):
+        f.pop("temporal_history", None)
+    if family == "text_linear":
+        for key in _TABULAR_KEYS:
+            f.pop(key, None)
+        for key, default in _TEXT_DEFAULTS.items():
+            f.setdefault(key, default)
+        for key, bounds in _TEXT_LIMITS.items():
+            f[key] = _bounded_int(f[key], *bounds)
+        f["text_char_ngrams"] = bool(f["text_char_ngrams"])
+        if not f["text_char_ngrams"]:
+            f.pop("text_char_max_features", None)
+        return f
+    for key in set(_TEXT_DEFAULTS) | {"text_columns"}:
+        if family != "linear" or not key.startswith("onehot_"):
+            f.pop(key, None)
+    if family == "linear":
+        f["onehot_min_frequency"] = max(1, int(f.get("onehot_min_frequency", 2)))
+        f["onehot_max_categories"] = _bounded_int(f.get("onehot_max_categories", 256), 8, 1024)
+    for key, alias in (("frequency_encoding", "frequency"), ("row_aggregates", "numeric_row_aggregates")):
+        f[key] = bool(f.get(key, f.get(alias, False)))
+        f.pop(alias, None)
+    for key, default in (("drop_constant", True), ("numeric_coercion", True), ("parse_datetimes", False),
+                         ("missing_count", False), ("missing_indicators", False)):
+        f[key] = bool(f.get(key, default))
+    if f["numeric_coercion"]:
+        f["numeric_coercion_threshold"] = float(f.get("numeric_coercion_threshold", .98))
+    else:
+        f.pop("numeric_coercion_threshold", None)
+    f["max_categories"] = _bounded_int(f.get("max_categories", 4096), 8, 16384)
+    if family == "histgb":
+        f["max_categories"] = max(8, min(f["max_categories"], int(params["max_bins"]) - 3, 252))
+    f["min_category_count"] = max(1, int(f.get("min_category_count", f.get("rare_min_count", 1))))
+    f.pop("rare_min_count", None)
+    f["log_skew"] = f.get("log_skew", f.get("log_skewed", False))
+    f.pop("log_skewed", None)
+    if f["log_skew"]:
+        if isinstance(f["log_skew"], (list, tuple)):
+            f["log_skew"] = sorted(set(map(str, f["log_skew"])))
+            f.pop("log_skew_threshold", None)
+        else:
+            f["log_skew"] = True
+            f["log_skew_threshold"] = float(f.get("log_skew_threshold", 1.))
+        f["max_log_features"] = _bounded_int(f.get("max_log_features", 24), 0, 128)
+        if f["max_log_features"] == 0:
+            f["log_skew"] = False
+            f.pop("log_skew_threshold", None)
+            f.pop("max_log_features", None)
+    else:
+        f["log_skew"] = False
+        f.pop("log_skew_threshold", None)
+        f.pop("max_log_features", None)
+    f["category_interactions"] = f.get("category_interactions", False)
+    if f["category_interactions"]:
+        if not isinstance(f["category_interactions"], (list, tuple)):
+            f["category_interactions"] = True
+        f["max_category_interactions"] = _bounded_int(f.get("max_category_interactions", 6), 0, 24)
+        f["interaction_max_cardinality"] = _bounded_int(f.get("interaction_max_cardinality", 4096), 16, 65536)
+        if f["max_category_interactions"] == 0:
+            f["category_interactions"] = False
+            f.pop("max_category_interactions", None)
+            f.pop("interaction_max_cardinality", None)
+    else:
+        f["category_interactions"] = False
+        f.pop("max_category_interactions", None)
+        f.pop("interaction_max_cardinality", None)
+    f["pairwise"] = f.get("pairwise", f.get("numeric_interactions", []))
+    f.pop("numeric_interactions", None)
+    if f["pairwise"]:
+        if f["pairwise"] is True:
+            f["pairwise"] = {}
+        if isinstance(f["pairwise"], dict):
+            f["pairwise"] = {"top_n": _bounded_int(f["pairwise"].get("top_n", 4), 2, 16),
+                            "ops": f["pairwise"].get("ops", ["ratio", "product"])}
+        f["max_pairwise_features"] = _bounded_int(f.get("max_pairwise_features", 12), 0, 64)
+        if f["max_pairwise_features"] == 0:
+            f["pairwise"] = []
+            f.pop("max_pairwise_features", None)
+    else:
+        f["pairwise"] = []
+        f.pop("max_pairwise_features", None)
+    return f
+
+
+def _model_params(candidate, task_type, task_metadata, metric):
+    family = candidate["family"]
+    raw = copy.deepcopy(candidate.get("params") or {})
+    if family in _SUPERVISED:
+        # Reuse the executor's bounds/types instead of maintaining another set.
+        from frankenml_models import _clean_parameters, _boosting_count
+        p, _ = _clean_parameters(family, raw)
+        residual_loss = p.pop("residual_loss", "squared")
+        if family in _TREE_DEFAULTS:
+            defaults = copy.deepcopy(_TREE_DEFAULTS[family])
+            count_key = "iterations" if family == "catboost" else "max_iter" if family == "histgb" else "n_estimators"
+            count = _boosting_count(p, family, defaults[count_key])
+            defaults.update(p)
+            defaults[count_key] = count
+            if family != "extra_trees":
+                defaults.setdefault("early_stopping_rounds", 75)
+            p = defaults
+        if family == "catboost":
+            if p.get("bootstrap_type", "Bayesian") == "Bayesian":
+                p.pop("subsample", None)
+            else:
+                p.pop("bagging_temperature", None)
+            if p.get("grow_policy", "SymmetricTree") != "Lossguide":
+                p.pop("max_leaves", None)
+        elif family == "xgboost" and p.get("max_depth") is None:
+            p["max_depth"] = 6
+        elif family == "extra_trees":
+            if not p["bootstrap"]:
+                p.pop("max_samples", None)
+            else:
+                p.setdefault("max_samples", None)
+            if task_type in {"classification", "regression"}:
+                p.setdefault("criterion", "gini" if task_type == "classification" else "squared_error")
+        elif family in {"linear", "text_linear"}:
+            text = family == "text_linear"
+            regression = task_type == "regression"
+            if task_type in {"classification", "regression"}:
+                if regression:
+                    p.pop("C", None)
+                    p.pop("penalty", None)
+                    p.pop("l1_ratio", None)
+                    p.setdefault("alpha", 10.)
+                else:
+                    p.pop("alpha", None)
+                    p.setdefault("C", 4. if text else 1.)
+                p.setdefault("tol", 1e-4 if text and not regression else 1e-3)
+                p.setdefault("max_iter", 300 if text else 1000 if regression else 350)
+                if not text:
+                    valid = {"lsqr", "sparse_cg", "auto"} if regression else {"saga", "lbfgs", "liblinear"}
+                    p["solver"] = p.get("solver", "lsqr" if regression else "saga")
+                    if p["solver"] not in valid:
+                        p["solver"] = "lsqr" if regression else "saga"
+                    if not regression:
+                        p.setdefault("penalty", "l2")
+                        if p["penalty"] == "elasticnet":
+                            p["solver"] = "saga"
+                            p.setdefault("l1_ratio", .5)
+                        elif p["penalty"] == "l1" and p["solver"] == "lbfgs":
+                            p["solver"] = "saga"
+                        if p["penalty"] != "elasticnet":
+                            p.pop("l1_ratio", None)
+            if text:
+                p["max_iter"] = _bounded_int(p.pop("best_iteration", p.get("max_iter", 300)), 1, 2000)
+        if family == "lightgbm":
+            p["residual_loss"] = residual_loss
+    else:
+        from frankenml_special_models import _PARAMS, _integer, _number as checked_number
+        p = {k: v for k, v in raw.items() if k in _PARAMS[family]}
+        if family.endswith("_ranker"):
+            count = p.pop("best_iteration", p.get("iterations", p.get("n_estimators", 600)))
+            p.pop("iterations", None)
+            p.pop("n_estimators", None)
+            defaults = copy.deepcopy(_TREE_DEFAULTS[family])
+            defaults.update(p)
+            defaults["iterations" if family == "catboost_ranker" else "n_estimators"] = _integer(count, 1, 10000, "boosting count")
+            defaults.setdefault("early_stopping_rounds", 80)
+            p = defaults
+            p["early_stopping_rounds"] = _integer(p["early_stopping_rounds"], 1, 1000, "early stopping rounds")
+            p["learning_rate"] = checked_number(p["learning_rate"], 1e-4, 1., "learning_rate")
+            if family == "lightgbm_ranker":
+                for name, low, high in (("num_leaves", 2, 255), ("max_depth", -1, 16),
+                                       ("min_child_samples", 1, 10000), ("subsample_freq", 0, 100)):
+                    p[name] = _integer(p[name], low, high, name)
+                for name in ("subsample", "colsample_bytree"):
+                    p[name] = checked_number(p[name], .05, 1., name)
+                for name in ("reg_alpha", "reg_lambda"):
+                    p[name] = checked_number(p[name], 0., 10000., name)
+                p.setdefault("objective", "lambdarank")
+                if p["objective"] not in {"lambdarank", "rank_xendcg"}:
+                    raise ValueError("Unsupported ranking objective")
+                if "lambdarank_truncation_level" in p:
+                    p["lambdarank_truncation_level"] = _integer(p["lambdarank_truncation_level"], 1, 10003,
+                                                               "lambdarank_truncation_level")
+                if "lambdarank_norm" in p and not isinstance(p["lambdarank_norm"], bool):
+                    raise ValueError("lambdarank_norm must be boolean")
+                if p["objective"] == "lambdarank":
+                    match = re.fullmatch(r"ndcg(?:_at_|@)?(\d+)?", str(metric).lower())
+                    cutoff = int(match.group(1) or task_metadata.get("ndcg_at", 10)) if match else 10
+                    p.setdefault("lambdarank_truncation_level", cutoff + 3)
+                    p.setdefault("lambdarank_norm", True)
+                elif p["objective"] == "rank_xendcg":
+                    p.pop("lambdarank_truncation_level", None)
+                    p.pop("lambdarank_norm", None)
+            else:
+                for name, low, high in (("depth", 2, 10), ("border_count", 2, 255)):
+                    if name in p:
+                        p[name] = _integer(p[name], low, high, name)
+                for name in ("l2_leaf_reg", "random_strength"):
+                    if name in p:
+                        p[name] = checked_number(p[name], 0., 10000., name)
+        elif family in {"kmeans", "minibatch_kmeans", "gaussian_mixture"}:
+            if task_metadata.get("n_clusters") is not None:
+                p["n_clusters"] = task_metadata["n_clusters"]
+            p.setdefault("max_iter", 200)
+            p.setdefault("n_init", 10 if family == "kmeans" else 1)
+            p.setdefault("tol", 1e-4)
+            if family == "minibatch_kmeans":
+                p.setdefault("batch_size", 1024)
+            if family == "gaussian_mixture":
+                p.setdefault("covariance_type", "diag")
+                p.setdefault("reg_covar", 1e-5)
+                p["tol"] = max(float(p["tol"]), 1e-9)
+        elif family in {"isolation_forest", "anomaly_ensemble"}:
+            p.setdefault("n_estimators", 200)
+            p.setdefault("max_samples", 256)
+            if p["max_samples"] == "auto":
+                p["max_samples"] = 256
+            p["max_samples"] = _integer(p["max_samples"], 2, 100000, "max_samples")
+            p.setdefault("max_features", 1.)
+            p["max_features"] = checked_number(p["max_features"], .05, 1., "max_features")
+            if family == "anomaly_ensemble":
+                p["include_lof"] = bool(p.get("include_lof", False))
+                if p["include_lof"]:
+                    p.setdefault("n_neighbors", 35)
+                else:
+                    p.pop("n_neighbors", None)
+        elif family == "lof":
+            p.setdefault("n_neighbors", 35)
+            p.setdefault("p", 2)
+    if family in {"lightgbm", "lightgbm_ranker"}:
+        # Bagging fraction is inactive without bagging frequency, and vice versa.
+        if p["subsample_freq"] == 0 or p["subsample"] >= 1.:
+            p["subsample"], p["subsample_freq"] = 1., 0
+    return p
+
+
+def effective_config(candidate: dict, *, task_type: str | None = None,
+                     metric: str | None = None, task_metadata: dict | None = None) -> dict:
+    """Return the normalized execution identity of an already sanitized recipe.
+
+    Does not mutate the proposal. ``task_type`` is needed for task-specific
+    inactive settings. ``metric`` supplies the declared ranking cutoff when
+    resolving its default truncation level.
+    """
+    p = _model_params(candidate, task_type, task_metadata or {}, metric)
+    result = {"family": candidate["family"], "params": p, "features": _feature_config(candidate, p)}
+    transform = candidate.get("target_transform", "none")
+    # Supervised classification ignores this setting; special workers reject a
+    # non-none transform so it must remain distinguishable for their validation.
+    result["target_transform"] = "none" if task_type == "classification" else transform
+    if task_type == "classification" or task_type is None:
+        power = candidate.get("class_weight_power", 0.)
+        result["class_weight_power"] = max(0., min(1., float(power)))
+        if result["class_weight_power"] > 0:
+            result["max_class_weight"] = float(candidate.get("max_class_weight", 100.))
+    if candidate.get("feature_code"):
+        result["feature_code_sha256"] = hashlib.sha256(candidate["feature_code"].encode()).hexdigest()
+    elif candidate.get("feature_request"):
+        # A pending request may produce genuinely new code; do not equate it to
+        # the unmodified parent until the coder has resolved the request.
+        result["feature_request"] = candidate["feature_request"]
+    return _number(result, normalize_floats=False)
+
+
+def semantic_fingerprint(candidate: dict, **context) -> str:
+    payload = _number(effective_config(candidate, **context))
+    text = json.dumps(payload, sort_keys=True, ensure_ascii=False, separators=(",", ":"), allow_nan=False)
+    return hashlib.sha256(text.encode()).hexdigest()[:16]
+
+
+def effective_diff(candidate: dict, parent: dict | None, **context) -> dict:
+    """Measured configuration changes, distinct from an LLM's prose hypothesis."""
+    current = effective_config(candidate, **context)
+    previous = effective_config(parent, **context) if parent is not None else {}
+    changes = []
+    def visit(before, after, path):
+        if isinstance(before, dict) and isinstance(after, dict):
+            for key in sorted(set(before) | set(after)):
+                child = path + "." + key if path else key
+                if key not in before:
+                    changes.append({"path": child, "before_present": False, "after": after[key]})
+                elif key not in after:
+                    changes.append({"path": child, "before": before[key], "after_present": False})
+                else:
+                    visit(before[key], after[key], child)
+        elif before != after:
+            changes.append({"path": path, "before": before, "after": after})
+    visit(previous, current, "")
+    return {"semantic_change": bool(changes), "changes": changes,
+            "candidate_fingerprint": semantic_fingerprint(candidate, **context),
+            "parent_fingerprint": semantic_fingerprint(parent, **context) if parent is not None else None}

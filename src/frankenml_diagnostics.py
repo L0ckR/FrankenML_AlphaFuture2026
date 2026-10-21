@@ -116,6 +116,8 @@ def feature_error_slices(
               "scope": "inner_validation_only", "boundaries_fit_on": "training_features_only",
               "baseline_loss": baseline, "rows": n, "minimum_support": minimum,
               "slices": []}
+    if task_type == "regression":
+        result["residual_definition"] = "prediction minus target; positive means overprediction, negative means underprediction (log1p scale for RMSLE)"
     if n < minimum * 2:
         return result
     importance = feature_importance if isinstance(feature_importance, dict) else {}
@@ -139,6 +141,7 @@ def feature_error_slices(
                 "loss_ratio": mean / max(baseline, 1e-15)}
         if bias is not None:
             item["mean_residual"] = float(bias[mask].mean())
+            item["bias_direction"] = "overprediction" if item["mean_residual"] > 0 else "underprediction" if item["mean_residual"] < 0 else "zero"
         candidates.append(item)
 
     def numeric_slices(name, kind, train_values, valid_values):
