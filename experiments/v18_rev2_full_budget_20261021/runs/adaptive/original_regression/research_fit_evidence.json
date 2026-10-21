@@ -1,0 +1,2514 @@
+[
+  {
+    "trial_id": "research_000_f0_baseline",
+    "candidate": {
+      "family": "lightgbm",
+      "params": {
+        "n_estimators": 1200,
+        "learning_rate": 0.05,
+        "num_leaves": 31,
+        "min_child_samples": 25,
+        "colsample_bytree": 0.9,
+        "subsample": 0.85,
+        "subsample_freq": 1,
+        "reg_alpha": 0.05,
+        "reg_lambda": 2.0,
+        "max_bin": 127,
+        "max_depth": -1,
+        "min_child_weight": 0.001,
+        "min_split_gain": 0.0,
+        "early_stopping_rounds": 75,
+        "residual_loss": "fair"
+      },
+      "features": {
+        "temporal_history": {
+          "time_column": "Year_Factor",
+          "keys": [
+            [
+              "floor_area",
+              "building_class",
+              "State_Factor",
+              "facility_type",
+              "year_built"
+            ]
+          ],
+          "smoothing": 2.0,
+          "residual_baseline": "last_mean",
+          "lag_columns": "auto"
+        },
+        "domain_weighting": "none",
+        "frequency_encoding": false,
+        "row_aggregates": false,
+        "drop_constant": true,
+        "numeric_coercion": true,
+        "parse_datetimes": false,
+        "missing_count": false,
+        "missing_indicators": false,
+        "numeric_coercion_threshold": 0.98,
+        "max_categories": 4096,
+        "min_category_count": 1,
+        "log_skew": false,
+        "category_interactions": false,
+        "pairwise": []
+      },
+      "target_transform": "none",
+      "class_weight_power": 0.0,
+      "hypothesis": "Observed weakness: the measured t009 parent has RMSE 30.95235796401942, overpredicts the lowest target decile by 10.200016936356006, and has elevated squared loss in the cold june_min_temp_c slice (2.046438255634966 times baseline). Mechanism: temporal_history lag_columns='auto' adds strictly earlier-period numeric values and changes for repeated entities, giving the model past-weather and trajectory signals that may reduce these errors without target leakage; the successful fair historical-residual setup is retained. This also avoids the generated-code child whose measured parent comparison worsened. Refutation: if inner RMSE does not fall below 30.95235796401942, the lag hypothesis is unsupported; a reduced overall RMSE without improvement in the cold-slice loss ratio would also refute the proposed weather-error mechanism.",
+      "parent_id": "t009_74976f70",
+      "reference_ids": [],
+      "origin": "llm",
+      "evidence_claims": [
+        {
+          "fact_id": "t009_74976f70:score",
+          "value": 30.95235796401942
+        },
+        {
+          "fact_id": "t009_74976f70:status",
+          "value": "ok"
+        },
+        {
+          "fact_id": "t016_39c48ae0:parent_comparison.utility_delta",
+          "value": -0.06067256204874383
+        }
+      ],
+      "evidence_audit": {
+        "status": "passed",
+        "passed": true,
+        "checks": [
+          {
+            "claim_index": 0,
+            "passed": true,
+            "fact_id": "t009_74976f70:score",
+            "observed_value": 30.95235796401942,
+            "claimed_value": 30.95235796401942
+          },
+          {
+            "claim_index": 1,
+            "passed": true,
+            "fact_id": "t009_74976f70:status",
+            "observed_value": "ok",
+            "claimed_value": "ok"
+          },
+          {
+            "claim_index": 2,
+            "passed": true,
+            "fact_id": "t016_39c48ae0:parent_comparison.utility_delta",
+            "observed_value": -0.06067256204874383,
+            "claimed_value": -0.06067256204874383
+          }
+        ],
+        "errors": [],
+        "claims_checked": 3,
+        "facts_available": 12,
+        "claim_requirement_active": true,
+        "scope": "Structured observed-fact citations only; free-form reasoning and causal claims are not verified.",
+        "call": 3,
+        "request_sha256": "82623b81303d1fc50db7927d263321a66b5a2b2a75198c4c775f15d2f400fe5f",
+        "observed_facts_sha256": "ab52a123a4587ebf6c44a4a304db8c058fcb8f8b5bbad5bdbdd97a242575f93d"
+      }
+    },
+    "fingerprint": "832d4b7b93c4ec20",
+    "effective_config": {
+      "family": "lightgbm",
+      "params": {
+        "n_estimators": 1200,
+        "learning_rate": 0.05,
+        "num_leaves": 31,
+        "min_child_samples": 25,
+        "colsample_bytree": 0.9,
+        "subsample": 0.85,
+        "subsample_freq": 1,
+        "reg_alpha": 0.05,
+        "reg_lambda": 2.0,
+        "max_bin": 127,
+        "max_depth": -1,
+        "min_child_weight": 0.001,
+        "min_split_gain": 0,
+        "early_stopping_rounds": 75,
+        "residual_loss": "fair"
+      },
+      "features": {
+        "temporal_history": {
+          "time_column": "Year_Factor",
+          "keys": [
+            [
+              "floor_area",
+              "building_class",
+              "State_Factor",
+              "facility_type",
+              "year_built"
+            ]
+          ],
+          "smoothing": 2.0,
+          "residual_baseline": "last_mean",
+          "lag_columns": "auto",
+          "lag_max_columns": 1
+        },
+        "domain_weighting": "none",
+        "frequency_encoding": false,
+        "row_aggregates": false,
+        "drop_constant": true,
+        "numeric_coercion": true,
+        "parse_datetimes": false,
+        "missing_count": false,
+        "missing_indicators": false,
+        "numeric_coercion_threshold": 0.98,
+        "max_categories": 4096,
+        "min_category_count": 1,
+        "log_skew": false,
+        "category_interactions": false,
+        "pairwise": []
+      },
+      "target_transform": "none"
+    },
+    "semantic_fingerprint": "141364f9798fb871",
+    "split_hash": "658c272b1c94658a2baf6d578a80c10f9ae4202522b54f0c57dcd71f7abc28b3",
+    "status": "ok",
+    "score": 58.1690934193767,
+    "utility": -58.1690934193767,
+    "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v18_rev2_full_budget_20261021/runs/adaptive/original_regression/task/frankenml_runs/20261021T211039_881e49a111304e4db5c212c03554d7ae/research_fits/research_000_f0_baseline",
+    "origin": "llm",
+    "purpose": "secondary_validation",
+    "feature_requested": false,
+    "feature_execution_attempted": false,
+    "feature_executed": false,
+    "feature_applied": false,
+    "feature_cached": false,
+    "training_started": true,
+    "training_completed": true,
+    "worker_started": true,
+    "effective_parent_diff": {
+      "semantic_change": true,
+      "changes": [
+        {
+          "path": "features.temporal_history.lag_columns",
+          "before_present": false,
+          "after": "auto"
+        },
+        {
+          "path": "features.temporal_history.lag_max_columns",
+          "before_present": false,
+          "after": 1
+        }
+      ],
+      "candidate_fingerprint": "141364f9798fb871",
+      "parent_fingerprint": "30969ada6c7327df"
+    },
+    "evidence_audit": {
+      "status": "passed",
+      "passed": true,
+      "checks": [
+        {
+          "claim_index": 0,
+          "passed": true,
+          "fact_id": "t009_74976f70:score",
+          "observed_value": 30.95235796401942,
+          "claimed_value": 30.95235796401942
+        },
+        {
+          "claim_index": 1,
+          "passed": true,
+          "fact_id": "t009_74976f70:status",
+          "observed_value": "ok",
+          "claimed_value": "ok"
+        },
+        {
+          "claim_index": 2,
+          "passed": true,
+          "fact_id": "t016_39c48ae0:parent_comparison.utility_delta",
+          "observed_value": -0.06067256204874383,
+          "claimed_value": -0.06067256204874383
+        }
+      ],
+      "errors": [],
+      "claims_checked": 3,
+      "facts_available": 12,
+      "claim_requirement_active": true,
+      "scope": "Structured observed-fact citations only; free-form reasoning and causal claims are not verified.",
+      "call": 3,
+      "request_sha256": "82623b81303d1fc50db7927d263321a66b5a2b2a75198c4c775f15d2f400fe5f",
+      "observed_facts_sha256": "ab52a123a4587ebf6c44a4a304db8c058fcb8f8b5bbad5bdbdd97a242575f93d"
+    },
+    "execution": {
+      "status": "ok",
+      "returncode": 0,
+      "elapsed_seconds": 1.240541459999804,
+      "peak_rss_mb": 221.04296875,
+      "stdout_tail": "{\"status\": \"ok\", \"seconds\": 1.0227153629966779, \"best_iteration\": 28}\n",
+      "stderr_tail": "FRANKEN_ISOLATION={\"sandboxed\": true, \"filesystem_isolated\": true, \"network_isolated\": true, \"reason\": \"\", \"landlock_abi\": 7}\n",
+      "sandboxed": true
+    },
+    "best_iteration": 28,
+    "feature_importance": {
+      "floor_area": 0.24642857142857144,
+      "year_built": 0.34285714285714286,
+      "energy_star_rating": 0.26666666666666666,
+      "ELEVATION": 0.039285714285714285,
+      "january_min_temp_c": 0.01904761904761905,
+      "january_avg_temp_c": 0.007142857142857143,
+      "january_max_temp_c": 0.0035714285714285713,
+      "february_min_temp_c": 0.0,
+      "february_avg_temp_c": 0.0,
+      "february_max_temp_c": 0.0,
+      "march_min_temp_c": 0.0,
+      "march_avg_temp_c": 0.0,
+      "march_max_temp_c": 0.0,
+      "april_min_temp_c": 0.0,
+      "april_avg_temp_c": 0.0,
+      "april_max_temp_c": 0.0,
+      "may_min_temp_c": 0.0,
+      "may_avg_temp_c": 0.0,
+      "may_max_temp_c": 0.0,
+      "june_min_temp_c": 0.0,
+      "june_avg_temp_c": 0.0,
+      "june_max_temp_c": 0.0,
+      "july_min_temp_c": 0.0,
+      "july_avg_temp_c": 0.0,
+      "july_max_temp_c": 0.0,
+      "august_min_temp_c": 0.0,
+      "august_avg_temp_c": 0.0,
+      "august_max_temp_c": 0.0,
+      "september_min_temp_c": 0.0,
+      "september_avg_temp_c": 0.0,
+      "september_max_temp_c": 0.0,
+      "october_min_temp_c": 0.0,
+      "october_avg_temp_c": 0.0,
+      "october_max_temp_c": 0.0,
+      "november_min_temp_c": 0.0,
+      "november_avg_temp_c": 0.0,
+      "november_max_temp_c": 0.0,
+      "december_min_temp_c": 0.0,
+      "december_avg_temp_c": 0.0,
+      "december_max_temp_c": 0.0,
+      "cooling_degree_days_c": 0.0,
+      "heating_degree_days_c": 0.0,
+      "precipitation_inches": 0.0,
+      "snowfall_inches": 0.0,
+      "snowdepth_inches": 0.0,
+      "avg_temp_c": 0.0,
+      "days_below_minus1C": 0.0,
+      "days_below_minus7C": 0.0,
+      "days_below_minus12C": 0.0,
+      "days_above_27C": 0.0,
+      "days_above_32C": 0.0,
+      "days_above_38C": 0.0,
+      "direction_max_wind_speed": 0.008333333333333333,
+      "direction_peak_wind_speed": 0.0011904761904761906,
+      "max_wind_speed": 0.0011904761904761906,
+      "days_with_fog": 0.008333333333333333,
+      "State_Factor": 0.0011904761904761906,
+      "building_class": 0.0035714285714285713,
+      "facility_type": 0.05119047619047619
+    },
+    "metadata": {
+      "family": "lightgbm",
+      "target_transform": "none",
+      "target_baseline": "last_mean",
+      "residual_loss": "fair",
+      "fair_c": 26.11097773000001,
+      "fair_c_source": "training_residual_mad",
+      "class_weight_power": 0.0,
+      "domain_weighting": {
+        "requested": false,
+        "applied": false
+      },
+      "ignored_parameters": [],
+      "feature_seconds": 0.4350311230009538,
+      "validation_rows_with_unseen_training_class": 0,
+      "classes_seen": [],
+      "selection_metric": "rmse",
+      "selection_scale": "original_target",
+      "features": {
+        "n_input_features": 71,
+        "n_output_features": 59,
+        "n_categorical_features": 3,
+        "dropped_columns": [
+          "Year_Factor",
+          "days_below_minus18C",
+          "days_above_43C",
+          "__history_0_mean",
+          "__history_0_std",
+          "__history_0_count",
+          "__history_0_last_mean",
+          "__history_0_cold_start",
+          "__history_0_lag0_previous",
+          "__history_0_lag0_change",
+          "__history_0_lag0_relative_change",
+          "__history_0_lag0_missing"
+        ],
+        "log_columns": [],
+        "category_interactions": [],
+        "numeric_interactions": [],
+        "category_cardinalities": {
+          "State_Factor": 6,
+          "building_class": 5,
+          "facility_type": 47
+        }
+      },
+      "temporal_history": {
+        "enabled": true,
+        "time_column": "Year_Factor",
+        "time_kind": "numeric",
+        "keys": [
+          [
+            "floor_area",
+            "building_class",
+            "State_Factor",
+            "facility_type",
+            "year_built"
+          ]
+        ],
+        "smoothing": 2.0,
+        "residual_baseline": "last_mean",
+        "training_rows": 2117,
+        "training_rows_with_time": 2117,
+        "n_periods": 1,
+        "n_features": 9,
+        "lag_columns": [
+          "energy_star_rating"
+        ],
+        "lag_selection": [
+          {
+            "column": "energy_star_rating",
+            "training_spearman": -0.6307269853360024
+          }
+        ],
+        "lag_scale": {
+          "energy_star_rating": 72.0
+        },
+        "include_time_gap": false,
+        "include_target_trend": false,
+        "strictly_earlier_periods_only": true
+      },
+      "training_objective": "fair",
+      "early_stopping_metric": "unweighted_rmse",
+      "cooperative_deadline_reached": false,
+      "full_fit_natural_convergence": false,
+      "total_seconds": 0.6997985769994557,
+      "requested_max_seconds": 150.0,
+      "threads": 8
+    },
+    "actual_training_rows": 2117,
+    "actual_training_target_rows": 2117,
+    "actual_validation_rows": 9058,
+    "actual_test_rows": 9058,
+    "diagnostics": {
+      "metric": "rmse",
+      "direction": "minimize",
+      "n_rows": 9058,
+      "score": 58.1690934193767,
+      "rmse": 58.1690934193767,
+      "mae": 36.68984048867512,
+      "r2": -0.18011758307184622,
+      "residual_quantiles": {
+        "0": -879.7554606191085,
+        "0.1": -30.372066624982335,
+        "0.25": -9.065347920850478,
+        "0.5": 9.736768566291708,
+        "0.75": 39.40540490698739,
+        "0.9": 81.26360072875315,
+        "1": 475.73847061137565
+      },
+      "residual_by_target_decile": [
+        {
+          "bin": 0,
+          "count": 906,
+          "target_min": 1.003280725,
+          "target_max": 39.44612973,
+          "mean_target": 23.686140062371962,
+          "mean_prediction": 78.7042248312789,
+          "bias": 55.01808476890694,
+          "mae": 55.01808476890694,
+          "rmse": 58.12487355283119
+        },
+        {
+          "bin": 1,
+          "count": 906,
+          "target_min": 39.47819186,
+          "target_max": 55.80028894,
+          "mean_target": 48.723563622295806,
+          "mean_prediction": 90.50618021844801,
+          "bias": 41.78261659615219,
+          "mae": 41.784158784324525,
+          "rmse": 47.98824527742642
+        },
+        {
+          "bin": 2,
+          "count": 905,
+          "target_min": 55.8104541,
+          "target_max": 63.80890336,
+          "mean_target": 60.170529765005526,
+          "mean_prediction": 90.64465462227412,
+          "bias": 30.474124857268606,
+          "mae": 30.549603747131638,
+          "rmse": 39.78734086425196
+        },
+        {
+          "bin": 3,
+          "count": 905,
+          "target_min": 63.80972528,
+          "target_max": 70.30555084,
+          "mean_target": 67.20296567751382,
+          "mean_prediction": 89.66571800373575,
+          "bias": 22.46275232622195,
+          "mae": 22.744549638626403,
+          "rmse": 34.9613030100517
+        },
+        {
+          "bin": 4,
+          "count": 907,
+          "target_min": 70.30737705,
+          "target_max": 76.39750383,
+          "mean_target": 73.38620514237046,
+          "mean_prediction": 89.56230768835003,
+          "bias": 16.17610254597958,
+          "mae": 18.37381246475376,
+          "rmse": 32.475137676572665
+        },
+        {
+          "bin": 5,
+          "count": 906,
+          "target_min": 76.39813309,
+          "target_max": 82.75193771,
+          "mean_target": 79.4253022915894,
+          "mean_prediction": 92.17737153739428,
+          "bias": 12.752069245804872,
+          "mae": 17.848326419982506,
+          "rmse": 32.82831278712041
+        },
+        {
+          "bin": 6,
+          "count": 905,
+          "target_min": 82.75959877,
+          "target_max": 90.02351785,
+          "mean_target": 86.26422814290606,
+          "mean_prediction": 93.56825811414177,
+          "bias": 7.304029971235693,
+          "mae": 19.257128829478614,
+          "rmse": 34.88059247157377
+        },
+        {
+          "bin": 7,
+          "count": 906,
+          "target_min": 90.03199769,
+          "target_max": 100.0618364,
+          "mean_target": 94.72966444359822,
+          "mean_prediction": 95.37388635075865,
+          "bias": 0.6442219071604163,
+          "mae": 24.857116279488537,
+          "rmse": 38.28108704793842
+        },
+        {
+          "bin": 8,
+          "count": 906,
+          "target_min": 100.0659349,
+          "target_max": 118.7448629,
+          "mean_target": 108.2127938152318,
+          "mean_prediction": 103.40739924230097,
+          "bias": -4.805394572930817,
+          "mae": 39.01514821659592,
+          "rmse": 49.68660885883644
+        },
+        {
+          "bin": 9,
+          "count": 906,
+          "target_min": 118.8456202,
+          "target_max": 948.7585642,
+          "mean_target": 185.26458056368654,
+          "mean_prediction": 152.2077545943124,
+          "bias": -33.05682596937413,
+          "mae": 97.42928124383452,
+          "rmse": 134.3962541954827
+        }
+      ],
+      "feature_error_slices": {
+        "available": true,
+        "loss_name": "squared_residual",
+        "primary_metric": "rmse",
+        "scope": "inner_validation_only",
+        "boundaries_fit_on": "training_features_only",
+        "baseline_loss": 3383.643429232174,
+        "rows": 9058,
+        "minimum_support": 227,
+        "slices": [
+          {
+            "feature": "energy_star_rating",
+            "kind": "numeric",
+            "slice": "[-inf, 51)",
+            "count": 479,
+            "fraction": 0.05288143077942151,
+            "mean_loss": 13502.17217329272,
+            "loss_ratio": 3.9904240667453164,
+            "mean_residual": 53.55468123922434,
+            "bias_direction": "overprediction"
+          },
+          {
+            "feature": "building_class",
+            "kind": "category",
+            "slice": "equals Commercial",
+            "count": 2609,
+            "fraction": 0.28803267829542945,
+            "mean_loss": 8093.957565671145,
+            "loss_ratio": 2.3920834848451653,
+            "mean_residual": 49.44392700042871,
+            "bias_direction": "overprediction"
+          },
+          {
+            "feature": "energy_star_rating",
+            "kind": "numeric",
+            "slice": "[51, 72)",
+            "count": 393,
+            "fraction": 0.04338706116140428,
+            "mean_loss": 7485.086093511576,
+            "loss_ratio": 2.2121379660888536,
+            "mean_residual": 59.85396338560298,
+            "bias_direction": "overprediction"
+          },
+          {
+            "feature": "year_built",
+            "kind": "missingness",
+            "slice": "missing",
+            "count": 433,
+            "fraction": 0.047803047030249506,
+            "mean_loss": 7331.118682523687,
+            "loss_ratio": 2.1666345275002232,
+            "mean_residual": 27.0997775046793,
+            "bias_direction": "overprediction"
+          },
+          {
+            "feature": "State_Factor",
+            "kind": "category",
+            "slice": "equals State_1",
+            "count": 680,
+            "fraction": 0.07507175977036873,
+            "mean_loss": 6243.41979057132,
+            "loss_ratio": 1.8451766331619919,
+            "mean_residual": 46.249009449491396,
+            "bias_direction": "overprediction"
+          },
+          {
+            "feature": "facility_type",
+            "kind": "category",
+            "slice": "equals Office_Uncategorized",
+            "count": 1256,
+            "fraction": 0.1386619562817399,
+            "mean_loss": 6165.61841272426,
+            "loss_ratio": 1.8221832594586893,
+            "mean_residual": 57.14915178401223,
+            "bias_direction": "overprediction"
+          },
+          {
+            "feature": "floor_area",
+            "kind": "numeric",
+            "slice": "[2.7056e+05, +inf)",
+            "count": 1160,
+            "fraction": 0.12806359019651137,
+            "mean_loss": 4800.092976153058,
+            "loss_ratio": 1.4186166706230947,
+            "mean_residual": 33.5186082030362,
+            "bias_direction": "overprediction"
+          },
+          {
+            "feature": "days_with_fog",
+            "kind": "missingness",
+            "slice": "missing",
+            "count": 1907,
+            "fraction": 0.21053212629719584,
+            "mean_loss": 4773.473567460434,
+            "loss_ratio": 1.4107495861476291,
+            "mean_residual": 20.37376523329366,
+            "bias_direction": "overprediction"
+          }
+        ],
+        "residual_definition": "prediction minus target; positive means overprediction, negative means underprediction (log1p scale for RMSLE)",
+        "columns_inspected": 16
+      }
+    },
+    "elapsed_seconds": 1.2809421429992653
+  },
+  {
+    "trial_id": "research_000_f0_candidate",
+    "candidate": {
+      "family": "lightgbm",
+      "params": {
+        "n_estimators": 1200,
+        "learning_rate": 0.05,
+        "num_leaves": 63,
+        "min_child_samples": 20,
+        "colsample_bytree": 0.9,
+        "subsample": 0.85,
+        "subsample_freq": 1,
+        "reg_alpha": 0.05,
+        "reg_lambda": 2.0,
+        "max_bin": 127,
+        "max_depth": -1,
+        "min_child_weight": 0.001,
+        "min_split_gain": 0.0,
+        "early_stopping_rounds": 75,
+        "residual_loss": "fair"
+      },
+      "features": {
+        "temporal_history": {
+          "time_column": "Year_Factor",
+          "keys": [
+            [
+              "floor_area",
+              "building_class",
+              "State_Factor",
+              "facility_type",
+              "year_built"
+            ]
+          ],
+          "smoothing": 2.0,
+          "residual_baseline": "last_mean",
+          "lag_columns": "auto"
+        },
+        "domain_weighting": "none",
+        "frequency_encoding": false,
+        "row_aggregates": false,
+        "drop_constant": true,
+        "numeric_coercion": true,
+        "parse_datetimes": false,
+        "missing_count": false,
+        "missing_indicators": false,
+        "numeric_coercion_threshold": 0.98,
+        "max_categories": 4096,
+        "min_category_count": 1,
+        "log_skew": false,
+        "category_interactions": false,
+        "pairwise": []
+      },
+      "target_transform": "none",
+      "class_weight_power": 0.0,
+      "hypothesis": "Test capacity/regularization tradeoff at a fixed split",
+      "parent_id": "t017_832d4b7b",
+      "reference_ids": [],
+      "origin": "builtin",
+      "evidence_claims": [
+        {
+          "fact_id": "t009_74976f70:score",
+          "value": 30.95235796401942
+        },
+        {
+          "fact_id": "t009_74976f70:status",
+          "value": "ok"
+        },
+        {
+          "fact_id": "t016_39c48ae0:parent_comparison.utility_delta",
+          "value": -0.06067256204874383
+        }
+      ],
+      "evidence_audit": {
+        "status": "passed",
+        "passed": true,
+        "checks": [
+          {
+            "claim_index": 0,
+            "passed": true,
+            "fact_id": "t009_74976f70:score",
+            "observed_value": 30.95235796401942,
+            "claimed_value": 30.95235796401942
+          },
+          {
+            "claim_index": 1,
+            "passed": true,
+            "fact_id": "t009_74976f70:status",
+            "observed_value": "ok",
+            "claimed_value": "ok"
+          },
+          {
+            "claim_index": 2,
+            "passed": true,
+            "fact_id": "t016_39c48ae0:parent_comparison.utility_delta",
+            "observed_value": -0.06067256204874383,
+            "claimed_value": -0.06067256204874383
+          }
+        ],
+        "errors": [],
+        "claims_checked": 3,
+        "facts_available": 12,
+        "claim_requirement_active": true,
+        "scope": "Structured observed-fact citations only; free-form reasoning and causal claims are not verified.",
+        "call": 3,
+        "request_sha256": "82623b81303d1fc50db7927d263321a66b5a2b2a75198c4c775f15d2f400fe5f",
+        "observed_facts_sha256": "ab52a123a4587ebf6c44a4a304db8c058fcb8f8b5bbad5bdbdd97a242575f93d"
+      },
+      "changed_component": "capacity",
+      "parent_origin": "llm"
+    },
+    "fingerprint": "9f9cc00ec71c77a6",
+    "effective_config": {
+      "family": "lightgbm",
+      "params": {
+        "n_estimators": 1200,
+        "learning_rate": 0.05,
+        "num_leaves": 63,
+        "min_child_samples": 20,
+        "colsample_bytree": 0.9,
+        "subsample": 0.85,
+        "subsample_freq": 1,
+        "reg_alpha": 0.05,
+        "reg_lambda": 2.0,
+        "max_bin": 127,
+        "max_depth": -1,
+        "min_child_weight": 0.001,
+        "min_split_gain": 0,
+        "early_stopping_rounds": 75,
+        "residual_loss": "fair"
+      },
+      "features": {
+        "temporal_history": {
+          "time_column": "Year_Factor",
+          "keys": [
+            [
+              "floor_area",
+              "building_class",
+              "State_Factor",
+              "facility_type",
+              "year_built"
+            ]
+          ],
+          "smoothing": 2.0,
+          "residual_baseline": "last_mean",
+          "lag_columns": "auto",
+          "lag_max_columns": 1
+        },
+        "domain_weighting": "none",
+        "frequency_encoding": false,
+        "row_aggregates": false,
+        "drop_constant": true,
+        "numeric_coercion": true,
+        "parse_datetimes": false,
+        "missing_count": false,
+        "missing_indicators": false,
+        "numeric_coercion_threshold": 0.98,
+        "max_categories": 4096,
+        "min_category_count": 1,
+        "log_skew": false,
+        "category_interactions": false,
+        "pairwise": []
+      },
+      "target_transform": "none"
+    },
+    "semantic_fingerprint": "b494ade50672611c",
+    "split_hash": "658c272b1c94658a2baf6d578a80c10f9ae4202522b54f0c57dcd71f7abc28b3",
+    "status": "ok",
+    "score": 58.31466527746925,
+    "utility": -58.31466527746925,
+    "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v18_rev2_full_budget_20261021/runs/adaptive/original_regression/task/frankenml_runs/20261021T211039_881e49a111304e4db5c212c03554d7ae/research_fits/research_000_f0_candidate",
+    "origin": "builtin",
+    "purpose": "secondary_validation",
+    "feature_requested": false,
+    "feature_execution_attempted": false,
+    "feature_executed": false,
+    "feature_applied": false,
+    "feature_cached": false,
+    "training_started": true,
+    "training_completed": true,
+    "worker_started": true,
+    "effective_parent_diff": {
+      "semantic_change": true,
+      "changes": [
+        {
+          "path": "params.min_child_samples",
+          "before": 25,
+          "after": 20
+        },
+        {
+          "path": "params.num_leaves",
+          "before": 31,
+          "after": 63
+        }
+      ],
+      "candidate_fingerprint": "b494ade50672611c",
+      "parent_fingerprint": "141364f9798fb871"
+    },
+    "evidence_audit": {
+      "status": "passed",
+      "passed": true,
+      "checks": [
+        {
+          "claim_index": 0,
+          "passed": true,
+          "fact_id": "t009_74976f70:score",
+          "observed_value": 30.95235796401942,
+          "claimed_value": 30.95235796401942
+        },
+        {
+          "claim_index": 1,
+          "passed": true,
+          "fact_id": "t009_74976f70:status",
+          "observed_value": "ok",
+          "claimed_value": "ok"
+        },
+        {
+          "claim_index": 2,
+          "passed": true,
+          "fact_id": "t016_39c48ae0:parent_comparison.utility_delta",
+          "observed_value": -0.06067256204874383,
+          "claimed_value": -0.06067256204874383
+        }
+      ],
+      "errors": [],
+      "claims_checked": 3,
+      "facts_available": 12,
+      "claim_requirement_active": true,
+      "scope": "Structured observed-fact citations only; free-form reasoning and causal claims are not verified.",
+      "call": 3,
+      "request_sha256": "82623b81303d1fc50db7927d263321a66b5a2b2a75198c4c775f15d2f400fe5f",
+      "observed_facts_sha256": "ab52a123a4587ebf6c44a4a304db8c058fcb8f8b5bbad5bdbdd97a242575f93d"
+    },
+    "execution": {
+      "status": "ok",
+      "returncode": 0,
+      "elapsed_seconds": 1.2133089940034552,
+      "peak_rss_mb": 221.58984375,
+      "stdout_tail": "{\"status\": \"ok\", \"seconds\": 0.9986458639978082, \"best_iteration\": 27}\n",
+      "stderr_tail": "FRANKEN_ISOLATION={\"sandboxed\": true, \"filesystem_isolated\": true, \"network_isolated\": true, \"reason\": \"\", \"landlock_abi\": 7}\n",
+      "sandboxed": true
+    },
+    "best_iteration": 27,
+    "feature_importance": {
+      "floor_area": 0.31575246132208157,
+      "year_built": 0.34739803094233473,
+      "energy_star_rating": 0.24542897327707455,
+      "ELEVATION": 0.029535864978902954,
+      "january_min_temp_c": 0.014767932489451477,
+      "january_avg_temp_c": 0.004219409282700422,
+      "january_max_temp_c": 0.002109704641350211,
+      "february_min_temp_c": 0.0,
+      "february_avg_temp_c": 0.0,
+      "february_max_temp_c": 0.0,
+      "march_min_temp_c": 0.0,
+      "march_avg_temp_c": 0.0,
+      "march_max_temp_c": 0.0,
+      "april_min_temp_c": 0.0,
+      "april_avg_temp_c": 0.0,
+      "april_max_temp_c": 0.0007032348804500703,
+      "may_min_temp_c": 0.0,
+      "may_avg_temp_c": 0.0,
+      "may_max_temp_c": 0.0,
+      "june_min_temp_c": 0.0007032348804500703,
+      "june_avg_temp_c": 0.0,
+      "june_max_temp_c": 0.0,
+      "july_min_temp_c": 0.0,
+      "july_avg_temp_c": 0.0,
+      "july_max_temp_c": 0.0,
+      "august_min_temp_c": 0.0,
+      "august_avg_temp_c": 0.0,
+      "august_max_temp_c": 0.0,
+      "september_min_temp_c": 0.0,
+      "september_avg_temp_c": 0.0,
+      "september_max_temp_c": 0.0,
+      "october_min_temp_c": 0.0,
+      "october_avg_temp_c": 0.0,
+      "october_max_temp_c": 0.0,
+      "november_min_temp_c": 0.0,
+      "november_avg_temp_c": 0.0,
+      "november_max_temp_c": 0.0,
+      "december_min_temp_c": 0.0,
+      "december_avg_temp_c": 0.0,
+      "december_max_temp_c": 0.0,
+      "cooling_degree_days_c": 0.0,
+      "heating_degree_days_c": 0.0,
+      "precipitation_inches": 0.0,
+      "snowfall_inches": 0.0,
+      "snowdepth_inches": 0.0,
+      "avg_temp_c": 0.0,
+      "days_below_minus1C": 0.0,
+      "days_below_minus7C": 0.0,
+      "days_below_minus12C": 0.0,
+      "days_above_27C": 0.0,
+      "days_above_32C": 0.0,
+      "days_above_38C": 0.0,
+      "direction_max_wind_speed": 0.004219409282700422,
+      "direction_peak_wind_speed": 0.0007032348804500703,
+      "max_wind_speed": 0.0007032348804500703,
+      "days_with_fog": 0.004219409282700422,
+      "State_Factor": 0.0,
+      "building_class": 0.0007032348804500703,
+      "facility_type": 0.028832630098452883
+    },
+    "metadata": {
+      "family": "lightgbm",
+      "target_transform": "none",
+      "target_baseline": "last_mean",
+      "residual_loss": "fair",
+      "fair_c": 26.11097773000001,
+      "fair_c_source": "training_residual_mad",
+      "class_weight_power": 0.0,
+      "domain_weighting": {
+        "requested": false,
+        "applied": false
+      },
+      "ignored_parameters": [],
+      "feature_seconds": 0.4204829160007648,
+      "validation_rows_with_unseen_training_class": 0,
+      "classes_seen": [],
+      "selection_metric": "rmse",
+      "selection_scale": "original_target",
+      "features": {
+        "n_input_features": 71,
+        "n_output_features": 59,
+        "n_categorical_features": 3,
+        "dropped_columns": [
+          "Year_Factor",
+          "days_below_minus18C",
+          "days_above_43C",
+          "__history_0_mean",
+          "__history_0_std",
+          "__history_0_count",
+          "__history_0_last_mean",
+          "__history_0_cold_start",
+          "__history_0_lag0_previous",
+          "__history_0_lag0_change",
+          "__history_0_lag0_relative_change",
+          "__history_0_lag0_missing"
+        ],
+        "log_columns": [],
+        "category_interactions": [],
+        "numeric_interactions": [],
+        "category_cardinalities": {
+          "State_Factor": 6,
+          "building_class": 5,
+          "facility_type": 47
+        }
+      },
+      "temporal_history": {
+        "enabled": true,
+        "time_column": "Year_Factor",
+        "time_kind": "numeric",
+        "keys": [
+          [
+            "floor_area",
+            "building_class",
+            "State_Factor",
+            "facility_type",
+            "year_built"
+          ]
+        ],
+        "smoothing": 2.0,
+        "residual_baseline": "last_mean",
+        "training_rows": 2117,
+        "training_rows_with_time": 2117,
+        "n_periods": 1,
+        "n_features": 9,
+        "lag_columns": [
+          "energy_star_rating"
+        ],
+        "lag_selection": [
+          {
+            "column": "energy_star_rating",
+            "training_spearman": -0.6307269853360024
+          }
+        ],
+        "lag_scale": {
+          "energy_star_rating": 72.0
+        },
+        "include_time_gap": false,
+        "include_target_trend": false,
+        "strictly_earlier_periods_only": true
+      },
+      "training_objective": "fair",
+      "early_stopping_metric": "unweighted_rmse",
+      "cooperative_deadline_reached": false,
+      "full_fit_natural_convergence": false,
+      "total_seconds": 0.6840315049994388,
+      "requested_max_seconds": 150.0,
+      "threads": 8
+    },
+    "actual_training_rows": 2117,
+    "actual_training_target_rows": 2117,
+    "actual_validation_rows": 9058,
+    "actual_test_rows": 9058,
+    "diagnostics": {
+      "metric": "rmse",
+      "direction": "minimize",
+      "n_rows": 9058,
+      "score": 58.31466527746925,
+      "rmse": 58.31466527746925,
+      "mae": 36.993874031620365,
+      "r2": -0.18603161264725054,
+      "residual_quantiles": {
+        "0": -880.5352444298579,
+        "0.1": -33.03046394853538,
+        "0.25": -11.251674817576589,
+        "0.5": 8.246567349299934,
+        "0.75": 38.8360945570116,
+        "0.9": 80.87886021043803,
+        "1": 476.51750601799506
+      },
+      "residual_by_target_decile": [
+        {
+          "bin": 0,
+          "count": 906,
+          "target_min": 1.003280725,
+          "target_max": 39.44612973,
+          "mean_target": 23.686140062371962,
+          "mean_prediction": 78.18510402729264,
+          "bias": 54.49896396492066,
+          "mae": 54.49896396492066,
+          "rmse": 57.740092208656606
+        },
+        {
+          "bin": 1,
+          "count": 906,
+          "target_min": 39.47819186,
+          "target_max": 55.80028894,
+          "mean_target": 48.723563622295806,
+          "mean_prediction": 89.80860331818731,
+          "bias": 41.08503969589152,
+          "mae": 41.08503969589152,
+          "rmse": 47.83287864578555
+        },
+        {
+          "bin": 2,
+          "count": 905,
+          "target_min": 55.8104541,
+          "target_max": 63.80890336,
+          "mean_target": 60.170529765005526,
+          "mean_prediction": 89.50184216151528,
+          "bias": 29.331312396509748,
+          "mae": 29.397122406865847,
+          "rmse": 39.55797331629165
+        },
+        {
+          "bin": 3,
+          "count": 905,
+          "target_min": 63.80972528,
+          "target_max": 70.30555084,
+          "mean_target": 67.20296567751382,
+          "mean_prediction": 88.09889711781614,
+          "bias": 20.89593144030231,
+          "mae": 21.99886951866671,
+          "rmse": 34.60920907545528
+        },
+        {
+          "bin": 4,
+          "count": 907,
+          "target_min": 70.30737705,
+          "target_max": 76.39750383,
+          "mean_target": 73.38620514237046,
+          "mean_prediction": 87.87097014310164,
+          "bias": 14.484765000731203,
+          "mae": 18.475540679961266,
+          "rmse": 32.426960924877704
+        },
+        {
+          "bin": 5,
+          "count": 906,
+          "target_min": 76.39813309,
+          "target_max": 82.75193771,
+          "mean_target": 79.4253022915894,
+          "mean_prediction": 90.71708548103183,
+          "bias": 11.291783189442421,
+          "mae": 18.642331113783182,
+          "rmse": 33.04975169804688
+        },
+        {
+          "bin": 6,
+          "count": 905,
+          "target_min": 82.75959877,
+          "target_max": 90.02351785,
+          "mean_target": 86.26422814290606,
+          "mean_prediction": 91.88703489713647,
+          "bias": 5.6228067542304005,
+          "mae": 20.758597276546276,
+          "rmse": 35.19945105634814
+        },
+        {
+          "bin": 7,
+          "count": 906,
+          "target_min": 90.03199769,
+          "target_max": 100.0618364,
+          "mean_target": 94.72966444359822,
+          "mean_prediction": 93.52745716132698,
+          "bias": -1.2022072822712409,
+          "mae": 26.573372392586712,
+          "rmse": 39.08405523087075
+        },
+        {
+          "bin": 8,
+          "count": 906,
+          "target_min": 100.0659349,
+          "target_max": 118.7448629,
+          "mean_target": 108.2127938152318,
+          "mean_prediction": 101.60224710095967,
+          "bias": -6.610546714272106,
+          "mae": 40.49056280738855,
+          "rmse": 50.532996063080084
+        },
+        {
+          "bin": 9,
+          "count": 906,
+          "target_min": 118.8456202,
+          "target_max": 948.7585642,
+          "mean_target": 185.26458056368654,
+          "mean_prediction": 151.10797802597838,
+          "bias": -34.15660253770812,
+          "mae": 97.99592467643504,
+          "rmse": 134.73409291459754
+        }
+      ],
+      "feature_error_slices": {
+        "available": true,
+        "loss_name": "squared_residual",
+        "primary_metric": "rmse",
+        "scope": "inner_validation_only",
+        "boundaries_fit_on": "training_features_only",
+        "baseline_loss": 3400.600186423278,
+        "rows": 9058,
+        "minimum_support": 227,
+        "slices": [
+          {
+            "feature": "energy_star_rating",
+            "kind": "numeric",
+            "slice": "[-inf, 51)",
+            "count": 479,
+            "fraction": 0.05288143077942151,
+            "mean_loss": 13395.305115563902,
+            "loss_ratio": 3.939100270900405,
+            "mean_residual": 52.86296654831043,
+            "bias_direction": "overprediction"
+          },
+          {
+            "feature": "building_class",
+            "kind": "category",
+            "slice": "equals Commercial",
+            "count": 2609,
+            "fraction": 0.28803267829542945,
+            "mean_loss": 8078.25727491643,
+            "loss_ratio": 2.3755386790744932,
+            "mean_residual": 49.36211499033383,
+            "bias_direction": "overprediction"
+          },
+          {
+            "feature": "energy_star_rating",
+            "kind": "numeric",
+            "slice": "[51, 72)",
+            "count": 393,
+            "fraction": 0.04338706116140428,
+            "mean_loss": 7470.269643751587,
+            "loss_ratio": 2.196750348240365,
+            "mean_residual": 59.89393526919773,
+            "bias_direction": "overprediction"
+          },
+          {
+            "feature": "year_built",
+            "kind": "missingness",
+            "slice": "missing",
+            "count": 433,
+            "fraction": 0.047803047030249506,
+            "mean_loss": 7419.2729922068975,
+            "loss_ratio": 2.1817539803202872,
+            "mean_residual": 29.2226099879364,
+            "bias_direction": "overprediction"
+          },
+          {
+            "feature": "facility_type",
+            "kind": "category",
+            "slice": "equals Office_Uncategorized",
+            "count": 1256,
+            "fraction": 0.1386619562817399,
+            "mean_loss": 6116.346345087053,
+            "loss_ratio": 1.7986078956021505,
+            "mean_residual": 56.90901022417193,
+            "bias_direction": "overprediction"
+          },
+          {
+            "feature": "days_with_fog",
+            "kind": "missingness",
+            "slice": "missing",
+            "count": 1907,
+            "fraction": 0.21053212629719584,
+            "mean_loss": 4788.6018193920645,
+            "loss_ratio": 1.4081637231304966,
+            "mean_residual": 19.79612579029416,
+            "bias_direction": "overprediction"
+          },
+          {
+            "feature": "floor_area",
+            "kind": "numeric",
+            "slice": "[2.7056e+05, +inf)",
+            "count": 1160,
+            "fraction": 0.12806359019651137,
+            "mean_loss": 4765.341757030449,
+            "loss_ratio": 1.4013237357498927,
+            "mean_residual": 34.039151803034926,
+            "bias_direction": "overprediction"
+          },
+          {
+            "feature": "direction_peak_wind_speed",
+            "kind": "missingness",
+            "slice": "missing",
+            "count": 1946,
+            "fraction": 0.21483771251931993,
+            "mean_loss": 4760.658082077172,
+            "loss_ratio": 1.3999464274229754,
+            "mean_residual": 20.007251418322713,
+            "bias_direction": "overprediction"
+          }
+        ],
+        "residual_definition": "prediction minus target; positive means overprediction, negative means underprediction (log1p scale for RMSLE)",
+        "columns_inspected": 16
+      }
+    },
+    "elapsed_seconds": 1.24521765299869
+  },
+  {
+    "trial_id": "research_000_f1_baseline",
+    "candidate": {
+      "family": "lightgbm",
+      "params": {
+        "n_estimators": 1200,
+        "learning_rate": 0.05,
+        "num_leaves": 31,
+        "min_child_samples": 25,
+        "colsample_bytree": 0.9,
+        "subsample": 0.85,
+        "subsample_freq": 1,
+        "reg_alpha": 0.05,
+        "reg_lambda": 2.0,
+        "max_bin": 127,
+        "max_depth": -1,
+        "min_child_weight": 0.001,
+        "min_split_gain": 0.0,
+        "early_stopping_rounds": 75,
+        "residual_loss": "fair"
+      },
+      "features": {
+        "temporal_history": {
+          "time_column": "Year_Factor",
+          "keys": [
+            [
+              "floor_area",
+              "building_class",
+              "State_Factor",
+              "facility_type",
+              "year_built"
+            ]
+          ],
+          "smoothing": 2.0,
+          "residual_baseline": "last_mean",
+          "lag_columns": "auto"
+        },
+        "domain_weighting": "none",
+        "frequency_encoding": false,
+        "row_aggregates": false,
+        "drop_constant": true,
+        "numeric_coercion": true,
+        "parse_datetimes": false,
+        "missing_count": false,
+        "missing_indicators": false,
+        "numeric_coercion_threshold": 0.98,
+        "max_categories": 4096,
+        "min_category_count": 1,
+        "log_skew": false,
+        "category_interactions": false,
+        "pairwise": []
+      },
+      "target_transform": "none",
+      "class_weight_power": 0.0,
+      "hypothesis": "Observed weakness: the measured t009 parent has RMSE 30.95235796401942, overpredicts the lowest target decile by 10.200016936356006, and has elevated squared loss in the cold june_min_temp_c slice (2.046438255634966 times baseline). Mechanism: temporal_history lag_columns='auto' adds strictly earlier-period numeric values and changes for repeated entities, giving the model past-weather and trajectory signals that may reduce these errors without target leakage; the successful fair historical-residual setup is retained. This also avoids the generated-code child whose measured parent comparison worsened. Refutation: if inner RMSE does not fall below 30.95235796401942, the lag hypothesis is unsupported; a reduced overall RMSE without improvement in the cold-slice loss ratio would also refute the proposed weather-error mechanism.",
+      "parent_id": "t009_74976f70",
+      "reference_ids": [],
+      "origin": "llm",
+      "evidence_claims": [
+        {
+          "fact_id": "t009_74976f70:score",
+          "value": 30.95235796401942
+        },
+        {
+          "fact_id": "t009_74976f70:status",
+          "value": "ok"
+        },
+        {
+          "fact_id": "t016_39c48ae0:parent_comparison.utility_delta",
+          "value": -0.06067256204874383
+        }
+      ],
+      "evidence_audit": {
+        "status": "passed",
+        "passed": true,
+        "checks": [
+          {
+            "claim_index": 0,
+            "passed": true,
+            "fact_id": "t009_74976f70:score",
+            "observed_value": 30.95235796401942,
+            "claimed_value": 30.95235796401942
+          },
+          {
+            "claim_index": 1,
+            "passed": true,
+            "fact_id": "t009_74976f70:status",
+            "observed_value": "ok",
+            "claimed_value": "ok"
+          },
+          {
+            "claim_index": 2,
+            "passed": true,
+            "fact_id": "t016_39c48ae0:parent_comparison.utility_delta",
+            "observed_value": -0.06067256204874383,
+            "claimed_value": -0.06067256204874383
+          }
+        ],
+        "errors": [],
+        "claims_checked": 3,
+        "facts_available": 12,
+        "claim_requirement_active": true,
+        "scope": "Structured observed-fact citations only; free-form reasoning and causal claims are not verified.",
+        "call": 3,
+        "request_sha256": "82623b81303d1fc50db7927d263321a66b5a2b2a75198c4c775f15d2f400fe5f",
+        "observed_facts_sha256": "ab52a123a4587ebf6c44a4a304db8c058fcb8f8b5bbad5bdbdd97a242575f93d"
+      }
+    },
+    "fingerprint": "832d4b7b93c4ec20",
+    "effective_config": {
+      "family": "lightgbm",
+      "params": {
+        "n_estimators": 1200,
+        "learning_rate": 0.05,
+        "num_leaves": 31,
+        "min_child_samples": 25,
+        "colsample_bytree": 0.9,
+        "subsample": 0.85,
+        "subsample_freq": 1,
+        "reg_alpha": 0.05,
+        "reg_lambda": 2.0,
+        "max_bin": 127,
+        "max_depth": -1,
+        "min_child_weight": 0.001,
+        "min_split_gain": 0,
+        "early_stopping_rounds": 75,
+        "residual_loss": "fair"
+      },
+      "features": {
+        "temporal_history": {
+          "time_column": "Year_Factor",
+          "keys": [
+            [
+              "floor_area",
+              "building_class",
+              "State_Factor",
+              "facility_type",
+              "year_built"
+            ]
+          ],
+          "smoothing": 2.0,
+          "residual_baseline": "last_mean",
+          "lag_columns": "auto",
+          "lag_max_columns": 1
+        },
+        "domain_weighting": "none",
+        "frequency_encoding": false,
+        "row_aggregates": false,
+        "drop_constant": true,
+        "numeric_coercion": true,
+        "parse_datetimes": false,
+        "missing_count": false,
+        "missing_indicators": false,
+        "numeric_coercion_threshold": 0.98,
+        "max_categories": 4096,
+        "min_category_count": 1,
+        "log_skew": false,
+        "category_interactions": false,
+        "pairwise": []
+      },
+      "target_transform": "none"
+    },
+    "semantic_fingerprint": "141364f9798fb871",
+    "split_hash": "bbcfe627d6786be0766571e8757376b3e2f7422a3c2eaabe4ea02294d6d626e4",
+    "status": "ok",
+    "score": 47.61653912758232,
+    "utility": -47.61653912758232,
+    "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v18_rev2_full_budget_20261021/runs/adaptive/original_regression/task/frankenml_runs/20261021T211039_881e49a111304e4db5c212c03554d7ae/research_fits/research_000_f1_baseline",
+    "origin": "llm",
+    "purpose": "secondary_validation",
+    "feature_requested": false,
+    "feature_execution_attempted": false,
+    "feature_executed": false,
+    "feature_applied": false,
+    "feature_cached": false,
+    "training_started": true,
+    "training_completed": true,
+    "worker_started": true,
+    "effective_parent_diff": {
+      "semantic_change": true,
+      "changes": [
+        {
+          "path": "features.temporal_history.lag_columns",
+          "before_present": false,
+          "after": "auto"
+        },
+        {
+          "path": "features.temporal_history.lag_max_columns",
+          "before_present": false,
+          "after": 1
+        }
+      ],
+      "candidate_fingerprint": "141364f9798fb871",
+      "parent_fingerprint": "30969ada6c7327df"
+    },
+    "evidence_audit": {
+      "status": "passed",
+      "passed": true,
+      "checks": [
+        {
+          "claim_index": 0,
+          "passed": true,
+          "fact_id": "t009_74976f70:score",
+          "observed_value": 30.95235796401942,
+          "claimed_value": 30.95235796401942
+        },
+        {
+          "claim_index": 1,
+          "passed": true,
+          "fact_id": "t009_74976f70:status",
+          "observed_value": "ok",
+          "claimed_value": "ok"
+        },
+        {
+          "claim_index": 2,
+          "passed": true,
+          "fact_id": "t016_39c48ae0:parent_comparison.utility_delta",
+          "observed_value": -0.06067256204874383,
+          "claimed_value": -0.06067256204874383
+        }
+      ],
+      "errors": [],
+      "claims_checked": 3,
+      "facts_available": 12,
+      "claim_requirement_active": true,
+      "scope": "Structured observed-fact citations only; free-form reasoning and causal claims are not verified.",
+      "call": 3,
+      "request_sha256": "82623b81303d1fc50db7927d263321a66b5a2b2a75198c4c775f15d2f400fe5f",
+      "observed_facts_sha256": "ab52a123a4587ebf6c44a4a304db8c058fcb8f8b5bbad5bdbdd97a242575f93d"
+    },
+    "execution": {
+      "status": "ok",
+      "returncode": 0,
+      "elapsed_seconds": 1.6688417780023883,
+      "peak_rss_mb": 252.09375,
+      "stdout_tail": "{\"status\": \"ok\", \"seconds\": 1.448092482998618, \"best_iteration\": 156}\n",
+      "stderr_tail": "FRANKEN_ISOLATION={\"sandboxed\": true, \"filesystem_isolated\": true, \"network_isolated\": true, \"reason\": \"\", \"landlock_abi\": 7}\n",
+      "sandboxed": true
+    },
+    "best_iteration": 156,
+    "feature_importance": {
+      "Year_Factor": 0.0,
+      "floor_area": 0.19017094017094016,
+      "year_built": 0.2438034188034188,
+      "energy_star_rating": 0.18782051282051282,
+      "ELEVATION": 0.04294871794871795,
+      "january_min_temp_c": 0.013675213675213675,
+      "january_avg_temp_c": 0.001282051282051282,
+      "january_max_temp_c": 0.0017094017094017094,
+      "february_min_temp_c": 0.00021367521367521368,
+      "february_avg_temp_c": 0.000641025641025641,
+      "february_max_temp_c": 0.00021367521367521368,
+      "march_min_temp_c": 0.00021367521367521368,
+      "march_avg_temp_c": 0.000641025641025641,
+      "march_max_temp_c": 0.0057692307692307696,
+      "april_min_temp_c": 0.002136752136752137,
+      "april_avg_temp_c": 0.0029914529914529917,
+      "april_max_temp_c": 0.005555555555555556,
+      "may_min_temp_c": 0.0029914529914529917,
+      "may_avg_temp_c": 0.001282051282051282,
+      "may_max_temp_c": 0.001282051282051282,
+      "june_min_temp_c": 0.0029914529914529917,
+      "june_avg_temp_c": 0.00021367521367521368,
+      "june_max_temp_c": 0.001282051282051282,
+      "july_min_temp_c": 0.001282051282051282,
+      "july_avg_temp_c": 0.00042735042735042735,
+      "july_max_temp_c": 0.00021367521367521368,
+      "august_min_temp_c": 0.003205128205128205,
+      "august_avg_temp_c": 0.00021367521367521368,
+      "august_max_temp_c": 0.0008547008547008547,
+      "september_min_temp_c": 0.0010683760683760685,
+      "september_avg_temp_c": 0.00021367521367521368,
+      "september_max_temp_c": 0.0036324786324786326,
+      "october_min_temp_c": 0.000641025641025641,
+      "october_avg_temp_c": 0.0010683760683760685,
+      "october_max_temp_c": 0.0019230769230769232,
+      "november_min_temp_c": 0.0008547008547008547,
+      "november_avg_temp_c": 0.00021367521367521368,
+      "november_max_temp_c": 0.0008547008547008547,
+      "december_min_temp_c": 0.00021367521367521368,
+      "december_avg_temp_c": 0.000641025641025641,
+      "december_max_temp_c": 0.0010683760683760685,
+      "cooling_degree_days_c": 0.001282051282051282,
+      "heating_degree_days_c": 0.00021367521367521368,
+      "precipitation_inches": 0.0014957264957264958,
+      "snowfall_inches": 0.00021367521367521368,
+      "snowdepth_inches": 0.0,
+      "avg_temp_c": 0.0010683760683760685,
+      "days_below_minus1C": 0.0,
+      "days_below_minus7C": 0.0,
+      "days_below_minus12C": 0.0,
+      "days_above_27C": 0.00042735042735042735,
+      "days_above_32C": 0.0010683760683760685,
+      "days_above_38C": 0.00042735042735042735,
+      "days_above_43C": 0.0,
+      "direction_max_wind_speed": 0.0019230769230769232,
+      "direction_peak_wind_speed": 0.0017094017094017094,
+      "max_wind_speed": 0.00021367521367521368,
+      "days_with_fog": 0.05576923076923077,
+      "__history_0_mean": 0.054914529914529914,
+      "__history_0_std": 0.0,
+      "__history_0_count": 0.007051282051282051,
+      "__history_0_last_mean": 0.014102564102564103,
+      "__history_0_cold_start": 0.0017094017094017094,
+      "__history_0_lag0_previous": 0.010256410256410256,
+      "__history_0_lag0_change": 0.01517094017094017,
+      "__history_0_lag0_relative_change": 0.010256410256410256,
+      "__history_0_lag0_missing": 0.00021367521367521368,
+      "State_Factor": 0.00021367521367521368,
+      "building_class": 0.005555555555555556,
+      "facility_type": 0.08632478632478632
+    },
+    "metadata": {
+      "family": "lightgbm",
+      "target_transform": "none",
+      "target_baseline": "last_mean",
+      "residual_loss": "fair",
+      "fair_c": 22.38431011,
+      "fair_c_source": "training_residual_mad",
+      "class_weight_power": 0.0,
+      "domain_weighting": {
+        "requested": false,
+        "applied": false
+      },
+      "ignored_parameters": [],
+      "feature_seconds": 0.6411717410010169,
+      "validation_rows_with_unseen_training_class": 0,
+      "classes_seen": [],
+      "selection_metric": "rmse",
+      "selection_scale": "original_target",
+      "features": {
+        "n_input_features": 71,
+        "n_output_features": 70,
+        "n_categorical_features": 3,
+        "dropped_columns": [
+          "days_below_minus18C"
+        ],
+        "log_columns": [],
+        "category_interactions": [],
+        "numeric_interactions": [],
+        "category_cardinalities": {
+          "State_Factor": 6,
+          "building_class": 5,
+          "facility_type": 50
+        }
+      },
+      "temporal_history": {
+        "enabled": true,
+        "time_column": "Year_Factor",
+        "time_kind": "numeric",
+        "keys": [
+          [
+            "floor_area",
+            "building_class",
+            "State_Factor",
+            "facility_type",
+            "year_built"
+          ]
+        ],
+        "smoothing": 2.0,
+        "residual_baseline": "last_mean",
+        "training_rows": 11175,
+        "training_rows_with_time": 11175,
+        "n_periods": 2,
+        "n_features": 9,
+        "lag_columns": [
+          "energy_star_rating"
+        ],
+        "lag_selection": [
+          {
+            "column": "energy_star_rating",
+            "training_spearman": -0.6535579179632732
+          }
+        ],
+        "lag_scale": {
+          "energy_star_rating": 73.0
+        },
+        "include_time_gap": false,
+        "include_target_trend": false,
+        "strictly_earlier_periods_only": true
+      },
+      "training_objective": "fair",
+      "early_stopping_metric": "unweighted_rmse",
+      "cooperative_deadline_reached": false,
+      "full_fit_natural_convergence": false,
+      "total_seconds": 1.1423959019957692,
+      "requested_max_seconds": 150.0,
+      "threads": 8
+    },
+    "actual_training_rows": 11175,
+    "actual_training_target_rows": 11175,
+    "actual_validation_rows": 10879,
+    "actual_test_rows": 10879,
+    "diagnostics": {
+      "metric": "rmse",
+      "direction": "minimize",
+      "n_rows": 10879,
+      "score": 47.61653912758232,
+      "rmse": 47.61653912758232,
+      "mae": 21.61780933747393,
+      "r2": 0.38904974128269454,
+      "residual_quantiles": {
+        "0": -920.198658525276,
+        "0.1": -32.47796253707761,
+        "0.25": -15.853474504253004,
+        "0.5": -4.868799559097255,
+        "0.75": 5.302240215055171,
+        "0.9": 23.141282079458737,
+        "1": 276.81801425164235
+      },
+      "residual_by_target_decile": [
+        {
+          "bin": 0,
+          "count": 1088,
+          "target_min": 1.029295419,
+          "target_max": 31.35835616,
+          "mean_target": 18.42379116707812,
+          "mean_prediction": 40.83725209753792,
+          "bias": 22.413460930459795,
+          "mae": 25.132215725012195,
+          "rmse": 35.131971767276234
+        },
+        {
+          "bin": 1,
+          "count": 1088,
+          "target_min": 31.36355084,
+          "target_max": 50.74563269,
+          "mean_target": 41.7781568747886,
+          "mean_prediction": 52.839734850845524,
+          "bias": 11.061577976056924,
+          "mae": 14.632686323561487,
+          "rmse": 20.729038358199436
+        },
+        {
+          "bin": 2,
+          "count": 1088,
+          "target_min": 50.77794592,
+          "target_max": 62.2022316,
+          "mean_target": 57.056235821452205,
+          "mean_prediction": 62.338328550691415,
+          "bias": 5.282092729239204,
+          "mae": 10.504060896397892,
+          "rmse": 15.610849035002309
+        },
+        {
+          "bin": 3,
+          "count": 1088,
+          "target_min": 62.20252410000001,
+          "target_max": 70.35839856,
+          "mean_target": 66.42783328648896,
+          "mean_prediction": 67.97054453824047,
+          "bias": 1.542711251751516,
+          "mae": 9.249133828369333,
+          "rmse": 14.702840744762176
+        },
+        {
+          "bin": 4,
+          "count": 1087,
+          "target_min": 70.37041096,
+          "target_max": 77.99466425,
+          "mean_target": 74.08982564431462,
+          "mean_prediction": 71.78900354559936,
+          "bias": -2.3008220987152805,
+          "mae": 8.647622609299868,
+          "rmse": 12.120564913777047
+        },
+        {
+          "bin": 5,
+          "count": 1088,
+          "target_min": 77.99610202,
+          "target_max": 85.69784736,
+          "mean_target": 81.83610238922795,
+          "mean_prediction": 76.3052352586622,
+          "bias": -5.530867130565751,
+          "mae": 10.451805119063641,
+          "rmse": 13.87495861838494
+        },
+        {
+          "bin": 6,
+          "count": 1088,
+          "target_min": 85.69852341,
+          "target_max": 95.28661749,
+          "mean_target": 90.26735295284927,
+          "mean_prediction": 82.60884209366837,
+          "bias": -7.658510859180895,
+          "mae": 13.534820327034389,
+          "rmse": 17.452629405249404
+        },
+        {
+          "bin": 7,
+          "count": 1088,
+          "target_min": 95.3,
+          "target_max": 107.4592722,
+          "mean_target": 100.94875269026655,
+          "mean_prediction": 86.85574630625446,
+          "bias": -14.093006384012082,
+          "mae": 18.171271666743454,
+          "rmse": 21.468607906574128
+        },
+        {
+          "bin": 8,
+          "count": 1088,
+          "target_min": 107.4873985,
+          "target_max": 132.5222028,
+          "mean_target": 117.85114544374999,
+          "mean_prediction": 97.71924223714271,
+          "bias": -20.131903206607284,
+          "mae": 24.917673884764508,
+          "rmse": 29.965125719726394
+        },
+        {
+          "bin": 9,
+          "count": 1088,
+          "target_min": 132.5438356,
+          "target_max": 993.4282595,
+          "mean_target": 206.7513264241728,
+          "mean_prediction": 133.16529047689727,
+          "bias": -73.58603594727553,
+          "mae": 80.92488186698502,
+          "rmse": 136.17911634945054
+        }
+      ],
+      "feature_error_slices": {
+        "available": true,
+        "loss_name": "squared_residual",
+        "primary_metric": "rmse",
+        "scope": "inner_validation_only",
+        "boundaries_fit_on": "training_features_only",
+        "baseline_loss": 2267.334798488578,
+        "rows": 10879,
+        "minimum_support": 272,
+        "slices": [
+          {
+            "feature": "days_with_fog",
+            "kind": "numeric",
+            "slice": "[56, 88)",
+            "count": 970,
+            "fraction": 0.0891626068572479,
+            "mean_loss": 4576.2786545596555,
+            "loss_ratio": 2.0183515277982926,
+            "mean_residual": -10.504541197339968,
+            "bias_direction": "underprediction"
+          },
+          {
+            "feature": "ELEVATION",
+            "kind": "numeric",
+            "slice": "[-inf, 3.4)",
+            "count": 1080,
+            "fraction": 0.09927383031528633,
+            "mean_loss": 4566.66503929184,
+            "loss_ratio": 2.014111476759415,
+            "mean_residual": -2.5704866908591795,
+            "bias_direction": "underprediction"
+          },
+          {
+            "feature": "april_max_temp_c",
+            "kind": "numeric",
+            "slice": "[31.111, +inf)",
+            "count": 1793,
+            "fraction": 0.16481294236602628,
+            "mean_loss": 4066.7821262609664,
+            "loss_ratio": 1.7936398845781014,
+            "mean_residual": -2.777751261859735,
+            "bias_direction": "underprediction"
+          },
+          {
+            "feature": "june_min_temp_c",
+            "kind": "numeric",
+            "slice": "[-inf, 10.556)",
+            "count": 1632,
+            "fraction": 0.15001378803198823,
+            "mean_loss": 3681.701059010914,
+            "loss_ratio": 1.6238012407630151,
+            "mean_residual": -4.129659645861256,
+            "bias_direction": "underprediction"
+          },
+          {
+            "feature": "facility_type",
+            "kind": "category",
+            "slice": "equals Lodging_Hotel",
+            "count": 294,
+            "fraction": 0.027024542696939057,
+            "mean_loss": 3231.204799603832,
+            "loss_ratio": 1.4251114576275972,
+            "mean_residual": 0.054498691650185636,
+            "bias_direction": "overprediction"
+          },
+          {
+            "feature": "building_class",
+            "kind": "category",
+            "slice": "equals Commercial",
+            "count": 4104,
+            "fraction": 0.3772405551980881,
+            "mean_loss": 3175.125371978665,
+            "loss_ratio": 1.40037782426099,
+            "mean_residual": -4.5174717856933935,
+            "bias_direction": "underprediction"
+          },
+          {
+            "feature": "energy_star_rating",
+            "kind": "numeric",
+            "slice": "[87, +inf)",
+            "count": 653,
+            "fraction": 0.060023899255446274,
+            "mean_loss": 3161.3940479775843,
+            "loss_ratio": 1.3943216723374918,
+            "mean_residual": -2.160782586035586,
+            "bias_direction": "underprediction"
+          },
+          {
+            "feature": "energy_star_rating",
+            "kind": "numeric",
+            "slice": "[-inf, 50)",
+            "count": 838,
+            "fraction": 0.07702913870760181,
+            "mean_loss": 3133.2023159527735,
+            "loss_ratio": 1.3818878085589252,
+            "mean_residual": -4.710989269066341,
+            "bias_direction": "underprediction"
+          }
+        ],
+        "residual_definition": "prediction minus target; positive means overprediction, negative means underprediction (log1p scale for RMSLE)",
+        "columns_inspected": 16
+      }
+    },
+    "elapsed_seconds": 1.7215231629961636
+  },
+  {
+    "trial_id": "research_000_f1_candidate",
+    "candidate": {
+      "family": "lightgbm",
+      "params": {
+        "n_estimators": 1200,
+        "learning_rate": 0.05,
+        "num_leaves": 63,
+        "min_child_samples": 20,
+        "colsample_bytree": 0.9,
+        "subsample": 0.85,
+        "subsample_freq": 1,
+        "reg_alpha": 0.05,
+        "reg_lambda": 2.0,
+        "max_bin": 127,
+        "max_depth": -1,
+        "min_child_weight": 0.001,
+        "min_split_gain": 0.0,
+        "early_stopping_rounds": 75,
+        "residual_loss": "fair"
+      },
+      "features": {
+        "temporal_history": {
+          "time_column": "Year_Factor",
+          "keys": [
+            [
+              "floor_area",
+              "building_class",
+              "State_Factor",
+              "facility_type",
+              "year_built"
+            ]
+          ],
+          "smoothing": 2.0,
+          "residual_baseline": "last_mean",
+          "lag_columns": "auto"
+        },
+        "domain_weighting": "none",
+        "frequency_encoding": false,
+        "row_aggregates": false,
+        "drop_constant": true,
+        "numeric_coercion": true,
+        "parse_datetimes": false,
+        "missing_count": false,
+        "missing_indicators": false,
+        "numeric_coercion_threshold": 0.98,
+        "max_categories": 4096,
+        "min_category_count": 1,
+        "log_skew": false,
+        "category_interactions": false,
+        "pairwise": []
+      },
+      "target_transform": "none",
+      "class_weight_power": 0.0,
+      "hypothesis": "Test capacity/regularization tradeoff at a fixed split",
+      "parent_id": "t017_832d4b7b",
+      "reference_ids": [],
+      "origin": "builtin",
+      "evidence_claims": [
+        {
+          "fact_id": "t009_74976f70:score",
+          "value": 30.95235796401942
+        },
+        {
+          "fact_id": "t009_74976f70:status",
+          "value": "ok"
+        },
+        {
+          "fact_id": "t016_39c48ae0:parent_comparison.utility_delta",
+          "value": -0.06067256204874383
+        }
+      ],
+      "evidence_audit": {
+        "status": "passed",
+        "passed": true,
+        "checks": [
+          {
+            "claim_index": 0,
+            "passed": true,
+            "fact_id": "t009_74976f70:score",
+            "observed_value": 30.95235796401942,
+            "claimed_value": 30.95235796401942
+          },
+          {
+            "claim_index": 1,
+            "passed": true,
+            "fact_id": "t009_74976f70:status",
+            "observed_value": "ok",
+            "claimed_value": "ok"
+          },
+          {
+            "claim_index": 2,
+            "passed": true,
+            "fact_id": "t016_39c48ae0:parent_comparison.utility_delta",
+            "observed_value": -0.06067256204874383,
+            "claimed_value": -0.06067256204874383
+          }
+        ],
+        "errors": [],
+        "claims_checked": 3,
+        "facts_available": 12,
+        "claim_requirement_active": true,
+        "scope": "Structured observed-fact citations only; free-form reasoning and causal claims are not verified.",
+        "call": 3,
+        "request_sha256": "82623b81303d1fc50db7927d263321a66b5a2b2a75198c4c775f15d2f400fe5f",
+        "observed_facts_sha256": "ab52a123a4587ebf6c44a4a304db8c058fcb8f8b5bbad5bdbdd97a242575f93d"
+      },
+      "changed_component": "capacity",
+      "parent_origin": "llm"
+    },
+    "fingerprint": "9f9cc00ec71c77a6",
+    "effective_config": {
+      "family": "lightgbm",
+      "params": {
+        "n_estimators": 1200,
+        "learning_rate": 0.05,
+        "num_leaves": 63,
+        "min_child_samples": 20,
+        "colsample_bytree": 0.9,
+        "subsample": 0.85,
+        "subsample_freq": 1,
+        "reg_alpha": 0.05,
+        "reg_lambda": 2.0,
+        "max_bin": 127,
+        "max_depth": -1,
+        "min_child_weight": 0.001,
+        "min_split_gain": 0,
+        "early_stopping_rounds": 75,
+        "residual_loss": "fair"
+      },
+      "features": {
+        "temporal_history": {
+          "time_column": "Year_Factor",
+          "keys": [
+            [
+              "floor_area",
+              "building_class",
+              "State_Factor",
+              "facility_type",
+              "year_built"
+            ]
+          ],
+          "smoothing": 2.0,
+          "residual_baseline": "last_mean",
+          "lag_columns": "auto",
+          "lag_max_columns": 1
+        },
+        "domain_weighting": "none",
+        "frequency_encoding": false,
+        "row_aggregates": false,
+        "drop_constant": true,
+        "numeric_coercion": true,
+        "parse_datetimes": false,
+        "missing_count": false,
+        "missing_indicators": false,
+        "numeric_coercion_threshold": 0.98,
+        "max_categories": 4096,
+        "min_category_count": 1,
+        "log_skew": false,
+        "category_interactions": false,
+        "pairwise": []
+      },
+      "target_transform": "none"
+    },
+    "semantic_fingerprint": "b494ade50672611c",
+    "split_hash": "bbcfe627d6786be0766571e8757376b3e2f7422a3c2eaabe4ea02294d6d626e4",
+    "status": "ok",
+    "score": 47.826886962191175,
+    "utility": -47.826886962191175,
+    "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v18_rev2_full_budget_20261021/runs/adaptive/original_regression/task/frankenml_runs/20261021T211039_881e49a111304e4db5c212c03554d7ae/research_fits/research_000_f1_candidate",
+    "origin": "builtin",
+    "purpose": "secondary_validation",
+    "feature_requested": false,
+    "feature_execution_attempted": false,
+    "feature_executed": false,
+    "feature_applied": false,
+    "feature_cached": false,
+    "training_started": true,
+    "training_completed": true,
+    "worker_started": true,
+    "effective_parent_diff": {
+      "semantic_change": true,
+      "changes": [
+        {
+          "path": "params.min_child_samples",
+          "before": 25,
+          "after": 20
+        },
+        {
+          "path": "params.num_leaves",
+          "before": 31,
+          "after": 63
+        }
+      ],
+      "candidate_fingerprint": "b494ade50672611c",
+      "parent_fingerprint": "141364f9798fb871"
+    },
+    "evidence_audit": {
+      "status": "passed",
+      "passed": true,
+      "checks": [
+        {
+          "claim_index": 0,
+          "passed": true,
+          "fact_id": "t009_74976f70:score",
+          "observed_value": 30.95235796401942,
+          "claimed_value": 30.95235796401942
+        },
+        {
+          "claim_index": 1,
+          "passed": true,
+          "fact_id": "t009_74976f70:status",
+          "observed_value": "ok",
+          "claimed_value": "ok"
+        },
+        {
+          "claim_index": 2,
+          "passed": true,
+          "fact_id": "t016_39c48ae0:parent_comparison.utility_delta",
+          "observed_value": -0.06067256204874383,
+          "claimed_value": -0.06067256204874383
+        }
+      ],
+      "errors": [],
+      "claims_checked": 3,
+      "facts_available": 12,
+      "claim_requirement_active": true,
+      "scope": "Structured observed-fact citations only; free-form reasoning and causal claims are not verified.",
+      "call": 3,
+      "request_sha256": "82623b81303d1fc50db7927d263321a66b5a2b2a75198c4c775f15d2f400fe5f",
+      "observed_facts_sha256": "ab52a123a4587ebf6c44a4a304db8c058fcb8f8b5bbad5bdbdd97a242575f93d"
+    },
+    "execution": {
+      "status": "ok",
+      "returncode": 0,
+      "elapsed_seconds": 1.7184361609979533,
+      "peak_rss_mb": 253.296875,
+      "stdout_tail": "{\"status\": \"ok\", \"seconds\": 1.5013345909974305, \"best_iteration\": 123}\n",
+      "stderr_tail": "FRANKEN_ISOLATION={\"sandboxed\": true, \"filesystem_isolated\": true, \"network_isolated\": true, \"reason\": \"\", \"landlock_abi\": 7}\n",
+      "sandboxed": true
+    },
+    "best_iteration": 123,
+    "feature_importance": {
+      "Year_Factor": 0.0,
+      "floor_area": 0.23787044322056125,
+      "year_built": 0.2764227642276423,
+      "energy_star_rating": 0.16771570941515868,
+      "ELEVATION": 0.05009179124049305,
+      "january_min_temp_c": 0.013768686073957514,
+      "january_avg_temp_c": 0.001966955153422502,
+      "january_max_temp_c": 0.0013113034356150013,
+      "february_min_temp_c": 0.00013113034356150013,
+      "february_avg_temp_c": 0.0009179124049305009,
+      "february_max_temp_c": 0.0,
+      "march_min_temp_c": 0.00013113034356150013,
+      "march_avg_temp_c": 0.0003933910306845004,
+      "march_max_temp_c": 0.0044584316810910045,
+      "april_min_temp_c": 0.0022292158405455022,
+      "april_avg_temp_c": 0.0024914765276685025,
+      "april_max_temp_c": 0.005769735116706006,
+      "may_min_temp_c": 0.0035405192761605035,
+      "may_avg_temp_c": 0.003802779963283504,
+      "may_max_temp_c": 0.0003933910306845004,
+      "june_min_temp_c": 0.0024914765276685025,
+      "june_avg_temp_c": 0.0005245213742460005,
+      "june_max_temp_c": 0.0022292158405455022,
+      "july_min_temp_c": 0.0013113034356150013,
+      "july_avg_temp_c": 0.0005245213742460005,
+      "july_max_temp_c": 0.0003933910306845004,
+      "august_min_temp_c": 0.0022292158405455022,
+      "august_avg_temp_c": 0.0005245213742460005,
+      "august_max_temp_c": 0.0003933910306845004,
+      "september_min_temp_c": 0.0003933910306845004,
+      "september_avg_temp_c": 0.0,
+      "september_max_temp_c": 0.001966955153422502,
+      "october_min_temp_c": 0.00013113034356150013,
+      "october_avg_temp_c": 0.0006556517178075007,
+      "october_max_temp_c": 0.0014424337791765014,
+      "november_min_temp_c": 0.0013113034356150013,
+      "november_avg_temp_c": 0.001049042748492001,
+      "november_max_temp_c": 0.0003933910306845004,
+      "december_min_temp_c": 0.00013113034356150013,
+      "december_avg_temp_c": 0.00026226068712300026,
+      "december_max_temp_c": 0.0006556517178075007,
+      "cooling_degree_days_c": 0.0003933910306845004,
+      "heating_degree_days_c": 0.0,
+      "precipitation_inches": 0.001049042748492001,
+      "snowfall_inches": 0.0,
+      "snowdepth_inches": 0.0,
+      "avg_temp_c": 0.0005245213742460005,
+      "days_below_minus1C": 0.0,
+      "days_below_minus7C": 0.0,
+      "days_below_minus12C": 0.0,
+      "days_above_27C": 0.00026226068712300026,
+      "days_above_32C": 0.0005245213742460005,
+      "days_above_38C": 0.0003933910306845004,
+      "days_above_43C": 0.0,
+      "direction_max_wind_speed": 0.0027537372147915028,
+      "direction_peak_wind_speed": 0.001966955153422502,
+      "max_wind_speed": 0.0,
+      "days_with_fog": 0.057435090479937057,
+      "__history_0_mean": 0.03881458169420404,
+      "__history_0_std": 0.0,
+      "__history_0_count": 0.0036716496197220037,
+      "__history_0_last_mean": 0.01009703645423551,
+      "__history_0_cold_start": 0.0013113034356150013,
+      "__history_0_lag0_previous": 0.007736690270128508,
+      "__history_0_lag0_change": 0.010752688172043012,
+      "__history_0_lag0_relative_change": 0.01009703645423551,
+      "__history_0_lag0_missing": 0.00026226068712300026,
+      "State_Factor": 0.0003933910306845004,
+      "building_class": 0.008392341987936008,
+      "facility_type": 0.050747442958300554
+    },
+    "metadata": {
+      "family": "lightgbm",
+      "target_transform": "none",
+      "target_baseline": "last_mean",
+      "residual_loss": "fair",
+      "fair_c": 22.38431011,
+      "fair_c_source": "training_residual_mad",
+      "class_weight_power": 0.0,
+      "domain_weighting": {
+        "requested": false,
+        "applied": false
+      },
+      "ignored_parameters": [],
+      "feature_seconds": 0.6031490440000198,
+      "validation_rows_with_unseen_training_class": 0,
+      "classes_seen": [],
+      "selection_metric": "rmse",
+      "selection_scale": "original_target",
+      "features": {
+        "n_input_features": 71,
+        "n_output_features": 70,
+        "n_categorical_features": 3,
+        "dropped_columns": [
+          "days_below_minus18C"
+        ],
+        "log_columns": [],
+        "category_interactions": [],
+        "numeric_interactions": [],
+        "category_cardinalities": {
+          "State_Factor": 6,
+          "building_class": 5,
+          "facility_type": 50
+        }
+      },
+      "temporal_history": {
+        "enabled": true,
+        "time_column": "Year_Factor",
+        "time_kind": "numeric",
+        "keys": [
+          [
+            "floor_area",
+            "building_class",
+            "State_Factor",
+            "facility_type",
+            "year_built"
+          ]
+        ],
+        "smoothing": 2.0,
+        "residual_baseline": "last_mean",
+        "training_rows": 11175,
+        "training_rows_with_time": 11175,
+        "n_periods": 2,
+        "n_features": 9,
+        "lag_columns": [
+          "energy_star_rating"
+        ],
+        "lag_selection": [
+          {
+            "column": "energy_star_rating",
+            "training_spearman": -0.6535579179632732
+          }
+        ],
+        "lag_scale": {
+          "energy_star_rating": 73.0
+        },
+        "include_time_gap": false,
+        "include_target_trend": false,
+        "strictly_earlier_periods_only": true
+      },
+      "training_objective": "fair",
+      "early_stopping_metric": "unweighted_rmse",
+      "cooperative_deadline_reached": false,
+      "full_fit_natural_convergence": false,
+      "total_seconds": 1.1758822740011965,
+      "requested_max_seconds": 150.0,
+      "threads": 8
+    },
+    "actual_training_rows": 11175,
+    "actual_training_target_rows": 11175,
+    "actual_validation_rows": 10879,
+    "actual_test_rows": 10879,
+    "diagnostics": {
+      "metric": "rmse",
+      "direction": "minimize",
+      "n_rows": 10879,
+      "score": 47.826886962191175,
+      "rmse": 47.826886962191175,
+      "mae": 21.973755593456254,
+      "r2": 0.38364002777774175,
+      "residual_quantiles": {
+        "0": -918.7581154438551,
+        "0.1": -32.795095506038344,
+        "0.25": -16.20113339528691,
+        "0.5": -5.134407446821115,
+        "0.75": 5.177627175440975,
+        "0.9": 23.95222835913765,
+        "1": 273.02600033592637
+      },
+      "residual_by_target_decile": [
+        {
+          "bin": 0,
+          "count": 1088,
+          "target_min": 1.029295419,
+          "target_max": 31.35835616,
+          "mean_target": 18.42379116707812,
+          "mean_prediction": 41.96803166132721,
+          "bias": 23.544240494249088,
+          "mae": 25.868111440722,
+          "rmse": 36.291207386730264
+        },
+        {
+          "bin": 1,
+          "count": 1088,
+          "target_min": 31.36355084,
+          "target_max": 50.74563269,
+          "mean_target": 41.7781568747886,
+          "mean_prediction": 53.507206225460806,
+          "bias": 11.7290493506722,
+          "mae": 15.056950960541405,
+          "rmse": 21.65552862839301
+        },
+        {
+          "bin": 2,
+          "count": 1088,
+          "target_min": 50.77794592,
+          "target_max": 62.2022316,
+          "mean_target": 57.056235821452205,
+          "mean_prediction": 62.398536891980164,
+          "bias": 5.342301070527947,
+          "mae": 10.605437791129498,
+          "rmse": 15.504444453032136
+        },
+        {
+          "bin": 3,
+          "count": 1088,
+          "target_min": 62.20252410000001,
+          "target_max": 70.35839856,
+          "mean_target": 66.42783328648896,
+          "mean_prediction": 67.72559421105774,
+          "bias": 1.29776092456877,
+          "mae": 9.30364837067782,
+          "rmse": 14.848325347429261
+        },
+        {
+          "bin": 4,
+          "count": 1087,
+          "target_min": 70.37041096,
+          "target_max": 77.99466425,
+          "mean_target": 74.08982564431462,
+          "mean_prediction": 71.55886487511019,
+          "bias": -2.5309607692044342,
+          "mae": 8.87570984010692,
+          "rmse": 12.33038638414397
+        },
+        {
+          "bin": 5,
+          "count": 1088,
+          "target_min": 77.99610202,
+          "target_max": 85.69784736,
+          "mean_target": 81.83610238922795,
+          "mean_prediction": 75.91191710273154,
+          "bias": -5.924185286496415,
+          "mae": 10.902018586077698,
+          "rmse": 14.263006265482302
+        },
+        {
+          "bin": 6,
+          "count": 1088,
+          "target_min": 85.69852341,
+          "target_max": 95.28661749,
+          "mean_target": 90.26735295284927,
+          "mean_prediction": 82.13684575722459,
+          "bias": -8.130507195624665,
+          "mae": 14.056790230783092,
+          "rmse": 17.858451555707468
+        },
+        {
+          "bin": 7,
+          "count": 1088,
+          "target_min": 95.3,
+          "target_max": 107.4592722,
+          "mean_target": 100.94875269026655,
+          "mean_prediction": 86.42937744538129,
+          "bias": -14.519375244885252,
+          "mae": 18.570884670684357,
+          "rmse": 21.78070178020123
+        },
+        {
+          "bin": 8,
+          "count": 1088,
+          "target_min": 107.4873985,
+          "target_max": 132.5222028,
+          "mean_target": 117.85114544374999,
+          "mean_prediction": 97.27276976168365,
+          "bias": -20.578375682066362,
+          "mae": 25.32833073967764,
+          "rmse": 30.259675839414832
+        },
+        {
+          "bin": 9,
+          "count": 1088,
+          "target_min": 132.5438356,
+          "target_max": 993.4282595,
+          "mean_target": 206.7513264241728,
+          "mean_prediction": 132.62443789814182,
+          "bias": -74.12688852603094,
+          "mae": 81.15763465916824,
+          "rmse": 136.2381417555884
+        }
+      ],
+      "feature_error_slices": {
+        "available": true,
+        "loss_name": "squared_residual",
+        "primary_metric": "rmse",
+        "scope": "inner_validation_only",
+        "boundaries_fit_on": "training_features_only",
+        "baseline_loss": 2287.411116494212,
+        "rows": 10879,
+        "minimum_support": 272,
+        "slices": [
+          {
+            "feature": "days_with_fog",
+            "kind": "numeric",
+            "slice": "[56, 88)",
+            "count": 970,
+            "fraction": 0.0891626068572479,
+            "mean_loss": 4562.39353118223,
+            "loss_ratio": 1.9945664766090483,
+            "mean_residual": -11.23816080989595,
+            "bias_direction": "underprediction"
+          },
+          {
+            "feature": "ELEVATION",
+            "kind": "numeric",
+            "slice": "[-inf, 3.4)",
+            "count": 1080,
+            "fraction": 0.09927383031528633,
+            "mean_loss": 4548.93043028591,
+            "loss_ratio": 1.9886807393232413,
+            "mean_residual": -1.585089940741479,
+            "bias_direction": "underprediction"
+          },
+          {
+            "feature": "april_max_temp_c",
+            "kind": "numeric",
+            "slice": "[31.111, +inf)",
+            "count": 1793,
+            "fraction": 0.16481294236602628,
+            "mean_loss": 4073.962024417854,
+            "loss_ratio": 1.7810362094688905,
+            "mean_residual": -1.5702504032994136,
+            "bias_direction": "underprediction"
+          },
+          {
+            "feature": "june_min_temp_c",
+            "kind": "numeric",
+            "slice": "[-inf, 10.556)",
+            "count": 1632,
+            "fraction": 0.15001378803198823,
+            "mean_loss": 3687.2427955237135,
+            "loss_ratio": 1.61197205388026,
+            "mean_residual": -2.7437992816095846,
+            "bias_direction": "underprediction"
+          },
+          {
+            "feature": "facility_type",
+            "kind": "category",
+            "slice": "equals Lodging_Hotel",
+            "count": 294,
+            "fraction": 0.027024542696939057,
+            "mean_loss": 3287.471058119276,
+            "loss_ratio": 1.4372016619197867,
+            "mean_residual": 1.3024065353748107,
+            "bias_direction": "overprediction"
+          },
+          {
+            "feature": "energy_star_rating",
+            "kind": "numeric",
+            "slice": "[-inf, 50)",
+            "count": 838,
+            "fraction": 0.07702913870760181,
+            "mean_loss": 3233.7115799557164,
+            "loss_ratio": 1.413699337490257,
+            "mean_residual": -4.405683981527796,
+            "bias_direction": "underprediction"
+          },
+          {
+            "feature": "building_class",
+            "kind": "category",
+            "slice": "equals Commercial",
+            "count": 4104,
+            "fraction": 0.3772405551980881,
+            "mean_loss": 3200.9006933251326,
+            "loss_ratio": 1.3993552231358286,
+            "mean_residual": -3.8659366947443834,
+            "bias_direction": "underprediction"
+          },
+          {
+            "feature": "energy_star_rating",
+            "kind": "numeric",
+            "slice": "[87, +inf)",
+            "count": 653,
+            "fraction": 0.060023899255446274,
+            "mean_loss": 3115.2442994718867,
+            "loss_ratio": 1.361908350015562,
+            "mean_residual": -1.588581680704658,
+            "bias_direction": "underprediction"
+          }
+        ],
+        "residual_definition": "prediction minus target; positive means overprediction, negative means underprediction (log1p scale for RMSLE)",
+        "columns_inspected": 16
+      }
+    },
+    "elapsed_seconds": 1.76875569299591
+  }
+]

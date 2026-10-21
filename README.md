@@ -93,10 +93,10 @@ uv pip install --python .venv/bin/python -r requirements-local.txt
 ## Сборка и запуск
 
 ```bash
-.venv/bin/python scripts/build_submission.py
+.venv/bin/python scripts/build_submission.py --output dist/frankenml_solution_v18_rev2_flat.zip
 ```
 
-Результат: `dist/frankenml_solution_v17_flat.zip`. Все модули Python и официальный `requirements.txt` лежат в корне. Сборщик проверяет состав, импорты, синтаксис, CRC, зависимости и лимит размера; обновляет ZIP атомарно.
+Результат: `dist/frankenml_solution_v18_rev2_flat.zip`. Все модули Python и официальный `requirements.txt` лежат в корне. Сборщик проверяет состав, импорты, синтаксис, CRC, зависимости и лимит размера; обновляет ZIP атомарно. Зафиксированный архив эксперимента хранится отдельно в `submissions/` и не перезаписывается при сборке.
 
 ```bash
 .venv/bin/python scripts/prepare_public_task.py regression --output runs/my_regression
