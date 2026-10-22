@@ -79,6 +79,93 @@ class V19BehaviorAuditTests(unittest.TestCase):
         self.assertEqual(list(result['physical_execution_duplicates'].values()), [2])
         self.assertEqual(result['physical_execution_identity_missing'], 1)
 
+    def test_parent_override_retains_code_without_raw_code_but_removal_does_not(self):
+        code = 'def transform(X):\n    return X.copy()\n'
+        sha = audit.text_hash(code)
+        retained = {'id': 'keep', 'family': 'linear', 'parent_id': 'child', 'feature_code': code,
+            'effective_config': {'family': 'linear', 'feature_code_sha256': sha}, 'evidence_audit': {'call': 3}}
+        removed = {'id': 'remove', 'family': 'linear', 'parent_id': 'keep_trial',
+            'effective_config': {'family': 'linear'}, 'evidence_audit': {'call': 4}}
+        result = comparison(); result['candidate_recipe'] = {'feature_code': code}
+        llm = [{'event': 'proposals', 'accepted': [retained]}, {'event': 'proposals', 'accepted': [removed]}]
+        responses = [{'call': 3, 'parsed': {'candidates': [{'parent_id': 'child', 'overrides': {'params': {'alpha': 2}}}]}},
+            {'call': 4, 'parsed': {'candidates': [{'parent_id': 'keep_trial', 'overrides': {'feature_code': None}}]}}]
+        trials = [{'trial_id': 'keep_trial', 'candidate': retained, 'effective_config': retained['effective_config'],
+            'feature_code_sha256': sha, 'feature_applied': True, 'worker_started': True, 'training_completed': True, 'status': 'ok'},
+            {'trial_id': 'remove_trial', 'candidate': removed, 'effective_config': removed['effective_config'],
+             'feature_applied': False, 'worker_started': True, 'training_completed': True, 'status': 'ok'}]
+        row = audit.research_audit([result], [], llm, [], responses, [], trials)['results'][0]
+        self.assertEqual(row['later_proposals_retaining_ablated_code'], [])
+        self.assertEqual(row['acceptance']['state'], 'failed')
+        follow = row['ablated_code_followup']
+        self.assertEqual(follow['later_accepted_retaining_count'], 1)
+        self.assertEqual(follow['later_executed_retaining_count'], 1)
+        self.assertEqual([r['retains_ablated_code'] for r in follow['executed_descendants']], [True, False])
+        self.assertEqual(follow['accepted_descendants'][1]['saved_parent_path'], ['keep_trial', 'child'])
+        self.assertFalse(follow['accepted_descendants'][0]['cites_contrary_scalar'])
+
+    def test_unknown_or_conflicting_call_does_not_count_as_later_and_no_invented_parent(self):
+        code = 'synthetic private code'; sha = audit.text_hash(code)
+        effective = {'family': 'linear', 'feature_code_sha256': sha}
+        candidate = {'id': 'known', 'family': 'linear', 'parent_id': 'child', 'feature_code': code, 'effective_config': effective}
+        result = comparison(); result['candidate_recipe'] = {'feature_code': code}
+        llm = [{'event': 'response', 'call': 8}, {'event': 'proposals', 'accepted': [candidate]}]
+        trial = {'trial_id': 't1', 'candidate': candidate, 'effective_config': effective,
+                 'worker_started': True, 'feature_applied': True, 'training_completed': True}
+        unrelated = {**candidate, 'id': 'unrelated', 'parent_id': 'not_saved', 'evidence_audit': {'call': 9}, 'reference_ids': ['child']}
+        follow = audit.ablation_followup(result, llm, [trial, {'trial_id': 'not_a_descendant', 'candidate': unrelated}])
+        self.assertIsNone(follow['accepted_descendants'][0]['later_than_initiating_call'])
+        self.assertEqual(follow['unknown_call_trial_count'], 1)
+        self.assertEqual(follow['later_executed_retaining_count'], 0)
+        self.assertEqual(len(follow['trial_descendants']), 1)
+        candidate['evidence_audit'] = {'call': 3}
+        trial['evidence_audit'] = {'call': 4}
+        follow = audit.ablation_followup(result, llm, [trial])
+        self.assertIsNone(follow['trial_descendants'][0]['call'])
+        self.assertEqual(follow['later_executed_retaining_count'], 0)
+
+    def test_call_link_requires_unique_exact_accepted_recipe_and_execution_requires_worker(self):
+        code = 'synthetic code'; sha = audit.text_hash(code)
+        effective = {'family': 'linear', 'feature_code_sha256': sha}
+        accepted = {'id': 'a', 'family': 'linear', 'parent_id': 'child', 'feature_code': code,
+            'effective_config': effective, 'evidence_audit': {'call': 3}}
+        candidate = {k: v for k, v in accepted.items() if k != 'evidence_audit'}
+        result = comparison(gains=(.1, .2)); result['candidate_recipe'] = {'feature_code': code}
+        llm = [{'event': 'proposals', 'accepted': [accepted]}]
+        trial = {'trial_id': 't', 'candidate': candidate, 'effective_config': effective,
+                 'worker_started': False, 'feature_applied': True, 'status': 'failed'}
+        follow = audit.ablation_followup(result, llm, [trial])
+        self.assertEqual(follow['acceptance_state'], 'passed')
+        self.assertEqual(follow['trial_descendants'][0]['call_linkage'], 'unique_exact_accepted_candidate')
+        self.assertEqual(follow['executed_descendants'], [])
+        self.assertEqual(follow['later_executed_retaining_count'], 0)
+        accepted['effective_config'] = {**effective, 'params': {'min_samples_leaf': 1}}
+        trial['effective_config'] = {**effective, 'params': {'min_samples_leaf': 1.0}}
+        follow = audit.ablation_followup(result, llm, [trial])
+        self.assertIsNone(follow['trial_descendants'][0]['call'])
+        accepted['effective_config'] = effective; trial['effective_config'] = effective
+        duplicate = copy.deepcopy(accepted); duplicate['evidence_audit']['call'] = 5
+        llm.append({'event': 'proposals', 'accepted': [duplicate]})
+        follow = audit.ablation_followup(result, llm, [trial])
+        self.assertIsNone(follow['trial_descendants'][0]['call'])
+
+    def test_effective_code_conflict_pending_request_and_explicit_raw_hash_are_distinct(self):
+        code = 'synthetic code'; sha = audit.text_hash(code)
+        result = comparison(); result['candidate_recipe'] = {'feature_code': code}
+        candidates = [
+            {'id': 'conflict', 'family': 'linear', 'parent_id': 'child', 'feature_code': code,
+             'effective_config': {'family': 'linear'}, 'evidence_audit': {'call': 3}},
+            {'id': 'pending', 'family': 'linear', 'parent_id': 'child', 'feature_request': 'new code',
+             'evidence_audit': {'call': 4}}]
+        responses = [{'call': 3, 'parsed': {'candidates': [{'parent_id': 'child', 'feature_code_sha256': sha}]}}]
+        row = audit.research_audit([result], [], [{'event': 'proposals', 'accepted': candidates}], [], responses, [])['results'][0]
+        self.assertEqual(len(row['later_proposals_retaining_ablated_code']), 1)
+        follow = row['ablated_code_followup']
+        self.assertEqual([r['code_evidence'] for r in follow['accepted_descendants']],
+                         ['conflicting_code_evidence', 'unresolved_feature_request'])
+        self.assertEqual([r['retains_ablated_code'] for r in follow['accepted_descendants']], [None, None])
+        self.assertEqual(follow['later_accepted_retaining_count'], 0)
+
     def test_transform_removed_by_selected_child_is_ancestry_not_direct_effect(self):
         config = {'numeric': [{'column': 'x', 'kind': 'winsorize'}], 'groups': []}
         parent = {'trial_id': 'a', 'candidate': {'features': {'fitted_transforms': config}}, 'status': 'ok', 'training_completed': True,

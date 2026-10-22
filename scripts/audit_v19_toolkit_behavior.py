@@ -187,7 +187,108 @@ def context_memory(contexts, reader, work, research):
         'limitation': 'Delivered is not understood. Omitted evidence with an explicit count/hash is still omitted; archive persistence does not prove the LLM retrieved it.'}
 
 
-def research_audit(research, physical, llm, contexts, responses, claims):
+def _saved_call(*records):
+    """Use explicit provenance only; proximity in a JSONL file is not a call link."""
+    values = [mapping(row.get('evidence_audit')).get('call') for row in records if isinstance(row, dict)]
+    calls = {v for v in values if type(v) is int and v > 0}
+    return next(iter(calls)) if len(calls) == 1 else None
+
+
+def _parent_path(candidate, target, indexed):
+    """Follow only saved parent_id edges, never reference_ids or similar code."""
+    if not isinstance(target, str): return None
+    parent = mapping(candidate).get('parent_id'); path = []; visited = set()
+    while isinstance(parent, str) and parent not in visited:
+        visited.add(parent); path.append(parent)
+        if parent == target: return path
+        parent = mapping(mapping(indexed.get(parent)).get('candidate')).get('parent_id')
+    return None
+
+
+def _effective_code(candidate, record=None):
+    """Separate observed absence from missing or conflicting recipe evidence."""
+    candidate, record = mapping(candidate), mapping(record)
+    configs = [r for r in (candidate.get('effective_config'), record.get('effective_config')) if isinstance(r, dict)]
+    hashes = {value for value in [code_sha(candidate), code_sha(record), *(code_sha(c) for c in configs)] if value}
+    if len(hashes) > 1: return None, 'conflicting_code_evidence'
+    if hashes and any(isinstance(c.get('family'), str) and not code_sha(c) for c in configs):
+        return None, 'conflicting_code_evidence'
+    if hashes: return next(iter(hashes)), 'code_identity_observed'
+    if candidate.get('feature_request') or any(c.get('feature_request') for c in configs):
+        return None, 'unresolved_feature_request'
+    if isinstance(candidate.get('family'), str) or any(isinstance(c.get('family'), str) for c in configs):
+        return None, 'code_absent_in_saved_recipe'
+    return None, 'recipe_evidence_missing'
+
+
+def ablation_followup(result, llm, trials, cited_calls=(), contrary_calls=()):
+    """Report accepted/executed descendants independently of a failed criterion.
+
+    A raw parent override may omit code entirely. Its saved materialized recipe
+    is authoritative; reconstructing inheritance from the raw response is not.
+    """
+    target = mapping(result.get('action')).get('trial_id')
+    expected = code_sha(result.get('candidate_recipe'))
+    initiating = mapping(result.get('evidence_audit')).get('call')
+    indexed = {r['trial_id']: r for r in trials if isinstance(r.get('trial_id'), str)}
+    accepted = [c for e in llm if e.get('event') == 'proposals' for c in objects(e.get('accepted'))]
+    accepted_rows, executed_rows = [], []
+    if result.get('tool') != 'ablate_feature_code' or not expected:
+        return {'available': False, 'accepted_descendants': [], 'executed_descendants': []}
+
+    def summarize(candidate, record=None):
+        path = _parent_path(candidate, target, indexed)
+        if path is None: return None
+        call = _saved_call(candidate, record)
+        linkage = 'explicit_evidence_audit' if call is not None else 'unknown'
+        # A worker may omit the audit field. Link only by exact saved candidate
+        # identity, parent and effective recipe; ID equality alone is unsafe.
+        explicit_calls = [mapping(r.get('evidence_audit')).get('call') for r in (candidate, mapping(record))]
+        if call is None and record is not None and not any(type(c) is int and c > 0 for c in explicit_calls):
+            effective = mapping(record.get('effective_config'))
+            matches = [c for c in accepted if isinstance(candidate.get('id'), str)
+                and c.get('id') == candidate['id'] and c.get('parent_id') == candidate.get('parent_id')
+                and effective and isinstance(c.get('effective_config'), dict)
+                and base.digest(c['effective_config']) == base.digest(effective)
+                and _effective_code(c) == _effective_code(candidate, record)]
+            if len(matches) == 1:
+                call = _saved_call(matches[0])
+                if call is not None: linkage = 'unique_exact_accepted_candidate'
+        actual, state = _effective_code(candidate, record)
+        retained = actual == expected if actual else False if state == 'code_absent_in_saved_recipe' else None
+        after = call > initiating if type(call) is int and type(initiating) is int else None
+        return {'candidate_id': identifier(candidate.get('id')), 'parent_id': identifier(candidate.get('parent_id')),
+            'saved_parent_path': [identifier(p) for p in path], 'call': call, 'call_linkage': linkage,
+            'later_than_initiating_call': after,
+            'code_sha256': actual, 'code_evidence': state, 'retains_ablated_code': retained,
+            'cites_result': call in cited_calls if call is not None else None,
+            'cites_contrary_scalar': call in contrary_calls if call is not None else None}
+
+    for candidate in accepted:
+        row = summarize(candidate)
+        if row is not None: accepted_rows.append(row)
+    for record in trials:
+        candidate = mapping(record.get('candidate')); row = summarize(candidate, record)
+        if row is None: continue
+        row.update(trial_id=identifier(record.get('trial_id')), status=identifier(record.get('status')),
+            worker_started=record.get('worker_started') is True,
+            training_completed=record.get('training_completed') is True,
+            feature_applied=record.get('feature_applied') is True,
+            executed_with_ablated_code=(record.get('feature_applied') is True
+                and record.get('worker_started') is True and row['retains_ablated_code'] is True))
+        executed_rows.append(row)
+    return {'available': True, 'target_trial_id': identifier(target), 'code_sha256': expected,
+        'acceptance_state': criterion(result)['state'], 'source_action_replay': bool(result.get('cached_from')),
+        'accepted_descendants': accepted_rows, 'trial_descendants': executed_rows,
+        'executed_descendants': [r for r in executed_rows if r['worker_started']],
+        'later_accepted_retaining_count': sum(r['later_than_initiating_call'] is True and r['retains_ablated_code'] is True for r in accepted_rows),
+        'later_executed_retaining_count': sum(r['later_than_initiating_call'] is True and r['executed_with_ablated_code'] for r in executed_rows),
+        'unknown_call_accepted_count': sum(r['call'] is None for r in accepted_rows),
+        'unknown_call_trial_count': sum(r['call'] is None for r in executed_rows),
+        'limitation': 'Only explicit saved parent edges establish descent. Acceptance, code application, worker execution and successful training are distinct. Unknown call order is never counted as later. Retaining code does not establish that its failed criterion was understood or ignored. For action replay, call order refers to the original initiating call.'}
+
+
+def research_audit(research, physical, llm, contexts, responses, claims, trials=()):
     index = {r.get('trial_id'): r for r in research}
     fits = {r.get('trial_id'): r for r in physical if isinstance(r.get('trial_id'), str)}
     payloads = {r.get('call'): mapping(r.get('payload')) for r in contexts}
@@ -245,10 +346,13 @@ def research_audit(research, physical, llm, contexts, responses, claims):
         candidate_code = code_sha(result.get('candidate_recipe'))
         row['later_proposals_retaining_ablated_code'] = [
             {'call': r['call'], 'code_sha256': candidate_code,
+             'evidence_stage': 'raw_explicit_code_or_hash_only',
              'cites_result': r['call'] in row['later_calls_citing_result'],
              'cites_contrary_scalar': r['call'] in row['later_calls_citing_contrary_scalar']}
             for r in responses if candidate_code and isinstance(initiating, int) and isinstance(r['call'], int) and r['call'] > initiating
             and any(code_sha(c) == candidate_code for c in objects(r['parsed'].get('candidates')))]
+        row['ablated_code_followup'] = ablation_followup(result, llm, trials,
+            row['later_calls_citing_result'], row['later_calls_citing_contrary_scalar'])
         rows.append(row)
     for tool in TOOLS:
         selected = [r for r in rows if r['tool'] == tool]
@@ -360,7 +464,7 @@ def audit_run(root, case, arm, allow_incomplete=False):
             'primary_training_completed': sum(r.get('training_completed') is True for r in trials),
             'full_refit_records': len(refits), 'full_refits_successful': sum(r.get('status') == 'ok' for r in refits),
             'unparseable_saved_responses': sum(not r['parseable'] for r in responses)},
-        'research': research_audit(research, physical, llm, contexts, responses, claims),
+        'research': research_audit(research, physical, llm, contexts, responses, claims, trials),
         'fitted_transforms': fitted_audit(trials, refits, selection, llm, responses),
         'citations': {'claims': claims, 'valid': sum(c['scalar_value_matches'] for c in claims),
             'invalid': sum(not c['scalar_value_matches'] for c in claims), 'freeform_reasoning_verified': False},
@@ -396,7 +500,8 @@ def markdown(report):
         r, f, b = row['research'], row['fitted_transforms'], row['budget_and_review']
         lines.append(f"| {row['case']} / {row['arm']} | {row['status']} | {r['unique_physical_fit_ids']} / {r['physical_training_completed']} | {r['cached_individual_fit_references']} | {len(f['primary_trials'])} / {f['successful_primary_fits']} | {f['selected_direct_weight']:.3f} / {f['selected_ancestry_weight']:.3f} | {b['status']} |")
     lines += ['', 'See JSON for per-tool requests/results/delivery/citations, negative evidence visibility and omissions, ablation criteria, repeated physical identities, exact evidence hashes and missing instrumentation.',
-        '', 'A failed/inconclusive criterion may be delivered without being cited. Citing any result scalar is weaker than citing its contrary scalar. Neither verifies understanding. Full-action replay is separate from caching a single fit. An ancestor transform can be removed by a selected descendant.', '']
+        '', 'A failed/inconclusive criterion may be delivered without being cited. Citing any result scalar is weaker than citing its contrary scalar. Neither verifies understanding. Full-action replay is separate from caching a single fit. An ancestor transform can be removed by a selected descendant.',
+        '', 'Ablated-code follow-up separates raw explicit code/hash proposals, materialized accepted descendants, trial attempts and worker executions. Saved parent edges and exact code identities establish retention; unknown or conflicting call provenance never establishes a later decision. Criterion failure and code retention remain separate observations.', '']
     return '\n'.join(lines)
 
 
@@ -416,7 +521,7 @@ def main(argv=None):
         raise ValueError('Select distinct safe case names from the comparison plan')
     if args.output_dir.exists(): raise FileExistsError('Use a new exclusive audit output directory')
     runs = [audit_run(root, case, arm, args.allow_incomplete) for case in cases for arm in ARMS]
-    result = {'schema_version': 1, 'created_utc': datetime.now(timezone.utc).isoformat(),
+    result = {'schema_version': 2, 'created_utc': datetime.now(timezone.utc).isoformat(),
         'auditor_sha256': hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
         'base_auditor_sha256': hashlib.sha256(BASE_PATH.read_bytes()).hexdigest(),
         'plan_evidence': reader.files, 'plan_errors': reader.errors,
