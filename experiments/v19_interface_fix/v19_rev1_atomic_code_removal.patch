@@ -1,0 +1,328 @@
+--- a/src/frankenml_context.py
++++ b/src/frankenml_context.py
+@@ -17,7 +17,11 @@
+ 
+ 
+ def resolve_recipe_override(proposal: dict, records: list[dict]) -> dict:
+-    """Copy a successful measured recipe; null is a value, $delete removes a key."""
++    """Copy a successful recipe; code/reference deletion removes its whole unit.
++
++    Null remains a literal value. An explicit code deletion cannot also request
++    replacement code: the caller must choose removal or the normal coder path.
++    """
+     if not isinstance(proposal, dict):
+         raise ValueError("Candidate must be a JSON object")
+     if "overrides" not in proposal:
+@@ -34,18 +38,35 @@
+         raise ValueError("Overrides contain unsupported keys; family cannot change")
+     if proposal.get("family", recipe["family"]) != recipe["family"]:
+         raise ValueError("Recipe overrides cannot change family")
+-    if "feature_code" in overrides and overrides["feature_code"] != {"$delete": True}:
++    def is_delete(value):
++        return isinstance(value, dict) and set(value) == {"$delete"} and value["$delete"] is True
++
++    if "feature_code" in overrides and not is_delete(overrides["feature_code"]):
+         raise ValueError("Override feature_code only with $delete; use the feature coder for new code")
+     mixed = (RECIPE_KEYS - {"family"}) & set(proposal)
+     if mixed:
+         raise ValueError("Put recipe changes inside overrides, not beside it")
++
++    code_fields = ("feature_code", "feature_code_sha256")
++    remove_code = any(is_delete(overrides.get(key)) for key in code_fields)
++    if remove_code:
++        if not any(isinstance(recipe.get(key), str) and recipe[key] for key in code_fields):
++            raise ValueError("Generated-code removal is a no-op: observed parent has no executable code or code reference")
++        if any(key in overrides and not is_delete(overrides[key]) for key in code_fields):
++            raise ValueError("Ambiguous generated-code removal and replacement/reference; use only $delete for code fields")
++        request_patches = [overrides["feature_request"]] if "feature_request" in overrides else []
++        feature_patch = overrides.get("features")
++        if isinstance(feature_patch, dict) and "feature_request" in feature_patch:
++            request_patches.append(feature_patch["feature_request"])
++        if any(value is not None and not is_delete(value) for value in request_patches):
++            raise ValueError("Ambiguous generated-code removal and feature_request; request replacement code separately without $delete")
+ 
+     def merge(base, patch, depth=0):
+         if depth > 12:
+             raise ValueError("Recipe override nesting exceeds the supported depth")
+         result = copy.deepcopy(base) if isinstance(base, dict) else {}
+         for key, value in patch.items():
+-            if value == {"$delete": True}:
++            if is_delete(value):
+                 result.pop(key, None)
+             elif isinstance(value, dict):
+                 if "$delete" in value:
+@@ -56,6 +77,14 @@
+         return result
+ 
+     result = merge({k: v for k, v in recipe.items() if k in RECIPE_KEYS}, overrides)
++    if remove_code:
++        # A visible recipe may expose only the hash while its raw successful
++        # parent stores executable source. Never leave either form active, or
++        # let an inherited request silently regenerate the just-removed code.
++        for key in (*code_fields, "feature_request"):
++            result.pop(key, None)
++        if isinstance(result.get("features"), dict):
++            result["features"].pop("feature_request", None)
+     for key in ("hypothesis", "reference_ids", "evidence_claims", "changed_component"):
+         if key in proposal:
+             result[key] = copy.deepcopy(proposal[key])
+--- a/src/frankenml_llm.py
++++ b/src/frankenml_llm.py
+@@ -691,6 +691,11 @@
+ "hypothesis":"measurable reason","evidence_claims":[...]}. The executor copies
+ all untouched parameters, feature names, interactions and code exactly. Lists
+ inside overrides replace the entire old list; they do not append implicitly.
++To remove generated code, use overrides.feature_code_sha256={"$delete":true}
++(or overrides.feature_code={"$delete":true}). This atomically removes executable
++source, its hash and inherited stale feature_request. Do not combine removal
++with new code, a code reference or a new feature_request: that ambiguity is
++rejected. Request replacement code separately without a code-delete marker.
+ Use a complete candidate only when needed, such as a different model family.
+ Unknown explicit source columns are rejected; never abbreviate or guess names.
+ """
+@@ -710,9 +715,10 @@
+ add a top-level plain-language "feature_request", never features.feature_request.
+ Code is written in a separate short call. To reuse generated code from an observed
+ parent, give its exact parent_id and feature_code_sha256; only those exact code
+-bytes are reused. Copy all other candidate settings explicitly: parent_id does
+-not inherit model parameters or feature settings. A new feature_request must not
+-carry old feature_code or feature_code_sha256.
++bytes are reused. A complete candidate must copy its other settings explicitly;
++parent_id alone does not inherit them. The alternative parent_id plus overrides
++contract copies the exact parent first. A new feature_request must not carry
++old feature_code or feature_code_sha256 in a complete candidate.
+ """
+ 
+ _FEATURE_CODE_POLICY = """
+@@ -767,6 +773,8 @@
+                 'true requires every complete paired fold, false their mean. Missing/failed folds mean insufficient evidence. '
+                 'To copy an exact successful parent, a candidate may instead contain parent_id, overrides, hypothesis and evidence_claims. '
+                 'overrides merges params/features recursively; null is a literal null; {"$delete":true} deletes a field. '
++                'Deleting overrides.feature_code_sha256 or overrides.feature_code atomically removes source, hash and inherited stale feature_request. '
++                'Do not combine that deletion with a new feature_request, replacement source or code reference; ambiguous proposals and deletion of absent code are rejected. '
+                 'Do not change family in overrides. Respect llm_budget.can_start_research/can_start_codegen; '
+                 'tools need a later feedback call and generated features need a coding call.')
+         if not toolkit_enabled:
+--- a/src/frankenml_llm_vocabulary.py
++++ b/src/frankenml_llm_vocabulary.py
+@@ -47,7 +47,9 @@
+             "target_transform": "'none'|'log1p'|'signed_log1p'; regression only, scored after inversion. log1p requires nonnegative training targets; signed_log1p also supports negative targets. Historical residual baselines require 'none'.",
+             "class_weight_power": "number 0..1; classification training only, validation remains unweighted",
+             "parent_id": "observed trial_id or null; reference_ids is a list of observed trial IDs",
+-            "change": "Reuse the complete parent candidate and change one component. Supply params/features explicitly; parent_id alone does not inherit settings. Exact code reuse requires feature_code_sha256.",
++            "change": "Prefer parent_id plus overrides to copy an exact successful parent and change one component; params/features merge recursively and lists replace. Alternatively supply a complete candidate: parent_id alone does not inherit settings; exact code reuse then requires feature_code_sha256.",
++            "overrides": "Alternative candidate form {parent_id,overrides,hypothesis,evidence_claims}. Null is literal null; deletion is exactly {\"$delete\":true}, with Boolean true. Deleting feature_code_sha256 or feature_code atomically removes executable source, hash and inherited stale feature_request. Deleting absent code is rejected. Do not combine code deletion with a new request, replacement source or reference; request replacement code separately without a delete marker.",
++            "remove_generated_code_example": {"parent_id": "observed_successful_trial", "overrides": {"feature_code_sha256": {"$delete": True}}, "hypothesis": "Test the same model without its generated code", "evidence_claims": []},
+             "evidence_claims": "When verified_evidence_v1 is active, include at least one {fact_id,value} copied exactly from observed_facts. Unknown or contradicted numerical claims reject the proposal. Hypothesis prose remains a conjecture.",
+             "feature_request": "Top-level string requesting novel row-wise code, not fitting. State input columns, formula, output names, missing/zero handling; preserve originals. A new request must omit the parent's stale feature_code and feature_code_sha256.",
+             "feature_code_sha256": "Copy the visible 64-character SHA256 together with its exact observed parent_id to reuse that parent's complete code bytes. Unknown/mismatching references are rejected; no model params/features are inherited. Omit this field when requesting new code.",
+--- /dev/null
++++ b/tests/test_code_removal_interface_v19_rev1.py
+@@ -0,0 +1,207 @@
++"""Synthetic code-removal contracts; no provider, model fits or benchmark IO."""
++import copy
++import hashlib
++import json
++import os
++from pathlib import Path
++import random
++import sys
++import tempfile
++import time
++from types import SimpleNamespace
++import unittest
++from unittest.mock import patch
++
++import numpy as np
++import pandas as pd
++
++ROOT = Path(__file__).resolve().parents[1]
++sys.path.insert(0, str(ROOT / 'src'))
++from frankenml_candidates import effective_config, effective_diff, semantic_fingerprint
++from frankenml_context import resolve_recipe_override
++from frankenml_engine import Engine
++from frankenml_llm import Planner, _materialize_parent_code, _normalize_feature_request, _output_contract, sanitize_candidate
++from frankenml_llm_vocabulary import experiment_vocabulary
++from frankenml_search import ExperimentGraph
++from frankenml_worker import main as worker_main
++
++CODE = 'def transform(X):\n    X = X.copy()\n    X["derived"] = X["x"] + 1.0\n    return X\n'
++DELETE = {'$delete': True}
++CODE_KEYS = ('feature_code', 'feature_code_sha256', 'feature_request')
++
++
++def parent(seed=0, family='linear'):
++    rng = random.Random(seed)
++    params = {'alpha': 1.79 + rng.random()} if family == 'linear' else {'n_estimators': 80, 'max_depth': 4}
++    return {'trial_id': 'observed_parent', 'status': 'ok', 'origin': 'llm', 'score': 1., 'utility': -1.,
++        'split_hash': 'synthetic_locked_split', 'candidate': {'family': family, 'params': params,
++            'features': {'missing_count': bool(seed % 2), 'selected_columns': ['x', 'z'],
++                'pairwise': [{'left': 'x', 'right': 'z', 'op': 'ratio'}]},
++            'target_transform': 'signed_log1p', 'class_weight_power': 0.,
++            'feature_code': CODE, 'feature_code_sha256': hashlib.sha256(CODE.encode()).hexdigest(),
++            'feature_request': 'Old request already implemented by stored source'}}
++
++
++def proposal(key='feature_code_sha256', extra=None):
++    return {'parent_id': 'observed_parent', 'overrides': {key: copy.deepcopy(DELETE), **(extra or {})},
++        'hypothesis': 'Remove only generated code after its ablation failed',
++        'evidence_claims': [{'fact_id': 'observed_parent:score', 'value': 1.}]}
++
++
++def materialize(request, record):
++    expanded = resolve_recipe_override(request, [record])
++    return _materialize_parent_code(_normalize_feature_request(expanded), {record['trial_id']: record['candidate']})
++
++
++class CodeRemovalInterfaceTests(unittest.TestCase):
++    def assert_no_code(self, recipe):
++        self.assertFalse(set(CODE_KEYS) & set(recipe))
++        self.assertNotIn('feature_request', recipe.get('features', {}))
++
++    def test_seeded_removal_properties_preserve_parent_and_other_effective_settings(self):
++        # Property matrix covers raw source-only and source+hash storage, both
++        # deletion spellings, family normalization and varying unrelated values.
++        for seed in range(8):
++            for family in ('linear', 'extra_trees', 'lightgbm'):
++                for key in ('feature_code', 'feature_code_sha256'):
++                    row = parent(seed, family)
++                    if seed % 2:
++                        row['candidate'].pop('feature_code_sha256')
++                    row['candidate']['features']['feature_request'] = 'Legacy inherited request'
++                    req = proposal(key)
++                    before = copy.deepcopy((row, req))
++                    child = materialize(req, row)
++                    self.assertEqual((row, req), before)
++                    self.assert_no_code(child)
++                    expected = copy.deepcopy(row['candidate'])
++                    for k in CODE_KEYS: expected.pop(k, None)
++                    expected['features'].pop('feature_request')
++                    for k, v in expected.items(): self.assertEqual(child[k], v)
++                    self.assertNotEqual(semantic_fingerprint(row['candidate'], task_type='regression', metric='rmse'),
++                                        semantic_fingerprint(child, task_type='regression', metric='rmse'))
++                    delta = effective_diff(child, row['candidate'], task_type='regression', metric='rmse')
++                    # The legacy request can still be recorded in effective
++                    # config; its explicit stale-intent cleanup is intentional.
++                    self.assertIn('feature_code_sha256', [c['path'] for c in delta['changes']])
++                    self.assertLessEqual({c['path'] for c in delta['changes']},
++                        {'feature_code_sha256', 'features.feature_request', 'feature_request'})
++                    child['features']['selected_columns'].append('mutated_child')
++                    self.assertEqual((row, req), before)
++
++    def test_delete_both_and_hash_only_parent_are_supported(self):
++        row = parent()
++        result = materialize(proposal(extra={'feature_code': DELETE, 'feature_request': DELETE}), row)
++        self.assert_no_code(result)
++        row['candidate'].pop('feature_code')
++        self.assert_no_code(materialize(proposal(), row))
++
++    def test_deletion_without_code_is_rejected_as_noop(self):
++        for fields in ({}, {'feature_code': ''}, {'feature_code_sha256': ''}, {'feature_request': 'unimplemented'}):
++            row = parent()
++            for k in CODE_KEYS: row['candidate'].pop(k, None)
++            row['candidate'].update(fields)
++            with self.subTest(fields=fields), self.assertRaisesRegex(ValueError, 'no-op'):
++                resolve_recipe_override(proposal(), [row])
++
++    def test_conflicting_delete_replacement_and_new_requests_are_rejected(self):
++        row = parent()
++        variations = [
++            {'feature_request': 'New intentional request'},
++            {'feature_request': ''},
++            {'features': {'feature_request': 'Nested intentional request'}},
++            {'feature_code': CODE},
++            {'feature_code': None},
++        ]
++        for extra in variations:
++            req = proposal(extra=extra)
++            before = copy.deepcopy((row, req))
++            with self.subTest(extra=extra), self.assertRaises(ValueError):
++                resolve_recipe_override(req, [row])
++            self.assertEqual((row, req), before)
++        for replacement in (None, 'different-reference', row['candidate']['feature_code_sha256']):
++            with self.subTest(reference=replacement), self.assertRaisesRegex(ValueError, 'Ambiguous'):
++                resolve_recipe_override(proposal('feature_code', {'feature_code_sha256': replacement}), [row])
++
++    def test_strict_delete_marker_and_explicit_null_request(self):
++        row = parent()
++        for bad in ({'$delete': 1}, {'$delete': False}, {'$delete': True, 'other': 1}, {'$delete': 'true'}):
++            with self.subTest(marker=bad), self.assertRaises(ValueError):
++                resolve_recipe_override({'parent_id': row['trial_id'], 'overrides': {'feature_code_sha256': bad}}, [row])
++        self.assert_no_code(materialize(proposal(extra={'feature_request': None,
++            'features': {'feature_request': None}}), row))
++
++    def test_replacement_request_without_delete_keeps_intent_and_enters_coder_path(self):
++        row = parent()
++        request = 'New numeric formula, intentionally replaces prior generated code'
++        result = materialize({'parent_id': row['trial_id'], 'overrides': {'feature_request': request}}, row)
++        self.assertEqual(result['feature_request'], request)
++        self.assertNotIn('feature_code', result)
++        self.assertNotIn('feature_code_sha256', result)
++        self.assertEqual(result['params'], row['candidate']['params'])
++
++    def test_actual_planner_accepts_drop_without_coder_and_graph_sees_new_recipe(self):
++        row = parent()
++        req = proposal()
++        with tempfile.TemporaryDirectory() as directory, patch.dict(os.environ, {}, clear=True):
++            planner = Planner({'task_type': 'regression', 'metric': 'rmse', 'research_contract': 'verified_evidence_v1'},
++                Path(directory), time.monotonic() + 60, enabled=False, loop='adaptive', features_enabled=False)
++            with patch.object(planner, '_chat', return_value={'candidates': [req]}), \
++                    patch.object(planner, 'code_features', side_effect=AssertionError('No coder needed')):
++                got = planner.propose({'columns': ['x', 'z'], 'n_features': 2}, [row], [row], 30)
++        self.assertEqual(len(got), 1)
++        self.assert_no_code(got[0])
++        graph = ExperimentGraph('regression', 'rmse', 'portfolio', 1, llm_loop='adaptive')
++        graph.drafts = []
++        graph.observe(row)
++        self.assertEqual(graph.enqueue(got), 1)
++        graph.mark_seen(got[0])
++        self.assertEqual(graph.enqueue(got), 0)
++        self.assertEqual(graph.last_enqueue_rejections[0]['reason'], 'seen_duplicate')
++
++    def test_engine_frames_and_worker_transport_have_no_generated_code_without_fitting(self):
++        row = parent()
++        candidate = sanitize_candidate(materialize(proposal(), row))
++        self.assert_no_code(candidate)
++        frame = pd.DataFrame({'x': np.arange(8, dtype=float), 'z': np.arange(8, dtype=float) + 1})
++        engine = Engine.__new__(Engine)
++        engine.task = SimpleNamespace(X=frame, X_test=frame.iloc[:2].copy())
++        engine.train_idx, engine.valid_idx, engine.confirmation_idx = np.arange(6), np.arange(6, 8), []
++        engine.split_hash, engine.feature_cache = 'synthetic_split', {}
++        with patch('frankenml_sandbox.transform_features_isolated', side_effect=AssertionError('Removed code executed')) as transform:
++            for full in (False, True):
++                frames = engine._frames(candidate, full=full)
++                self.assertTrue(all(list(x.columns) == ['x', 'z'] for x in frames))
++            transform.assert_not_called()
++        class ReachedFitBoundary(Exception): pass
++        def fit_boundary(*args, **kwargs):
++            self.assert_no_code(kwargs['candidate'])
++            self.assertTrue(all(list(args[i].columns) == ['x', 'z'] for i in (0, 2, 3)))
++            raise ReachedFitBoundary()
++        with tempfile.TemporaryDirectory() as directory, patch.dict(os.environ, {}, clear=True):
++            work = Path(directory)
++            (work / 'input.pkl').write_bytes(b'')  # Synthetic transport is mocked; no saved model is opened.
++            req = {'work_dir': str(work), 'package_root': str(ROOT / 'src'), 'threads': 1,
++                'toolkit_enabled': True, 'task_type': 'regression', 'metric': 'rmse', 'candidate': candidate,
++                'seed': 1, 'max_seconds': 1., 'save_model': False}
++            path = work / 'request.json';path.write_text(json.dumps(req))
++            data = {'X_train': frame.iloc[:6], 'y_train': np.arange(6), 'X_valid': frame.iloc[6:], 'X_test': frame.iloc[:2]}
++            with patch('frankenml_sandbox.install_worker_isolation', return_value={'mocked_for_contract_test': True}), \
++                    patch('frankenml_worker.pickle.load', return_value=data), \
++                    patch('frankenml_models.fit_predict', side_effect=fit_boundary) as fit:
++                with self.assertRaises(ReachedFitBoundary): worker_main(path)
++                self.assertEqual(fit.call_count, 1)
++            self.assertFalse((work / 'predictions.npz').exists())
++            self.assertFalse((work / 'model.pkl').exists())
++
++    def test_documented_delete_example_executes_atomically(self):
++        example = experiment_vocabulary()['candidate_contract']['remove_generated_code_example']
++        example['parent_id'] = 'observed_parent'
++        self.assert_no_code(materialize(example, parent()))
++        for enabled in (False, True):
++            contract = _output_contract('planner', enabled)
++            self.assertIn('atomically removes source, hash', contract)
++            self.assertIn('deletion of absent code', contract)
++
++
++if __name__ == '__main__':
++    unittest.main()
