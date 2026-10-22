@@ -27,9 +27,9 @@
 
 ```bash
 .venv/bin/python scripts/audit_v19_toolkit_behavior.py \
-  --root experiments/v19_toolkit_full_budget_20261022 \
+  --root experiments/v19_rev1_toolkit_full_budget_20261022 \
   --case original_regression \
-  --output-dir /tmp/v19-original-regression-audit
+  --output-dir /tmp/v19-rev1-original-regression-audit
 ```
 
 Каталог результата должен быть новым. Аудитор отдельно считает запросы инструментов, фактические обучения, использование кеша, доставку и цитирование отрицательных фактов, предложенные/применённые/выбранные преобразования. Он не измеряет внешний скор.

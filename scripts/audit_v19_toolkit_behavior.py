@@ -503,13 +503,14 @@ def audit_run(root, case, arm, allow_incomplete=False):
 def markdown(report):
     lines = ['# V19 saved toolkit behavior audit', '',
         'JSON/JSONL evidence only. Attempts, successful fits, citations and selected ancestry are reported separately; none proves outer or causal benefit.', '',
-        '| Case / arm | Completion | Physical secondary fits / completed | Cached individual refs | Fitted primary / successful | Direct / ancestry selected weight | Final review |',
+        '| Case / arm | Completion | Physical secondary fits / completed | Cached individual refs | Fitted primary / successful | Selected fitted-transform weight: direct / ancestry | Final review |',
         '|---|---|---:|---:|---:|---:|---|']
     for row in report['runs']:
         r, f, b = row['research'], row['fitted_transforms'], row['budget_and_review']
         lines.append(f"| {row['case']} / {row['arm']} | {row['status']} | {r['unique_physical_fit_ids']} / {r['physical_training_completed']} | {r['cached_individual_fit_references']} | {len(f['primary_trials'])} / {f['successful_primary_fits']} | {f['selected_direct_weight']:.3f} / {f['selected_ancestry_weight']:.3f} | {b['status']} |")
     lines += ['', 'See JSON for per-tool requests/results/delivery/citations, negative evidence visibility and omissions, ablation criteria, repeated physical identities, exact evidence hashes and missing instrumentation.',
         '', 'A failed/inconclusive criterion may be delivered without being cited. Citing any result scalar is weaker than citing its contrary scalar. Neither verifies understanding. Full-action replay is separate from caching a single fit. An ancestor transform can be removed by a selected descendant.',
+        '', 'The selected-weight column concerns only the fitted_transforms interface. It is not general LLM recipe ancestry or generated-code weight; see the separate saved evidence for those concepts.',
         '', 'Ablated-code follow-up separates raw explicit code/hash proposals, materialized accepted descendants, trial attempts and worker executions. Saved parent edges and exact code identities establish retention. Proposal-call order is not execution order: built-in descendants can inherit an earlier call. Execution chronology is not reconstructed; a zero later-proposal count does not mean there were no later executions. Criterion failure and code retention remain separate observations.', '']
     return '\n'.join(lines)
 
