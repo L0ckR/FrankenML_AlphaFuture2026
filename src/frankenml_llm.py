@@ -691,6 +691,11 @@ is {"parent_id":"observed ID","overrides":{"target_transform":"log1p"},
 "hypothesis":"measurable reason","evidence_claims":[...]}. The executor copies
 all untouched parameters, feature names, interactions and code exactly. Lists
 inside overrides replace the entire old list; they do not append implicitly.
+To remove generated code, use overrides.feature_code_sha256={"$delete":true}
+(or overrides.feature_code={"$delete":true}). This atomically removes executable
+source, its hash and inherited stale feature_request. Do not combine removal
+with new code, a code reference or a new feature_request: that ambiguity is
+rejected. Request replacement code separately without a code-delete marker.
 Use a complete candidate only when needed, such as a different model family.
 Unknown explicit source columns are rejected; never abbreviate or guess names.
 """
@@ -710,9 +715,10 @@ device, thread, package or metric parameters. For novel row-wise features you ma
 add a top-level plain-language "feature_request", never features.feature_request.
 Code is written in a separate short call. To reuse generated code from an observed
 parent, give its exact parent_id and feature_code_sha256; only those exact code
-bytes are reused. Copy all other candidate settings explicitly: parent_id does
-not inherit model parameters or feature settings. A new feature_request must not
-carry old feature_code or feature_code_sha256.
+bytes are reused. A complete candidate must copy its other settings explicitly;
+parent_id alone does not inherit them. The alternative parent_id plus overrides
+contract copies the exact parent first. A new feature_request must not carry
+old feature_code or feature_code_sha256 in a complete candidate.
 """
 
 _FEATURE_CODE_POLICY = """
@@ -767,6 +773,8 @@ def _output_contract(purpose: str, toolkit_enabled: bool = True) -> str:
                 'true requires every complete paired fold, false their mean. Missing/failed folds mean insufficient evidence. '
                 'To copy an exact successful parent, a candidate may instead contain parent_id, overrides, hypothesis and evidence_claims. '
                 'overrides merges params/features recursively; null is a literal null; {"$delete":true} deletes a field. '
+                'Deleting overrides.feature_code_sha256 or overrides.feature_code atomically removes source, hash and inherited stale feature_request. '
+                'Do not combine that deletion with a new feature_request, replacement source or code reference; ambiguous proposals and deletion of absent code are rejected. '
                 'Do not change family in overrides. Respect llm_budget.can_start_research/can_start_codegen; '
                 'tools need a later feedback call and generated features need a coding call.')
         if not toolkit_enabled:

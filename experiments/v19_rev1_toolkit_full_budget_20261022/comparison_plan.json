@@ -1,0 +1,224 @@
+{
+  "archive": "/home/lockr/projects/FrankenML_AlphaFuture2026/submissions/frankenml_solution_v19_rev1_flat.zip",
+  "archive_sha256": "6cd14f55c8beaaadb21b7d63b8657c09152f953aa6e9c2d8e4fb03cee45385a4",
+  "arms": [
+    "toolkit_off",
+    "toolkit_on"
+  ],
+  "case_evaluation_scope": {
+    "appliances_energy": {
+      "audit_labels_previously_revealed": false,
+      "declared_frozen_before_any_model_run": true,
+      "declared_split_fixed_before_agent_run": true,
+      "diagnostic": false,
+      "fresh_holdout_claimed": false,
+      "independent_holdout_claimed": false,
+      "scope": "frozen_transfer_case",
+      "source_split": {
+        "kind": "chronological_last_twenty_percent_unique_timestamps_with_embargo",
+        "seed": 20261025
+      }
+    },
+    "original_classification_shift": {
+      "audit_labels_previously_revealed": true,
+      "declared_frozen_before_any_model_run": false,
+      "declared_split_fixed_before_agent_run": true,
+      "diagnostic": true,
+      "fresh_holdout_claimed": false,
+      "independent_holdout_claimed": false,
+      "scope": "previously_exposed_original_task_development_diagnostic",
+      "source_split": {
+        "kind": "fixed_external_npz",
+        "no_new_split_or_seed_selection": true,
+        "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/local_v10/diagnostic_shift_benchmarks/v10_frozen_shift_1200/classification/outer_split.npz",
+        "sha256": "d256882f93d16c92324c629095bb6b4cc318228c60b86282f401fe44259f510f",
+        "split_fixed_before_this_preparation": true
+      }
+    },
+    "original_regression": {
+      "audit_labels_previously_revealed": true,
+      "declared_frozen_before_any_model_run": false,
+      "declared_split_fixed_before_agent_run": true,
+      "diagnostic": true,
+      "fresh_holdout_claimed": false,
+      "independent_holdout_claimed": false,
+      "scope": "previously_exposed_original_task_development_diagnostic",
+      "source_split": {
+        "kind": "fixed_external_npz",
+        "no_new_split_or_seed_selection": true,
+        "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/local_v10/benchmarks/v10_full72/regression/outer_split.npz",
+        "sha256": "c9b3104aadd90c88778b63aa6b23dab4173cb000aca28a0feac80bfe03658c08",
+        "split_fixed_before_this_preparation": true
+      }
+    },
+    "pricerunner_text": {
+      "audit_labels_previously_revealed": false,
+      "declared_frozen_before_any_model_run": true,
+      "declared_split_fixed_before_agent_run": true,
+      "diagnostic": false,
+      "fresh_holdout_claimed": false,
+      "independent_holdout_claimed": false,
+      "scope": "frozen_transfer_case",
+      "source_split": {
+        "kind": "target_free_product_component_random",
+        "seed": 20261025
+      }
+    }
+  },
+  "cases": [
+    "original_regression",
+    "original_classification_shift",
+    "appliances_energy",
+    "pricerunner_text"
+  ],
+  "controlled_environment_difference": {
+    "FRANKEN_LLM_TOOLKIT": {
+      "toolkit_off": "0",
+      "toolkit_on": "1"
+    }
+  },
+  "created_utc": "2026-10-22T02:22:05.404385+00:00",
+  "credentials_saved": false,
+  "dependency_sha256": {
+    "scripts/run_v16_provider_followup.py": "886e684a1b6ef503bff0106aa3296997b3bbb8d95e507c329585c2c337067439",
+    "scripts/run_v19_references.py": "3f2ab99ed0f1749458d7b387a7d72844c603d33bf2d953f118416fc49ba66992",
+    "scripts/run_v19_toolkit_comparison.py": "d66ac10f437912d5f2a361395ce2b89269d9300dd2e6c613c1daffe7368976e9",
+    "scripts/v18_benchmark_adapter.py": "a9778c611b57b9b9e08e1a52090edd937abe4a025295dfac1cf2aeac131c4bf3",
+    "scripts/v19_benchmark_adapter.py": "62cbf3a22f1c9e1b67a3cf5e6f264662a5ce07ae8552c0fc8b50415de49203b5"
+  },
+  "evaluation_scope": "mixed_transfer_and_development_diagnostics",
+  "executor_compatibility": {
+    "executed_mode": "adaptive",
+    "legacy_three_mode_completion_claimed": false,
+    "unused_modes": [
+      "previous_offline",
+      "offline"
+    ],
+    "unused_previous_archive_is_same": true
+  },
+  "executor_protocols": {
+    "toolkit_off": {
+      "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v19_rev1_toolkit_full_budget_20261022/arms/toolkit_off/protocol.json",
+      "sha256": "6d39c2c5dd6b2158d2b209154614b1506f37afe8e8078deed2a271a0ca703ce5"
+    },
+    "toolkit_on": {
+      "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v19_rev1_toolkit_full_budget_20261022/arms/toolkit_on/protocol.json",
+      "sha256": "2edefeeed85bae0c2eea2acc24701fa8b8b98f1cdd4f5416e6eb0df31ce647b0"
+    }
+  },
+  "expected_agent_runs": 8,
+  "expected_reference_runs": 2,
+  "fresh_manifest": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v19_holdout/data_manifest.json",
+  "independent_references": true,
+  "limitations": [
+    "Two previously exposed original development diagnostics and two new fixed transfer cases; no SOTA, Kaggle Grandmaster, statistical significance or Boosters score claim.",
+    "Both arms use the same source and live MiniMax with equal ceilings. Only FRANKEN_LLM_TOOLKIT differs in the controlled child environment; distinct equal-sized CPU partitions are declared.",
+    "A toolkit comparison bundles data inspection, evidence retention and fitted transforms. It does not isolate causal contribution of each tool or of selected LLM ancestry.",
+    "The independent fixed references receive 600 seconds versus 10620 seconds per agent, with eight CPU threads each. This is an explicitly unequal compute comparison, not an optimized published SOTA reproduction.",
+    "Public source data may have appeared in LLM pretraining. One seed and one fixed outer partition per case are used without retries or outcome-driven recipe changes.",
+    "Wall, trial and API settings are ceilings; actual usage, failed attempts, incomplete refits and tool activity remain visible. Additional LLM/code/research fits can exceed the primary-iteration count.",
+    "The aggregate observed output-token cap gates subsequent calls, not an in-flight response; usage of timed-out responses can be unknown.",
+    "Technical completion and schema/provenance validity do not require a quality gain. All results, including failed runs, are retained. No evaluation occurs before all ten completion receipts verify."
+  ],
+  "manifest": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v19_rev1_toolkit_full_budget_20261022/data_manifest.json",
+  "manifest_sha256": "48a016c24196f262a471c164c085fb4921bb2abe8564d029dd13362b8fc44759",
+  "old_results_reused": false,
+  "original_manifest": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v16_original/data_manifest.json",
+  "outer_label_policy": "All eight agent and two reference completion receipts must verify before any outer label load. One evaluation only, failures retained.",
+  "provider": {
+    "api_format": "chat_completions",
+    "base_url_sha256": "1d0c8dae4013f0dd0883ac7692d61535aa7cdbad5eab0302c57fa1d0f07fe77a",
+    "model": "minimax-m3.1-flash-free",
+    "provider_headers": "opencode_go"
+  },
+  "purpose": "v19_same_source_live_llm_toolkit_off_on_with_fixed_references",
+  "quality_gain_required": false,
+  "reference_plan": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v19_rev1_toolkit_full_budget_20261022/references/reference_plan.json",
+  "reference_plan_sha256": "f0d01ef6d9cbdbedd5e589637a4df85c2b475f4df8f147b44999953e0026d045",
+  "reference_settings": {
+    "memory_mb": 26000,
+    "seconds": 600,
+    "threads": 8
+  },
+  "run_order": "Four concurrent off/on pairs in case order; then the two references concurrently. No evaluation between runs.",
+  "schedule": [
+    {
+      "arm": "toolkit_off",
+      "case": "original_regression",
+      "cpus": "0-7",
+      "kind": "agent"
+    },
+    {
+      "arm": "toolkit_on",
+      "case": "original_regression",
+      "cpus": "8-15",
+      "kind": "agent"
+    },
+    {
+      "arm": "toolkit_off",
+      "case": "original_classification_shift",
+      "cpus": "0-7",
+      "kind": "agent"
+    },
+    {
+      "arm": "toolkit_on",
+      "case": "original_classification_shift",
+      "cpus": "8-15",
+      "kind": "agent"
+    },
+    {
+      "arm": "toolkit_off",
+      "case": "appliances_energy",
+      "cpus": "0-7",
+      "kind": "agent"
+    },
+    {
+      "arm": "toolkit_on",
+      "case": "appliances_energy",
+      "cpus": "8-15",
+      "kind": "agent"
+    },
+    {
+      "arm": "toolkit_off",
+      "case": "pricerunner_text",
+      "cpus": "0-7",
+      "kind": "agent"
+    },
+    {
+      "arm": "toolkit_on",
+      "case": "pricerunner_text",
+      "cpus": "8-15",
+      "kind": "agent"
+    },
+    {
+      "case": "appliances_energy",
+      "cpus": "0-7",
+      "kind": "reference"
+    },
+    {
+      "case": "pricerunner_text",
+      "cpus": "8-15",
+      "kind": "reference"
+    }
+  ],
+  "schema_version": 1,
+  "selection_rule": "Source archives, supplied case partitions, mode settings and seeds are fixed before the current comparison runs. Source split provenance is recorded per case; no new split is selected by this runner. Current comparison scores do not select further release, case, mode, seed, recipe or source changes. Earlier development used the diagnostic cases; freezing this replay is not a claim that the source was developed without their labels, nor a claim of a newly selected or independent holdout.",
+  "settings": {
+    "llm_context_chars": 18000,
+    "llm_features": true,
+    "llm_loop": "adaptive",
+    "llm_max_calls": 12,
+    "llm_max_tokens": 64000,
+    "memory_mb": 26000,
+    "policy": "portfolio",
+    "seconds": 10620,
+    "seed": 20261025,
+    "threads": 8,
+    "trials": 72
+  },
+  "source_changes_allowed": false,
+  "toolkit_enabled": {
+    "toolkit_off": false,
+    "toolkit_on": true
+  }
+}

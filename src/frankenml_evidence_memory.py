@@ -12,9 +12,14 @@ import hashlib
 import json
 import math
 
+from frankenml_journal import json_default
+
 
 def canonical_json(value):
-    return json.dumps(value, sort_keys=True, ensure_ascii=False, separators=(",", ":"), allow_nan=False)
+    # Match the journal's supported in-memory scalar/array types. Stringifying
+    # unknown objects would change evidence types and hide producer errors.
+    return json.dumps(value, sort_keys=True, ensure_ascii=False, separators=(",", ":"),
+                      default=json_default, allow_nan=False)
 
 
 def sha256(value):

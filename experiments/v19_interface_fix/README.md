@@ -1,5 +1,7 @@
 # Staged atomic generated-code removal
 
+Promotion update, 2026-10-22 02:17 UTC: both independently reviewed interface patches are now integrated in production `src/`; full-suite and release verification are pending. See [integration receipt](../v19_rev1_release/integration.json). The frozen original v19 archive and interrupted suite remain unchanged. The following staging record describes the earlier review state.
+
 This is an isolated interface correction for the reserved future `v19_rev1` release. It is **not merged, packaged or deployed**. Root `src/`, frozen v19 ZIP, current benchmark runs, runners, plans and dependencies are unchanged. No predictive-quality conclusion is drawn.
 
 The observed failure was a mismatch between visible recipes and executable storage: the LLM sees `feature_code_sha256`, while a successful parent can store actual `feature_code` without that key. Deleting only the visible hash therefore left the source active, producing a semantic duplicate instead of the requested ablation. `synthetic_reproduction.json` reproduces that generic behavior against the unchanged baseline, then verifies its removal in the staged helper.

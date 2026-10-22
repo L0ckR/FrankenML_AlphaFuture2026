@@ -301,7 +301,7 @@ def metric_summary(
             summary["confusion_matrix"] = matrix.tolist()
         confused = [(int(matrix[i, j]), i, j) for i, j in zip(*np.nonzero(matrix)) if i != j]
         summary["largest_confusions"] = [
-            {"true_class_index": i, "predicted_class_index": j, "count": count}
+            {"true_class_index": int(i), "predicted_class_index": int(j), "count": count}
             for count, i, j in sorted(confused, reverse=True)[:20]
         ]
         summary["missing_validation_classes"] = np.flatnonzero(support == 0).tolist()

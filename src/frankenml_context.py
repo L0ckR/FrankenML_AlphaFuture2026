@@ -17,7 +17,11 @@ def size(value):
 
 
 def resolve_recipe_override(proposal: dict, records: list[dict]) -> dict:
-    """Copy a successful measured recipe; null is a value, $delete removes a key."""
+    """Copy a successful recipe; code/reference deletion removes its whole unit.
+
+    Null remains a literal value. An explicit code deletion cannot also request
+    replacement code: the caller must choose removal or the normal coder path.
+    """
     if not isinstance(proposal, dict):
         raise ValueError("Candidate must be a JSON object")
     if "overrides" not in proposal:
@@ -34,18 +38,35 @@ def resolve_recipe_override(proposal: dict, records: list[dict]) -> dict:
         raise ValueError("Overrides contain unsupported keys; family cannot change")
     if proposal.get("family", recipe["family"]) != recipe["family"]:
         raise ValueError("Recipe overrides cannot change family")
-    if "feature_code" in overrides and overrides["feature_code"] != {"$delete": True}:
+    def is_delete(value):
+        return isinstance(value, dict) and set(value) == {"$delete"} and value["$delete"] is True
+
+    if "feature_code" in overrides and not is_delete(overrides["feature_code"]):
         raise ValueError("Override feature_code only with $delete; use the feature coder for new code")
     mixed = (RECIPE_KEYS - {"family"}) & set(proposal)
     if mixed:
         raise ValueError("Put recipe changes inside overrides, not beside it")
+
+    code_fields = ("feature_code", "feature_code_sha256")
+    remove_code = any(is_delete(overrides.get(key)) for key in code_fields)
+    if remove_code:
+        if not any(isinstance(recipe.get(key), str) and recipe[key] for key in code_fields):
+            raise ValueError("Generated-code removal is a no-op: observed parent has no executable code or code reference")
+        if any(key in overrides and not is_delete(overrides[key]) for key in code_fields):
+            raise ValueError("Ambiguous generated-code removal and replacement/reference; use only $delete for code fields")
+        request_patches = [overrides["feature_request"]] if "feature_request" in overrides else []
+        feature_patch = overrides.get("features")
+        if isinstance(feature_patch, dict) and "feature_request" in feature_patch:
+            request_patches.append(feature_patch["feature_request"])
+        if any(value is not None and not is_delete(value) for value in request_patches):
+            raise ValueError("Ambiguous generated-code removal and feature_request; request replacement code separately without $delete")
 
     def merge(base, patch, depth=0):
         if depth > 12:
             raise ValueError("Recipe override nesting exceeds the supported depth")
         result = copy.deepcopy(base) if isinstance(base, dict) else {}
         for key, value in patch.items():
-            if value == {"$delete": True}:
+            if is_delete(value):
                 result.pop(key, None)
             elif isinstance(value, dict):
                 if "$delete" in value:
@@ -56,6 +77,14 @@ def resolve_recipe_override(proposal: dict, records: list[dict]) -> dict:
         return result
 
     result = merge({k: v for k, v in recipe.items() if k in RECIPE_KEYS}, overrides)
+    if remove_code:
+        # A visible recipe may expose only the hash while its raw successful
+        # parent stores executable source. Never leave either form active, or
+        # let an inherited request silently regenerate the just-removed code.
+        for key in (*code_fields, "feature_request"):
+            result.pop(key, None)
+        if isinstance(result.get("features"), dict):
+            result["features"].pop("feature_request", None)
     for key in ("hypothesis", "reference_ids", "evidence_claims", "changed_component"):
         if key in proposal:
             result[key] = copy.deepcopy(proposal[key])
