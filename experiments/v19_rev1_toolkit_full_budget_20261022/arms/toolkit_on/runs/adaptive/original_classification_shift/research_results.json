@@ -1,0 +1,930 @@
+[
+  {
+    "trial_id": "research_000",
+    "tool": "ablate_feature_code",
+    "action": {
+      "tool": "ablate_feature_code",
+      "trial_id": "t009_7e5f5267",
+      "acceptance_criterion": {
+        "minimum_utility_gain": 0.0,
+        "require_all_folds": true
+      }
+    },
+    "status": "ok",
+    "score": null,
+    "utility": null,
+    "scope": "adaptive diagnostic on supplied training data; never outer/test labels",
+    "evidence_audit": {
+      "status": "passed",
+      "passed": true,
+      "checks": [
+        {
+          "claim_index": 0,
+          "passed": true,
+          "fact_id": "t009_7e5f5267:score",
+          "observed_value": 0.6159701817957963,
+          "claimed_value": 0.6159701817957963
+        },
+        {
+          "claim_index": 1,
+          "passed": true,
+          "fact_id": "t009_7e5f5267:parent_comparison.parent_id",
+          "observed_value": "t005_fea5f84d",
+          "claimed_value": "t005_fea5f84d"
+        },
+        {
+          "claim_index": 2,
+          "passed": true,
+          "fact_id": "t009_7e5f5267:parent_comparison.utility_delta",
+          "observed_value": 0.001386832438387664,
+          "claimed_value": 0.001386832438387664
+        },
+        {
+          "claim_index": 3,
+          "passed": true,
+          "fact_id": "t009_7e5f5267:effective_parent_diff.semantic_change",
+          "observed_value": true,
+          "claimed_value": true
+        }
+      ],
+      "errors": [],
+      "claims_checked": 4,
+      "facts_available": 12,
+      "claim_requirement_active": true,
+      "scope": "Structured observed-fact citations only; free-form reasoning and causal claims are not verified.",
+      "call": 3,
+      "request_sha256": "833a015f0e4c42f625bc773890cbe75011c70de40c5a4ca906a8590580cc25a0",
+      "observed_facts_sha256": "9681d1de814f2dd4f86f1101bb24e4ca1e589045ca3496cad97d02458e3afb99"
+    },
+    "reason": "Observed weakness: the best trial remains at macro-F1 0.6159701817957963, with Analysis and Backdoor still weakest, while inner log-loss is elevated for service='-' and smean>=100. The generated-code child improved its matched parent by only 0.001386832438387664 on one split, so a robust contribution is not established. Mechanism hypothesis: the complete generated row-wise program may add a small but consistent discriminative signal. Refutation criterion: if the code arm does not strictly beat the matched no-code arm on every complete secondary fold, reject the claim that the generated program robustly helps and treat its primary-split gain as split-specific.",
+    "acceptance_criterion": {
+      "minimum_utility_gain": 0.0,
+      "require_all_folds": true
+    },
+    "baseline_record_id": "research_000_without_code",
+    "baseline_source_kind": "generated_code_removed_from_locked_candidate",
+    "candidate_record_sha256": "9191d5ee9eec7baafa662c16cdbc1c746606e2ec9c2468440f369fb65d5b1205",
+    "baseline_record_sha256": "a6e284f7ab6d6164e9fd637a951818c1225100800c83e8a35c9fd559c794971a",
+    "baseline_recipe": {
+      "family": "xgboost",
+      "params": {
+        "n_estimators": 1200,
+        "max_depth": 6,
+        "learning_rate": 0.06,
+        "min_child_weight": 3.0,
+        "reg_lambda": 5.0,
+        "subsample": 0.85,
+        "colsample_bytree": 0.9,
+        "max_bin": 128
+      },
+      "features": {},
+      "target_transform": "none",
+      "class_weight_power": 0.5,
+      "hypothesis": "The measured parent has macro F1 0.6146, and its service == '-' slice contains 7,885 of 14,822 rows with mean per-row log loss 0.739 versus a 0.470 baseline (ratio 1.573). Because built-in category interactions are disabled, an explicit sentinel-service interaction with log throughput may expose a distinct high-loss rate regime and improve macro F1. This is falsifiable: the unchanged validation split must improve macro F1, not merely accuracy, otherwise the hypothesis should be rejected. The error slice is observational evidence and does not establish causality.",
+      "parent_id": "t005_fea5f84d",
+      "reference_ids": [
+        "t005_fea5f84d"
+      ],
+      "origin": "llm",
+      "evidence_claims": [
+        {
+          "fact_id": "t005_fea5f84d:score",
+          "value": 0.6145833493574087
+        }
+      ],
+      "changed_component": "generated_features",
+      "evidence_audit": {
+        "status": "passed",
+        "passed": true,
+        "checks": [
+          {
+            "claim_index": 0,
+            "passed": true,
+            "fact_id": "t005_fea5f84d:score",
+            "observed_value": 0.6145833493574087,
+            "claimed_value": 0.6145833493574087
+          }
+        ],
+        "errors": [],
+        "claims_checked": 1,
+        "facts_available": 3,
+        "claim_requirement_active": true,
+        "scope": "Structured observed-fact citations only; free-form reasoning and causal claims are not verified.",
+        "call": 1,
+        "request_sha256": "551c406c1bb2949f4b94224d843081b4c15f5d2a5b7154bf04f7393a2f92c6fe",
+        "observed_facts_sha256": "4e9efa0cf6be0aafb29bb271001f3b56b8921335a87685e104a1e5d307b38e0c"
+      }
+    },
+    "candidate_recipe": {
+      "family": "xgboost",
+      "params": {
+        "n_estimators": 1200,
+        "max_depth": 6,
+        "learning_rate": 0.06,
+        "min_child_weight": 3.0,
+        "reg_lambda": 5.0,
+        "subsample": 0.85,
+        "colsample_bytree": 0.9,
+        "max_bin": 128
+      },
+      "features": {},
+      "target_transform": "none",
+      "class_weight_power": 0.5,
+      "hypothesis": "The measured parent has macro F1 0.6146, and its service == '-' slice contains 7,885 of 14,822 rows with mean per-row log loss 0.739 versus a 0.470 baseline (ratio 1.573). Because built-in category interactions are disabled, an explicit sentinel-service interaction with log throughput may expose a distinct high-loss rate regime and improve macro F1. This is falsifiable: the unchanged validation split must improve macro F1, not merely accuracy, otherwise the hypothesis should be rejected. The error slice is observational evidence and does not establish causality.",
+      "parent_id": "t005_fea5f84d",
+      "reference_ids": [
+        "t005_fea5f84d"
+      ],
+      "origin": "llm",
+      "evidence_claims": [
+        {
+          "fact_id": "t005_fea5f84d:score",
+          "value": 0.6145833493574087
+        }
+      ],
+      "feature_request": "Add one row-wise feature dash_log_rate = (1 if service == '-' else 0) × log1p(max(rate, 0)).",
+      "changed_component": "generated_features",
+      "evidence_audit": {
+        "status": "passed",
+        "passed": true,
+        "checks": [
+          {
+            "claim_index": 0,
+            "passed": true,
+            "fact_id": "t005_fea5f84d:score",
+            "observed_value": 0.6145833493574087,
+            "claimed_value": 0.6145833493574087
+          }
+        ],
+        "errors": [],
+        "claims_checked": 1,
+        "facts_available": 3,
+        "claim_requirement_active": true,
+        "scope": "Structured observed-fact citations only; free-form reasoning and causal claims are not verified.",
+        "call": 1,
+        "request_sha256": "551c406c1bb2949f4b94224d843081b4c15f5d2a5b7154bf04f7393a2f92c6fe",
+        "observed_facts_sha256": "4e9efa0cf6be0aafb29bb271001f3b56b8921335a87685e104a1e5d307b38e0c"
+      },
+      "feature_code": "import numpy as np\n\ndef transform(X):\n    out = X.copy()\n    rate = np.maximum(X[\"rate\"].to_numpy(dtype=float), 0.0)\n    out[\"dash_log_rate\"] = X[\"service\"].eq(\"-\").astype(\"int64\") * np.log1p(rate)\n    return out"
+    },
+    "ablation_scope": "entire generated feature program; all model and structured-feature settings locked",
+    "validation_plan": {
+      "available": true,
+      "status": "available",
+      "scope": "primary_training_only",
+      "purpose": "additional_development_diagnostics",
+      "seed": 20261025,
+      "requested_folds": 2,
+      "bounded_max_folds": 2,
+      "primary_training_rows": 59687,
+      "primary_validation_rows_excluded": 14822,
+      "source_signature": "ee493ff49a57855b3286f0df07f420a1d74884547751a5df10d2a8323609539d",
+      "n_components": 35678,
+      "explicit_groups": false,
+      "primary_validation_labels_used": false,
+      "class_coverage_policy": "every_primary_training_class_on_both_sides",
+      "n_classes": 10,
+      "rejected_folds": [],
+      "limitations": [
+        "Secondary folds reuse primary training data and provide adaptive development evidence, not unseen test evidence.",
+        "Fold scores are correlated; their mean/minimum and sign consistency do not establish statistical significance.",
+        "These splits do not form an OOF feature contract and do not change primary model selection.",
+        "Exact duplicate grouping does not identify every latent entity or near-duplicate; supply known groups when available."
+      ],
+      "kind": "stratified_component_holdout",
+      "independent_components_per_class": [
+        17940,
+        2638,
+        7195,
+        2447,
+        1697,
+        539,
+        5210,
+        578,
+        335,
+        40
+      ],
+      "stratification_n_splits": 5,
+      "folds_created": 2,
+      "reason": null
+    },
+    "wall_reservations": {
+      "feedback_seconds": 180.0,
+      "followup_fit_seconds": 24.445100827821804,
+      "refit_and_review_seconds": 535.1984066633988,
+      "tool_budget_seconds": 600.0
+    },
+    "per_fit_time_cap_seconds": 150.0,
+    "evaluations": {
+      "candidate": [
+        {
+          "fold_id": "secondary_01",
+          "fit_trial_id": "research_000_f0_candidate",
+          "split_hash": "81ae8264667fb5bab3401c5be8158ccf6d8a7ec7d9e5fb79ab1eaf867bab3bd0",
+          "status": "ok",
+          "metric": "macro_f1",
+          "score": 0.6083020085962498,
+          "time_cap_seconds": 150.0,
+          "cached_fit": false,
+          "execution_identity": {
+            "recipe": {
+              "family": "xgboost",
+              "params": {
+                "n_estimators": 1200,
+                "max_depth": 6,
+                "learning_rate": 0.06,
+                "min_child_weight": 3.0,
+                "subsample": 0.85,
+                "colsample_bytree": 0.9,
+                "reg_alpha": 0.02,
+                "reg_lambda": 5.0,
+                "max_bin": 128,
+                "early_stopping_rounds": 75
+              },
+              "features": {
+                "domain_weighting": "none",
+                "frequency_encoding": false,
+                "row_aggregates": false,
+                "drop_constant": true,
+                "numeric_coercion": true,
+                "parse_datetimes": false,
+                "missing_count": false,
+                "missing_indicators": false,
+                "numeric_coercion_threshold": 0.98,
+                "max_categories": 4096,
+                "min_category_count": 1,
+                "log_skew": false,
+                "category_interactions": false,
+                "pairwise": []
+              },
+              "target_transform": "none",
+              "class_weight_power": 0.5,
+              "max_class_weight": 100.0,
+              "feature_code_sha256": "a40b4b9e92c45cd405b0d3242520097c75ee232edcd4507af252dbdeab8876ab"
+            },
+            "split_hash": "81ae8264667fb5bab3401c5be8158ccf6d8a7ec7d9e5fb79ab1eaf867bab3bd0",
+            "seed": 20261025,
+            "threads": 8,
+            "memory_mb": 26000,
+            "time_cap_seconds": 150.0
+          },
+          "execution_identity_sha256": "f8b21b2d7c18f7a629c9b3a9c07afe6cbfc6c47d258812a951ab70e146f7121b"
+        },
+        {
+          "fold_id": "secondary_02",
+          "fit_trial_id": "research_000_f1_candidate",
+          "split_hash": "e8a70fe1014f94628cd40b05b63388357bca77431b94d88e01d6592489b8ce51",
+          "status": "ok",
+          "metric": "macro_f1",
+          "score": 0.6140332610343492,
+          "time_cap_seconds": 150.0,
+          "cached_fit": false,
+          "execution_identity": {
+            "recipe": {
+              "family": "xgboost",
+              "params": {
+                "n_estimators": 1200,
+                "max_depth": 6,
+                "learning_rate": 0.06,
+                "min_child_weight": 3.0,
+                "subsample": 0.85,
+                "colsample_bytree": 0.9,
+                "reg_alpha": 0.02,
+                "reg_lambda": 5.0,
+                "max_bin": 128,
+                "early_stopping_rounds": 75
+              },
+              "features": {
+                "domain_weighting": "none",
+                "frequency_encoding": false,
+                "row_aggregates": false,
+                "drop_constant": true,
+                "numeric_coercion": true,
+                "parse_datetimes": false,
+                "missing_count": false,
+                "missing_indicators": false,
+                "numeric_coercion_threshold": 0.98,
+                "max_categories": 4096,
+                "min_category_count": 1,
+                "log_skew": false,
+                "category_interactions": false,
+                "pairwise": []
+              },
+              "target_transform": "none",
+              "class_weight_power": 0.5,
+              "max_class_weight": 100.0,
+              "feature_code_sha256": "a40b4b9e92c45cd405b0d3242520097c75ee232edcd4507af252dbdeab8876ab"
+            },
+            "split_hash": "e8a70fe1014f94628cd40b05b63388357bca77431b94d88e01d6592489b8ce51",
+            "seed": 20261025,
+            "threads": 8,
+            "memory_mb": 26000,
+            "time_cap_seconds": 150.0
+          },
+          "execution_identity_sha256": "b38ef17ee7bad177397bfd709177a49f639c05aeafb8442038eb5d65b0b9f28d"
+        }
+      ],
+      "baseline": [
+        {
+          "fold_id": "secondary_01",
+          "fit_trial_id": "research_000_f0_baseline",
+          "split_hash": "81ae8264667fb5bab3401c5be8158ccf6d8a7ec7d9e5fb79ab1eaf867bab3bd0",
+          "status": "ok",
+          "metric": "macro_f1",
+          "score": 0.6178592609320419,
+          "time_cap_seconds": 150.0,
+          "cached_fit": false,
+          "execution_identity": {
+            "recipe": {
+              "family": "xgboost",
+              "params": {
+                "n_estimators": 1200,
+                "max_depth": 6,
+                "learning_rate": 0.06,
+                "min_child_weight": 3.0,
+                "subsample": 0.85,
+                "colsample_bytree": 0.9,
+                "reg_alpha": 0.02,
+                "reg_lambda": 5.0,
+                "max_bin": 128,
+                "early_stopping_rounds": 75
+              },
+              "features": {
+                "domain_weighting": "none",
+                "frequency_encoding": false,
+                "row_aggregates": false,
+                "drop_constant": true,
+                "numeric_coercion": true,
+                "parse_datetimes": false,
+                "missing_count": false,
+                "missing_indicators": false,
+                "numeric_coercion_threshold": 0.98,
+                "max_categories": 4096,
+                "min_category_count": 1,
+                "log_skew": false,
+                "category_interactions": false,
+                "pairwise": []
+              },
+              "target_transform": "none",
+              "class_weight_power": 0.5,
+              "max_class_weight": 100.0
+            },
+            "split_hash": "81ae8264667fb5bab3401c5be8158ccf6d8a7ec7d9e5fb79ab1eaf867bab3bd0",
+            "seed": 20261025,
+            "threads": 8,
+            "memory_mb": 26000,
+            "time_cap_seconds": 150.0
+          },
+          "execution_identity_sha256": "289a16749416da5ec2f29709677c3fbe7bd8f48ea17feb67aba953fb2a131b4e"
+        },
+        {
+          "fold_id": "secondary_02",
+          "fit_trial_id": "research_000_f1_baseline",
+          "split_hash": "e8a70fe1014f94628cd40b05b63388357bca77431b94d88e01d6592489b8ce51",
+          "status": "ok",
+          "metric": "macro_f1",
+          "score": 0.6190722855450187,
+          "time_cap_seconds": 150.0,
+          "cached_fit": false,
+          "execution_identity": {
+            "recipe": {
+              "family": "xgboost",
+              "params": {
+                "n_estimators": 1200,
+                "max_depth": 6,
+                "learning_rate": 0.06,
+                "min_child_weight": 3.0,
+                "subsample": 0.85,
+                "colsample_bytree": 0.9,
+                "reg_alpha": 0.02,
+                "reg_lambda": 5.0,
+                "max_bin": 128,
+                "early_stopping_rounds": 75
+              },
+              "features": {
+                "domain_weighting": "none",
+                "frequency_encoding": false,
+                "row_aggregates": false,
+                "drop_constant": true,
+                "numeric_coercion": true,
+                "parse_datetimes": false,
+                "missing_count": false,
+                "missing_indicators": false,
+                "numeric_coercion_threshold": 0.98,
+                "max_categories": 4096,
+                "min_category_count": 1,
+                "log_skew": false,
+                "category_interactions": false,
+                "pairwise": []
+              },
+              "target_transform": "none",
+              "class_weight_power": 0.5,
+              "max_class_weight": 100.0
+            },
+            "split_hash": "e8a70fe1014f94628cd40b05b63388357bca77431b94d88e01d6592489b8ce51",
+            "seed": 20261025,
+            "threads": 8,
+            "memory_mb": 26000,
+            "time_cap_seconds": 150.0
+          },
+          "execution_identity_sha256": "afed44f6222c55e861c247a316bec0cc26e9cfb59a07fbafe4e27023cc87e083"
+        }
+      ]
+    },
+    "new_training_performed": true,
+    "actual_model_fits": 4,
+    "reused_model_fits": 0,
+    "diagnostics": {
+      "validation_audit": {
+        "available": true,
+        "scope": "paired_secondary_development_folds",
+        "folds": [
+          {
+            "fold_id": "secondary_01",
+            "split_hash": "81ae8264667fb5bab3401c5be8158ccf6d8a7ec7d9e5fb79ab1eaf867bab3bd0",
+            "candidate_status": "ok",
+            "parent_status": "ok",
+            "available": true,
+            "candidate_score": 0.6083020085962498,
+            "parent_score": 0.6178592609320419,
+            "metric": "macro_f1",
+            "candidate_utility": 0.6083020085962498,
+            "parent_utility": 0.6178592609320419,
+            "utility_gain": -0.009557252335792077
+          },
+          {
+            "fold_id": "secondary_02",
+            "split_hash": "e8a70fe1014f94628cd40b05b63388357bca77431b94d88e01d6592489b8ce51",
+            "candidate_status": "ok",
+            "parent_status": "ok",
+            "available": true,
+            "candidate_score": 0.6140332610343492,
+            "parent_score": 0.6190722855450187,
+            "metric": "macro_f1",
+            "candidate_utility": 0.6140332610343492,
+            "parent_utility": 0.6190722855450187,
+            "utility_gain": -0.00503902451066951
+          }
+        ],
+        "paired_folds": 2,
+        "missing_or_failed_folds": 0,
+        "mean_utility_gain": -0.007298138423230793,
+        "min_utility_gain": -0.009557252335792077,
+        "max_utility_gain": -0.00503902451066951,
+        "improved_folds": 0,
+        "worsened_folds": 2,
+        "unchanged_folds": 0,
+        "stability": "consistently_worsened",
+        "fold_weighting": "equal_successfully_paired_folds",
+        "statistical_significance_established": false,
+        "limitations": [
+          "Secondary folds reuse primary training data and provide adaptive development evidence, not unseen test evidence.",
+          "Fold scores are correlated; their mean/minimum and sign consistency do not establish statistical significance.",
+          "These splits do not form an OOF feature contract and do not change primary model selection.",
+          "Exact duplicate grouping does not identify every latent entity or near-duplicate; supply known groups when available."
+        ]
+      }
+    },
+    "elapsed_seconds": 39.23878606600192
+  },
+  {
+    "trial_id": "research_001",
+    "tool": "inspect_data",
+    "action": {
+      "tool": "inspect_data",
+      "trial_id": null,
+      "columns": [
+        "service",
+        "dur",
+        "spkts"
+      ]
+    },
+    "status": "ok",
+    "score": null,
+    "utility": null,
+    "scope": "adaptive diagnostic on supplied training data; never outer/test labels",
+    "evidence_audit": {
+      "status": "passed",
+      "passed": true,
+      "checks": [
+        {
+          "claim_index": 0,
+          "passed": true,
+          "fact_id": "t009_7e5f5267:score",
+          "observed_value": 0.6159701817957963,
+          "claimed_value": 0.6159701817957963
+        },
+        {
+          "claim_index": 1,
+          "passed": true,
+          "fact_id": "t009_7e5f5267:parent_comparison.utility_delta",
+          "observed_value": 0.001386832438387664,
+          "claimed_value": 0.001386832438387664
+        },
+        {
+          "claim_index": 2,
+          "passed": true,
+          "fact_id": "research_000:validation_audit.mean_utility_gain",
+          "observed_value": -0.007298138423230793,
+          "claimed_value": -0.007298138423230793
+        },
+        {
+          "claim_index": 3,
+          "passed": true,
+          "fact_id": "t005_fea5f84d:score",
+          "observed_value": 0.6145833493574087,
+          "claimed_value": 0.6145833493574087
+        }
+      ],
+      "errors": [],
+      "claims_checked": 4,
+      "facts_available": 19,
+      "claim_requirement_active": true,
+      "scope": "Structured observed-fact citations only; free-form reasoning and causal claims are not verified.",
+      "call": 5,
+      "request_sha256": "488073a04b2644c765bfba7e5c56aa1f02a9c1274e16e9d204e8294c19680d28",
+      "observed_facts_sha256": "3d3c2651de44af596d8b2574f9a1831ae7a1e7d00c9b556596feaf42ee0daa17"
+    },
+    "reason": "Observed weakness: t009's primary macro-F1 gain over t005 is only 0.001386832438387664, while the generated-code ablation lost 0.007298138423230793 on average across both secondary folds. Primary validation loss is also elevated for service='-' (53.2% of rows, 1.57x baseline loss) and smean>=100 (35.3%, 1.91x). Mechanism uncertainty: these slices may reflect split or covariate shift rather than only a class-boundary problem. Inspect split-level support for service, dur, and spkts to determine whether missing-service and traffic-rate regimes shift. If category frequencies and numeric support align across splits, this refutes the conditional-domain-weighting mechanism; if they differ materially, the next candidate should test domain_weighting='conditional' on the code-free t005 parent. That ",
+    "acceptance_criterion": null,
+    "inspection": {
+      "available": true,
+      "scope": "feature_only_fit_train_vs_validation_and_unlabelled_test",
+      "labels_used": false,
+      "quality_estimated": false,
+      "seed": 20261025,
+      "max_sample_rows": 4096,
+      "sampling": "independent deterministic uniform row samples; dependent rows are not independent evidence",
+      "rows": {
+        "train": {
+          "total": 59687,
+          "sampled": 4096
+        },
+        "validation": {
+          "total": 14822,
+          "sampled": 4096
+        },
+        "test": {
+          "total": 13161,
+          "sampled": 4096
+        }
+      },
+      "features": [
+        {
+          "feature": "service",
+          "kind": "categorical",
+          "reference_levels": [
+            {
+              "value": "-",
+              "truncated": false
+            },
+            {
+              "value": "dns",
+              "truncated": false
+            },
+            {
+              "value": "http",
+              "truncated": false
+            },
+            {
+              "value": "ftp-data",
+              "truncated": false
+            },
+            {
+              "value": "smtp",
+              "truncated": false
+            },
+            {
+              "value": "ftp",
+              "truncated": false
+            }
+          ],
+          "level_reference": "sampled_fit_training_features",
+          "splits": {
+            "train": {
+              "rows": 4096,
+              "missing": 0,
+              "unique_in_sample": 10,
+              "level_counts_then_other": [
+                2185,
+                1122,
+                436,
+                109,
+                106,
+                63,
+                75
+              ]
+            },
+            "validation": {
+              "rows": 4096,
+              "missing": 0,
+              "unique_in_sample": 12,
+              "level_counts_then_other": [
+                2178,
+                1118,
+                412,
+                94,
+                136,
+                76,
+                82
+              ]
+            },
+            "test": {
+              "rows": 4096,
+              "missing": 0,
+              "unique_in_sample": 10,
+              "level_counts_then_other": [
+                2472,
+                761,
+                521,
+                81,
+                139,
+                85,
+                37
+              ]
+            }
+          },
+          "shift": {
+            "validation": {
+              "available": true,
+              "unseen_in_sampled_train_fraction": 0.0007324219,
+              "top_levels_total_variation": 0.01220703,
+              "labels_used": false
+            },
+            "test": {
+              "available": true,
+              "unseen_in_sampled_train_fraction": 0.0004882812,
+              "top_levels_total_variation": 0.104248,
+              "labels_used": false
+            }
+          }
+        },
+        {
+          "feature": "dur",
+          "kind": "numeric",
+          "quantile_levels": [
+            0.0,
+            0.05,
+            0.25,
+            0.5,
+            0.75,
+            0.95,
+            1.0
+          ],
+          "bin_edges": [
+            4e-06,
+            8e-06,
+            9e-06,
+            0.001074,
+            0.101313,
+            0.644966,
+            1.214374
+          ],
+          "bin_convention": "(-inf,e0),[e0,e1),...,[last,+inf); finite values only",
+          "edges_fit_on": "sampled_fit_training_features",
+          "splits": {
+            "train": {
+              "rows": 4096,
+              "finite": 4096,
+              "missing": 0,
+              "nonfinite_nonmissing": 0,
+              "quantiles": [
+                0.0,
+                3e-06,
+                8e-06,
+                0.001074,
+                0.644966,
+                2.725955,
+                59.99599
+              ],
+              "mean": 1.269523,
+              "std": 6.166875,
+              "zero_fraction": 0.015625,
+              "negative_fraction": 0.0,
+              "bin_counts": [
+                510,
+                466,
+                237,
+                835,
+                512,
+                512,
+                512,
+                512
+              ]
+            },
+            "validation": {
+              "rows": 4096,
+              "finite": 4096,
+              "missing": 0,
+              "nonfinite_nonmissing": 0,
+              "quantiles": [
+                0.0,
+                3e-06,
+                8e-06,
+                0.001081,
+                0.6027368,
+                2.844893,
+                59.99135
+              ],
+              "mean": 1.158025,
+              "std": 5.919435,
+              "zero_fraction": 0.008056641,
+              "negative_fraction": 0.0,
+              "bin_counts": [
+                444,
+                524,
+                261,
+                809,
+                535,
+                555,
+                476,
+                492
+              ]
+            },
+            "test": {
+              "rows": 4096,
+              "finite": 4096,
+              "missing": 0,
+              "nonfinite_nonmissing": 0,
+              "quantiles": [
+                0.0,
+                3e-06,
+                9e-06,
+                0.217965,
+                0.877622,
+                2.864187,
+                59.99905
+              ],
+              "mean": 1.522614,
+              "std": 6.664694,
+              "zero_fraction": 0.01660156,
+              "negative_fraction": 0.0,
+              "bin_counts": [
+                342,
+                399,
+                225,
+                636,
+                354,
+                726,
+                757,
+                657
+              ]
+            }
+          },
+          "shift": {
+            "validation": {
+              "available": true,
+              "labels_used": false,
+              "ks_statistic": 0.01928711,
+              "histogram_total_variation": 0.03613281,
+              "outside_sampled_train_range_fraction": 0.0
+            },
+            "test": {
+              "available": true,
+              "labels_used": false,
+              "ks_statistic": 0.1533203,
+              "histogram_total_variation": 0.1474609,
+              "outside_sampled_train_range_fraction": 0.0009765625
+            }
+          }
+        },
+        {
+          "feature": "spkts",
+          "kind": "numeric",
+          "quantile_levels": [
+            0.0,
+            0.05,
+            0.25,
+            0.5,
+            0.75,
+            0.95,
+            1.0
+          ],
+          "bin_edges": [
+            2.0,
+            10.0,
+            12.0,
+            34.0
+          ],
+          "bin_convention": "(-inf,e0),[e0,e1),...,[last,+inf); finite values only",
+          "edges_fit_on": "sampled_fit_training_features",
+          "splits": {
+            "train": {
+              "rows": 4096,
+              "finite": 4096,
+              "missing": 0,
+              "nonfinite_nonmissing": 0,
+              "quantiles": [
+                1.0,
+                2.0,
+                2.0,
+                2.0,
+                12.0,
+                64.0,
+                4450.0
+              ],
+              "mean": 18.08325,
+              "std": 81.04061,
+              "zero_fraction": 0.0,
+              "negative_fraction": 0.0,
+              "bin_counts": [
+                74,
+                2262,
+                603,
+                633,
+                524
+              ]
+            },
+            "validation": {
+              "rows": 4096,
+              "finite": 4096,
+              "missing": 0,
+              "nonfinite_nonmissing": 0,
+              "quantiles": [
+                1.0,
+                2.0,
+                2.0,
+                2.0,
+                14.0,
+                66.5,
+                1866.0
+              ],
+              "mean": 18.10303,
+              "std": 56.50696,
+              "zero_fraction": 0.0,
+              "negative_fraction": 0.0,
+              "bin_counts": [
+                39,
+                2290,
+                556,
+                666,
+                545
+              ]
+            },
+            "test": {
+              "rows": 4096,
+              "finite": 4096,
+              "missing": 0,
+              "nonfinite_nonmissing": 0,
+              "quantiles": [
+                1.0,
+                2.0,
+                2.0,
+                10.0,
+                12.0,
+                60.0,
+                9094.0
+              ],
+              "mean": 21.94897,
+              "std": 178.3795,
+              "zero_fraction": 0.0,
+              "negative_fraction": 0.0,
+              "bin_counts": [
+                79,
+                1779,
+                1048,
+                778,
+                412
+              ]
+            }
+          },
+          "shift": {
+            "validation": {
+              "available": true,
+              "labels_used": false,
+              "ks_statistic": 0.01318359,
+              "histogram_total_variation": 0.02001953,
+              "outside_sampled_train_range_fraction": 0.0
+            },
+            "test": {
+              "available": true,
+              "labels_used": false,
+              "ks_statistic": 0.1176758,
+              "histogram_total_variation": 0.1452637,
+              "outside_sampled_train_range_fraction": 0.0004882812
+            }
+          }
+        }
+      ],
+      "training_correlations": [
+        {
+          "left": "dur",
+          "right": "spkts",
+          "paired_rows": 4096,
+          "spearman": 0.8221677,
+          "labels_used": false
+        }
+      ],
+      "limitations": "Bins/levels use sampled training features only. Sample novelty can exceed full-data novelty. Shift does not establish target shift, leakage, or predictive usefulness; validate transformations with locked recipes."
+    },
+    "representation": {
+      "representation": "raw_features_after_recorded_row_code",
+      "model_training_performed": false,
+      "transformer_fitted": false
+    },
+    "retrieved_trial_id": null,
+    "new_training_performed": false,
+    "model_training_performed": false,
+    "elapsed_seconds": 0.04101146299944958
+  }
+]

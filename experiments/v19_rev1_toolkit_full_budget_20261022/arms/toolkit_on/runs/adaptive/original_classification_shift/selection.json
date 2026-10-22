@@ -1,0 +1,267 @@
+{
+  "weights": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.8,
+    0.2,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+  ],
+  "score": 0.6208551650261656,
+  "single_best_score": 0.6206012721078251,
+  "single_best_trial": "t031_3e6c66fe",
+  "postprocess": {
+    "kind": "identity",
+    "accepted": false,
+    "gate_gain": 0.0,
+    "validation_gain": 0.0,
+    "gate_kind": "grouped"
+  },
+  "selection_guard": {
+    "kind": "final_only_builtin_pool_guard",
+    "chosen_pool": "all_origin",
+    "all_pool_score": 0.6208551650261656,
+    "builtin_pool_score": 0.6199433391665403,
+    "family_diverse_pool_score": 0.6208551650261656,
+    "incumbent_score": 0.6206012721078251,
+    "gain_vs_all_pool": 0.0,
+    "all_pool_trial_ids": [
+      "t031_3e6c66fe",
+      "t032_d4aa743c",
+      "t060_ca73f91a",
+      "t061_d2693b0c",
+      "t030_4fb0525e",
+      "t026_73b4d202",
+      "t009_7e5f5267",
+      "t033_d5f2a388"
+    ],
+    "builtin_pool_trial_ids": [
+      "t060_ca73f91a",
+      "t061_d2693b0c",
+      "t005_fea5f84d",
+      "t008_b26d343c",
+      "t048_1b5e7a71",
+      "t071_5ef9cdf2",
+      "t052_cb96e881",
+      "t056_949fb0cc"
+    ],
+    "family_diverse_pool_trial_ids": [
+      "t031_3e6c66fe",
+      "t032_d4aa743c",
+      "t060_ca73f91a",
+      "t061_d2693b0c",
+      "t030_4fb0525e",
+      "t026_73b4d202",
+      "t009_7e5f5267",
+      "t033_d5f2a388",
+      "t071_5ef9cdf2",
+      "t054_2ef2b1c6",
+      "t055_06635370"
+    ],
+    "builtin_pool_reused_all_pool": false,
+    "builtin_pool_provenance": "all resolved recipe ancestors are builtin; not an independent offline run",
+    "scope": "builtin_and_family_diverse_pools_and_materialized_incumbent_at_finalization"
+  },
+  "members": [
+    {
+      "trial_id": "t031_3e6c66fe",
+      "weight": 0.8,
+      "candidate": {
+        "family": "xgboost",
+        "params": {
+          "n_estimators": 1200,
+          "max_depth": 6,
+          "learning_rate": 0.06,
+          "min_child_weight": 3.0,
+          "reg_lambda": 5.0,
+          "subsample": 0.85,
+          "colsample_bytree": 0.9,
+          "max_bin": 128
+        },
+        "features": {
+          "frequency": true,
+          "missing_count": true,
+          "log_skew": true,
+          "category_interactions": true
+        },
+        "target_transform": "none",
+        "class_weight_power": 0.35,
+        "hypothesis": "Change class-cost weighting; measure unweighted task metric",
+        "parent_id": "t030_4fb0525e",
+        "reference_ids": [],
+        "origin": "builtin",
+        "evidence_claims": [
+          {
+            "fact_id": "t005_fea5f84d:score",
+            "value": 0.6145833493574087
+          }
+        ],
+        "feature_request": "Add one row-wise feature dash_log_rate = (1 if service == '-' else 0) × log1p(max(rate, 0)).",
+        "changed_component": "class_balance",
+        "evidence_audit": {
+          "status": "passed",
+          "passed": true,
+          "checks": [
+            {
+              "claim_index": 0,
+              "passed": true,
+              "fact_id": "t005_fea5f84d:score",
+              "observed_value": 0.6145833493574087,
+              "claimed_value": 0.6145833493574087
+            }
+          ],
+          "errors": [],
+          "claims_checked": 1,
+          "facts_available": 3,
+          "claim_requirement_active": true,
+          "scope": "Structured observed-fact citations only; free-form reasoning and causal claims are not verified.",
+          "call": 1,
+          "request_sha256": "551c406c1bb2949f4b94224d843081b4c15f5d2a5b7154bf04f7393a2f92c6fe",
+          "observed_facts_sha256": "4e9efa0cf6be0aafb29bb271001f3b56b8921335a87685e104a1e5d307b38e0c"
+        },
+        "feature_code": "import numpy as np\n\ndef transform(X):\n    out = X.copy()\n    rate = np.maximum(X[\"rate\"].to_numpy(dtype=float), 0.0)\n    out[\"dash_log_rate\"] = X[\"service\"].eq(\"-\").astype(\"int64\") * np.log1p(rate)\n    return out",
+        "parent_origin": "builtin"
+      },
+      "best_iteration": 25,
+      "trial_seconds": 8.206246285997622
+    },
+    {
+      "trial_id": "t032_d4aa743c",
+      "weight": 0.2,
+      "candidate": {
+        "family": "xgboost",
+        "params": {
+          "n_estimators": 1200,
+          "max_depth": 7,
+          "learning_rate": 0.06,
+          "min_child_weight": 5,
+          "reg_lambda": 5.0,
+          "subsample": 0.85,
+          "colsample_bytree": 0.9,
+          "max_bin": 128
+        },
+        "features": {
+          "frequency": true,
+          "missing_count": true,
+          "log_skew": true,
+          "category_interactions": true
+        },
+        "target_transform": "none",
+        "class_weight_power": 0.35,
+        "hypothesis": "Test hist-tree depth and minimum child weight",
+        "parent_id": "t031_3e6c66fe",
+        "reference_ids": [],
+        "origin": "builtin",
+        "evidence_claims": [
+          {
+            "fact_id": "t005_fea5f84d:score",
+            "value": 0.6145833493574087
+          }
+        ],
+        "feature_request": "Add one row-wise feature dash_log_rate = (1 if service == '-' else 0) × log1p(max(rate, 0)).",
+        "changed_component": "capacity",
+        "evidence_audit": {
+          "status": "passed",
+          "passed": true,
+          "checks": [
+            {
+              "claim_index": 0,
+              "passed": true,
+              "fact_id": "t005_fea5f84d:score",
+              "observed_value": 0.6145833493574087,
+              "claimed_value": 0.6145833493574087
+            }
+          ],
+          "errors": [],
+          "claims_checked": 1,
+          "facts_available": 3,
+          "claim_requirement_active": true,
+          "scope": "Structured observed-fact citations only; free-form reasoning and causal claims are not verified.",
+          "call": 1,
+          "request_sha256": "551c406c1bb2949f4b94224d843081b4c15f5d2a5b7154bf04f7393a2f92c6fe",
+          "observed_facts_sha256": "4e9efa0cf6be0aafb29bb271001f3b56b8921335a87685e104a1e5d307b38e0c"
+        },
+        "feature_code": "import numpy as np\n\ndef transform(X):\n    out = X.copy()\n    rate = np.maximum(X[\"rate\"].to_numpy(dtype=float), 0.0)\n    out[\"dash_log_rate\"] = X[\"service\"].eq(\"-\").astype(\"int64\") * np.log1p(rate)\n    return out",
+        "parent_origin": "builtin"
+      },
+      "best_iteration": 39,
+      "trial_seconds": 8.890735923996544
+    }
+  ],
+  "pre_refit_score": 0.6208551650261656,
+  "score_scope": "inner_predictions_of_original_fits_not_full_refit_quality",
+  "refit_selection": {
+    "complete": true,
+    "members_changed": false,
+    "original_trial_ids": [
+      "t031_3e6c66fe",
+      "t032_d4aa743c"
+    ]
+  }
+}
