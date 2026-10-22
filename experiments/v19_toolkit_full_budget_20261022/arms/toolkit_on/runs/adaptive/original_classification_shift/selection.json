@@ -1,0 +1,259 @@
+{
+  "weights": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.81,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.1,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.09000000000000001
+  ],
+  "score": 0.6236431469973309,
+  "single_best_score": 0.6217897504944603,
+  "single_best_trial": "t052_c8228593",
+  "postprocess": {
+    "kind": "identity",
+    "accepted": false,
+    "gate_gain": 0.0,
+    "validation_gain": 0.0,
+    "gate_kind": "grouped"
+  },
+  "selection_guard": {
+    "kind": "final_only_builtin_pool_guard",
+    "chosen_pool": "family_diverse",
+    "all_pool_score": 0.6230915794098724,
+    "builtin_pool_score": 0.6182011400810279,
+    "family_diverse_pool_score": 0.6236431469973309,
+    "incumbent_score": 0.6217897504944603,
+    "gain_vs_all_pool": 0.0005515675874585568,
+    "all_pool_trial_ids": [
+      "t052_c8228593",
+      "t051_429ef8d9",
+      "t034_09aae8b5",
+      "t014_d2693b0c",
+      "t030_899d1659",
+      "t041_39e72c81",
+      "t064_3ebff240",
+      "t050_dd587563"
+    ],
+    "builtin_pool_trial_ids": [
+      "t014_d2693b0c",
+      "t064_3ebff240",
+      "t005_fea5f84d",
+      "t008_b26d343c",
+      "t011_1b5e7a71",
+      "t070_bbc53a33",
+      "t004_954047e7",
+      "t017_a2d21c18"
+    ],
+    "family_diverse_pool_trial_ids": [
+      "t052_c8228593",
+      "t051_429ef8d9",
+      "t034_09aae8b5",
+      "t014_d2693b0c",
+      "t030_899d1659",
+      "t041_39e72c81",
+      "t064_3ebff240",
+      "t050_dd587563",
+      "t071_847ca4eb",
+      "t063_16b971a9"
+    ],
+    "builtin_pool_reused_all_pool": false,
+    "builtin_pool_provenance": "all resolved recipe ancestors are builtin; not an independent offline run",
+    "scope": "builtin_and_family_diverse_pools_and_materialized_incumbent_at_finalization"
+  },
+  "members": [
+    {
+      "trial_id": "t052_c8228593",
+      "weight": 0.81,
+      "candidate": {
+        "family": "xgboost",
+        "params": {
+          "n_estimators": 1200,
+          "max_depth": 7,
+          "learning_rate": 0.06,
+          "min_child_weight": 5,
+          "reg_lambda": 5.0,
+          "subsample": 0.85,
+          "colsample_bytree": 0.9,
+          "max_bin": 128
+        },
+        "features": {
+          "category_interactions": true,
+          "frequency": true,
+          "missing_count": true,
+          "log_skew": true
+        },
+        "target_transform": "none",
+        "class_weight_power": 0.35,
+        "hypothesis": "Signed log features for skewed numeric columns",
+        "parent_id": "t051_429ef8d9",
+        "reference_ids": [],
+        "origin": "builtin",
+        "evidence_claims": [
+          {
+            "fact_id": "t005_fea5f84d:score",
+            "value": 0.6145833493574087
+          }
+        ],
+        "feature_request": "Add the binary feature 1[service = \"-\" AND spkts > 0 AND sbytes / spkts >= 100], representing generic-service flows with large source mean packet size.",
+        "changed_component": "features",
+        "evidence_audit": {
+          "status": "passed",
+          "passed": true,
+          "checks": [
+            {
+              "claim_index": 0,
+              "passed": true,
+              "fact_id": "t005_fea5f84d:score",
+              "observed_value": 0.6145833493574087,
+              "claimed_value": 0.6145833493574087
+            }
+          ],
+          "errors": [],
+          "claims_checked": 1,
+          "facts_available": 3,
+          "claim_requirement_active": true,
+          "scope": "Structured observed-fact citations only; free-form reasoning and causal claims are not verified.",
+          "call": 1,
+          "request_sha256": "eba17f63bdce3020d87624de85720ad13bdfafbc6f5102fcd47f53af2a6dac9c",
+          "observed_facts_sha256": "4e9efa0cf6be0aafb29bb271001f3b56b8921335a87685e104a1e5d307b38e0c"
+        },
+        "feature_code": "def transform(X):\n    X = X.copy()\n    safe_spkts = X[\"spkts\"].where(X[\"spkts\"] > 0)\n    mean_packet_size = X[\"sbytes\"] / safe_spkts\n    condition = (\n        X[\"service\"].eq(\"-\")\n        & X[\"spkts\"].gt(0)\n        & mean_packet_size.ge(100)\n    )\n    X[\"generic_service_large_packet\"] = condition.astype(int)\n    return X",
+        "parent_origin": "builtin"
+      },
+      "best_iteration": 45,
+      "trial_seconds": 9.687342402998183
+    },
+    {
+      "trial_id": "t064_3ebff240",
+      "weight": 0.1,
+      "candidate": {
+        "family": "lightgbm",
+        "params": {
+          "n_estimators": 1500,
+          "num_leaves": 63,
+          "learning_rate": 0.04,
+          "min_child_samples": 35,
+          "reg_lambda": 5.0,
+          "colsample_bytree": 0.9
+        },
+        "features": {
+          "domain_weighting": "conditional"
+        },
+        "class_weight_power": 0.65,
+        "target_transform": "none",
+        "hypothesis": "Change class-cost weighting; measure unweighted task metric",
+        "changed_component": "class_balance",
+        "parent_id": "t004_954047e7",
+        "reference_ids": [],
+        "origin": "builtin",
+        "parent_origin": "builtin"
+      },
+      "best_iteration": 9,
+      "trial_seconds": 8.794844547002867
+    },
+    {
+      "trial_id": "t071_847ca4eb",
+      "weight": 0.09000000000000001,
+      "candidate": {
+        "family": "extra_trees",
+        "params": {
+          "n_estimators": 400,
+          "min_samples_leaf": 3,
+          "max_features": 0.65
+        },
+        "features": {
+          "category_interactions": true,
+          "frequency": true
+        },
+        "class_weight_power": 0.35,
+        "target_transform": "none",
+        "hypothesis": "Change class-cost weighting; measure unweighted task metric",
+        "changed_component": "class_balance",
+        "parent_id": "t065_23cdc1bb",
+        "reference_ids": [],
+        "origin": "builtin",
+        "parent_origin": "builtin"
+      },
+      "best_iteration": 400,
+      "trial_seconds": 24.667174029003945
+    }
+  ],
+  "pre_refit_score": 0.6236431469973309,
+  "score_scope": "inner_predictions_of_original_fits_not_full_refit_quality",
+  "refit_selection": {
+    "complete": true,
+    "members_changed": false,
+    "original_trial_ids": [
+      "t052_c8228593",
+      "t064_3ebff240",
+      "t071_847ca4eb"
+    ]
+  }
+}

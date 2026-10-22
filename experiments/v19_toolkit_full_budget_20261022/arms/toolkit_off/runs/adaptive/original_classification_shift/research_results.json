@@ -1,0 +1,769 @@
+[
+  {
+    "trial_id": "research_000",
+    "tool": "validate_recipe_pair",
+    "action": {
+      "tool": "validate_recipe_pair",
+      "trial_id": "t010_ca73f91a",
+      "baseline_trial_id": "t008_b26d343c"
+    },
+    "status": "ok",
+    "score": null,
+    "utility": null,
+    "scope": "adaptive diagnostic on supplied training data; never outer/test labels",
+    "evidence_audit": {
+      "status": "passed",
+      "passed": true,
+      "checks": [
+        {
+          "claim_index": 0,
+          "passed": true,
+          "fact_id": "t010_ca73f91a:score",
+          "observed_value": 0.6182011400810279,
+          "claimed_value": 0.6182011400810279
+        },
+        {
+          "claim_index": 1,
+          "passed": true,
+          "fact_id": "t010_ca73f91a:parent_comparison.utility_delta",
+          "observed_value": 0.0037501157784757266,
+          "claimed_value": 0.0037501157784757266
+        },
+        {
+          "claim_index": 2,
+          "passed": true,
+          "fact_id": "t008_b26d343c:score",
+          "observed_value": 0.6144510243025522,
+          "claimed_value": 0.6144510243025522
+        },
+        {
+          "claim_index": 3,
+          "passed": true,
+          "fact_id": "t009_f4a0da3c:parent_comparison.utility_delta",
+          "observed_value": -0.016426023490048736,
+          "claimed_value": -0.016426023490048736
+        }
+      ],
+      "errors": [],
+      "claims_checked": 4,
+      "facts_available": 18,
+      "claim_requirement_active": true,
+      "scope": "Structured observed-fact citations only; free-form reasoning and causal claims are not verified.",
+      "call": 3,
+      "request_sha256": "cec5c9a675b34fc42df68a82deeaf4a39c8a3321aff713df720b6563a4423625",
+      "observed_facts_sha256": "b199df8bd0b17bed67a47319a222006417f2d0b58f1edb2150ca140777c2fa75"
+    },
+    "reason": "Observed weakness: the measured HistGB recipe still has weak Analysis and Backdoor F1 (0.1091 and 0.1432), large confusions (926 and 455 rows), and elevated inner log-loss on the proto=unas and high-sload slices. Mechanism under test: the moderate class_weight_power change from 0.5 to 0.65 may improve minority-class balance; however, its gain over t008 on the primary inner split is only 0.00375, while a different tree family worsened by 0.01643 when weighting was increased to 1.0, so neither robustness nor the boundary of beneficial weighting is established. Validate the exact t010 and t008 recipes on the same secondary training-row splits to test whether the 0.65 setting consistently improves macro_f1. Refute the hypothesis if 0.65 is nonpositive or unstable relative to 0.5 across the sec",
+    "acceptance_criterion": null,
+    "validation_plan": {
+      "available": true,
+      "status": "available",
+      "scope": "primary_training_only",
+      "purpose": "additional_development_diagnostics",
+      "seed": 20261025,
+      "requested_folds": 2,
+      "bounded_max_folds": 2,
+      "primary_training_rows": 59687,
+      "primary_validation_rows_excluded": 14822,
+      "source_signature": "ee493ff49a57855b3286f0df07f420a1d74884547751a5df10d2a8323609539d",
+      "n_components": 35678,
+      "explicit_groups": false,
+      "primary_validation_labels_used": false,
+      "class_coverage_policy": "every_primary_training_class_on_both_sides",
+      "n_classes": 10,
+      "rejected_folds": [],
+      "limitations": [
+        "Secondary folds reuse primary training data and provide adaptive development evidence, not unseen test evidence.",
+        "Fold scores are correlated; their mean/minimum and sign consistency do not establish statistical significance.",
+        "These splits do not form an OOF feature contract and do not change primary model selection.",
+        "Exact duplicate grouping does not identify every latent entity or near-duplicate; supply known groups when available."
+      ],
+      "kind": "stratified_component_holdout",
+      "independent_components_per_class": [
+        17940,
+        2638,
+        7195,
+        2447,
+        1697,
+        539,
+        5210,
+        578,
+        335,
+        40
+      ],
+      "stratification_n_splits": 5,
+      "folds_created": 2,
+      "reason": null
+    },
+    "wall_reservations": {
+      "feedback_seconds": 180.0,
+      "followup_fit_seconds": 36.54574511885257,
+      "refit_and_review_seconds": 619.6920006696004,
+      "tool_budget_seconds": 600.0
+    },
+    "per_fit_time_cap_seconds": 150.0,
+    "evaluations": {
+      "candidate": [
+        {
+          "fold_id": "secondary_01",
+          "fit_trial_id": "research_000_f0_candidate",
+          "split_hash": "81ae8264667fb5bab3401c5be8158ccf6d8a7ec7d9e5fb79ab1eaf867bab3bd0",
+          "status": "ok",
+          "metric": "macro_f1",
+          "score": 0.6034466569022404,
+          "time_cap_seconds": 150.0,
+          "cached_fit": false,
+          "execution_identity": {
+            "recipe": {
+              "family": "histgb",
+              "params": {
+                "max_iter": 500,
+                "learning_rate": 0.06,
+                "max_leaf_nodes": 31,
+                "min_samples_leaf": 25,
+                "l2_regularization": 2.0,
+                "max_bins": 255,
+                "max_depth": null,
+                "max_features": 1.0,
+                "early_stopping_rounds": 75
+              },
+              "features": {
+                "domain_weighting": "none",
+                "frequency_encoding": false,
+                "row_aggregates": false,
+                "drop_constant": true,
+                "numeric_coercion": true,
+                "parse_datetimes": false,
+                "missing_count": false,
+                "missing_indicators": false,
+                "numeric_coercion_threshold": 0.98,
+                "max_categories": 252,
+                "min_category_count": 1,
+                "log_skew": false,
+                "category_interactions": false,
+                "pairwise": []
+              },
+              "target_transform": "none",
+              "class_weight_power": 0.65,
+              "max_class_weight": 100.0
+            },
+            "split_hash": "81ae8264667fb5bab3401c5be8158ccf6d8a7ec7d9e5fb79ab1eaf867bab3bd0",
+            "seed": 20261025,
+            "threads": 8,
+            "memory_mb": 26000,
+            "time_cap_seconds": 150.0
+          },
+          "execution_identity_sha256": "da44440513d735a13cb11238268cce8d63153ee8b9469fe615cf80a037370691"
+        },
+        {
+          "fold_id": "secondary_02",
+          "fit_trial_id": "research_000_f1_candidate",
+          "split_hash": "e8a70fe1014f94628cd40b05b63388357bca77431b94d88e01d6592489b8ce51",
+          "status": "ok",
+          "metric": "macro_f1",
+          "score": 0.6171766534181747,
+          "time_cap_seconds": 150.0,
+          "cached_fit": false,
+          "execution_identity": {
+            "recipe": {
+              "family": "histgb",
+              "params": {
+                "max_iter": 500,
+                "learning_rate": 0.06,
+                "max_leaf_nodes": 31,
+                "min_samples_leaf": 25,
+                "l2_regularization": 2.0,
+                "max_bins": 255,
+                "max_depth": null,
+                "max_features": 1.0,
+                "early_stopping_rounds": 75
+              },
+              "features": {
+                "domain_weighting": "none",
+                "frequency_encoding": false,
+                "row_aggregates": false,
+                "drop_constant": true,
+                "numeric_coercion": true,
+                "parse_datetimes": false,
+                "missing_count": false,
+                "missing_indicators": false,
+                "numeric_coercion_threshold": 0.98,
+                "max_categories": 252,
+                "min_category_count": 1,
+                "log_skew": false,
+                "category_interactions": false,
+                "pairwise": []
+              },
+              "target_transform": "none",
+              "class_weight_power": 0.65,
+              "max_class_weight": 100.0
+            },
+            "split_hash": "e8a70fe1014f94628cd40b05b63388357bca77431b94d88e01d6592489b8ce51",
+            "seed": 20261025,
+            "threads": 8,
+            "memory_mb": 26000,
+            "time_cap_seconds": 150.0
+          },
+          "execution_identity_sha256": "c5830ad26f30fa52ffad65ad39bbc7ba35f16d80492f0f66dfe11295faa254c0"
+        }
+      ],
+      "baseline": [
+        {
+          "fold_id": "secondary_01",
+          "fit_trial_id": "research_000_f0_baseline",
+          "split_hash": "81ae8264667fb5bab3401c5be8158ccf6d8a7ec7d9e5fb79ab1eaf867bab3bd0",
+          "status": "ok",
+          "metric": "macro_f1",
+          "score": 0.6115217978058086,
+          "time_cap_seconds": 150.0,
+          "cached_fit": false,
+          "execution_identity": {
+            "recipe": {
+              "family": "histgb",
+              "params": {
+                "max_iter": 500,
+                "learning_rate": 0.06,
+                "max_leaf_nodes": 31,
+                "min_samples_leaf": 25,
+                "l2_regularization": 2.0,
+                "max_bins": 255,
+                "max_depth": null,
+                "max_features": 1.0,
+                "early_stopping_rounds": 75
+              },
+              "features": {
+                "domain_weighting": "none",
+                "frequency_encoding": false,
+                "row_aggregates": false,
+                "drop_constant": true,
+                "numeric_coercion": true,
+                "parse_datetimes": false,
+                "missing_count": false,
+                "missing_indicators": false,
+                "numeric_coercion_threshold": 0.98,
+                "max_categories": 252,
+                "min_category_count": 1,
+                "log_skew": false,
+                "category_interactions": false,
+                "pairwise": []
+              },
+              "target_transform": "none",
+              "class_weight_power": 0.5,
+              "max_class_weight": 100.0
+            },
+            "split_hash": "81ae8264667fb5bab3401c5be8158ccf6d8a7ec7d9e5fb79ab1eaf867bab3bd0",
+            "seed": 20261025,
+            "threads": 8,
+            "memory_mb": 26000,
+            "time_cap_seconds": 150.0
+          },
+          "execution_identity_sha256": "24862e67c6b7d7438615af9f33919584348bea146e7a3b4b8cca4c8d024c300e"
+        },
+        {
+          "fold_id": "secondary_02",
+          "fit_trial_id": "research_000_f1_baseline",
+          "split_hash": "e8a70fe1014f94628cd40b05b63388357bca77431b94d88e01d6592489b8ce51",
+          "status": "ok",
+          "metric": "macro_f1",
+          "score": 0.6240261987636492,
+          "time_cap_seconds": 150.0,
+          "cached_fit": false,
+          "execution_identity": {
+            "recipe": {
+              "family": "histgb",
+              "params": {
+                "max_iter": 500,
+                "learning_rate": 0.06,
+                "max_leaf_nodes": 31,
+                "min_samples_leaf": 25,
+                "l2_regularization": 2.0,
+                "max_bins": 255,
+                "max_depth": null,
+                "max_features": 1.0,
+                "early_stopping_rounds": 75
+              },
+              "features": {
+                "domain_weighting": "none",
+                "frequency_encoding": false,
+                "row_aggregates": false,
+                "drop_constant": true,
+                "numeric_coercion": true,
+                "parse_datetimes": false,
+                "missing_count": false,
+                "missing_indicators": false,
+                "numeric_coercion_threshold": 0.98,
+                "max_categories": 252,
+                "min_category_count": 1,
+                "log_skew": false,
+                "category_interactions": false,
+                "pairwise": []
+              },
+              "target_transform": "none",
+              "class_weight_power": 0.5,
+              "max_class_weight": 100.0
+            },
+            "split_hash": "e8a70fe1014f94628cd40b05b63388357bca77431b94d88e01d6592489b8ce51",
+            "seed": 20261025,
+            "threads": 8,
+            "memory_mb": 26000,
+            "time_cap_seconds": 150.0
+          },
+          "execution_identity_sha256": "b028d6e8e8a2f48d88c7cc2601e392ee360dc2fe1d597c57afcfbe1f6bf2a357"
+        }
+      ]
+    },
+    "new_training_performed": true,
+    "actual_model_fits": 4,
+    "reused_model_fits": 0,
+    "diagnostics": {
+      "validation_audit": {
+        "available": true,
+        "scope": "paired_secondary_development_folds",
+        "folds": [
+          {
+            "fold_id": "secondary_01",
+            "split_hash": "81ae8264667fb5bab3401c5be8158ccf6d8a7ec7d9e5fb79ab1eaf867bab3bd0",
+            "candidate_status": "ok",
+            "parent_status": "ok",
+            "available": true,
+            "candidate_score": 0.6034466569022404,
+            "parent_score": 0.6115217978058086,
+            "metric": "macro_f1",
+            "candidate_utility": 0.6034466569022404,
+            "parent_utility": 0.6115217978058086,
+            "utility_gain": -0.008075140903568201
+          },
+          {
+            "fold_id": "secondary_02",
+            "split_hash": "e8a70fe1014f94628cd40b05b63388357bca77431b94d88e01d6592489b8ce51",
+            "candidate_status": "ok",
+            "parent_status": "ok",
+            "available": true,
+            "candidate_score": 0.6171766534181747,
+            "parent_score": 0.6240261987636492,
+            "metric": "macro_f1",
+            "candidate_utility": 0.6171766534181747,
+            "parent_utility": 0.6240261987636492,
+            "utility_gain": -0.006849545345474439
+          }
+        ],
+        "paired_folds": 2,
+        "missing_or_failed_folds": 0,
+        "mean_utility_gain": -0.00746234312452132,
+        "min_utility_gain": -0.008075140903568201,
+        "max_utility_gain": -0.006849545345474439,
+        "improved_folds": 0,
+        "worsened_folds": 2,
+        "unchanged_folds": 0,
+        "stability": "consistently_worsened",
+        "fold_weighting": "equal_successfully_paired_folds",
+        "statistical_significance_established": false,
+        "limitations": [
+          "Secondary folds reuse primary training data and provide adaptive development evidence, not unseen test evidence.",
+          "Fold scores are correlated; their mean/minimum and sign consistency do not establish statistical significance.",
+          "These splits do not form an OOF feature contract and do not change primary model selection.",
+          "Exact duplicate grouping does not identify every latent entity or near-duplicate; supply known groups when available."
+        ]
+      }
+    },
+    "elapsed_seconds": 97.22758380299638
+  },
+  {
+    "trial_id": "research_001",
+    "tool": "validate_recipe_pair",
+    "action": {
+      "tool": "validate_recipe_pair",
+      "trial_id": "t011_5defd5c0",
+      "baseline_trial_id": "t008_b26d343c"
+    },
+    "status": "ok",
+    "score": null,
+    "utility": null,
+    "scope": "adaptive diagnostic on supplied training data; never outer/test labels",
+    "evidence_audit": {
+      "status": "passed",
+      "passed": true,
+      "checks": [
+        {
+          "claim_index": 0,
+          "passed": true,
+          "fact_id": "t011_5defd5c0:status",
+          "observed_value": "ok",
+          "claimed_value": "ok"
+        },
+        {
+          "claim_index": 1,
+          "passed": true,
+          "fact_id": "t011_5defd5c0:score",
+          "observed_value": 0.6193238379909461,
+          "claimed_value": 0.6193238379909461
+        },
+        {
+          "claim_index": 2,
+          "passed": true,
+          "fact_id": "t011_5defd5c0:parent_comparison.utility_delta",
+          "observed_value": 0.004872813688393984,
+          "claimed_value": 0.004872813688393984
+        },
+        {
+          "claim_index": 3,
+          "passed": true,
+          "fact_id": "research_000:validation_audit.mean_utility_gain",
+          "observed_value": -0.00746234312452132,
+          "claimed_value": -0.00746234312452132
+        },
+        {
+          "claim_index": 4,
+          "passed": true,
+          "fact_id": "research_000:validation_audit.paired_folds",
+          "observed_value": 2,
+          "claimed_value": 2
+        }
+      ],
+      "errors": [],
+      "claims_checked": 5,
+      "facts_available": 18,
+      "claim_requirement_active": true,
+      "scope": "Structured observed-fact citations only; free-form reasoning and causal claims are not verified.",
+      "call": 5,
+      "request_sha256": "f4ca330e93aea19c5491b226d377dbf51b90947dcdd28b1e9f8b961544d85a2b",
+      "observed_facts_sha256": "c3fcde2fb2d03a92bf15b829fb7d6b79d6b5eb215be8086aeae173d4eebaa344"
+    },
+    "reason": "Observed weakness: t011's primary macro_f1 gain over its direct parent is only 0.00487, and a separate change from the same parent was worse on both paired secondary folds, so split sensitivity remains unresolved. Mechanism under test: the proto×service and proto×state category interactions provide portable protocol-conditioned splits, potentially helping the high-loss proto=unas and high-sload regions. Refute this mechanism if the paired secondary mean gain is non-positive or fewer than both folds improve; otherwise retain the interaction recipe for a subsequent single-component refinement.",
+    "acceptance_criterion": null,
+    "validation_plan": {
+      "available": true,
+      "status": "available",
+      "scope": "primary_training_only",
+      "purpose": "additional_development_diagnostics",
+      "seed": 20261025,
+      "requested_folds": 2,
+      "bounded_max_folds": 2,
+      "primary_training_rows": 59687,
+      "primary_validation_rows_excluded": 14822,
+      "source_signature": "ee493ff49a57855b3286f0df07f420a1d74884547751a5df10d2a8323609539d",
+      "n_components": 35678,
+      "explicit_groups": false,
+      "primary_validation_labels_used": false,
+      "class_coverage_policy": "every_primary_training_class_on_both_sides",
+      "n_classes": 10,
+      "rejected_folds": [],
+      "limitations": [
+        "Secondary folds reuse primary training data and provide adaptive development evidence, not unseen test evidence.",
+        "Fold scores are correlated; their mean/minimum and sign consistency do not establish statistical significance.",
+        "These splits do not form an OOF feature contract and do not change primary model selection.",
+        "Exact duplicate grouping does not identify every latent entity or near-duplicate; supply known groups when available."
+      ],
+      "kind": "stratified_component_holdout",
+      "independent_components_per_class": [
+        17940,
+        2638,
+        7195,
+        2447,
+        1697,
+        539,
+        5210,
+        578,
+        335,
+        40
+      ],
+      "stratification_n_splits": 5,
+      "folds_created": 2,
+      "reason": null
+    },
+    "wall_reservations": {
+      "feedback_seconds": 180.0,
+      "followup_fit_seconds": 36.54574511885257,
+      "refit_and_review_seconds": 603.0225541175911,
+      "tool_budget_seconds": 600.0
+    },
+    "per_fit_time_cap_seconds": 150.0,
+    "evaluations": {
+      "candidate": [
+        {
+          "fold_id": "secondary_01",
+          "fit_trial_id": "research_001_f0_candidate",
+          "split_hash": "81ae8264667fb5bab3401c5be8158ccf6d8a7ec7d9e5fb79ab1eaf867bab3bd0",
+          "status": "ok",
+          "metric": "macro_f1",
+          "score": 0.6186833696002243,
+          "time_cap_seconds": 150.0,
+          "cached_fit": false,
+          "execution_identity": {
+            "recipe": {
+              "family": "histgb",
+              "params": {
+                "max_iter": 500,
+                "learning_rate": 0.06,
+                "max_leaf_nodes": 31,
+                "min_samples_leaf": 25,
+                "l2_regularization": 2.0,
+                "max_bins": 255,
+                "max_depth": null,
+                "max_features": 1.0,
+                "early_stopping_rounds": 75
+              },
+              "features": {
+                "domain_weighting": "none",
+                "frequency_encoding": false,
+                "row_aggregates": false,
+                "drop_constant": true,
+                "numeric_coercion": true,
+                "parse_datetimes": false,
+                "missing_count": false,
+                "missing_indicators": false,
+                "numeric_coercion_threshold": 0.98,
+                "max_categories": 252,
+                "min_category_count": 1,
+                "log_skew": false,
+                "category_interactions": [
+                  [
+                    "proto",
+                    "service"
+                  ],
+                  [
+                    "proto",
+                    "state"
+                  ]
+                ],
+                "pairwise": [],
+                "max_category_interactions": 6,
+                "interaction_max_cardinality": 4096
+              },
+              "target_transform": "none",
+              "class_weight_power": 0.5,
+              "max_class_weight": 100.0
+            },
+            "split_hash": "81ae8264667fb5bab3401c5be8158ccf6d8a7ec7d9e5fb79ab1eaf867bab3bd0",
+            "seed": 20261025,
+            "threads": 8,
+            "memory_mb": 26000,
+            "time_cap_seconds": 150.0
+          },
+          "execution_identity_sha256": "a37e0c1d2f7635fd8e7400c7b196220a520cb66c02b0cb5ba8deccbe521b919c"
+        },
+        {
+          "fold_id": "secondary_02",
+          "fit_trial_id": "research_001_f1_candidate",
+          "split_hash": "e8a70fe1014f94628cd40b05b63388357bca77431b94d88e01d6592489b8ce51",
+          "status": "ok",
+          "metric": "macro_f1",
+          "score": 0.6297796290196512,
+          "time_cap_seconds": 150.0,
+          "cached_fit": false,
+          "execution_identity": {
+            "recipe": {
+              "family": "histgb",
+              "params": {
+                "max_iter": 500,
+                "learning_rate": 0.06,
+                "max_leaf_nodes": 31,
+                "min_samples_leaf": 25,
+                "l2_regularization": 2.0,
+                "max_bins": 255,
+                "max_depth": null,
+                "max_features": 1.0,
+                "early_stopping_rounds": 75
+              },
+              "features": {
+                "domain_weighting": "none",
+                "frequency_encoding": false,
+                "row_aggregates": false,
+                "drop_constant": true,
+                "numeric_coercion": true,
+                "parse_datetimes": false,
+                "missing_count": false,
+                "missing_indicators": false,
+                "numeric_coercion_threshold": 0.98,
+                "max_categories": 252,
+                "min_category_count": 1,
+                "log_skew": false,
+                "category_interactions": [
+                  [
+                    "proto",
+                    "service"
+                  ],
+                  [
+                    "proto",
+                    "state"
+                  ]
+                ],
+                "pairwise": [],
+                "max_category_interactions": 6,
+                "interaction_max_cardinality": 4096
+              },
+              "target_transform": "none",
+              "class_weight_power": 0.5,
+              "max_class_weight": 100.0
+            },
+            "split_hash": "e8a70fe1014f94628cd40b05b63388357bca77431b94d88e01d6592489b8ce51",
+            "seed": 20261025,
+            "threads": 8,
+            "memory_mb": 26000,
+            "time_cap_seconds": 150.0
+          },
+          "execution_identity_sha256": "47057fe556fa1ccc533c720775771d9d6cab0c1aecd3fd9655bd0aa0ee83d6f9"
+        }
+      ],
+      "baseline": [
+        {
+          "fold_id": "secondary_01",
+          "fit_trial_id": "research_001_f0_baseline",
+          "split_hash": "81ae8264667fb5bab3401c5be8158ccf6d8a7ec7d9e5fb79ab1eaf867bab3bd0",
+          "status": "ok",
+          "metric": "macro_f1",
+          "score": 0.6115217978058086,
+          "time_cap_seconds": 150.0,
+          "cached_fit": false,
+          "execution_identity": {
+            "recipe": {
+              "family": "histgb",
+              "params": {
+                "max_iter": 500,
+                "learning_rate": 0.06,
+                "max_leaf_nodes": 31,
+                "min_samples_leaf": 25,
+                "l2_regularization": 2.0,
+                "max_bins": 255,
+                "max_depth": null,
+                "max_features": 1.0,
+                "early_stopping_rounds": 75
+              },
+              "features": {
+                "domain_weighting": "none",
+                "frequency_encoding": false,
+                "row_aggregates": false,
+                "drop_constant": true,
+                "numeric_coercion": true,
+                "parse_datetimes": false,
+                "missing_count": false,
+                "missing_indicators": false,
+                "numeric_coercion_threshold": 0.98,
+                "max_categories": 252,
+                "min_category_count": 1,
+                "log_skew": false,
+                "category_interactions": false,
+                "pairwise": []
+              },
+              "target_transform": "none",
+              "class_weight_power": 0.5,
+              "max_class_weight": 100.0
+            },
+            "split_hash": "81ae8264667fb5bab3401c5be8158ccf6d8a7ec7d9e5fb79ab1eaf867bab3bd0",
+            "seed": 20261025,
+            "threads": 8,
+            "memory_mb": 26000,
+            "time_cap_seconds": 150.0
+          },
+          "execution_identity_sha256": "24862e67c6b7d7438615af9f33919584348bea146e7a3b4b8cca4c8d024c300e"
+        },
+        {
+          "fold_id": "secondary_02",
+          "fit_trial_id": "research_001_f1_baseline",
+          "split_hash": "e8a70fe1014f94628cd40b05b63388357bca77431b94d88e01d6592489b8ce51",
+          "status": "ok",
+          "metric": "macro_f1",
+          "score": 0.6240261987636492,
+          "time_cap_seconds": 150.0,
+          "cached_fit": false,
+          "execution_identity": {
+            "recipe": {
+              "family": "histgb",
+              "params": {
+                "max_iter": 500,
+                "learning_rate": 0.06,
+                "max_leaf_nodes": 31,
+                "min_samples_leaf": 25,
+                "l2_regularization": 2.0,
+                "max_bins": 255,
+                "max_depth": null,
+                "max_features": 1.0,
+                "early_stopping_rounds": 75
+              },
+              "features": {
+                "domain_weighting": "none",
+                "frequency_encoding": false,
+                "row_aggregates": false,
+                "drop_constant": true,
+                "numeric_coercion": true,
+                "parse_datetimes": false,
+                "missing_count": false,
+                "missing_indicators": false,
+                "numeric_coercion_threshold": 0.98,
+                "max_categories": 252,
+                "min_category_count": 1,
+                "log_skew": false,
+                "category_interactions": false,
+                "pairwise": []
+              },
+              "target_transform": "none",
+              "class_weight_power": 0.5,
+              "max_class_weight": 100.0
+            },
+            "split_hash": "e8a70fe1014f94628cd40b05b63388357bca77431b94d88e01d6592489b8ce51",
+            "seed": 20261025,
+            "threads": 8,
+            "memory_mb": 26000,
+            "time_cap_seconds": 150.0
+          },
+          "execution_identity_sha256": "b028d6e8e8a2f48d88c7cc2601e392ee360dc2fe1d597c57afcfbe1f6bf2a357"
+        }
+      ]
+    },
+    "new_training_performed": true,
+    "actual_model_fits": 4,
+    "reused_model_fits": 0,
+    "diagnostics": {
+      "validation_audit": {
+        "available": true,
+        "scope": "paired_secondary_development_folds",
+        "folds": [
+          {
+            "fold_id": "secondary_01",
+            "split_hash": "81ae8264667fb5bab3401c5be8158ccf6d8a7ec7d9e5fb79ab1eaf867bab3bd0",
+            "candidate_status": "ok",
+            "parent_status": "ok",
+            "available": true,
+            "candidate_score": 0.6186833696002243,
+            "parent_score": 0.6115217978058086,
+            "metric": "macro_f1",
+            "candidate_utility": 0.6186833696002243,
+            "parent_utility": 0.6115217978058086,
+            "utility_gain": 0.007161571794415678
+          },
+          {
+            "fold_id": "secondary_02",
+            "split_hash": "e8a70fe1014f94628cd40b05b63388357bca77431b94d88e01d6592489b8ce51",
+            "candidate_status": "ok",
+            "parent_status": "ok",
+            "available": true,
+            "candidate_score": 0.6297796290196512,
+            "parent_score": 0.6240261987636492,
+            "metric": "macro_f1",
+            "candidate_utility": 0.6297796290196512,
+            "parent_utility": 0.6240261987636492,
+            "utility_gain": 0.005753430256002057
+          }
+        ],
+        "paired_folds": 2,
+        "missing_or_failed_folds": 0,
+        "mean_utility_gain": 0.006457501025208867,
+        "min_utility_gain": 0.005753430256002057,
+        "max_utility_gain": 0.007161571794415678,
+        "improved_folds": 2,
+        "worsened_folds": 0,
+        "unchanged_folds": 0,
+        "stability": "consistently_improved",
+        "fold_weighting": "equal_successfully_paired_folds",
+        "statistical_significance_established": false,
+        "limitations": [
+          "Secondary folds reuse primary training data and provide adaptive development evidence, not unseen test evidence.",
+          "Fold scores are correlated; their mean/minimum and sign consistency do not establish statistical significance.",
+          "These splits do not form an OOF feature contract and do not change primary model selection.",
+          "Exact duplicate grouping does not identify every latent entity or near-duplicate; supply known groups when available."
+        ]
+      }
+    },
+    "elapsed_seconds": 82.89761391300271
+  }
+]
