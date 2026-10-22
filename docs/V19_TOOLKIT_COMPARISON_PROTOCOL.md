@@ -1,6 +1,6 @@
 # V19 toolkit comparison: preregistered execution design
 
-Status: runner implemented and tested using synthetic fixtures and mocked processes only. No V19 agent/API/reference training or holdout scoring has been started by this preparation. The actual V19 ZIP and its SHA must be supplied at `freeze`; no placeholder source is executable.
+Status: the candidate and execution plan are frozen in `experiments/v19_toolkit_full_budget_20261022`. Archive SHA256: `01fe8383623da0db0f213fcad726e9d93424f7156fa0f60c1251ab61f87fca2f`; plan SHA256: `419c5e44dd0ee2ae4f8f402518c978c82e27c83921eea9081e7be2716406f0cf`. The suite is queued behind the twelve V18 rev3 runs, with a completion and resource gate before launch. No V19 holdout scoring has occurred. The candidate passed 689 tests and fresh extraction/import checks; those checks do not establish quality.
 
 ## Fixed comparisons
 
@@ -35,9 +35,11 @@ A timed-out worker can have a request without a result. Its flag is still checke
 
 No automatic retry, overwrite, resume or source/recipe modification is supported. Each admitted run writes an exclusive start marker. The suite runs four pairs in case order, waits for each pair, then runs the two fixed references. It never evaluates between runs.
 
-## Command sequence after source review and freeze approval
+## Reproduction command sequence
 
 The API profile stays local/private; do not include its key or contents in arguments, plans or logs. With that profile already present in the process environment:
+
+The existing frozen suite is already queued; do not invoke another `suite` for it. The following commands describe reproduction in a new root.
 
 ```bash
 .venv/bin/python scripts/run_v19_toolkit_comparison.py freeze \

@@ -1,0 +1,164 @@
+"""Synthetic saved JSON only; no models, APIs, real benchmark inputs or labels."""
+import copy
+from contextlib import redirect_stdout
+import importlib.util
+import io
+import hashlib
+import json
+from pathlib import Path
+import tempfile
+import unittest
+
+SCRIPT = Path(__file__).resolve().parents[1] / 'scripts/audit_v19_toolkit_behavior.py'
+spec = importlib.util.spec_from_file_location('v19_behavior_test', SCRIPT)
+audit = importlib.util.module_from_spec(spec); spec.loader.exec_module(audit)
+
+
+def put(path, value):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(value) + '\n')
+
+
+def comparison(identifier='research_000', gains=(-.03, .01), planned=2):
+    return {'trial_id': identifier, 'tool': 'ablate_feature_code', 'status': 'ok',
+        'action': {'tool': 'ablate_feature_code', 'trial_id': 'child'}, 'evidence_audit': {'call': 2},
+        'acceptance_criterion': {'minimum_utility_gain': 0., 'require_all_folds': True},
+        'validation_plan': {'folds_created': planned},
+        'diagnostics': {'validation_audit': {'available': True, 'paired_folds': len(gains),
+            'mean_utility_gain': sum(gains) / len(gains), 'min_utility_gain': min(gains),
+            'folds': [{'fold_id': f'f{i}', 'utility_gain': gain, 'candidate_status': 'ok', 'parent_status': 'ok'}
+                      for i, gain in enumerate(gains)]}}}
+
+
+class V19BehaviorAuditTests(unittest.TestCase):
+    def test_criteria_pass_fail_inconclusive_and_no_prose_interpretation(self):
+        self.assertEqual(audit.criterion(comparison())['state'], 'failed')
+        self.assertEqual(audit.criterion(comparison(gains=(.01, .03)))['state'], 'passed')
+        self.assertEqual(audit.criterion(comparison(gains=(.01,), planned=2))['state'], 'inconclusive')
+        row = comparison(); row['acceptance_criterion'] = None
+        row['reason'] = 'A gain over zero would disprove this sentence.'
+        self.assertEqual(audit.criterion(row)['state'], 'not_structured')
+        row['acceptance_criterion'] = {'minimum_utility_gain': False, 'require_all_folds': True}
+        self.assertEqual(audit.criterion(row)['state'], 'invalid_structured_criterion')
+        row = comparison(gains=(.01,), planned=True)
+        self.assertEqual(audit.criterion(row)['state'], 'inconclusive')
+
+    def test_citations_distinguish_result_reference_from_contrary_numeric_evidence(self):
+        contexts = [{'call': 3, 'payload': {'observed_facts': [
+            {'fact_id': 'research_000:validation_audit.min_utility_gain', 'value': -.03},
+            {'fact_id': 'research_000:validation_audit.mean_utility_gain', 'value': .01}]}}]
+        responses = [{'call': 3, 'purpose': 'planner', 'parsed': {'candidates': [{'evidence_claims': [
+            {'fact_id': 'research_000:validation_audit.mean_utility_gain', 'value': .01},
+            {'fact_id': 'research_000:validation_audit.min_utility_gain', 'value': -.03},
+            {'fact_id': 'unknown:score', 'value': 1}]}]}}]
+        claims = audit.claim_checks(responses, contexts)
+        self.assertEqual([c['scalar_value_matches'] for c in claims], [True, True, False])
+        self.assertEqual([c['contrary_scalar_cited'] for c in claims], [False, True, False])
+        result = audit.research_audit([comparison()], [], [], contexts, responses, claims)['results'][0]
+        self.assertEqual(result['later_calls_citing_contrary_scalar'], [3])
+        self.assertEqual(result['acceptance']['state'], 'failed')
+
+    def test_physical_fits_cached_individual_and_full_action_replay_do_not_double_count(self):
+        fit = {'trial_id': 'fit0', 'worker_started': True, 'training_completed': True, 'elapsed_seconds': 4,
+            'effective_config': {'family': 'linear'}, 'split_hash': 'split', 'execution_settings': {'seed': 1}}
+        first = comparison('research_000', (.1,), 1)
+        first['evaluations'] = {'candidate': [{'fit_trial_id': 'fit0', 'fold_id': 'f0', 'cached_fit': False}]}
+        second = copy.deepcopy(first); second['trial_id'] = 'research_001'
+        second['evaluations']['candidate'][0]['cached_fit'] = True
+        replay = copy.deepcopy(first); replay.update(trial_id='research_002', cached_from='research_000')
+        result = audit.research_audit([first, second, replay], [fit], [], [], [], [])
+        self.assertEqual(result['unique_physical_fit_ids'], 1)
+        self.assertEqual(result['physical_fit_elapsed_seconds'], 4)
+        self.assertEqual(result['cached_individual_fit_references'], 1)
+        self.assertEqual(result['source_action_replay_fold_references'], 1)
+        self.assertEqual(result['logical_fold_references'], 3)
+
+    def test_physical_retraining_duplicates_require_complete_execution_identity(self):
+        shared = {'effective_config': {'family': 'linear'}, 'split_hash': 's', 'execution_settings': {'seed': 2, 'time_cap_seconds': 30}}
+        result = audit.research_audit([], [{'trial_id': 'a', **shared}, {'trial_id': 'b', **shared}, {'trial_id': 'missing'}], [], [], [], [])
+        self.assertEqual(list(result['physical_execution_duplicates'].values()), [2])
+        self.assertEqual(result['physical_execution_identity_missing'], 1)
+
+    def test_transform_removed_by_selected_child_is_ancestry_not_direct_effect(self):
+        config = {'numeric': [{'column': 'x', 'kind': 'winsorize'}], 'groups': []}
+        parent = {'trial_id': 'a', 'candidate': {'features': {'fitted_transforms': config}}, 'status': 'ok', 'training_completed': True,
+            'metadata': {'features': {'fitted_transforms': {'retained_output_columns': ['derived']}}}}
+        child = {'trial_id': 'b', 'candidate': {'features': {}, 'parent_id': 'a'}, 'status': 'ok', 'training_completed': True}
+        result = audit.fitted_audit([parent, child], [], {'members': [{'trial_id': 'b', 'weight': 1.}]}, [], [])
+        self.assertEqual(result['selected_direct_weight'], 0)
+        self.assertEqual(result['selected_ancestry_weight'], 1)
+        self.assertEqual(result['worker_metadata_confirmed'], 1)
+        self.assertFalse(result['causal_contribution_established'])
+
+    def test_memory_omission_is_explicit_and_final_review_uses_its_own_archive(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp); reader = audit.Evidence(root)
+            rows = [comparison('research_000'), comparison('research_001')]
+            archive = {'secondary_comparisons': [{'trial_id': r['trial_id'], 'contains_negative_gain': True} for r in rows]}
+            sha = audit.base.digest(archive); name = 'research_memory_' + sha + '.json'; put(root / name, archive)
+            memory = {'archive_file': name, 'archive_sha256': sha, 'archive_persisted': True,
+                'adverse_comparisons_total': 2, 'adverse_comparisons_visible': 1, 'all_adverse_comparisons_visible': False,
+                'negative_secondary_comparisons': [{'trial_id': 'research_001'}], 'omitted_adverse': {'count': 1, 'identity_sha256': 'a' * 64}}
+            contexts = [{'call': 4, 'purpose': 'review', 'payload': {'research_memory': memory}}]
+            result = audit.context_memory(contexts, reader, root, rows)['final_review']
+            self.assertEqual(result['integrity'], 'observed_pass')
+            self.assertEqual(result['declared_omitted_count'], 1)
+            self.assertFalse(result['all_adverse_claimed_visible'])
+            memory['all_adverse_comparisons_visible'] = True
+            self.assertEqual(audit.context_memory(contexts, reader, root, rows)['final_review']['integrity'], 'observed_violation')
+
+    def test_reader_rejects_arrays_tables_models_and_external_json_symlinks(self):
+        with tempfile.TemporaryDirectory() as tmp, tempfile.TemporaryDirectory() as outside:
+            root = Path(tmp); reader = audit.Evidence(root)
+            for filename in ('labels.npz', 'submission.csv', 'model.pkl'):
+                with self.assertRaises(ValueError): reader.read(root / filename)
+            external = Path(outside) / 'evidence.json'; put(external, {})
+            (root / 'linked.json').symlink_to(external)
+            with self.assertRaises(ValueError): reader.read(root / 'linked.json')
+
+    def fixture(self, root, complete=False):
+        put(root / 'comparison_plan.json', {'purpose': 'v19_same_source_live_llm_toolkit_off_on_with_fixed_references',
+            'arms': list(audit.ARMS), 'cases': ['synthetic_case'], 'archive_sha256': 'a' * 64})
+        for arm in audit.ARMS:
+            run = root / 'arms' / arm / 'runs/adaptive/synthetic_case'; work = run / 'task/frankenml_runs/run0'
+            put(work / 'trials.json', [])
+            put(work / 'research_results.json', [])
+            events = [{'event': 'response', 'call': 1, 'purpose': 'planner', 'status': 'ok',
+                'response': json.dumps({'candidates': [{'hypothesis': 'PRIVATE_RAW_REASON', 'feature_code': 'PRIVATE_CODE',
+                    'evidence_claims': [{'fact_id': 'oc_sk_PRIVATE_SECRET', 'value': 1}]}]})},
+                {'event': 'proposal_rejected', 'reason': 'unknown_feature_column',
+                    'error': 'PRIVATE_ERROR containing oc_sk_PRIVATE_SECRET and parent override'}]
+            (work / 'llm_events.jsonl').write_text(''.join(json.dumps(e) + '\n' for e in events))
+            if complete:
+                put(root / 'receipts' / arm / 'synthetic_case/harness_receipt.json',
+                    {'completed': True, 'case': 'synthetic_case', 'arm': arm, 'passed': False,
+                     'plan_sha256': hashlib.sha256((root / 'comparison_plan.json').read_bytes()).hexdigest(),
+                     'outer_labels_opened': False})
+
+    def test_incomplete_requires_flag_and_complete_failure_is_not_promoted_to_success(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp); self.fixture(root)
+            with self.assertRaisesRegex(ValueError, 'allow-incomplete'):
+                audit.audit_run(root, 'synthetic_case', 'toolkit_on')
+            row = audit.audit_run(root, 'synthetic_case', 'toolkit_on', True)
+            self.assertFalse(row['completed']); self.assertTrue(row['snapshot'])
+            self.fixture(root, complete=True)
+            row = audit.audit_run(root, 'synthetic_case', 'toolkit_on')
+            self.assertEqual(row['status'], 'completed_failed')
+
+    def test_cli_exclusive_output_and_no_raw_response_error_code_or_secret(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / 'suite'; self.fixture(root)
+            output = Path(tmp) / 'audit'
+            args = ['--root', str(root), '--case', 'synthetic_case', '--allow-incomplete', '--output-dir', str(output)]
+            with redirect_stdout(io.StringIO()): self.assertEqual(audit.main(args), 0)
+            text = (output / 'toolkit_behavior.json').read_text()
+            for forbidden in ('PRIVATE_RAW_REASON', 'PRIVATE_CODE', 'PRIVATE_ERROR', 'oc_sk_PRIVATE_SECRET'):
+                self.assertNotIn(forbidden, text)
+            result = json.loads(text)
+            self.assertFalse(result['all_requested_runs_completed'])
+            self.assertFalse(result['predictions_read']); self.assertFalse(result['outer_labels_read'])
+            with self.assertRaises(FileExistsError): audit.main(args)
+
+
+if __name__ == '__main__': unittest.main()
