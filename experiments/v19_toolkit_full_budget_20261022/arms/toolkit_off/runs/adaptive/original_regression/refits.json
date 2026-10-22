@@ -1,0 +1,1242 @@
+[
+  {
+    "trial_id": "refit_t026_01d8de10",
+    "candidate": {
+      "family": "lightgbm",
+      "params": {
+        "n_estimators": 139,
+        "learning_rate": 0.05,
+        "num_leaves": 63,
+        "min_child_samples": 20,
+        "colsample_bytree": 0.9,
+        "subsample": 0.85,
+        "subsample_freq": 1,
+        "reg_alpha": 0.05,
+        "reg_lambda": 2.0,
+        "max_bin": 127,
+        "max_depth": -1,
+        "min_child_weight": 0.001,
+        "min_split_gain": 0.0,
+        "early_stopping_rounds": 75,
+        "residual_loss": "fair"
+      },
+      "features": {
+        "temporal_history": {
+          "time_column": "Year_Factor",
+          "keys": [
+            [
+              "floor_area",
+              "building_class",
+              "State_Factor",
+              "facility_type",
+              "year_built"
+            ]
+          ],
+          "smoothing": 1.0,
+          "residual_baseline": "last_mean"
+        },
+        "domain_weighting": "none",
+        "row_aggregates": false,
+        "drop_constant": true,
+        "numeric_coercion": true,
+        "parse_datetimes": false,
+        "missing_count": true,
+        "missing_indicators": false,
+        "numeric_coercion_threshold": 0.98,
+        "max_categories": 4096,
+        "min_category_count": 1,
+        "log_skew": false,
+        "pairwise": [],
+        "frequency": true
+      },
+      "target_transform": "none",
+      "class_weight_power": 0.0,
+      "hypothesis": "Train-only categorical frequency and row missingness",
+      "parent_id": "t020_c1bb83a7",
+      "reference_ids": [],
+      "origin": "builtin",
+      "evidence_claims": [
+        {
+          "fact_id": "t016_6bd70a8e:score",
+          "value": 30.88724614360598
+        },
+        {
+          "fact_id": "t016_6bd70a8e:parent_comparison.utility_delta",
+          "value": 0.06511182041343844
+        },
+        {
+          "fact_id": "research_000:validation_audit.mean_utility_gain",
+          "value": -0.22013345122239514
+        },
+        {
+          "fact_id": "t017_eaff486f:parent_comparison.utility_delta",
+          "value": -0.03500219039036878
+        }
+      ],
+      "feature_code": "def transform(X):\n    import pandas as pd\n\n    X = X.copy()\n    cold = X[\"june_min_temp_c\"] < 10.556\n    fog = X[\"days_with_fog\"] >= 99\n\n    regime = pd.Series(\"neither\", index=X.index, dtype=\"object\")\n    regime.loc[cold] = \"cold-only\"\n    regime.loc[fog] = \"fog-only\"\n    regime.loc[cold & fog] = \"both\"\n    X[\"weather_regime\"] = pd.Categorical(\n        regime,\n        categories=[\"neither\", \"cold-only\", \"fog-only\", \"both\"],\n    )\n    return X",
+      "evidence_audit": {
+        "status": "passed",
+        "passed": true,
+        "checks": [
+          {
+            "claim_index": 0,
+            "passed": true,
+            "fact_id": "t016_6bd70a8e:score",
+            "observed_value": 30.88724614360598,
+            "claimed_value": 30.88724614360598
+          },
+          {
+            "claim_index": 1,
+            "passed": true,
+            "fact_id": "t016_6bd70a8e:parent_comparison.utility_delta",
+            "observed_value": 0.06511182041343844,
+            "claimed_value": 0.06511182041343844
+          },
+          {
+            "claim_index": 2,
+            "passed": true,
+            "fact_id": "research_000:validation_audit.mean_utility_gain",
+            "observed_value": -0.22013345122239514,
+            "claimed_value": -0.22013345122239514
+          },
+          {
+            "claim_index": 3,
+            "passed": true,
+            "fact_id": "t017_eaff486f:parent_comparison.utility_delta",
+            "observed_value": -0.03500219039036878,
+            "claimed_value": -0.03500219039036878
+          }
+        ],
+        "errors": [],
+        "claims_checked": 4,
+        "facts_available": 16,
+        "claim_requirement_active": true,
+        "scope": "Structured observed-fact citations only; free-form reasoning and causal claims are not verified.",
+        "call": 5,
+        "request_sha256": "1f294c4f31e2feb17830be85495e050b0e3d714bfee70ebb1f1899568e12509b",
+        "observed_facts_sha256": "4d5caba3928b103efce5d27c9b3f0468a6a03f8b1209d2781319b3f6b58b2c8d"
+      },
+      "changed_component": "features",
+      "parent_origin": "builtin"
+    },
+    "fingerprint": "6a90b36d99d072e6",
+    "effective_config": {
+      "family": "lightgbm",
+      "params": {
+        "n_estimators": 139,
+        "learning_rate": 0.05,
+        "num_leaves": 63,
+        "min_child_samples": 20,
+        "colsample_bytree": 0.9,
+        "subsample": 0.85,
+        "subsample_freq": 1,
+        "reg_alpha": 0.05,
+        "reg_lambda": 2.0,
+        "max_bin": 127,
+        "max_depth": -1,
+        "min_child_weight": 0.001,
+        "min_split_gain": 0.0,
+        "early_stopping_rounds": 75,
+        "residual_loss": "fair"
+      },
+      "features": {
+        "temporal_history": {
+          "time_column": "Year_Factor",
+          "keys": [
+            [
+              "floor_area",
+              "building_class",
+              "State_Factor",
+              "facility_type",
+              "year_built"
+            ]
+          ],
+          "smoothing": 1.0,
+          "residual_baseline": "last_mean"
+        },
+        "domain_weighting": "none",
+        "row_aggregates": false,
+        "drop_constant": true,
+        "numeric_coercion": true,
+        "parse_datetimes": false,
+        "missing_count": true,
+        "missing_indicators": false,
+        "numeric_coercion_threshold": 0.98,
+        "max_categories": 4096,
+        "min_category_count": 1,
+        "log_skew": false,
+        "pairwise": [],
+        "frequency_encoding": true,
+        "category_interactions": false
+      },
+      "target_transform": "none",
+      "feature_code_sha256": "b7c5dca86405d864243a18ab5968d8fee64b4c59a337727131920e54042e3efa"
+    },
+    "semantic_fingerprint": "417ceb2b507f923a",
+    "split_hash": "full_training",
+    "status": "ok",
+    "score": null,
+    "utility": null,
+    "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v19_toolkit_full_budget_20261022/arms/toolkit_off/runs/adaptive/original_regression/task/frankenml_runs/20261022T011906_fa831b7e527a484285d7258a163b0644/refits/refit_t026_01d8de10",
+    "origin": "builtin",
+    "purpose": "full_refit",
+    "feature_requested": true,
+    "feature_execution_attempted": true,
+    "feature_executed": true,
+    "feature_applied": true,
+    "feature_cached": false,
+    "training_started": true,
+    "training_completed": true,
+    "worker_started": true,
+    "execution_settings": {
+      "seed": 20261025,
+      "threads": 8,
+      "memory_mb": 26000,
+      "time_cap_seconds": 9358.529106573002
+    },
+    "effective_parent_diff": {
+      "semantic_change": true,
+      "changes": [
+        {
+          "path": "features.frequency_encoding",
+          "before": false,
+          "after": true
+        },
+        {
+          "path": "features.missing_count",
+          "before": false,
+          "after": true
+        },
+        {
+          "path": "params.n_estimators",
+          "before": 1200,
+          "after": 139
+        }
+      ],
+      "candidate_fingerprint": "417ceb2b507f923a",
+      "parent_fingerprint": "b0fdf8c29e3a0ca1"
+    },
+    "evidence_audit": {
+      "status": "passed",
+      "passed": true,
+      "checks": [
+        {
+          "claim_index": 0,
+          "passed": true,
+          "fact_id": "t016_6bd70a8e:score",
+          "observed_value": 30.88724614360598,
+          "claimed_value": 30.88724614360598
+        },
+        {
+          "claim_index": 1,
+          "passed": true,
+          "fact_id": "t016_6bd70a8e:parent_comparison.utility_delta",
+          "observed_value": 0.06511182041343844,
+          "claimed_value": 0.06511182041343844
+        },
+        {
+          "claim_index": 2,
+          "passed": true,
+          "fact_id": "research_000:validation_audit.mean_utility_gain",
+          "observed_value": -0.22013345122239514,
+          "claimed_value": -0.22013345122239514
+        },
+        {
+          "claim_index": 3,
+          "passed": true,
+          "fact_id": "t017_eaff486f:parent_comparison.utility_delta",
+          "observed_value": -0.03500219039036878,
+          "claimed_value": -0.03500219039036878
+        }
+      ],
+      "errors": [],
+      "claims_checked": 4,
+      "facts_available": 16,
+      "claim_requirement_active": true,
+      "scope": "Structured observed-fact citations only; free-form reasoning and causal claims are not verified.",
+      "call": 5,
+      "request_sha256": "1f294c4f31e2feb17830be85495e050b0e3d714bfee70ebb1f1899568e12509b",
+      "observed_facts_sha256": "4d5caba3928b103efce5d27c9b3f0468a6a03f8b1209d2781319b3f6b58b2c8d"
+    },
+    "feature_code_sha256": "b7c5dca86405d864243a18ab5968d8fee64b4c59a337727131920e54042e3efa",
+    "feature_delta": {
+      "added_columns": [
+        "weather_regime"
+      ],
+      "removed_columns": [],
+      "changed_original_columns": [],
+      "dtype_changed_columns": [],
+      "changed": true,
+      "rows_checked": 2048,
+      "scope": "training_features_only_first_rows",
+      "numeric_rtol": 1e-12,
+      "numeric_atol": 1e-14,
+      "columns_before": 62,
+      "columns_after": 63
+    },
+    "execution": {
+      "status": "ok",
+      "returncode": 0,
+      "elapsed_seconds": 2.0452423649985576,
+      "peak_rss_mb": 320.33203125,
+      "stdout_tail": "{\"status\": \"ok\", \"seconds\": 1.8364539079993847, \"best_iteration\": 139}\n",
+      "stderr_tail": "FRANKEN_ISOLATION={\"sandboxed\": true, \"filesystem_isolated\": true, \"network_isolated\": true, \"reason\": \"\", \"landlock_abi\": 7}\n",
+      "sandboxed": true
+    },
+    "best_iteration": 139,
+    "feature_importance": {
+      "Year_Factor": 0.00382919470874913,
+      "floor_area": 0.14794615920167092,
+      "year_built": 0.18971919238802507,
+      "energy_star_rating": 0.15177535391042005,
+      "ELEVATION": 0.038988164307263866,
+      "january_min_temp_c": 0.004757484335112555,
+      "january_avg_temp_c": 0.0030169412856811324,
+      "january_max_temp_c": 0.007194244604316547,
+      "february_min_temp_c": 0.0012763982362497099,
+      "february_avg_temp_c": 0.003945230912044558,
+      "february_max_temp_c": 0.006265954977953121,
+      "march_min_temp_c": 0.0017405430494314227,
+      "march_avg_temp_c": 0.0012763982362497099,
+      "march_max_temp_c": 0.005221629148294268,
+      "april_min_temp_c": 0.002784868879090276,
+      "april_avg_temp_c": 0.004061267115339986,
+      "april_max_temp_c": 0.0042933395219308425,
+      "may_min_temp_c": 0.004757484335112555,
+      "may_avg_temp_c": 0.005221629148294268,
+      "may_max_temp_c": 0.0042933395219308425,
+      "june_min_temp_c": 0.007194244604316547,
+      "june_avg_temp_c": 0.004757484335112555,
+      "june_max_temp_c": 0.0030169412856811324,
+      "july_min_temp_c": 0.005221629148294268,
+      "july_avg_temp_c": 0.007078208401021119,
+      "july_max_temp_c": 0.006265954977953121,
+      "august_min_temp_c": 0.002784868879090276,
+      "august_avg_temp_c": 0.004061267115339986,
+      "august_max_temp_c": 0.004177303318635414,
+      "september_min_temp_c": 0.002668832675794848,
+      "september_avg_temp_c": 0.0031329774889765605,
+      "september_max_temp_c": 0.0029009050823857042,
+      "october_min_temp_c": 0.004989556741703411,
+      "october_avg_temp_c": 0.004061267115339986,
+      "october_max_temp_c": 0.004525411928521699,
+      "november_min_temp_c": 0.0016245068461359943,
+      "november_avg_temp_c": 0.0042933395219308425,
+      "november_max_temp_c": 0.007194244604316547,
+      "december_min_temp_c": 0.0032490136922719887,
+      "december_avg_temp_c": 0.0012763982362497099,
+      "december_max_temp_c": 0.005917846368066837,
+      "cooling_degree_days_c": 0.002088651659317707,
+      "heating_degree_days_c": 0.0009282896263634254,
+      "precipitation_inches": 0.003945230912044558,
+      "snowfall_inches": 0.0023207240659085635,
+      "snowdepth_inches": 0.001972615456022279,
+      "avg_temp_c": 0.0005801810164771409,
+      "days_below_minus1C": 0.0011603620329542817,
+      "days_below_minus7C": 0.0,
+      "days_below_minus12C": 0.0003481086098862845,
+      "days_below_minus18C": 0.0,
+      "days_above_27C": 0.004177303318635414,
+      "days_above_32C": 0.0011603620329542817,
+      "days_above_38C": 0.00011603620329542818,
+      "days_above_43C": 0.0,
+      "direction_max_wind_speed": 0.0066140635878394055,
+      "direction_peak_wind_speed": 0.0004641448131817127,
+      "max_wind_speed": 0.0004641448131817127,
+      "days_with_fog": 0.02297516825249478,
+      "__history_0_mean": 0.04014852634021815,
+      "__history_0_std": 0.017985611510791366,
+      "__history_0_count": 0.0023207240659085635,
+      "__history_0_last_mean": 0.04606637270828499,
+      "__history_0_cold_start": 0.002088651659317707,
+      "State_Factor": 0.0,
+      "frequency::State_Factor": 0.002784868879090276,
+      "building_class": 0.007890461824089116,
+      "frequency::building_class": 0.00023207240659085636,
+      "facility_type": 0.05871431886748665,
+      "frequency::facility_type": 0.07356695288930146,
+      "weather_regime": 0.0008122534230679972,
+      "frequency::weather_regime": 0.0031329774889765605,
+      "row::missing_count": 0.012183801346019959
+    },
+    "metadata": {
+      "family": "lightgbm",
+      "target_transform": "none",
+      "target_baseline": "last_mean",
+      "residual_loss": "fair",
+      "fair_c": 24.041871165,
+      "fair_c_source": "training_residual_mad",
+      "class_weight_power": 0.0,
+      "domain_weighting": {
+        "requested": false,
+        "applied": false
+      },
+      "ignored_parameters": [],
+      "feature_seconds": 0.633790512001724,
+      "validation_rows_with_unseen_training_class": 0,
+      "classes_seen": [],
+      "selection_metric": "rmse",
+      "selection_scale": "original_target",
+      "features": {
+        "n_input_features": 68,
+        "n_output_features": 73,
+        "n_categorical_features": 4,
+        "dropped_columns": [],
+        "log_columns": [],
+        "category_interactions": [],
+        "numeric_interactions": [],
+        "category_cardinalities": {
+          "State_Factor": 9,
+          "building_class": 5,
+          "facility_type": 60,
+          "weather_regime": 7
+        }
+      },
+      "temporal_history": {
+        "enabled": true,
+        "time_column": "Year_Factor",
+        "time_kind": "numeric",
+        "keys": [
+          [
+            "floor_area",
+            "building_class",
+            "State_Factor",
+            "facility_type",
+            "year_built"
+          ]
+        ],
+        "smoothing": 1.0,
+        "residual_baseline": "last_mean",
+        "training_rows": 35000,
+        "training_rows_with_time": 35000,
+        "n_periods": 4,
+        "n_features": 5,
+        "lag_columns": [],
+        "lag_selection": [],
+        "lag_scale": {},
+        "include_time_gap": false,
+        "include_target_trend": false,
+        "strictly_earlier_periods_only": true
+      },
+      "training_objective": "fair",
+      "early_stopping_metric": "unweighted_rmse",
+      "cooperative_deadline_reached": false,
+      "full_fit_natural_convergence": false,
+      "total_seconds": 1.5361089919970254,
+      "requested_max_seconds": 9358.529106573002,
+      "threads": 8
+    },
+    "actual_training_rows": 35000,
+    "actual_training_target_rows": 35000,
+    "actual_validation_rows": 0,
+    "actual_test_rows": 18308,
+    "elapsed_seconds": 3.839056755998172,
+    "refit_completion": {
+      "full_training_rows": true,
+      "requested_iterations": 139,
+      "actual_iterations": 139,
+      "iteration_contract": "fixed_count",
+      "iterations_complete": true,
+      "complete": true,
+      "full_fit_natural_convergence": false,
+      "fit_capacity_complete": true,
+      "cooperative_deadline_reached": false
+    }
+  },
+  {
+    "trial_id": "refit_t047_53b56402",
+    "candidate": {
+      "family": "lightgbm",
+      "params": {
+        "n_estimators": 177,
+        "learning_rate": 0.05,
+        "num_leaves": 127,
+        "min_child_samples": 40,
+        "colsample_bytree": 0.9,
+        "subsample": 0.85,
+        "subsample_freq": 1,
+        "reg_alpha": 0.05,
+        "reg_lambda": 10.0,
+        "max_bin": 127,
+        "max_depth": -1,
+        "min_child_weight": 0.001,
+        "min_split_gain": 0.0,
+        "early_stopping_rounds": 75,
+        "residual_loss": "fair"
+      },
+      "features": {
+        "temporal_history": {
+          "time_column": "Year_Factor",
+          "keys": [
+            [
+              "floor_area",
+              "building_class",
+              "State_Factor",
+              "facility_type",
+              "year_built"
+            ]
+          ],
+          "smoothing": 1.0,
+          "residual_baseline": "last_mean"
+        },
+        "domain_weighting": "none",
+        "row_aggregates": false,
+        "drop_constant": true,
+        "numeric_coercion": true,
+        "parse_datetimes": false,
+        "missing_count": true,
+        "missing_indicators": false,
+        "numeric_coercion_threshold": 0.98,
+        "max_categories": 4096,
+        "min_category_count": 1,
+        "log_skew": true,
+        "pairwise": [],
+        "category_interactions": true
+      },
+      "target_transform": "none",
+      "class_weight_power": 0.0,
+      "hypothesis": "Bounded interactions between categorical variables",
+      "parent_id": "t041_89a2ab93",
+      "reference_ids": [],
+      "origin": "builtin",
+      "evidence_claims": [
+        {
+          "fact_id": "t016_6bd70a8e:score",
+          "value": 30.88724614360598
+        },
+        {
+          "fact_id": "t016_6bd70a8e:parent_comparison.utility_delta",
+          "value": 0.06511182041343844
+        },
+        {
+          "fact_id": "research_000:validation_audit.mean_utility_gain",
+          "value": -0.22013345122239514
+        },
+        {
+          "fact_id": "t017_eaff486f:parent_comparison.utility_delta",
+          "value": -0.03500219039036878
+        }
+      ],
+      "feature_code": "def transform(X):\n    import pandas as pd\n\n    X = X.copy()\n    cold = X[\"june_min_temp_c\"] < 10.556\n    fog = X[\"days_with_fog\"] >= 99\n\n    regime = pd.Series(\"neither\", index=X.index, dtype=\"object\")\n    regime.loc[cold] = \"cold-only\"\n    regime.loc[fog] = \"fog-only\"\n    regime.loc[cold & fog] = \"both\"\n    X[\"weather_regime\"] = pd.Categorical(\n        regime,\n        categories=[\"neither\", \"cold-only\", \"fog-only\", \"both\"],\n    )\n    return X",
+      "evidence_audit": {
+        "status": "passed",
+        "passed": true,
+        "checks": [
+          {
+            "claim_index": 0,
+            "passed": true,
+            "fact_id": "t016_6bd70a8e:score",
+            "observed_value": 30.88724614360598,
+            "claimed_value": 30.88724614360598
+          },
+          {
+            "claim_index": 1,
+            "passed": true,
+            "fact_id": "t016_6bd70a8e:parent_comparison.utility_delta",
+            "observed_value": 0.06511182041343844,
+            "claimed_value": 0.06511182041343844
+          },
+          {
+            "claim_index": 2,
+            "passed": true,
+            "fact_id": "research_000:validation_audit.mean_utility_gain",
+            "observed_value": -0.22013345122239514,
+            "claimed_value": -0.22013345122239514
+          },
+          {
+            "claim_index": 3,
+            "passed": true,
+            "fact_id": "t017_eaff486f:parent_comparison.utility_delta",
+            "observed_value": -0.03500219039036878,
+            "claimed_value": -0.03500219039036878
+          }
+        ],
+        "errors": [],
+        "claims_checked": 4,
+        "facts_available": 16,
+        "claim_requirement_active": true,
+        "scope": "Structured observed-fact citations only; free-form reasoning and causal claims are not verified.",
+        "call": 5,
+        "request_sha256": "1f294c4f31e2feb17830be85495e050b0e3d714bfee70ebb1f1899568e12509b",
+        "observed_facts_sha256": "4d5caba3928b103efce5d27c9b3f0468a6a03f8b1209d2781319b3f6b58b2c8d"
+      },
+      "changed_component": "features",
+      "parent_origin": "builtin"
+    },
+    "fingerprint": "714bf3c10e894d78",
+    "effective_config": {
+      "family": "lightgbm",
+      "params": {
+        "n_estimators": 177,
+        "learning_rate": 0.05,
+        "num_leaves": 127,
+        "min_child_samples": 40,
+        "colsample_bytree": 0.9,
+        "subsample": 0.85,
+        "subsample_freq": 1,
+        "reg_alpha": 0.05,
+        "reg_lambda": 10.0,
+        "max_bin": 127,
+        "max_depth": -1,
+        "min_child_weight": 0.001,
+        "min_split_gain": 0.0,
+        "early_stopping_rounds": 75,
+        "residual_loss": "fair"
+      },
+      "features": {
+        "temporal_history": {
+          "time_column": "Year_Factor",
+          "keys": [
+            [
+              "floor_area",
+              "building_class",
+              "State_Factor",
+              "facility_type",
+              "year_built"
+            ]
+          ],
+          "smoothing": 1.0,
+          "residual_baseline": "last_mean"
+        },
+        "domain_weighting": "none",
+        "row_aggregates": false,
+        "drop_constant": true,
+        "numeric_coercion": true,
+        "parse_datetimes": false,
+        "missing_count": true,
+        "missing_indicators": false,
+        "numeric_coercion_threshold": 0.98,
+        "max_categories": 4096,
+        "min_category_count": 1,
+        "log_skew": true,
+        "pairwise": [],
+        "category_interactions": true,
+        "frequency_encoding": false,
+        "log_skew_threshold": 1.0,
+        "max_log_features": 24,
+        "max_category_interactions": 6,
+        "interaction_max_cardinality": 4096
+      },
+      "target_transform": "none",
+      "feature_code_sha256": "b7c5dca86405d864243a18ab5968d8fee64b4c59a337727131920e54042e3efa"
+    },
+    "semantic_fingerprint": "0a216d4295917134",
+    "split_hash": "full_training",
+    "status": "ok",
+    "score": null,
+    "utility": null,
+    "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v19_toolkit_full_budget_20261022/arms/toolkit_off/runs/adaptive/original_regression/task/frankenml_runs/20261022T011906_fa831b7e527a484285d7258a163b0644/refits/refit_t047_53b56402",
+    "origin": "builtin",
+    "purpose": "full_refit",
+    "feature_requested": true,
+    "feature_execution_attempted": false,
+    "feature_executed": false,
+    "feature_applied": true,
+    "feature_cached": true,
+    "training_started": true,
+    "training_completed": true,
+    "worker_started": true,
+    "execution_settings": {
+      "seed": 20261025,
+      "threads": 8,
+      "memory_mb": 26000,
+      "time_cap_seconds": 9364.59298740638
+    },
+    "effective_parent_diff": {
+      "semantic_change": true,
+      "changes": [
+        {
+          "path": "features.category_interactions",
+          "before": false,
+          "after": true
+        },
+        {
+          "path": "features.frequency_encoding",
+          "before": true,
+          "after": false
+        },
+        {
+          "path": "features.interaction_max_cardinality",
+          "before_present": false,
+          "after": 4096
+        },
+        {
+          "path": "features.max_category_interactions",
+          "before_present": false,
+          "after": 6
+        },
+        {
+          "path": "params.n_estimators",
+          "before": 1200,
+          "after": 177
+        }
+      ],
+      "candidate_fingerprint": "0a216d4295917134",
+      "parent_fingerprint": "b4deed1b688b2d41"
+    },
+    "evidence_audit": {
+      "status": "passed",
+      "passed": true,
+      "checks": [
+        {
+          "claim_index": 0,
+          "passed": true,
+          "fact_id": "t016_6bd70a8e:score",
+          "observed_value": 30.88724614360598,
+          "claimed_value": 30.88724614360598
+        },
+        {
+          "claim_index": 1,
+          "passed": true,
+          "fact_id": "t016_6bd70a8e:parent_comparison.utility_delta",
+          "observed_value": 0.06511182041343844,
+          "claimed_value": 0.06511182041343844
+        },
+        {
+          "claim_index": 2,
+          "passed": true,
+          "fact_id": "research_000:validation_audit.mean_utility_gain",
+          "observed_value": -0.22013345122239514,
+          "claimed_value": -0.22013345122239514
+        },
+        {
+          "claim_index": 3,
+          "passed": true,
+          "fact_id": "t017_eaff486f:parent_comparison.utility_delta",
+          "observed_value": -0.03500219039036878,
+          "claimed_value": -0.03500219039036878
+        }
+      ],
+      "errors": [],
+      "claims_checked": 4,
+      "facts_available": 16,
+      "claim_requirement_active": true,
+      "scope": "Structured observed-fact citations only; free-form reasoning and causal claims are not verified.",
+      "call": 5,
+      "request_sha256": "1f294c4f31e2feb17830be85495e050b0e3d714bfee70ebb1f1899568e12509b",
+      "observed_facts_sha256": "4d5caba3928b103efce5d27c9b3f0468a6a03f8b1209d2781319b3f6b58b2c8d"
+    },
+    "feature_code_sha256": "b7c5dca86405d864243a18ab5968d8fee64b4c59a337727131920e54042e3efa",
+    "feature_delta": {
+      "added_columns": [
+        "weather_regime"
+      ],
+      "removed_columns": [],
+      "changed_original_columns": [],
+      "dtype_changed_columns": [],
+      "changed": true,
+      "rows_checked": 2048,
+      "scope": "training_features_only_first_rows",
+      "numeric_rtol": 1e-12,
+      "numeric_atol": 1e-14,
+      "columns_before": 62,
+      "columns_after": 63
+    },
+    "execution": {
+      "status": "ok",
+      "returncode": 0,
+      "elapsed_seconds": 3.1468998700001976,
+      "peak_rss_mb": 371.36328125,
+      "stdout_tail": "{\"status\": \"ok\", \"seconds\": 2.912355453998316, \"best_iteration\": 177}\n",
+      "stderr_tail": "FRANKEN_ISOLATION={\"sandboxed\": true, \"filesystem_isolated\": true, \"network_isolated\": true, \"reason\": \"\", \"landlock_abi\": 7}\n",
+      "sandboxed": true
+    },
+    "best_iteration": 177,
+    "feature_importance": {
+      "Year_Factor": 0.0019753550935942056,
+      "floor_area": 0.17105634465243158,
+      "year_built": 0.20242686482927288,
+      "energy_star_rating": 0.15261969711221898,
+      "ELEVATION": 0.04002445677734926,
+      "january_min_temp_c": 0.003292258489323676,
+      "january_avg_temp_c": 0.00253974226319255,
+      "january_max_temp_c": 0.005032452262251905,
+      "february_min_temp_c": 0.0014109679239958611,
+      "february_avg_temp_c": 0.0033392907534568715,
+      "february_max_temp_c": 0.004750258677452732,
+      "march_min_temp_c": 0.0018342583011946194,
+      "march_avg_temp_c": 0.0009876775467971028,
+      "march_max_temp_c": 0.004938387733985514,
+      "april_min_temp_c": 0.002163484150126987,
+      "april_avg_temp_c": 0.0052676135829178815,
+      "april_max_temp_c": 0.004656194149186342,
+      "may_min_temp_c": 0.003950710187188411,
+      "may_avg_temp_c": 0.004844323205719123,
+      "may_max_temp_c": 0.0017401937729282287,
+      "june_min_temp_c": 0.003527419809989653,
+      "june_avg_temp_c": 0.0032452262251904808,
+      "june_max_temp_c": 0.002868968112124918,
+      "july_min_temp_c": 0.004138839243721193,
+      "july_avg_temp_c": 0.004938387733985514,
+      "july_max_temp_c": 0.005126516790518295,
+      "august_min_temp_c": 0.0023516132066597685,
+      "august_avg_temp_c": 0.0026338067914589407,
+      "august_max_temp_c": 0.003198193961057285,
+      "september_min_temp_c": 0.0031041294327908944,
+      "september_avg_temp_c": 0.0022575486783933778,
+      "september_max_temp_c": 0.004279936036120779,
+      "october_min_temp_c": 0.0045150973567867556,
+      "october_avg_temp_c": 0.004279936036120779,
+      "october_max_temp_c": 0.004844323205719123,
+      "november_min_temp_c": 0.002022387357727401,
+      "november_avg_temp_c": 0.003574452074122848,
+      "november_max_temp_c": 0.0030100649045245037,
+      "december_min_temp_c": 0.0033863230175900667,
+      "december_avg_temp_c": 0.0011287743391966889,
+      "december_max_temp_c": 0.004656194149186342,
+      "cooling_degree_days_c": 0.002398645470792964,
+      "heating_degree_days_c": 0.0005643871695983444,
+      "precipitation_inches": 0.0037625811306556296,
+      "snowfall_inches": 0.0008465807543975167,
+      "snowdepth_inches": 0.0009406452826639074,
+      "avg_temp_c": 0.0011287743391966889,
+      "days_below_minus1C": 0.0004703226413319537,
+      "days_below_minus7C": 4.703226413319537e-05,
+      "days_below_minus12C": 4.703226413319537e-05,
+      "days_below_minus18C": 0.0,
+      "days_above_27C": 0.003997742451321606,
+      "days_above_32C": 0.0022575486783933778,
+      "days_above_38C": 0.0004703226413319537,
+      "days_above_43C": 0.0,
+      "direction_max_wind_speed": 0.005361678111184273,
+      "direction_peak_wind_speed": 0.0007525162261311259,
+      "max_wind_speed": 0.0005643871695983444,
+      "days_with_fog": 0.02398645470792964,
+      "__history_0_mean": 0.0518295550747813,
+      "__history_0_std": 0.019471357351142884,
+      "__history_0_count": 0.0036214843382560437,
+      "__history_0_last_mean": 0.043363747530806136,
+      "__history_0_cold_start": 0.0,
+      "State_Factor": 4.703226413319537e-05,
+      "building_class": 0.0027278713197253315,
+      "facility_type": 0.018859937917411345,
+      "weather_regime": 0.0,
+      "cross::14:building_class::weather_regime": 0.001269871131596275,
+      "cross::14:building_class::State_Factor": 0.0014109679239958611,
+      "cross::14:building_class::facility_type": 0.001646129244661838,
+      "cross::14:weather_regime::State_Factor": 0.003574452074122848,
+      "cross::14:weather_regime::facility_type": 0.03179381055404007,
+      "cross::12:State_Factor::facility_type": 0.03475684319443138,
+      "log1p::floor_area": 0.016132066597686012,
+      "log1p::january_max_temp_c": 0.0004703226413319537,
+      "log1p::february_max_temp_c": 0.0005643871695983444,
+      "log1p::april_avg_temp_c": 0.00023516132066597685,
+      "log1p::june_max_temp_c": 0.0004703226413319537,
+      "log1p::october_avg_temp_c": 0.00037625811306556296,
+      "log1p::october_max_temp_c": 0.0006114194337315398,
+      "log1p::november_max_temp_c": 0.0004703226413319537,
+      "log1p::avg_temp_c": 0.00018812905653278148,
+      "log1p::days_below_minus7C": 0.0,
+      "log1p::days_below_minus12C": 0.0,
+      "log1p::days_below_minus18C": 0.0,
+      "log1p::days_above_27C": 0.0005643871695983444,
+      "log1p::days_above_32C": 0.0003292258489323676,
+      "log1p::days_above_38C": 4.703226413319537e-05,
+      "log1p::days_above_43C": 0.0,
+      "log1p::direction_max_wind_speed": 0.0,
+      "log1p::direction_peak_wind_speed": 9.406452826639074e-05,
+      "log1p::max_wind_speed": 4.703226413319537e-05,
+      "log1p::days_with_fog": 0.0027278713197253315,
+      "log1p::__history_0_mean": 0.004421032828520365,
+      "log1p::__history_0_std": 0.001787226037061424,
+      "log1p::__history_0_count": 0.0003292258489323676,
+      "log1p::__history_0_last_mean": 0.004844323205719123,
+      "row::missing_count": 0.01138180792023328
+    },
+    "metadata": {
+      "family": "lightgbm",
+      "target_transform": "none",
+      "target_baseline": "last_mean",
+      "residual_loss": "fair",
+      "fair_c": 24.041871165,
+      "fair_c_source": "training_residual_mad",
+      "class_weight_power": 0.0,
+      "domain_weighting": {
+        "requested": false,
+        "applied": false
+      },
+      "ignored_parameters": [],
+      "feature_seconds": 0.9319764710016898,
+      "validation_rows_with_unseen_training_class": 0,
+      "classes_seen": [],
+      "selection_metric": "rmse",
+      "selection_scale": "original_target",
+      "features": {
+        "n_input_features": 68,
+        "n_output_features": 99,
+        "n_categorical_features": 10,
+        "dropped_columns": [],
+        "log_columns": [
+          "floor_area",
+          "january_max_temp_c",
+          "february_max_temp_c",
+          "april_avg_temp_c",
+          "june_max_temp_c",
+          "october_avg_temp_c",
+          "october_max_temp_c",
+          "november_max_temp_c",
+          "avg_temp_c",
+          "days_below_minus7C",
+          "days_below_minus12C",
+          "days_below_minus18C",
+          "days_above_27C",
+          "days_above_32C",
+          "days_above_38C",
+          "days_above_43C",
+          "direction_max_wind_speed",
+          "direction_peak_wind_speed",
+          "max_wind_speed",
+          "days_with_fog",
+          "__history_0_mean",
+          "__history_0_std",
+          "__history_0_count",
+          "__history_0_last_mean"
+        ],
+        "category_interactions": [
+          [
+            "building_class",
+            "weather_regime"
+          ],
+          [
+            "building_class",
+            "State_Factor"
+          ],
+          [
+            "building_class",
+            "facility_type"
+          ],
+          [
+            "weather_regime",
+            "State_Factor"
+          ],
+          [
+            "weather_regime",
+            "facility_type"
+          ],
+          [
+            "State_Factor",
+            "facility_type"
+          ]
+        ],
+        "numeric_interactions": [],
+        "category_cardinalities": {
+          "State_Factor": 9,
+          "building_class": 5,
+          "facility_type": 60,
+          "weather_regime": 7,
+          "cross::14:building_class::weather_regime": 11,
+          "cross::14:building_class::State_Factor": 14,
+          "cross::14:building_class::facility_type": 60,
+          "cross::14:weather_regime::State_Factor": 19,
+          "cross::14:weather_regime::facility_type": 186,
+          "cross::12:State_Factor::facility_type": 195
+        }
+      },
+      "temporal_history": {
+        "enabled": true,
+        "time_column": "Year_Factor",
+        "time_kind": "numeric",
+        "keys": [
+          [
+            "floor_area",
+            "building_class",
+            "State_Factor",
+            "facility_type",
+            "year_built"
+          ]
+        ],
+        "smoothing": 1.0,
+        "residual_baseline": "last_mean",
+        "training_rows": 35000,
+        "training_rows_with_time": 35000,
+        "n_periods": 4,
+        "n_features": 5,
+        "lag_columns": [],
+        "lag_selection": [],
+        "lag_scale": {},
+        "include_time_gap": false,
+        "include_target_trend": false,
+        "strictly_earlier_periods_only": true
+      },
+      "training_objective": "fair",
+      "early_stopping_metric": "unweighted_rmse",
+      "cooperative_deadline_reached": false,
+      "full_fit_natural_convergence": false,
+      "total_seconds": 2.590924960000848,
+      "requested_max_seconds": 9364.59298740638,
+      "threads": 8
+    },
+    "actual_training_rows": 35000,
+    "actual_training_target_rows": 35000,
+    "actual_validation_rows": 0,
+    "actual_test_rows": 18308,
+    "elapsed_seconds": 3.1818102580000414,
+    "refit_completion": {
+      "full_training_rows": true,
+      "requested_iterations": 177,
+      "actual_iterations": 177,
+      "iteration_contract": "fixed_count",
+      "iterations_complete": true,
+      "complete": true,
+      "full_fit_natural_convergence": false,
+      "fit_capacity_complete": true,
+      "cooperative_deadline_reached": false
+    }
+  },
+  {
+    "trial_id": "refit_t070_6a0bd76e",
+    "candidate": {
+      "family": "extra_trees",
+      "params": {
+        "n_estimators": 400,
+        "min_samples_leaf": 2,
+        "max_features": 0.85
+      },
+      "features": {
+        "frequency": true,
+        "missing_count": true,
+        "category_interactions": true
+      },
+      "class_weight_power": 0.0,
+      "target_transform": "none",
+      "hypothesis": "Bounded interactions between categorical variables",
+      "changed_component": "features",
+      "parent_id": "t064_9b3ee73c",
+      "reference_ids": [],
+      "origin": "builtin",
+      "parent_origin": "builtin"
+    },
+    "fingerprint": "6a0bd76ed3f57e87",
+    "effective_config": {
+      "family": "extra_trees",
+      "params": {
+        "n_estimators": 400,
+        "min_samples_leaf": 2,
+        "min_samples_split": 2,
+        "max_features": 0.85,
+        "bootstrap": false,
+        "max_depth": null,
+        "criterion": "squared_error"
+      },
+      "features": {
+        "missing_count": true,
+        "category_interactions": true,
+        "domain_weighting": "none",
+        "frequency_encoding": true,
+        "row_aggregates": false,
+        "drop_constant": true,
+        "numeric_coercion": true,
+        "parse_datetimes": false,
+        "missing_indicators": false,
+        "numeric_coercion_threshold": 0.98,
+        "max_categories": 4096,
+        "min_category_count": 1,
+        "log_skew": false,
+        "max_category_interactions": 6,
+        "interaction_max_cardinality": 4096,
+        "pairwise": []
+      },
+      "target_transform": "none"
+    },
+    "semantic_fingerprint": "2fadba188581a3b1",
+    "split_hash": "full_training",
+    "status": "ok",
+    "score": null,
+    "utility": null,
+    "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v19_toolkit_full_budget_20261022/arms/toolkit_off/runs/adaptive/original_regression/task/frankenml_runs/20261022T011906_fa831b7e527a484285d7258a163b0644/refits/refit_t070_6a0bd76e",
+    "origin": "builtin",
+    "purpose": "full_refit",
+    "feature_requested": false,
+    "feature_execution_attempted": false,
+    "feature_executed": false,
+    "feature_applied": false,
+    "feature_cached": false,
+    "training_started": true,
+    "training_completed": true,
+    "worker_started": true,
+    "execution_settings": {
+      "seed": 20261025,
+      "threads": 8,
+      "memory_mb": 26000,
+      "time_cap_seconds": 9406.226556716007
+    },
+    "effective_parent_diff": {
+      "semantic_change": true,
+      "changes": [
+        {
+          "path": "features.category_interactions",
+          "before": false,
+          "after": true
+        },
+        {
+          "path": "features.interaction_max_cardinality",
+          "before_present": false,
+          "after": 4096
+        },
+        {
+          "path": "features.max_category_interactions",
+          "before_present": false,
+          "after": 6
+        }
+      ],
+      "candidate_fingerprint": "2fadba188581a3b1",
+      "parent_fingerprint": "4a7d7ced9a3db612"
+    },
+    "execution": {
+      "status": "ok",
+      "returncode": 0,
+      "elapsed_seconds": 47.66249006300495,
+      "peak_rss_mb": 851.83203125,
+      "stdout_tail": "{\"status\": \"ok\", \"seconds\": 47.39611035200505, \"best_iteration\": 400}\n",
+      "stderr_tail": "FRANKEN_ISOLATION={\"sandboxed\": true, \"filesystem_isolated\": true, \"network_isolated\": true, \"reason\": \"\", \"landlock_abi\": 7}\n",
+      "sandboxed": true
+    },
+    "best_iteration": 400,
+    "feature_importance": {
+      "Year_Factor": 0.0013499307794385311,
+      "floor_area": 0.1385656886035468,
+      "year_built": 0.13333498723323636,
+      "energy_star_rating": 0.2386909446772434,
+      "ELEVATION": 0.031171015154686454,
+      "january_min_temp_c": 0.003569820979560579,
+      "january_avg_temp_c": 0.0035639686314640857,
+      "january_max_temp_c": 0.0016975650381800525,
+      "february_min_temp_c": 0.0029113577184383655,
+      "february_avg_temp_c": 0.0040045026643608685,
+      "february_max_temp_c": 0.0031490343026375827,
+      "march_min_temp_c": 0.0024683902503277425,
+      "march_avg_temp_c": 0.002084728273811774,
+      "march_max_temp_c": 0.0018802405745721458,
+      "april_min_temp_c": 0.0011606629220381021,
+      "april_avg_temp_c": 0.0024453166216842543,
+      "april_max_temp_c": 0.0014333890225334866,
+      "may_min_temp_c": 0.0010680144761986204,
+      "may_avg_temp_c": 0.0016198598698688815,
+      "may_max_temp_c": 0.0013643613494836488,
+      "june_min_temp_c": 0.0013709633459327514,
+      "june_avg_temp_c": 0.0017561244801277693,
+      "june_max_temp_c": 0.0012153627250351396,
+      "july_min_temp_c": 0.002055958119546368,
+      "july_avg_temp_c": 0.0018074483366424033,
+      "july_max_temp_c": 0.0016763570750946664,
+      "august_min_temp_c": 0.0014465042414316424,
+      "august_avg_temp_c": 0.0014359716751375215,
+      "august_max_temp_c": 0.0010569268130465137,
+      "september_min_temp_c": 0.0011152894288482048,
+      "september_avg_temp_c": 0.001386375779265204,
+      "september_max_temp_c": 0.001279880265745209,
+      "october_min_temp_c": 0.0011803930755483554,
+      "october_avg_temp_c": 0.001478189805660408,
+      "october_max_temp_c": 0.0017239539987991444,
+      "november_min_temp_c": 0.0015565383907414905,
+      "november_avg_temp_c": 0.0024653386219246286,
+      "november_max_temp_c": 0.0036129143770611927,
+      "december_min_temp_c": 0.0010975529538189831,
+      "december_avg_temp_c": 0.0012477579373481125,
+      "december_max_temp_c": 0.002012519253244557,
+      "cooling_degree_days_c": 0.001527110557193887,
+      "heating_degree_days_c": 0.002974180783573247,
+      "precipitation_inches": 0.004336468788981032,
+      "snowfall_inches": 0.002211538164596484,
+      "snowdepth_inches": 0.0017237039625392974,
+      "avg_temp_c": 0.0014317798080281134,
+      "days_below_minus1C": 0.0014777310588042392,
+      "days_below_minus7C": 0.002415483411486761,
+      "days_below_minus12C": 0.0018800863132204216,
+      "days_below_minus18C": 0.0005351352201752026,
+      "days_above_27C": 0.0015098086271068626,
+      "days_above_32C": 0.0013897592393399085,
+      "days_above_38C": 0.0007846710223704511,
+      "days_above_43C": 3.507118465130616e-06,
+      "direction_max_wind_speed": 0.0013225075346162396,
+      "direction_peak_wind_speed": 0.001151776690036014,
+      "max_wind_speed": 0.001789418209227303,
+      "days_with_fog": 0.009517558534646232,
+      "State_Factor": 0.005880898356103958,
+      "frequency::State_Factor": 0.008097325358948929,
+      "building_class": 0.007023736033017302,
+      "frequency::building_class": 0.006816643307503273,
+      "facility_type": 0.06582021590532432,
+      "frequency::facility_type": 0.043599775888846025,
+      "cross::14:building_class::State_Factor": 0.00411971195025711,
+      "frequency::cross::14:building_class::State_Factor": 0.0057247484089005506,
+      "cross::14:building_class::facility_type": 0.06707773987435363,
+      "frequency::cross::14:building_class::facility_type": 0.04310230664479544,
+      "cross::12:State_Factor::facility_type": 0.03089440940328617,
+      "frequency::cross::12:State_Factor::facility_type": 0.039090453768494675,
+      "row::missing_count": 0.02325771021244995
+    },
+    "metadata": {
+      "family": "extra_trees",
+      "target_transform": "none",
+      "target_baseline": null,
+      "residual_loss": null,
+      "fair_c": null,
+      "fair_c_source": null,
+      "class_weight_power": 0.0,
+      "domain_weighting": {
+        "requested": false,
+        "applied": false
+      },
+      "ignored_parameters": [],
+      "feature_seconds": 0.5111317960036104,
+      "validation_rows_with_unseen_training_class": 0,
+      "classes_seen": [],
+      "selection_metric": "rmse",
+      "selection_scale": "original_target",
+      "features": {
+        "n_input_features": 62,
+        "n_output_features": 72,
+        "n_categorical_features": 0,
+        "dropped_columns": [],
+        "log_columns": [],
+        "category_interactions": [
+          [
+            "building_class",
+            "State_Factor"
+          ],
+          [
+            "building_class",
+            "facility_type"
+          ],
+          [
+            "State_Factor",
+            "facility_type"
+          ]
+        ],
+        "numeric_interactions": [],
+        "category_cardinalities": {
+          "State_Factor": 9,
+          "building_class": 5,
+          "facility_type": 60,
+          "cross::14:building_class::State_Factor": 14,
+          "cross::14:building_class::facility_type": 60,
+          "cross::12:State_Factor::facility_type": 195
+        }
+      },
+      "temporal_history": {
+        "enabled": false
+      },
+      "cooperative_deadline_reached": false,
+      "total_seconds": 46.56609552100417,
+      "requested_max_seconds": 9406.226556716007,
+      "threads": 8
+    },
+    "actual_training_rows": 35000,
+    "actual_training_target_rows": 35000,
+    "actual_validation_rows": 0,
+    "actual_test_rows": 18308,
+    "elapsed_seconds": 47.68328897200263,
+    "refit_completion": {
+      "full_training_rows": true,
+      "requested_iterations": 400,
+      "actual_iterations": 400,
+      "iteration_contract": "fixed_count",
+      "iterations_complete": true,
+      "complete": true,
+      "full_fit_natural_convergence": false,
+      "fit_capacity_complete": true,
+      "cooperative_deadline_reached": false
+    }
+  }
+]

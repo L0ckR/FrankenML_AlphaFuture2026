@@ -1,0 +1,915 @@
+[
+  {
+    "trial_id": "research_000",
+    "tool": "validate_recipe_pair",
+    "action": {
+      "tool": "validate_recipe_pair",
+      "trial_id": "t016_6bd70a8e",
+      "baseline_trial_id": "t009_74976f70"
+    },
+    "status": "ok",
+    "score": null,
+    "utility": null,
+    "scope": "adaptive diagnostic on supplied training data; never outer/test labels",
+    "evidence_audit": {
+      "status": "passed",
+      "passed": true,
+      "checks": [
+        {
+          "claim_index": 0,
+          "passed": true,
+          "fact_id": "t016_6bd70a8e:score",
+          "observed_value": 30.88724614360598,
+          "claimed_value": 30.88724614360598
+        },
+        {
+          "claim_index": 1,
+          "passed": true,
+          "fact_id": "t009_74976f70:score",
+          "observed_value": 30.95235796401942,
+          "claimed_value": 30.95235796401942
+        },
+        {
+          "claim_index": 2,
+          "passed": true,
+          "fact_id": "t016_6bd70a8e:parent_comparison.utility_delta",
+          "observed_value": 0.06511182041343844,
+          "claimed_value": 0.06511182041343844
+        },
+        {
+          "claim_index": 3,
+          "passed": true,
+          "fact_id": "t016_6bd70a8e:effective_parent_diff.semantic_change",
+          "observed_value": true,
+          "claimed_value": true
+        }
+      ],
+      "errors": [],
+      "claims_checked": 4,
+      "facts_available": 15,
+      "claim_requirement_active": true,
+      "scope": "Structured observed-fact citations only; free-form reasoning and causal claims are not verified.",
+      "call": 3,
+      "request_sha256": "ef65430f684649351ec65b54f45765859270738f8bc96728cbde5fe4217db80e",
+      "observed_facts_sha256": "378d4a9ade41aa460ab825a2706506c950efbd002fe13ddba4781819ec656e1e"
+    },
+    "reason": "Observed weakness: the generated-feature child t016 improved RMSE over t009 by only 0.0651 on one inner split, while aggregate slices still show concentrated loss in some cold-temperature regions. The mechanism is not established, so the small generated-code gain may be split-specific. Test the exact two recipes on the same up to two secondary splits; if t016 loses its RMSE advantage or shows no consistent improvement across those splits, reject the tentative claim that the generated features provide a transferable gain and retain t009 as the anchor. These are bounded adaptive inner diagnostics, not OOF or independent confirmation.",
+    "acceptance_criterion": null,
+    "validation_plan": {
+      "available": true,
+      "status": "available",
+      "scope": "primary_training_only",
+      "purpose": "additional_development_diagnostics",
+      "seed": 20261025,
+      "requested_folds": 2,
+      "bounded_max_folds": 2,
+      "primary_training_rows": 22054,
+      "primary_validation_rows_excluded": 12946,
+      "source_signature": "7bf9815aea124ac5aa52e446d9c08c1650a207c9962b13a7771a09da89efe9ba",
+      "n_components": 21775,
+      "explicit_groups": false,
+      "primary_validation_labels_used": false,
+      "class_coverage_policy": null,
+      "n_classes": null,
+      "rejected_folds": [],
+      "limitations": [
+        "Secondary folds reuse primary training data and provide adaptive development evidence, not unseen test evidence.",
+        "Fold scores are correlated; their mean/minimum and sign consistency do not establish statistical significance.",
+        "These splits do not form an OOF feature contract and do not change primary model selection.",
+        "Exact duplicate grouping does not identify every latent entity or near-duplicate; supply known groups when available."
+      ],
+      "time_column": "Year_Factor",
+      "time_kind": "numeric",
+      "excluded_missing_time_rows": 0,
+      "kind": "temporal_expanding",
+      "folds_created": 2,
+      "reason": null
+    },
+    "wall_reservations": {
+      "feedback_seconds": 180.0,
+      "followup_fit_seconds": 10.0,
+      "refit_and_review_seconds": 480.0,
+      "tool_budget_seconds": 600.0
+    },
+    "per_fit_time_cap_seconds": 150.0,
+    "evaluations": {
+      "candidate": [
+        {
+          "fold_id": "secondary_01",
+          "fit_trial_id": "research_000_f0_candidate",
+          "split_hash": "658c272b1c94658a2baf6d578a80c10f9ae4202522b54f0c57dcd71f7abc28b3",
+          "status": "ok",
+          "metric": "rmse",
+          "score": 58.046588914380614,
+          "time_cap_seconds": 150.0,
+          "cached_fit": false,
+          "execution_identity": {
+            "recipe": {
+              "family": "lightgbm",
+              "params": {
+                "n_estimators": 1200,
+                "learning_rate": 0.05,
+                "num_leaves": 31,
+                "min_child_samples": 25,
+                "colsample_bytree": 0.9,
+                "subsample": 0.85,
+                "subsample_freq": 1,
+                "reg_alpha": 0.05,
+                "reg_lambda": 2.0,
+                "max_bin": 127,
+                "max_depth": -1,
+                "min_child_weight": 0.001,
+                "min_split_gain": 0.0,
+                "early_stopping_rounds": 75,
+                "residual_loss": "fair"
+              },
+              "features": {
+                "temporal_history": {
+                  "time_column": "Year_Factor",
+                  "keys": [
+                    [
+                      "floor_area",
+                      "building_class",
+                      "State_Factor",
+                      "facility_type",
+                      "year_built"
+                    ]
+                  ],
+                  "smoothing": 2.0,
+                  "residual_baseline": "last_mean"
+                },
+                "domain_weighting": "none",
+                "frequency_encoding": false,
+                "row_aggregates": false,
+                "drop_constant": true,
+                "numeric_coercion": true,
+                "parse_datetimes": false,
+                "missing_count": false,
+                "missing_indicators": false,
+                "numeric_coercion_threshold": 0.98,
+                "max_categories": 4096,
+                "min_category_count": 1,
+                "log_skew": false,
+                "category_interactions": false,
+                "pairwise": []
+              },
+              "target_transform": "none",
+              "feature_code_sha256": "b7c5dca86405d864243a18ab5968d8fee64b4c59a337727131920e54042e3efa"
+            },
+            "split_hash": "658c272b1c94658a2baf6d578a80c10f9ae4202522b54f0c57dcd71f7abc28b3",
+            "seed": 20261025,
+            "threads": 8,
+            "memory_mb": 26000,
+            "time_cap_seconds": 150.0
+          },
+          "execution_identity_sha256": "ef9be6099375585a3c17bc0c00dd94e2b8bc930b96f750dcb63f44ecc9d4cb98"
+        },
+        {
+          "fold_id": "secondary_02",
+          "fit_trial_id": "research_000_f1_candidate",
+          "split_hash": "bbcfe627d6786be0766571e8757376b3e2f7422a3c2eaabe4ea02294d6d626e4",
+          "status": "ok",
+          "metric": "rmse",
+          "score": 48.21339787398517,
+          "time_cap_seconds": 150.0,
+          "cached_fit": false,
+          "execution_identity": {
+            "recipe": {
+              "family": "lightgbm",
+              "params": {
+                "n_estimators": 1200,
+                "learning_rate": 0.05,
+                "num_leaves": 31,
+                "min_child_samples": 25,
+                "colsample_bytree": 0.9,
+                "subsample": 0.85,
+                "subsample_freq": 1,
+                "reg_alpha": 0.05,
+                "reg_lambda": 2.0,
+                "max_bin": 127,
+                "max_depth": -1,
+                "min_child_weight": 0.001,
+                "min_split_gain": 0.0,
+                "early_stopping_rounds": 75,
+                "residual_loss": "fair"
+              },
+              "features": {
+                "temporal_history": {
+                  "time_column": "Year_Factor",
+                  "keys": [
+                    [
+                      "floor_area",
+                      "building_class",
+                      "State_Factor",
+                      "facility_type",
+                      "year_built"
+                    ]
+                  ],
+                  "smoothing": 2.0,
+                  "residual_baseline": "last_mean"
+                },
+                "domain_weighting": "none",
+                "frequency_encoding": false,
+                "row_aggregates": false,
+                "drop_constant": true,
+                "numeric_coercion": true,
+                "parse_datetimes": false,
+                "missing_count": false,
+                "missing_indicators": false,
+                "numeric_coercion_threshold": 0.98,
+                "max_categories": 4096,
+                "min_category_count": 1,
+                "log_skew": false,
+                "category_interactions": false,
+                "pairwise": []
+              },
+              "target_transform": "none",
+              "feature_code_sha256": "b7c5dca86405d864243a18ab5968d8fee64b4c59a337727131920e54042e3efa"
+            },
+            "split_hash": "bbcfe627d6786be0766571e8757376b3e2f7422a3c2eaabe4ea02294d6d626e4",
+            "seed": 20261025,
+            "threads": 8,
+            "memory_mb": 26000,
+            "time_cap_seconds": 150.0
+          },
+          "execution_identity_sha256": "5c55c2daf2e24865ec2345b974da719873dc491fc1e7f6913f30a108883113f5"
+        }
+      ],
+      "baseline": [
+        {
+          "fold_id": "secondary_01",
+          "fit_trial_id": "research_000_f0_baseline",
+          "split_hash": "658c272b1c94658a2baf6d578a80c10f9ae4202522b54f0c57dcd71f7abc28b3",
+          "status": "ok",
+          "metric": "rmse",
+          "score": 58.1690934193767,
+          "time_cap_seconds": 150.0,
+          "cached_fit": false,
+          "execution_identity": {
+            "recipe": {
+              "family": "lightgbm",
+              "params": {
+                "n_estimators": 1200,
+                "learning_rate": 0.05,
+                "num_leaves": 31,
+                "min_child_samples": 25,
+                "colsample_bytree": 0.9,
+                "subsample": 0.85,
+                "subsample_freq": 1,
+                "reg_alpha": 0.05,
+                "reg_lambda": 2.0,
+                "max_bin": 127,
+                "max_depth": -1,
+                "min_child_weight": 0.001,
+                "min_split_gain": 0.0,
+                "early_stopping_rounds": 75,
+                "residual_loss": "fair"
+              },
+              "features": {
+                "temporal_history": {
+                  "time_column": "Year_Factor",
+                  "keys": [
+                    [
+                      "floor_area",
+                      "building_class",
+                      "State_Factor",
+                      "facility_type",
+                      "year_built"
+                    ]
+                  ],
+                  "smoothing": 2.0,
+                  "residual_baseline": "last_mean"
+                },
+                "domain_weighting": "none",
+                "frequency_encoding": false,
+                "row_aggregates": false,
+                "drop_constant": true,
+                "numeric_coercion": true,
+                "parse_datetimes": false,
+                "missing_count": false,
+                "missing_indicators": false,
+                "numeric_coercion_threshold": 0.98,
+                "max_categories": 4096,
+                "min_category_count": 1,
+                "log_skew": false,
+                "category_interactions": false,
+                "pairwise": []
+              },
+              "target_transform": "none"
+            },
+            "split_hash": "658c272b1c94658a2baf6d578a80c10f9ae4202522b54f0c57dcd71f7abc28b3",
+            "seed": 20261025,
+            "threads": 8,
+            "memory_mb": 26000,
+            "time_cap_seconds": 150.0
+          },
+          "execution_identity_sha256": "047fc06103b83dabdcf16d1a65d901322dabf1349c2ae418832b1fa6bccf4e20"
+        },
+        {
+          "fold_id": "secondary_02",
+          "fit_trial_id": "research_000_f1_baseline",
+          "split_hash": "bbcfe627d6786be0766571e8757376b3e2f7422a3c2eaabe4ea02294d6d626e4",
+          "status": "ok",
+          "metric": "rmse",
+          "score": 47.650626466544296,
+          "time_cap_seconds": 150.0,
+          "cached_fit": false,
+          "execution_identity": {
+            "recipe": {
+              "family": "lightgbm",
+              "params": {
+                "n_estimators": 1200,
+                "learning_rate": 0.05,
+                "num_leaves": 31,
+                "min_child_samples": 25,
+                "colsample_bytree": 0.9,
+                "subsample": 0.85,
+                "subsample_freq": 1,
+                "reg_alpha": 0.05,
+                "reg_lambda": 2.0,
+                "max_bin": 127,
+                "max_depth": -1,
+                "min_child_weight": 0.001,
+                "min_split_gain": 0.0,
+                "early_stopping_rounds": 75,
+                "residual_loss": "fair"
+              },
+              "features": {
+                "temporal_history": {
+                  "time_column": "Year_Factor",
+                  "keys": [
+                    [
+                      "floor_area",
+                      "building_class",
+                      "State_Factor",
+                      "facility_type",
+                      "year_built"
+                    ]
+                  ],
+                  "smoothing": 2.0,
+                  "residual_baseline": "last_mean"
+                },
+                "domain_weighting": "none",
+                "frequency_encoding": false,
+                "row_aggregates": false,
+                "drop_constant": true,
+                "numeric_coercion": true,
+                "parse_datetimes": false,
+                "missing_count": false,
+                "missing_indicators": false,
+                "numeric_coercion_threshold": 0.98,
+                "max_categories": 4096,
+                "min_category_count": 1,
+                "log_skew": false,
+                "category_interactions": false,
+                "pairwise": []
+              },
+              "target_transform": "none"
+            },
+            "split_hash": "bbcfe627d6786be0766571e8757376b3e2f7422a3c2eaabe4ea02294d6d626e4",
+            "seed": 20261025,
+            "threads": 8,
+            "memory_mb": 26000,
+            "time_cap_seconds": 150.0
+          },
+          "execution_identity_sha256": "a0af18c1142dd35261c8586cf19fb559044e3f64ac3ba673536f177f440f8a67"
+        }
+      ]
+    },
+    "new_training_performed": true,
+    "actual_model_fits": 4,
+    "reused_model_fits": 0,
+    "diagnostics": {
+      "validation_audit": {
+        "available": true,
+        "scope": "paired_secondary_development_folds",
+        "folds": [
+          {
+            "fold_id": "secondary_01",
+            "split_hash": "658c272b1c94658a2baf6d578a80c10f9ae4202522b54f0c57dcd71f7abc28b3",
+            "candidate_status": "ok",
+            "parent_status": "ok",
+            "available": true,
+            "candidate_score": 58.046588914380614,
+            "parent_score": 58.1690934193767,
+            "metric": "rmse",
+            "candidate_utility": -58.046588914380614,
+            "parent_utility": -58.1690934193767,
+            "utility_gain": 0.1225045049960869
+          },
+          {
+            "fold_id": "secondary_02",
+            "split_hash": "bbcfe627d6786be0766571e8757376b3e2f7422a3c2eaabe4ea02294d6d626e4",
+            "candidate_status": "ok",
+            "parent_status": "ok",
+            "available": true,
+            "candidate_score": 48.21339787398517,
+            "parent_score": 47.650626466544296,
+            "metric": "rmse",
+            "candidate_utility": -48.21339787398517,
+            "parent_utility": -47.650626466544296,
+            "utility_gain": -0.5627714074408772
+          }
+        ],
+        "paired_folds": 2,
+        "missing_or_failed_folds": 0,
+        "mean_utility_gain": -0.22013345122239514,
+        "min_utility_gain": -0.5627714074408772,
+        "max_utility_gain": 0.1225045049960869,
+        "improved_folds": 1,
+        "worsened_folds": 1,
+        "unchanged_folds": 0,
+        "stability": "mixed",
+        "fold_weighting": "equal_successfully_paired_folds",
+        "statistical_significance_established": false,
+        "limitations": [
+          "Secondary folds reuse primary training data and provide adaptive development evidence, not unseen test evidence.",
+          "Fold scores are correlated; their mean/minimum and sign consistency do not establish statistical significance.",
+          "These splits do not form an OOF feature contract and do not change primary model selection.",
+          "Exact duplicate grouping does not identify every latent entity or near-duplicate; supply known groups when available."
+        ]
+      }
+    },
+    "elapsed_seconds": 7.379990652996639
+  },
+  {
+    "trial_id": "research_001",
+    "tool": "inspect_trial",
+    "action": {
+      "tool": "inspect_trial",
+      "trial_id": "t016_6bd70a8e"
+    },
+    "status": "ok",
+    "score": 30.88724614360598,
+    "utility": -30.88724614360598,
+    "scope": "adaptive diagnostic on supplied training data; never outer/test labels",
+    "evidence_audit": {
+      "status": "passed",
+      "passed": true,
+      "checks": [
+        {
+          "claim_index": 0,
+          "passed": true,
+          "fact_id": "t016_6bd70a8e:score",
+          "observed_value": 30.88724614360598,
+          "claimed_value": 30.88724614360598
+        },
+        {
+          "claim_index": 1,
+          "passed": true,
+          "fact_id": "t016_6bd70a8e:parent_comparison.utility_delta",
+          "observed_value": 0.06511182041343844,
+          "claimed_value": 0.06511182041343844
+        },
+        {
+          "claim_index": 2,
+          "passed": true,
+          "fact_id": "research_000:validation_audit.mean_utility_gain",
+          "observed_value": -0.22013345122239514,
+          "claimed_value": -0.22013345122239514
+        },
+        {
+          "claim_index": 3,
+          "passed": true,
+          "fact_id": "research_000:validation_audit.paired_folds",
+          "observed_value": 2,
+          "claimed_value": 2
+        }
+      ],
+      "errors": [],
+      "claims_checked": 4,
+      "facts_available": 18,
+      "claim_requirement_active": true,
+      "scope": "Structured observed-fact citations only; free-form reasoning and causal claims are not verified.",
+      "call": 6,
+      "request_sha256": "27985c53176ee1070aba4c3518de058e6a590b9af6d841c61b89a9067b5d45c6",
+      "observed_facts_sha256": "6efe7066e0df51459603b095d13479ea4512d346117af2e662d227050062ee7a"
+    },
+    "reason": "Observed weakness: although t016 is the best primary model, its generated-feature gain over t009 is only 0.0651 RMSE, while the paired secondary audit is mixed (mean utility gain -0.2201 across 2 folds), so the generated code's benefit is not established. The supplied evidence truncates the feature request and output semantics. Retrieve t016's exact saved feature provenance before choosing one distinct change, avoiding duplication of any existing climate summaries. Decision rule: if annual temperature-level, temperature-range, or degree-day features are already present, reject any duplicate explanation and target a different visible gap; otherwise test only the missing feature, accepting it only if overall RMSE improves and the relevant low-temperature slice loss falls.",
+    "acceptance_criterion": null,
+    "experiment": {
+      "trial_id": "t016_6bd70a8e",
+      "status": "ok",
+      "origin": "llm",
+      "score": 30.88724614360598,
+      "utility": -30.88724614360598,
+      "elapsed_seconds": 3.472063323002658,
+      "feature_requested": true,
+      "feature_executed": true,
+      "feature_applied": true,
+      "feature_cached": false,
+      "training_started": true,
+      "training_completed": true,
+      "best_iteration": 203,
+      "semantic_fingerprint": "8372001aaa5ee44b",
+      "effective_parent_diff": {
+        "semantic_change": true,
+        "changes": [
+          {
+            "path": "feature_code_sha256",
+            "before_present": false,
+            "after": "b7c5dca86405d864243a18ab5968d8fee64b4c59a337727131920e54042e3efa"
+          }
+        ],
+        "candidate_fingerprint": "8372001aaa5ee44b",
+        "parent_fingerprint": "30969ada6c7327df"
+      },
+      "evidence_audit": {
+        "status": "passed",
+        "passed": true,
+        "checks": [
+          {
+            "claim_index": 0,
+            "passed": true,
+            "fact_id": "t009_74976f70:score",
+            "observed_value": 30.95235796401942,
+            "claimed_value": 30.95235796401942
+          }
+        ],
+        "errors": [],
+        "claims_checked": 1,
+        "facts_available": 3,
+        "claim_requirement_active": true,
+        "scope": "Structured observed-fact citations only; free-form reasoning and causal claims are not verified.",
+        "call": 1,
+        "request_sha256": "28d973aab2500a55a1483a62af0b1e225c990eccbe6480a8330ef06c0a3901bd",
+        "observed_facts_sha256": "f8f287f280050781a63ab223d56ba5d30f7e2a9ada9db5c8a8b9d0117e3a1015"
+      },
+      "candidate": {
+        "family": "lightgbm",
+        "params": {
+          "n_estimators": 1200,
+          "learning_rate": 0.05,
+          "num_leaves": 31,
+          "min_child_samples": 25,
+          "colsample_bytree": 0.9,
+          "subsample": 0.85,
+          "subsample_freq": 1,
+          "reg_alpha": 0.05,
+          "reg_lambda": 2.0,
+          "max_bin": 127,
+          "max_depth": -1,
+          "min_child_weight": 0.001,
+          "min_split_gain": 0.0,
+          "early_stopping_rounds": 75,
+          "residual_loss": "fair"
+        },
+        "features": {
+          "temporal_history": {
+            "time_column": "Year_Factor",
+            "keys": [
+              [
+                "floor_area",
+                "building_class",
+                "State_Factor",
+                "facility_type",
+                "year_built"
+              ]
+            ],
+            "smoothing": 2.0,
+            "residual_baseline": "last_mean"
+          },
+          "domain_weighting": "none",
+          "frequency_encoding": false,
+          "row_aggregates": false,
+          "drop_constant": true,
+          "numeric_coercion": true,
+          "parse_datetimes": false,
+          "missing_count": false,
+          "missing_indicators": false,
+          "numeric_coercion_threshold": 0.98,
+          "max_categories": 4096,
+          "min_category_count": 1,
+          "log_skew": false,
+          "category_interactions": false,
+          "pairwise": []
+        },
+        "target_transform": "none",
+        "feature_code_sha256": "b7c5dca86405d864243a18ab5968d8fee64b4c59a337727131920e54042e3efa",
+        "parent_id": "t009_74976f70"
+      },
+      "recipe_complete": true,
+      "recipe_basis": "effective_config",
+      "hypothesis": "The measured parent has two high-loss weather slices: fog-heavy rows are overpredicted (mean residual +4.3979), whereas very cold June-minimum rows are underpredicted (mean residual -0.4724). An explicit cold/fog interaction may let the unc",
+      "top_features": {
+        "year_built": 0.20656814449917899,
+        "floor_area": 0.17142857142857143,
+        "energy_star_rating": 0.16436781609195403,
+        "facility_type": 0.10098522167487685,
+        "__history_0_mean": 0.05648604269293925,
+        "ELEVATION": 0.04729064039408867,
+        "__history_0_last_mean": 0.034154351395730705,
+        "days_with_fog": 0.03185550082101806
+      },
+      "diagnostics": {
+        "metric": "rmse",
+        "direction": "minimize",
+        "n_rows": 12946,
+        "score": 30.88724614360598,
+        "rmse": 30.88724614360598,
+        "mae": 14.768698152648152,
+        "r2": 0.720581744962221,
+        "residual_by_target_decile": [
+          {
+            "bin": 0,
+            "count": 1295,
+            "target_min": 1.105773197,
+            "target_max": 34.09642679,
+            "mean_target": 19.766568987854054,
+            "mean_prediction": 29.580037268844777,
+            "bias": 9.813468280990724,
+            "mae": 12.114962483454859,
+            "rmse": 23.565832422254076
+          },
+          {
+            "bin": 1,
+            "count": 1294,
+            "target_min": 34.1,
+            "target_max": 53.63094795,
+            "mean_target": 44.94674562989954,
+            "mean_prediction": 54.40662509886164,
+            "bias": 9.459879468962093,
+            "mae": 13.2772541213616,
+            "rmse": 22.91040278599065
+          },
+          {
+            "bin": 2,
+            "count": 1295,
+            "target_min": 53.6351962,
+            "target_max": 63.89342466,
+            "mean_target": 59.01810273191506,
+            "mean_prediction": 65.15589352099217,
+            "bias": 6.137790789077106,
+            "mae": 10.92598340234338,
+            "rmse": 18.983759308312074
+          },
+          {
+            "bin": 3,
+            "count": 1294,
+            "target_min": 63.89530728,
+            "target_max": 71.92410959,
+            "mean_target": 68.09628144904947,
+            "mean_prediction": 71.4901828549162,
+            "bias": 3.3939014058667376,
+            "mae": 9.579693139395497,
+            "rmse": 15.28071409779851
+          }
+        ],
+        "feature_error_slices": {
+          "available": true,
+          "loss_name": "squared_residual",
+          "primary_metric": "rmse",
+          "scope": "inner_validation_only",
+          "boundaries_fit_on": "training_features_only",
+          "baseline_loss": 954.0219743357027,
+          "rows": 12946,
+          "minimum_support": 324,
+          "slices": [
+            {
+              "feature": "october_min_temp_c",
+              "kind": "numeric",
+              "slice": "[-inf, 3.3333)",
+              "count": 366,
+              "fraction": 0.0282712807044647,
+              "mean_loss": 3623.324197516087,
+              "loss_ratio": 3.797946268521805,
+              "mean_residual": -1.787423128883252,
+              "bias_direction": "underprediction"
+            },
+            {
+              "feature": "june_min_temp_c",
+              "kind": "numeric",
+              "slice": "[-inf, 10.556)",
+              "count": 409,
+              "fraction": 0.03159276996755755,
+              "mean_loss": 1950.6025325346604,
+              "loss_ratio": 2.044609647375145,
+              "mean_residual": -0.3594551332776094,
+              "bias_direction": "underprediction"
+            },
+            {
+              "feature": "days_with_fog",
+              "kind": "numeric",
+              "slice": "[99, +inf)",
+              "count": 622,
+              "fraction": 0.04804572841031979,
+              "mean_loss": 1847.7850866492515,
+              "loss_ratio": 1.9368370292894848,
+              "mean_residual": 3.930134327783511,
+              "bias_direction": "overprediction"
+            },
+            {
+              "feature": "april_avg_temp_c",
+              "kind": "numeric",
+              "slice": "[11.657, 12.648)",
+              "count": 1385,
+              "fraction": 0.10698285184613007,
+              "mean_loss": 1847.1024913361182,
+              "loss_ratio": 1.9361215370560816,
+              "mean_residual": 8.313427946760365,
+              "bias_direction": "overprediction"
+            }
+          ],
+          "residual_definition": "prediction minus target; positive means overprediction, negative means underprediction (log1p scale for RMSLE)",
+          "columns_inspected": 16
+        }
+      }
+    },
+    "retrieved_trial_id": "t016_6bd70a8e",
+    "new_training_performed": false,
+    "parent": {
+      "trial_id": "t009_74976f70",
+      "status": "ok",
+      "origin": "builtin",
+      "score": 30.95235796401942,
+      "utility": -30.95235796401942,
+      "elapsed_seconds": 4.184990865003783,
+      "feature_requested": false,
+      "feature_executed": false,
+      "feature_applied": false,
+      "feature_cached": false,
+      "training_started": true,
+      "training_completed": true,
+      "best_iteration": 132,
+      "semantic_fingerprint": "30969ada6c7327df",
+      "candidate": {
+        "family": "lightgbm",
+        "params": {
+          "n_estimators": 1200,
+          "learning_rate": 0.05,
+          "num_leaves": 31,
+          "min_child_samples": 25,
+          "colsample_bytree": 0.9,
+          "subsample": 0.85,
+          "subsample_freq": 1,
+          "reg_alpha": 0.05,
+          "reg_lambda": 2.0,
+          "max_bin": 127,
+          "max_depth": -1,
+          "min_child_weight": 0.001,
+          "min_split_gain": 0.0,
+          "early_stopping_rounds": 75,
+          "residual_loss": "fair"
+        },
+        "features": {
+          "temporal_history": {
+            "time_column": "Year_Factor",
+            "keys": [
+              [
+                "floor_area",
+                "building_class",
+                "State_Factor",
+                "facility_type",
+                "year_built"
+              ]
+            ],
+            "smoothing": 2.0,
+            "residual_baseline": "last_mean"
+          },
+          "domain_weighting": "none",
+          "frequency_encoding": false,
+          "row_aggregates": false,
+          "drop_constant": true,
+          "numeric_coercion": true,
+          "parse_datetimes": false,
+          "missing_count": false,
+          "missing_indicators": false,
+          "numeric_coercion_threshold": 0.98,
+          "max_categories": 4096,
+          "min_category_count": 1,
+          "log_skew": false,
+          "category_interactions": false,
+          "pairwise": []
+        },
+        "target_transform": "none"
+      },
+      "recipe_complete": true,
+      "recipe_basis": "effective_config",
+      "hypothesis": "Test Fair loss for historical residuals, with scale learned only from training residual MAD; select by raw RMSE",
+      "top_features": {
+        "year_built": 0.1984848484848485,
+        "energy_star_rating": 0.18585858585858586,
+        "floor_area": 0.1686868686868687,
+        "facility_type": 0.10808080808080808,
+        "__history_0_mean": 0.05808080808080808,
+        "ELEVATION": 0.04040404040404041,
+        "days_with_fog": 0.03333333333333333,
+        "__history_0_last_mean": 0.02702020202020202
+      },
+      "diagnostics": {
+        "metric": "rmse",
+        "direction": "minimize",
+        "n_rows": 12946,
+        "score": 30.95235796401942,
+        "rmse": 30.95235796401942,
+        "mae": 14.700234317749102,
+        "r2": 0.7194024486612487,
+        "residual_by_target_decile": [
+          {
+            "bin": 0,
+            "count": 1295,
+            "target_min": 1.105773197,
+            "target_max": 34.09642679,
+            "mean_target": 19.766568987854054,
+            "mean_prediction": 29.966585924210058,
+            "bias": 10.200016936356006,
+            "mae": 11.916936994655284,
+            "rmse": 23.293183186162846
+          },
+          {
+            "bin": 1,
+            "count": 1294,
+            "target_min": 34.1,
+            "target_max": 53.63094795,
+            "mean_target": 44.94674562989954,
+            "mean_prediction": 54.80385728181559,
+            "bias": 9.857111651916053,
+            "mae": 13.489883727986282,
+            "rmse": 23.006847253733316
+          },
+          {
+            "bin": 2,
+            "count": 1295,
+            "target_min": 53.6351962,
+            "target_max": 63.89342466,
+            "mean_target": 59.01810273191506,
+            "mean_prediction": 65.83006003472238,
+            "bias": 6.811957302807327,
+            "mae": 11.358404673569284,
+            "rmse": 19.540256397316476
+          },
+          {
+            "bin": 3,
+            "count": 1294,
+            "target_min": 63.89530728,
+            "target_max": 71.92410959,
+            "mean_target": 68.09628144904947,
+            "mean_prediction": 72.241679149645,
+            "bias": 4.145397700595533,
+            "mae": 9.897329688398187,
+            "rmse": 15.514409287999106
+          }
+        ],
+        "feature_error_slices": {
+          "available": true,
+          "loss_name": "squared_residual",
+          "primary_metric": "rmse",
+          "scope": "inner_validation_only",
+          "boundaries_fit_on": "training_features_only",
+          "baseline_loss": 958.0484635327964,
+          "rows": 12946,
+          "minimum_support": 324,
+          "slices": [
+            {
+              "feature": "june_min_temp_c",
+              "kind": "numeric",
+              "slice": "[-inf, 10.556)",
+              "count": 409,
+              "fraction": 0.03159276996755755,
+              "mean_loss": 1960.5870265258152,
+              "loss_ratio": 2.046438255634966,
+              "mean_residual": -0.47235489015461063,
+              "bias_direction": "underprediction"
+            },
+            {
+              "feature": "days_with_fog",
+              "kind": "numeric",
+              "slice": "[99, +inf)",
+              "count": 622,
+              "fraction": 0.04804572841031979,
+              "mean_loss": 1858.7043228001803,
+              "loss_ratio": 1.940094257806356,
+              "mean_residual": 4.397875443641448,
+              "bias_direction": "overprediction"
+            },
+            {
+              "feature": "april_avg_temp_c",
+              "kind": "numeric",
+              "slice": "[11.657, 12.648)",
+              "count": 1385,
+              "fraction": 0.10698285184613007,
+              "mean_loss": 1853.3861820689856,
+              "loss_ratio": 1.9345432434958856,
+              "mean_residual": 9.186301991637455,
+              "bias_direction": "overprediction"
+            },
+            {
+              "feature": "year_built",
+              "kind": "missingness",
+              "slice": "missing",
+              "count": 527,
+              "fraction": 0.040707554456975124,
+              "mean_loss": 1669.971463696423,
+              "loss_ratio": 1.7430970637314274,
+              "mean_residual": 1.3981924755322377,
+              "bias_direction": "overprediction"
+            }
+          ],
+          "residual_definition": "prediction minus target; positive means overprediction, negative means underprediction (log1p scale for RMSLE)",
+          "columns_inspected": 16
+        }
+      }
+    },
+    "elapsed_seconds": 0.00032771900441730395
+  }
+]

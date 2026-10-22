@@ -98,11 +98,11 @@ class V19BehaviorAuditTests(unittest.TestCase):
         self.assertEqual(row['later_proposals_retaining_ablated_code'], [])
         self.assertEqual(row['acceptance']['state'], 'failed')
         follow = row['ablated_code_followup']
-        self.assertEqual(follow['later_accepted_retaining_count'], 1)
-        self.assertEqual(follow['later_executed_retaining_count'], 1)
+        self.assertEqual(follow['accepted_retaining_with_later_proposal_call_count'], 1)
+        self.assertEqual(follow['executed_retaining_with_later_proposal_call_count'], 1)
         self.assertEqual([r['retains_ablated_code'] for r in follow['executed_descendants']], [True, False])
         self.assertEqual(follow['accepted_descendants'][1]['saved_parent_path'], ['keep_trial', 'child'])
-        self.assertFalse(follow['accepted_descendants'][0]['cites_contrary_scalar'])
+        self.assertFalse(follow['accepted_descendants'][0]['proposal_call_cites_contrary_scalar'])
 
     def test_unknown_or_conflicting_call_does_not_count_as_later_and_no_invented_parent(self):
         code = 'synthetic private code'; sha = audit.text_hash(code)
@@ -114,15 +114,15 @@ class V19BehaviorAuditTests(unittest.TestCase):
                  'worker_started': True, 'feature_applied': True, 'training_completed': True}
         unrelated = {**candidate, 'id': 'unrelated', 'parent_id': 'not_saved', 'evidence_audit': {'call': 9}, 'reference_ids': ['child']}
         follow = audit.ablation_followup(result, llm, [trial, {'trial_id': 'not_a_descendant', 'candidate': unrelated}])
-        self.assertIsNone(follow['accepted_descendants'][0]['later_than_initiating_call'])
-        self.assertEqual(follow['unknown_call_trial_count'], 1)
-        self.assertEqual(follow['later_executed_retaining_count'], 0)
+        self.assertIsNone(follow['accepted_descendants'][0]['proposal_after_research_initiating_call'])
+        self.assertEqual(follow['unknown_proposal_call_trial_count'], 1)
+        self.assertEqual(follow['executed_retaining_with_later_proposal_call_count'], 0)
         self.assertEqual(len(follow['trial_descendants']), 1)
         candidate['evidence_audit'] = {'call': 3}
         trial['evidence_audit'] = {'call': 4}
         follow = audit.ablation_followup(result, llm, [trial])
-        self.assertIsNone(follow['trial_descendants'][0]['call'])
-        self.assertEqual(follow['later_executed_retaining_count'], 0)
+        self.assertIsNone(follow['trial_descendants'][0]['proposal_call'])
+        self.assertEqual(follow['executed_retaining_with_later_proposal_call_count'], 0)
 
     def test_call_link_requires_unique_exact_accepted_recipe_and_execution_requires_worker(self):
         code = 'synthetic code'; sha = audit.text_hash(code)
@@ -136,18 +136,18 @@ class V19BehaviorAuditTests(unittest.TestCase):
                  'worker_started': False, 'feature_applied': True, 'status': 'failed'}
         follow = audit.ablation_followup(result, llm, [trial])
         self.assertEqual(follow['acceptance_state'], 'passed')
-        self.assertEqual(follow['trial_descendants'][0]['call_linkage'], 'unique_exact_accepted_candidate')
+        self.assertEqual(follow['trial_descendants'][0]['proposal_call_linkage'], 'unique_exact_accepted_candidate')
         self.assertEqual(follow['executed_descendants'], [])
-        self.assertEqual(follow['later_executed_retaining_count'], 0)
+        self.assertEqual(follow['executed_retaining_with_later_proposal_call_count'], 0)
         accepted['effective_config'] = {**effective, 'params': {'min_samples_leaf': 1}}
         trial['effective_config'] = {**effective, 'params': {'min_samples_leaf': 1.0}}
         follow = audit.ablation_followup(result, llm, [trial])
-        self.assertIsNone(follow['trial_descendants'][0]['call'])
+        self.assertIsNone(follow['trial_descendants'][0]['proposal_call'])
         accepted['effective_config'] = effective; trial['effective_config'] = effective
         duplicate = copy.deepcopy(accepted); duplicate['evidence_audit']['call'] = 5
         llm.append({'event': 'proposals', 'accepted': [duplicate]})
         follow = audit.ablation_followup(result, llm, [trial])
-        self.assertIsNone(follow['trial_descendants'][0]['call'])
+        self.assertIsNone(follow['trial_descendants'][0]['proposal_call'])
 
     def test_effective_code_conflict_pending_request_and_explicit_raw_hash_are_distinct(self):
         code = 'synthetic code'; sha = audit.text_hash(code)
@@ -164,7 +164,36 @@ class V19BehaviorAuditTests(unittest.TestCase):
         self.assertEqual([r['code_evidence'] for r in follow['accepted_descendants']],
                          ['conflicting_code_evidence', 'unresolved_feature_request'])
         self.assertEqual([r['retains_ablated_code'] for r in follow['accepted_descendants']], [None, None])
-        self.assertEqual(follow['later_accepted_retaining_count'], 0)
+        self.assertEqual(follow['accepted_retaining_with_later_proposal_call_count'], 0)
+
+    def test_builtin_later_execution_with_inherited_call_is_not_execution_chronology(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp); self.fixture(root, complete=True)
+            work = root / 'arms/toolkit_on/runs/adaptive/synthetic_case/task/frankenml_runs/run0'
+            code = 'synthetic code'; sha = audit.text_hash(code)
+            candidate = {'id': 'builtin_mutation', 'family': 'linear', 'origin': 'builtin',
+                'parent_id': 'child', 'feature_code': code, 'evidence_audit': {'call': 1}}
+            trial = {'trial_id': 'late_builtin', 'candidate': candidate, 'origin': 'builtin',
+                'evidence_audit': {'call': 1}, 'effective_config': {'family': 'linear', 'feature_code_sha256': sha},
+                'worker_started': True, 'training_completed': True, 'feature_applied': True, 'status': 'ok'}
+            result = comparison(); result['candidate_recipe'] = {'feature_code': code}
+            put(work / 'research_results.json', [result]); put(work / 'trials.json', [trial])
+            events = [{'event': 'research_action_complete', 'trial_id': 'research_000', 'elapsed_seconds': 20},
+                      {'event': 'trial_complete', 'trial_id': 'late_builtin', 'elapsed_seconds': 30}]
+            (work / 'events.jsonl').write_text(''.join(json.dumps(e) + '\n' for e in events))
+            follow = audit.audit_run(root, 'synthetic_case', 'toolkit_on')['research']['results'][0]['ablated_code_followup']
+            row = follow['trial_descendants'][0]
+            self.assertEqual(row['proposal_call'], 1)
+            self.assertTrue(row['proposal_call_source_is_inherited'])
+            self.assertIsNone(row['proposal_after_research_initiating_call'])
+            self.assertIsNone(row['proposal_call_cites_result'])
+            self.assertIsNone(row['execution_after_research'])
+            self.assertEqual(row['execution_chronology'], 'not_reconstructed')
+            self.assertEqual(follow['executed_retaining_total_count'], 1)
+            self.assertEqual(follow['executed_retaining_with_later_proposal_call_count'], 0)
+            self.assertEqual(follow['executed_retaining_execution_chronology_unknown_count'], 1)
+            self.assertEqual(follow['unknown_proposal_order_trial_count'], 1)
+            self.assertNotIn('later_executed_retaining_count', follow)
 
     def test_transform_removed_by_selected_child_is_ancestry_not_direct_effect(self):
         config = {'numeric': [{'column': 'x', 'kind': 'winsorize'}], 'groups': []}
@@ -243,6 +272,7 @@ class V19BehaviorAuditTests(unittest.TestCase):
             for forbidden in ('PRIVATE_RAW_REASON', 'PRIVATE_CODE', 'PRIVATE_ERROR', 'oc_sk_PRIVATE_SECRET'):
                 self.assertNotIn(forbidden, text)
             result = json.loads(text)
+            self.assertEqual(result['schema_version'], 3)
             self.assertFalse(result['all_requested_runs_completed'])
             self.assertFalse(result['predictions_read']); self.assertFalse(result['outer_labels_read'])
             with self.assertRaises(FileExistsError): audit.main(args)

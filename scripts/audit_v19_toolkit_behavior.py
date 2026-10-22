@@ -226,6 +226,8 @@ def ablation_followup(result, llm, trials, cited_calls=(), contrary_calls=()):
 
     A raw parent override may omit code entirely. Its saved materialized recipe
     is authoritative; reconstructing inheritance from the raw response is not.
+    Proposal-call provenance is never execution chronology: built-in mutations
+    can inherit an earlier LLM evidence_audit unchanged.
     """
     target = mapping(result.get('action')).get('trial_id')
     expected = code_sha(result.get('candidate_recipe'))
@@ -256,13 +258,15 @@ def ablation_followup(result, llm, trials, cited_calls=(), contrary_calls=()):
                 if call is not None: linkage = 'unique_exact_accepted_candidate'
         actual, state = _effective_code(candidate, record)
         retained = actual == expected if actual else False if state == 'code_absent_in_saved_recipe' else None
-        after = call > initiating if type(call) is int and type(initiating) is int else None
+        inherited = call is not None and 'builtin' in (candidate.get('origin'), mapping(record).get('origin'))
+        after = call > initiating if not inherited and type(call) is int and type(initiating) is int else None
         return {'candidate_id': identifier(candidate.get('id')), 'parent_id': identifier(candidate.get('parent_id')),
-            'saved_parent_path': [identifier(p) for p in path], 'call': call, 'call_linkage': linkage,
-            'later_than_initiating_call': after,
+            'saved_parent_path': [identifier(p) for p in path], 'proposal_call': call, 'proposal_call_linkage': linkage,
+            'proposal_call_source_is_inherited': inherited,
+            'proposal_after_research_initiating_call': after,
             'code_sha256': actual, 'code_evidence': state, 'retains_ablated_code': retained,
-            'cites_result': call in cited_calls if call is not None else None,
-            'cites_contrary_scalar': call in contrary_calls if call is not None else None}
+            'proposal_call_cites_result': call in cited_calls if call is not None and not inherited else None,
+            'proposal_call_cites_contrary_scalar': call in contrary_calls if call is not None and not inherited else None}
 
     for candidate in accepted:
         row = summarize(candidate)
@@ -271,21 +275,26 @@ def ablation_followup(result, llm, trials, cited_calls=(), contrary_calls=()):
         candidate = mapping(record.get('candidate')); row = summarize(candidate, record)
         if row is None: continue
         row.update(trial_id=identifier(record.get('trial_id')), status=identifier(record.get('status')),
+            origin=identifier(record.get('origin', candidate.get('origin'))),
             worker_started=record.get('worker_started') is True,
             training_completed=record.get('training_completed') is True,
             feature_applied=record.get('feature_applied') is True,
             executed_with_ablated_code=(record.get('feature_applied') is True
-                and record.get('worker_started') is True and row['retains_ablated_code'] is True))
+                and record.get('worker_started') is True and row['retains_ablated_code'] is True),
+            execution_after_research=None, execution_chronology='not_reconstructed')
         executed_rows.append(row)
     return {'available': True, 'target_trial_id': identifier(target), 'code_sha256': expected,
         'acceptance_state': criterion(result)['state'], 'source_action_replay': bool(result.get('cached_from')),
         'accepted_descendants': accepted_rows, 'trial_descendants': executed_rows,
         'executed_descendants': [r for r in executed_rows if r['worker_started']],
-        'later_accepted_retaining_count': sum(r['later_than_initiating_call'] is True and r['retains_ablated_code'] is True for r in accepted_rows),
-        'later_executed_retaining_count': sum(r['later_than_initiating_call'] is True and r['executed_with_ablated_code'] for r in executed_rows),
-        'unknown_call_accepted_count': sum(r['call'] is None for r in accepted_rows),
-        'unknown_call_trial_count': sum(r['call'] is None for r in executed_rows),
-        'limitation': 'Only explicit saved parent edges establish descent. Acceptance, code application, worker execution and successful training are distinct. Unknown call order is never counted as later. Retaining code does not establish that its failed criterion was understood or ignored. For action replay, call order refers to the original initiating call.'}
+        'accepted_retaining_with_later_proposal_call_count': sum(r['proposal_after_research_initiating_call'] is True and r['retains_ablated_code'] is True for r in accepted_rows),
+        'executed_retaining_with_later_proposal_call_count': sum(r['proposal_after_research_initiating_call'] is True and r['executed_with_ablated_code'] for r in executed_rows),
+        'executed_retaining_total_count': sum(r['executed_with_ablated_code'] for r in executed_rows),
+        'executed_retaining_execution_chronology_unknown_count': sum(r['executed_with_ablated_code'] for r in executed_rows),
+        'unknown_proposal_call_accepted_count': sum(r['proposal_call'] is None for r in accepted_rows),
+        'unknown_proposal_call_trial_count': sum(r['proposal_call'] is None for r in executed_rows),
+        'unknown_proposal_order_trial_count': sum(r['proposal_after_research_initiating_call'] is None for r in executed_rows),
+        'limitation': 'Only explicit saved parent edges establish descent. Acceptance, code application, worker execution and successful training are distinct. Proposal-call order is not execution order; built-in mutations may inherit an earlier LLM call, so their current proposal order stays unknown. No execution chronology is reconstructed here. A zero later-proposal count does not imply that code was not executed after research. Retaining code does not establish that its failed criterion was understood or ignored. For action replay, proposal-call comparison refers to the original initiating call.'}
 
 
 def research_audit(research, physical, llm, contexts, responses, claims, trials=()):
@@ -501,7 +510,7 @@ def markdown(report):
         lines.append(f"| {row['case']} / {row['arm']} | {row['status']} | {r['unique_physical_fit_ids']} / {r['physical_training_completed']} | {r['cached_individual_fit_references']} | {len(f['primary_trials'])} / {f['successful_primary_fits']} | {f['selected_direct_weight']:.3f} / {f['selected_ancestry_weight']:.3f} | {b['status']} |")
     lines += ['', 'See JSON for per-tool requests/results/delivery/citations, negative evidence visibility and omissions, ablation criteria, repeated physical identities, exact evidence hashes and missing instrumentation.',
         '', 'A failed/inconclusive criterion may be delivered without being cited. Citing any result scalar is weaker than citing its contrary scalar. Neither verifies understanding. Full-action replay is separate from caching a single fit. An ancestor transform can be removed by a selected descendant.',
-        '', 'Ablated-code follow-up separates raw explicit code/hash proposals, materialized accepted descendants, trial attempts and worker executions. Saved parent edges and exact code identities establish retention; unknown or conflicting call provenance never establishes a later decision. Criterion failure and code retention remain separate observations.', '']
+        '', 'Ablated-code follow-up separates raw explicit code/hash proposals, materialized accepted descendants, trial attempts and worker executions. Saved parent edges and exact code identities establish retention. Proposal-call order is not execution order: built-in descendants can inherit an earlier call. Execution chronology is not reconstructed; a zero later-proposal count does not mean there were no later executions. Criterion failure and code retention remain separate observations.', '']
     return '\n'.join(lines)
 
 
@@ -521,7 +530,7 @@ def main(argv=None):
         raise ValueError('Select distinct safe case names from the comparison plan')
     if args.output_dir.exists(): raise FileExistsError('Use a new exclusive audit output directory')
     runs = [audit_run(root, case, arm, args.allow_incomplete) for case in cases for arm in ARMS]
-    result = {'schema_version': 2, 'created_utc': datetime.now(timezone.utc).isoformat(),
+    result = {'schema_version': 3, 'created_utc': datetime.now(timezone.utc).isoformat(),
         'auditor_sha256': hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
         'base_auditor_sha256': hashlib.sha256(BASE_PATH.read_bytes()).hexdigest(),
         'plan_evidence': reader.files, 'plan_errors': reader.errors,
