@@ -1,0 +1,3524 @@
+[
+  {
+    "trial_id": "research_000_f0_baseline",
+    "candidate": {
+      "family": "text_linear",
+      "params": {
+        "C": 4.0,
+        "alpha": 3.0,
+        "max_iter": 300,
+        "tol": 0.0001
+      },
+      "features": {
+        "text_char_ngrams": true,
+        "text_max_features": 40000,
+        "text_char_max_features": 30000
+      },
+      "target_transform": "none",
+      "class_weight_power": 0.0,
+      "hypothesis": "The supplied validation diagnostics show that terse titles are a distinct high-loss regime (mean log loss 0.98835421103233 for titles with fewer than seven words versus 0.8589037067570292 overall), while normalized word TF-IDF does not directly preserve total word count. A row-local length feature may let the unchanged linear model adjust its class-specific treatment of terse headlines and improve macro-F1 over the measured 0.6985687393714337; reject the hypothesis if it does not exceed that score on the unchanged group holdout.",
+      "parent_id": "t001_f799a79d",
+      "reference_ids": [
+        "t001_f799a79d"
+      ],
+      "origin": "llm",
+      "evidence_claims": [
+        {
+          "fact_id": "t001_f799a79d:score",
+          "value": 0.6985687393714337
+        }
+      ],
+      "feature_request": "Add one numeric feature, TITLE_LENGTH_LOG = log(1 + the number of whitespace-delimited words in TITLE); treat a missing TITLE as zero words.",
+      "changed_component": "generated_features",
+      "evidence_audit": {
+        "status": "passed",
+        "passed": true,
+        "checks": [
+          {
+            "claim_index": 0,
+            "passed": true,
+            "fact_id": "t001_f799a79d:score",
+            "observed_value": 0.6985687393714337,
+            "claimed_value": 0.6985687393714337
+          }
+        ],
+        "errors": [],
+        "claims_checked": 1,
+        "facts_available": 3,
+        "claim_requirement_active": true,
+        "scope": "Structured observed-fact citations only; free-form reasoning and causal claims are not verified.",
+        "call": 1,
+        "request_sha256": "3acf3ba9e32176c56127927def092812e334e5fb90fb589e7bca697d69e37f0f",
+        "observed_facts_sha256": "bfabafe70e4669e0d3b918e554fa190b681673c6980177b6291d3d4e7cf5be98"
+      },
+      "feature_code": "def transform(X):\n    import numpy as np\n\n    X = X.copy()\n    title = X[\"TITLE\"].fillna(\"\").astype(str)\n    word_count = title.str.count(r\"\\S+\")\n    X[\"TITLE_LENGTH_LOG\"] = np.log1p(word_count.astype(float))\n    return X\n"
+    },
+    "fingerprint": "ce005afbee7fa84e",
+    "effective_config": {
+      "family": "text_linear",
+      "params": {
+        "C": 4.0,
+        "max_iter": 300,
+        "tol": 0.0001
+      },
+      "features": {
+        "text_char_ngrams": true,
+        "text_max_features": 40000,
+        "text_char_max_features": 30000,
+        "domain_weighting": "none",
+        "text_min_df": 2,
+        "text_max_chars": 4096,
+        "onehot_min_frequency": 2,
+        "onehot_max_categories": 256
+      },
+      "target_transform": "none",
+      "class_weight_power": 0.0,
+      "feature_code_sha256": "35d3fc8057a0eaaeb334047e99dadf3ac09aee6242cc340f90859565f1cb03c0"
+    },
+    "semantic_fingerprint": "7951adbaaf3c401a",
+    "split_hash": "8829217af50e94ab3bdeee2e3a9ae0853d0c3fab0ad53891aaf193ea44085332",
+    "status": "ok",
+    "score": 0.6722241569305655,
+    "utility": 0.6722241569305655,
+    "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v18_rev3_full_budget_20261022/runs/adaptive/news_title_text/task/frankenml_runs/20261022T004327_d0c297a2f97f473c9d283bdd4892a825/research_fits/research_000_f0_baseline",
+    "origin": "llm",
+    "purpose": "secondary_validation",
+    "feature_requested": true,
+    "feature_execution_attempted": true,
+    "feature_executed": true,
+    "feature_applied": true,
+    "feature_cached": false,
+    "training_started": true,
+    "training_completed": true,
+    "worker_started": true,
+    "effective_parent_diff": {
+      "semantic_change": true,
+      "changes": [
+        {
+          "path": "feature_code_sha256",
+          "before_present": false,
+          "after": "35d3fc8057a0eaaeb334047e99dadf3ac09aee6242cc340f90859565f1cb03c0"
+        }
+      ],
+      "candidate_fingerprint": "7951adbaaf3c401a",
+      "parent_fingerprint": "edeff058a55ca08f"
+    },
+    "evidence_audit": {
+      "status": "passed",
+      "passed": true,
+      "checks": [
+        {
+          "claim_index": 0,
+          "passed": true,
+          "fact_id": "t001_f799a79d:score",
+          "observed_value": 0.6985687393714337,
+          "claimed_value": 0.6985687393714337
+        }
+      ],
+      "errors": [],
+      "claims_checked": 1,
+      "facts_available": 3,
+      "claim_requirement_active": true,
+      "scope": "Structured observed-fact citations only; free-form reasoning and causal claims are not verified.",
+      "call": 1,
+      "request_sha256": "3acf3ba9e32176c56127927def092812e334e5fb90fb589e7bca697d69e37f0f",
+      "observed_facts_sha256": "bfabafe70e4669e0d3b918e554fa190b681673c6980177b6291d3d4e7cf5be98"
+    },
+    "feature_code_sha256": "35d3fc8057a0eaaeb334047e99dadf3ac09aee6242cc340f90859565f1cb03c0",
+    "feature_delta": {
+      "added_columns": [
+        "TITLE_LENGTH_LOG"
+      ],
+      "removed_columns": [],
+      "changed_original_columns": [],
+      "dtype_changed_columns": [
+        "PUBLISHER",
+        "HOSTNAME"
+      ],
+      "changed": true,
+      "rows_checked": 2048,
+      "scope": "training_features_only_first_rows",
+      "numeric_rtol": 1e-12,
+      "numeric_atol": 1e-14,
+      "columns_before": 3,
+      "columns_after": 4
+    },
+    "execution": {
+      "status": "ok",
+      "returncode": 0,
+      "elapsed_seconds": 7.816685675999906,
+      "peak_rss_mb": 488.5390625,
+      "stdout_tail": "{\"status\": \"ok\", \"seconds\": 7.610942325001815, \"best_iteration\": 300}\n",
+      "stderr_tail": "FRANKEN_ISOLATION={\"sandboxed\": true, \"filesystem_isolated\": true, \"network_isolated\": true, \"reason\": \"\", \"landlock_abi\": 7}\n",
+      "sandboxed": true
+    },
+    "best_iteration": 300,
+    "feature_importance": {
+      "TITLE": 0.9723367305600262,
+      "PUBLISHER": 0.013730100254457776,
+      "HOSTNAME": 0.01391660669194085,
+      "TITLE_LENGTH_LOG": 1.6562493575200945e-05
+    },
+    "metadata": {
+      "family": "text_linear",
+      "target_transform": "none",
+      "target_baseline": null,
+      "residual_loss": null,
+      "fair_c": null,
+      "fair_c_source": null,
+      "class_weight_power": 0.0,
+      "domain_weighting": {
+        "requested": false,
+        "applied": false
+      },
+      "ignored_parameters": [],
+      "feature_seconds": 0.0376086350006517,
+      "validation_rows_with_unseen_training_class": 0,
+      "classes_seen": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "selection_metric": "macro_f1",
+      "selection_scale": "original_target",
+      "features": {
+        "text_columns": [
+          "TITLE"
+        ],
+        "source_columns": [
+          "TITLE",
+          "PUBLISHER",
+          "HOSTNAME",
+          "TITLE_LENGTH_LOG"
+        ],
+        "dropped_columns": [],
+        "output_features": 4,
+        "transformation": "Raw selected columns retained for train-only sparse text/tabular encoding"
+      },
+      "temporal_history": {
+        "enabled": false
+      },
+      "text_encoding": {
+        "text_columns": [
+          "TITLE"
+        ],
+        "numeric_columns": [
+          "TITLE_LENGTH_LOG"
+        ],
+        "categorical_columns": [
+          "PUBLISHER",
+          "HOSTNAME"
+        ],
+        "word_ngrams": [
+          1,
+          2
+        ],
+        "char_ngrams": [
+          3,
+          5
+        ],
+        "vocabulary_sizes": {
+          "word": 18270,
+          "char_wb": 30000
+        },
+        "vocabulary_fit_rows": 11385,
+        "vocabulary_fit_characters": 644763,
+        "vocabulary_and_idf_source": "Training features only; deterministic bounded subset if needed",
+        "category_fit_rows": 11385,
+        "numeric_fit_source": "All training features only",
+        "max_document_characters": 4096,
+        "max_sparse_entries": 20000000,
+        "training_sparse_entries": 1466047,
+        "output_features": 48783,
+        "empty_vocabulary_blocks": [],
+        "empty_input_fallback": false,
+        "text_importance_aggregation": "Shared text vocabulary attributed to the first text column as a combined block"
+      },
+      "text_solver": {
+        "solver": "lbfgs",
+        "iteration_cap": 300,
+        "converged": false,
+        "deadline_checks": "Between at most 20 optimizer iterations; outer worker hard deadline"
+      },
+      "cooperative_deadline_reached": false,
+      "total_seconds": 7.322003031003987,
+      "requested_max_seconds": 150.0,
+      "threads": 8
+    },
+    "actual_training_rows": 11385,
+    "actual_training_target_rows": 11385,
+    "actual_validation_rows": 3071,
+    "actual_test_rows": 3071,
+    "diagnostics": {
+      "metric": "macro_f1",
+      "direction": "maximize",
+      "n_rows": 3071,
+      "score": 0.6722241569305655,
+      "accuracy": 0.6981439270595897,
+      "macro_f1": 0.6722241569305655,
+      "weighted_f1": 0.706600069150923,
+      "balanced_accuracy": 0.6946455514434268,
+      "per_class": [
+        {
+          "class_index": 0,
+          "class_label": "b",
+          "support": 309,
+          "predicted_count": 539,
+          "precision": 0.3877551020408163,
+          "recall": 0.6763754045307443,
+          "f1": 0.49292452830188677,
+          "error_count": 100
+        },
+        {
+          "class_index": 1,
+          "class_label": "e",
+          "support": 1027,
+          "predicted_count": 998,
+          "precision": 0.7665330661322646,
+          "recall": 0.744888023369036,
+          "f1": 0.7555555555555555,
+          "error_count": 262
+        },
+        {
+          "class_index": 2,
+          "class_label": "m",
+          "support": 830,
+          "predicted_count": 736,
+          "precision": 0.8777173913043478,
+          "recall": 0.7783132530120482,
+          "f1": 0.8250319284802043,
+          "error_count": 184
+        },
+        {
+          "class_index": 3,
+          "class_label": "t",
+          "support": 905,
+          "predicted_count": 798,
+          "precision": 0.656641604010025,
+          "recall": 0.5790055248618785,
+          "f1": 0.6153846153846154,
+          "error_count": 381
+        }
+      ],
+      "confusion_matrix": [
+        [
+          209,
+          15,
+          4,
+          81
+        ],
+        [
+          84,
+          765,
+          52,
+          126
+        ],
+        [
+          82,
+          35,
+          646,
+          67
+        ],
+        [
+          164,
+          183,
+          34,
+          524
+        ]
+      ],
+      "largest_confusions": [
+        {
+          "true_class_index": 3,
+          "predicted_class_index": 1,
+          "count": 183
+        },
+        {
+          "true_class_index": 3,
+          "predicted_class_index": 0,
+          "count": 164
+        },
+        {
+          "true_class_index": 1,
+          "predicted_class_index": 3,
+          "count": 126
+        },
+        {
+          "true_class_index": 1,
+          "predicted_class_index": 0,
+          "count": 84
+        },
+        {
+          "true_class_index": 2,
+          "predicted_class_index": 0,
+          "count": 82
+        },
+        {
+          "true_class_index": 0,
+          "predicted_class_index": 3,
+          "count": 81
+        },
+        {
+          "true_class_index": 2,
+          "predicted_class_index": 3,
+          "count": 67
+        },
+        {
+          "true_class_index": 1,
+          "predicted_class_index": 2,
+          "count": 52
+        },
+        {
+          "true_class_index": 2,
+          "predicted_class_index": 1,
+          "count": 35
+        },
+        {
+          "true_class_index": 3,
+          "predicted_class_index": 2,
+          "count": 34
+        },
+        {
+          "true_class_index": 0,
+          "predicted_class_index": 1,
+          "count": 15
+        },
+        {
+          "true_class_index": 0,
+          "predicted_class_index": 2,
+          "count": 4
+        }
+      ],
+      "missing_validation_classes": [],
+      "feature_error_slices": {
+        "available": true,
+        "loss_name": "per_row_log_loss",
+        "primary_metric": "macro_f1",
+        "scope": "inner_validation_only",
+        "boundaries_fit_on": "training_features_only",
+        "baseline_loss": 0.7510444967515727,
+        "rows": 3071,
+        "minimum_support": 77,
+        "slices": [
+          {
+            "feature": "TITLE",
+            "kind": "text_words",
+            "slice": "[-inf, 7)",
+            "count": 537,
+            "fraction": 0.17486160859654837,
+            "mean_loss": 0.9441115110919831,
+            "loss_ratio": 1.2570646814875368
+          },
+          {
+            "feature": "TITLE",
+            "kind": "text_characters",
+            "slice": "[-inf, 46)",
+            "count": 805,
+            "fraction": 0.26212959947899706,
+            "mean_loss": 0.897887807372573,
+            "loss_ratio": 1.1955187891744483
+          }
+        ],
+        "columns_inspected": 3
+      }
+    },
+    "elapsed_seconds": 8.324499075999483
+  },
+  {
+    "trial_id": "research_000_f0_candidate",
+    "candidate": {
+      "family": "text_linear",
+      "params": {
+        "C": 0.5,
+        "alpha": 2.0,
+        "max_iter": 300,
+        "tol": 0.0001
+      },
+      "features": {
+        "text_char_ngrams": true,
+        "text_max_features": 40000,
+        "text_char_max_features": 30000
+      },
+      "target_transform": "none",
+      "class_weight_power": 0.0,
+      "hypothesis": "Sparse text model regularization on the same inner split",
+      "parent_id": "t012_ce005afb",
+      "reference_ids": [],
+      "origin": "builtin",
+      "evidence_claims": [
+        {
+          "fact_id": "t001_f799a79d:score",
+          "value": 0.6985687393714337
+        }
+      ],
+      "feature_request": "Add one numeric feature, TITLE_LENGTH_LOG = log(1 + the number of whitespace-delimited words in TITLE); treat a missing TITLE as zero words.",
+      "changed_component": "regularization",
+      "evidence_audit": {
+        "status": "passed",
+        "passed": true,
+        "checks": [
+          {
+            "claim_index": 0,
+            "passed": true,
+            "fact_id": "t001_f799a79d:score",
+            "observed_value": 0.6985687393714337,
+            "claimed_value": 0.6985687393714337
+          }
+        ],
+        "errors": [],
+        "claims_checked": 1,
+        "facts_available": 3,
+        "claim_requirement_active": true,
+        "scope": "Structured observed-fact citations only; free-form reasoning and causal claims are not verified.",
+        "call": 1,
+        "request_sha256": "3acf3ba9e32176c56127927def092812e334e5fb90fb589e7bca697d69e37f0f",
+        "observed_facts_sha256": "bfabafe70e4669e0d3b918e554fa190b681673c6980177b6291d3d4e7cf5be98"
+      },
+      "feature_code": "def transform(X):\n    import numpy as np\n\n    X = X.copy()\n    title = X[\"TITLE\"].fillna(\"\").astype(str)\n    word_count = title.str.count(r\"\\S+\")\n    X[\"TITLE_LENGTH_LOG\"] = np.log1p(word_count.astype(float))\n    return X\n",
+      "parent_origin": "llm"
+    },
+    "fingerprint": "6a5cc54b20dcd0ef",
+    "effective_config": {
+      "family": "text_linear",
+      "params": {
+        "C": 0.5,
+        "max_iter": 300,
+        "tol": 0.0001
+      },
+      "features": {
+        "text_char_ngrams": true,
+        "text_max_features": 40000,
+        "text_char_max_features": 30000,
+        "domain_weighting": "none",
+        "text_min_df": 2,
+        "text_max_chars": 4096,
+        "onehot_min_frequency": 2,
+        "onehot_max_categories": 256
+      },
+      "target_transform": "none",
+      "class_weight_power": 0.0,
+      "feature_code_sha256": "35d3fc8057a0eaaeb334047e99dadf3ac09aee6242cc340f90859565f1cb03c0"
+    },
+    "semantic_fingerprint": "5deb7ea2826b7469",
+    "split_hash": "8829217af50e94ab3bdeee2e3a9ae0853d0c3fab0ad53891aaf193ea44085332",
+    "status": "ok",
+    "score": 0.6724918000388592,
+    "utility": 0.6724918000388592,
+    "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v18_rev3_full_budget_20261022/runs/adaptive/news_title_text/task/frankenml_runs/20261022T004327_d0c297a2f97f473c9d283bdd4892a825/research_fits/research_000_f0_candidate",
+    "origin": "builtin",
+    "purpose": "secondary_validation",
+    "feature_requested": true,
+    "feature_execution_attempted": false,
+    "feature_executed": false,
+    "feature_applied": true,
+    "feature_cached": true,
+    "training_started": true,
+    "training_completed": true,
+    "worker_started": true,
+    "effective_parent_diff": {
+      "semantic_change": true,
+      "changes": [
+        {
+          "path": "params.C",
+          "before": 4.0,
+          "after": 0.5
+        }
+      ],
+      "candidate_fingerprint": "5deb7ea2826b7469",
+      "parent_fingerprint": "7951adbaaf3c401a"
+    },
+    "evidence_audit": {
+      "status": "passed",
+      "passed": true,
+      "checks": [
+        {
+          "claim_index": 0,
+          "passed": true,
+          "fact_id": "t001_f799a79d:score",
+          "observed_value": 0.6985687393714337,
+          "claimed_value": 0.6985687393714337
+        }
+      ],
+      "errors": [],
+      "claims_checked": 1,
+      "facts_available": 3,
+      "claim_requirement_active": true,
+      "scope": "Structured observed-fact citations only; free-form reasoning and causal claims are not verified.",
+      "call": 1,
+      "request_sha256": "3acf3ba9e32176c56127927def092812e334e5fb90fb589e7bca697d69e37f0f",
+      "observed_facts_sha256": "bfabafe70e4669e0d3b918e554fa190b681673c6980177b6291d3d4e7cf5be98"
+    },
+    "feature_code_sha256": "35d3fc8057a0eaaeb334047e99dadf3ac09aee6242cc340f90859565f1cb03c0",
+    "feature_delta": {
+      "added_columns": [
+        "TITLE_LENGTH_LOG"
+      ],
+      "removed_columns": [],
+      "changed_original_columns": [],
+      "dtype_changed_columns": [
+        "PUBLISHER",
+        "HOSTNAME"
+      ],
+      "changed": true,
+      "rows_checked": 2048,
+      "scope": "training_features_only_first_rows",
+      "numeric_rtol": 1e-12,
+      "numeric_atol": 1e-14,
+      "columns_before": 3,
+      "columns_after": 4
+    },
+    "execution": {
+      "status": "ok",
+      "returncode": 0,
+      "elapsed_seconds": 6.8680761229989,
+      "peak_rss_mb": 490.37890625,
+      "stdout_tail": "{\"status\": \"ok\", \"seconds\": 6.6505963939998765, \"best_iteration\": 229}\n",
+      "stderr_tail": "FRANKEN_ISOLATION={\"sandboxed\": true, \"filesystem_isolated\": true, \"network_isolated\": true, \"reason\": \"\", \"landlock_abi\": 7}\n",
+      "sandboxed": true
+    },
+    "best_iteration": 229,
+    "feature_importance": {
+      "TITLE": 0.9703952525777968,
+      "PUBLISHER": 0.014681163269336644,
+      "HOSTNAME": 0.014897181197331666,
+      "TITLE_LENGTH_LOG": 2.6402955534951127e-05
+    },
+    "metadata": {
+      "family": "text_linear",
+      "target_transform": "none",
+      "target_baseline": null,
+      "residual_loss": null,
+      "fair_c": null,
+      "fair_c_source": null,
+      "class_weight_power": 0.0,
+      "domain_weighting": {
+        "requested": false,
+        "applied": false
+      },
+      "ignored_parameters": [],
+      "feature_seconds": 0.03928693100169767,
+      "validation_rows_with_unseen_training_class": 0,
+      "classes_seen": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "selection_metric": "macro_f1",
+      "selection_scale": "original_target",
+      "features": {
+        "text_columns": [
+          "TITLE"
+        ],
+        "source_columns": [
+          "TITLE",
+          "PUBLISHER",
+          "HOSTNAME",
+          "TITLE_LENGTH_LOG"
+        ],
+        "dropped_columns": [],
+        "output_features": 4,
+        "transformation": "Raw selected columns retained for train-only sparse text/tabular encoding"
+      },
+      "temporal_history": {
+        "enabled": false
+      },
+      "text_encoding": {
+        "text_columns": [
+          "TITLE"
+        ],
+        "numeric_columns": [
+          "TITLE_LENGTH_LOG"
+        ],
+        "categorical_columns": [
+          "PUBLISHER",
+          "HOSTNAME"
+        ],
+        "word_ngrams": [
+          1,
+          2
+        ],
+        "char_ngrams": [
+          3,
+          5
+        ],
+        "vocabulary_sizes": {
+          "word": 18270,
+          "char_wb": 30000
+        },
+        "vocabulary_fit_rows": 11385,
+        "vocabulary_fit_characters": 644763,
+        "vocabulary_and_idf_source": "Training features only; deterministic bounded subset if needed",
+        "category_fit_rows": 11385,
+        "numeric_fit_source": "All training features only",
+        "max_document_characters": 4096,
+        "max_sparse_entries": 20000000,
+        "training_sparse_entries": 1466047,
+        "output_features": 48783,
+        "empty_vocabulary_blocks": [],
+        "empty_input_fallback": false,
+        "text_importance_aggregation": "Shared text vocabulary attributed to the first text column as a combined block"
+      },
+      "text_solver": {
+        "solver": "lbfgs",
+        "iteration_cap": 300,
+        "converged": true,
+        "deadline_checks": "Between at most 20 optimizer iterations; outer worker hard deadline"
+      },
+      "cooperative_deadline_reached": false,
+      "total_seconds": 6.369828513001266,
+      "requested_max_seconds": 150.0,
+      "threads": 8
+    },
+    "actual_training_rows": 11385,
+    "actual_training_target_rows": 11385,
+    "actual_validation_rows": 3071,
+    "actual_test_rows": 3071,
+    "diagnostics": {
+      "metric": "macro_f1",
+      "direction": "maximize",
+      "n_rows": 3071,
+      "score": 0.6724918000388592,
+      "accuracy": 0.6974926733962878,
+      "macro_f1": 0.6724918000388592,
+      "weighted_f1": 0.7049690162613904,
+      "balanced_accuracy": 0.6902078804781083,
+      "per_class": [
+        {
+          "class_index": 0,
+          "class_label": "b",
+          "support": 309,
+          "predicted_count": 498,
+          "precision": 0.40763052208835343,
+          "recall": 0.656957928802589,
+          "f1": 0.5030978934324659,
+          "error_count": 106
+        },
+        {
+          "class_index": 1,
+          "class_label": "e",
+          "support": 1027,
+          "predicted_count": 1029,
+          "precision": 0.7482993197278912,
+          "recall": 0.7497565725413826,
+          "f1": 0.7490272373540856,
+          "error_count": 257
+        },
+        {
+          "class_index": 2,
+          "class_label": "m",
+          "support": 830,
+          "predicted_count": 707,
+          "precision": 0.884016973125884,
+          "recall": 0.7530120481927711,
+          "f1": 0.8132726089785296,
+          "error_count": 205
+        },
+        {
+          "class_index": 3,
+          "class_label": "t",
+          "support": 905,
+          "predicted_count": 837,
+          "precision": 0.6499402628434886,
+          "recall": 0.6011049723756906,
+          "f1": 0.6245694603903559,
+          "error_count": 361
+        }
+      ],
+      "confusion_matrix": [
+        [
+          203,
+          15,
+          3,
+          88
+        ],
+        [
+          81,
+          770,
+          50,
+          126
+        ],
+        [
+          82,
+          44,
+          625,
+          79
+        ],
+        [
+          132,
+          200,
+          29,
+          544
+        ]
+      ],
+      "largest_confusions": [
+        {
+          "true_class_index": 3,
+          "predicted_class_index": 1,
+          "count": 200
+        },
+        {
+          "true_class_index": 3,
+          "predicted_class_index": 0,
+          "count": 132
+        },
+        {
+          "true_class_index": 1,
+          "predicted_class_index": 3,
+          "count": 126
+        },
+        {
+          "true_class_index": 0,
+          "predicted_class_index": 3,
+          "count": 88
+        },
+        {
+          "true_class_index": 2,
+          "predicted_class_index": 0,
+          "count": 82
+        },
+        {
+          "true_class_index": 1,
+          "predicted_class_index": 0,
+          "count": 81
+        },
+        {
+          "true_class_index": 2,
+          "predicted_class_index": 3,
+          "count": 79
+        },
+        {
+          "true_class_index": 1,
+          "predicted_class_index": 2,
+          "count": 50
+        },
+        {
+          "true_class_index": 2,
+          "predicted_class_index": 1,
+          "count": 44
+        },
+        {
+          "true_class_index": 3,
+          "predicted_class_index": 2,
+          "count": 29
+        },
+        {
+          "true_class_index": 0,
+          "predicted_class_index": 1,
+          "count": 15
+        },
+        {
+          "true_class_index": 0,
+          "predicted_class_index": 2,
+          "count": 3
+        }
+      ],
+      "missing_validation_classes": [],
+      "feature_error_slices": {
+        "available": true,
+        "loss_name": "per_row_log_loss",
+        "primary_metric": "macro_f1",
+        "scope": "inner_validation_only",
+        "boundaries_fit_on": "training_features_only",
+        "baseline_loss": 0.8388107269299913,
+        "rows": 3071,
+        "minimum_support": 77,
+        "slices": [
+          {
+            "feature": "TITLE",
+            "kind": "text_words",
+            "slice": "[-inf, 7)",
+            "count": 537,
+            "fraction": 0.17486160859654837,
+            "mean_loss": 1.0017303673649265,
+            "loss_ratio": 1.1942269396472953
+          },
+          {
+            "feature": "TITLE",
+            "kind": "text_characters",
+            "slice": "[-inf, 46)",
+            "count": 805,
+            "fraction": 0.26212959947899706,
+            "mean_loss": 0.9584266605289843,
+            "loss_ratio": 1.1426018167850354
+          }
+        ],
+        "columns_inspected": 3
+      }
+    },
+    "elapsed_seconds": 6.917604859001585
+  },
+  {
+    "trial_id": "research_000_f1_baseline",
+    "candidate": {
+      "family": "text_linear",
+      "params": {
+        "C": 4.0,
+        "alpha": 3.0,
+        "max_iter": 300,
+        "tol": 0.0001
+      },
+      "features": {
+        "text_char_ngrams": true,
+        "text_max_features": 40000,
+        "text_char_max_features": 30000
+      },
+      "target_transform": "none",
+      "class_weight_power": 0.0,
+      "hypothesis": "The supplied validation diagnostics show that terse titles are a distinct high-loss regime (mean log loss 0.98835421103233 for titles with fewer than seven words versus 0.8589037067570292 overall), while normalized word TF-IDF does not directly preserve total word count. A row-local length feature may let the unchanged linear model adjust its class-specific treatment of terse headlines and improve macro-F1 over the measured 0.6985687393714337; reject the hypothesis if it does not exceed that score on the unchanged group holdout.",
+      "parent_id": "t001_f799a79d",
+      "reference_ids": [
+        "t001_f799a79d"
+      ],
+      "origin": "llm",
+      "evidence_claims": [
+        {
+          "fact_id": "t001_f799a79d:score",
+          "value": 0.6985687393714337
+        }
+      ],
+      "feature_request": "Add one numeric feature, TITLE_LENGTH_LOG = log(1 + the number of whitespace-delimited words in TITLE); treat a missing TITLE as zero words.",
+      "changed_component": "generated_features",
+      "evidence_audit": {
+        "status": "passed",
+        "passed": true,
+        "checks": [
+          {
+            "claim_index": 0,
+            "passed": true,
+            "fact_id": "t001_f799a79d:score",
+            "observed_value": 0.6985687393714337,
+            "claimed_value": 0.6985687393714337
+          }
+        ],
+        "errors": [],
+        "claims_checked": 1,
+        "facts_available": 3,
+        "claim_requirement_active": true,
+        "scope": "Structured observed-fact citations only; free-form reasoning and causal claims are not verified.",
+        "call": 1,
+        "request_sha256": "3acf3ba9e32176c56127927def092812e334e5fb90fb589e7bca697d69e37f0f",
+        "observed_facts_sha256": "bfabafe70e4669e0d3b918e554fa190b681673c6980177b6291d3d4e7cf5be98"
+      },
+      "feature_code": "def transform(X):\n    import numpy as np\n\n    X = X.copy()\n    title = X[\"TITLE\"].fillna(\"\").astype(str)\n    word_count = title.str.count(r\"\\S+\")\n    X[\"TITLE_LENGTH_LOG\"] = np.log1p(word_count.astype(float))\n    return X\n"
+    },
+    "fingerprint": "ce005afbee7fa84e",
+    "effective_config": {
+      "family": "text_linear",
+      "params": {
+        "C": 4.0,
+        "max_iter": 300,
+        "tol": 0.0001
+      },
+      "features": {
+        "text_char_ngrams": true,
+        "text_max_features": 40000,
+        "text_char_max_features": 30000,
+        "domain_weighting": "none",
+        "text_min_df": 2,
+        "text_max_chars": 4096,
+        "onehot_min_frequency": 2,
+        "onehot_max_categories": 256
+      },
+      "target_transform": "none",
+      "class_weight_power": 0.0,
+      "feature_code_sha256": "35d3fc8057a0eaaeb334047e99dadf3ac09aee6242cc340f90859565f1cb03c0"
+    },
+    "semantic_fingerprint": "7951adbaaf3c401a",
+    "split_hash": "9ae59232478bae2716936c804de3bd7818c0e29d9c9581cba372d48e3196f291",
+    "status": "ok",
+    "score": 0.6376072327230682,
+    "utility": 0.6376072327230682,
+    "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v18_rev3_full_budget_20261022/runs/adaptive/news_title_text/task/frankenml_runs/20261022T004327_d0c297a2f97f473c9d283bdd4892a825/research_fits/research_000_f1_baseline",
+    "origin": "llm",
+    "purpose": "secondary_validation",
+    "feature_requested": true,
+    "feature_execution_attempted": true,
+    "feature_executed": true,
+    "feature_applied": true,
+    "feature_cached": false,
+    "training_started": true,
+    "training_completed": true,
+    "worker_started": true,
+    "effective_parent_diff": {
+      "semantic_change": true,
+      "changes": [
+        {
+          "path": "feature_code_sha256",
+          "before_present": false,
+          "after": "35d3fc8057a0eaaeb334047e99dadf3ac09aee6242cc340f90859565f1cb03c0"
+        }
+      ],
+      "candidate_fingerprint": "7951adbaaf3c401a",
+      "parent_fingerprint": "edeff058a55ca08f"
+    },
+    "evidence_audit": {
+      "status": "passed",
+      "passed": true,
+      "checks": [
+        {
+          "claim_index": 0,
+          "passed": true,
+          "fact_id": "t001_f799a79d:score",
+          "observed_value": 0.6985687393714337,
+          "claimed_value": 0.6985687393714337
+        }
+      ],
+      "errors": [],
+      "claims_checked": 1,
+      "facts_available": 3,
+      "claim_requirement_active": true,
+      "scope": "Structured observed-fact citations only; free-form reasoning and causal claims are not verified.",
+      "call": 1,
+      "request_sha256": "3acf3ba9e32176c56127927def092812e334e5fb90fb589e7bca697d69e37f0f",
+      "observed_facts_sha256": "bfabafe70e4669e0d3b918e554fa190b681673c6980177b6291d3d4e7cf5be98"
+    },
+    "feature_code_sha256": "35d3fc8057a0eaaeb334047e99dadf3ac09aee6242cc340f90859565f1cb03c0",
+    "feature_delta": {
+      "added_columns": [
+        "TITLE_LENGTH_LOG"
+      ],
+      "removed_columns": [],
+      "changed_original_columns": [],
+      "dtype_changed_columns": [
+        "PUBLISHER",
+        "HOSTNAME"
+      ],
+      "changed": true,
+      "rows_checked": 2048,
+      "scope": "training_features_only_first_rows",
+      "numeric_rtol": 1e-12,
+      "numeric_atol": 1e-14,
+      "columns_before": 3,
+      "columns_after": 4
+    },
+    "execution": {
+      "status": "ok",
+      "returncode": 0,
+      "elapsed_seconds": 8.059019470994826,
+      "peak_rss_mb": 489.51953125,
+      "stdout_tail": "{\"status\": \"ok\", \"seconds\": 7.852607224005624, \"best_iteration\": 300}\n",
+      "stderr_tail": "FRANKEN_ISOLATION={\"sandboxed\": true, \"filesystem_isolated\": true, \"network_isolated\": true, \"reason\": \"\", \"landlock_abi\": 7}\n",
+      "sandboxed": true
+    },
+    "best_iteration": 300,
+    "feature_importance": {
+      "TITLE": 0.9734009607810397,
+      "PUBLISHER": 0.013331240134489754,
+      "HOSTNAME": 0.013258569370128882,
+      "TITLE_LENGTH_LOG": 9.22971434185157e-06
+    },
+    "metadata": {
+      "family": "text_linear",
+      "target_transform": "none",
+      "target_baseline": null,
+      "residual_loss": null,
+      "fair_c": null,
+      "fair_c_source": null,
+      "class_weight_power": 0.0,
+      "domain_weighting": {
+        "requested": false,
+        "applied": false
+      },
+      "ignored_parameters": [],
+      "feature_seconds": 0.04075818000274012,
+      "validation_rows_with_unseen_training_class": 0,
+      "classes_seen": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "selection_metric": "macro_f1",
+      "selection_scale": "original_target",
+      "features": {
+        "text_columns": [
+          "TITLE"
+        ],
+        "source_columns": [
+          "TITLE",
+          "PUBLISHER",
+          "HOSTNAME",
+          "TITLE_LENGTH_LOG"
+        ],
+        "dropped_columns": [],
+        "output_features": 4,
+        "transformation": "Raw selected columns retained for train-only sparse text/tabular encoding"
+      },
+      "temporal_history": {
+        "enabled": false
+      },
+      "text_encoding": {
+        "text_columns": [
+          "TITLE"
+        ],
+        "numeric_columns": [
+          "TITLE_LENGTH_LOG"
+        ],
+        "categorical_columns": [
+          "PUBLISHER",
+          "HOSTNAME"
+        ],
+        "word_ngrams": [
+          1,
+          2
+        ],
+        "char_ngrams": [
+          3,
+          5
+        ],
+        "vocabulary_sizes": {
+          "word": 18599,
+          "char_wb": 30000
+        },
+        "vocabulary_fit_rows": 11525,
+        "vocabulary_fit_characters": 650664,
+        "vocabulary_and_idf_source": "Training features only; deterministic bounded subset if needed",
+        "category_fit_rows": 11525,
+        "numeric_fit_source": "All training features only",
+        "max_document_characters": 4096,
+        "max_sparse_entries": 20000000,
+        "training_sparse_entries": 1478444,
+        "output_features": 49112,
+        "empty_vocabulary_blocks": [],
+        "empty_input_fallback": false,
+        "text_importance_aggregation": "Shared text vocabulary attributed to the first text column as a combined block"
+      },
+      "text_solver": {
+        "solver": "lbfgs",
+        "iteration_cap": 300,
+        "converged": false,
+        "deadline_checks": "Between at most 20 optimizer iterations; outer worker hard deadline"
+      },
+      "cooperative_deadline_reached": false,
+      "total_seconds": 7.567839907002053,
+      "requested_max_seconds": 150.0,
+      "threads": 8
+    },
+    "actual_training_rows": 11525,
+    "actual_training_target_rows": 11525,
+    "actual_validation_rows": 2931,
+    "actual_test_rows": 2931,
+    "diagnostics": {
+      "metric": "macro_f1",
+      "direction": "maximize",
+      "n_rows": 2931,
+      "score": 0.6376072327230682,
+      "accuracy": 0.6762197202320027,
+      "macro_f1": 0.6376072327230682,
+      "weighted_f1": 0.6914807241696306,
+      "balanced_accuracy": 0.6879537108391036,
+      "per_class": [
+        {
+          "class_index": 0,
+          "class_label": "b",
+          "support": 274,
+          "predicted_count": 529,
+          "precision": 0.33081285444234404,
+          "recall": 0.6386861313868614,
+          "f1": 0.43586550435865506,
+          "error_count": 99
+        },
+        {
+          "class_index": 1,
+          "class_label": "e",
+          "support": 1135,
+          "predicted_count": 899,
+          "precision": 0.8954393770856507,
+          "recall": 0.7092511013215859,
+          "f1": 0.7915437561455261,
+          "error_count": 330
+        },
+        {
+          "class_index": 2,
+          "class_label": "m",
+          "support": 429,
+          "predicted_count": 616,
+          "precision": 0.5584415584415584,
+          "recall": 0.8018648018648019,
+          "f1": 0.6583732057416268,
+          "error_count": 85
+        },
+        {
+          "class_index": 3,
+          "class_label": "t",
+          "support": 1093,
+          "predicted_count": 887,
+          "precision": 0.741826381059752,
+          "recall": 0.6020128087831657,
+          "f1": 0.6646464646464646,
+          "error_count": 435
+        }
+      ],
+      "confusion_matrix": [
+        [
+          175,
+          6,
+          37,
+          56
+        ],
+        [
+          108,
+          805,
+          88,
+          134
+        ],
+        [
+          32,
+          14,
+          344,
+          39
+        ],
+        [
+          214,
+          74,
+          147,
+          658
+        ]
+      ],
+      "largest_confusions": [
+        {
+          "true_class_index": 3,
+          "predicted_class_index": 0,
+          "count": 214
+        },
+        {
+          "true_class_index": 3,
+          "predicted_class_index": 2,
+          "count": 147
+        },
+        {
+          "true_class_index": 1,
+          "predicted_class_index": 3,
+          "count": 134
+        },
+        {
+          "true_class_index": 1,
+          "predicted_class_index": 0,
+          "count": 108
+        },
+        {
+          "true_class_index": 1,
+          "predicted_class_index": 2,
+          "count": 88
+        },
+        {
+          "true_class_index": 3,
+          "predicted_class_index": 1,
+          "count": 74
+        },
+        {
+          "true_class_index": 0,
+          "predicted_class_index": 3,
+          "count": 56
+        },
+        {
+          "true_class_index": 2,
+          "predicted_class_index": 3,
+          "count": 39
+        },
+        {
+          "true_class_index": 0,
+          "predicted_class_index": 2,
+          "count": 37
+        },
+        {
+          "true_class_index": 2,
+          "predicted_class_index": 0,
+          "count": 32
+        },
+        {
+          "true_class_index": 2,
+          "predicted_class_index": 1,
+          "count": 14
+        },
+        {
+          "true_class_index": 0,
+          "predicted_class_index": 1,
+          "count": 6
+        }
+      ],
+      "missing_validation_classes": [],
+      "feature_error_slices": {
+        "available": true,
+        "loss_name": "per_row_log_loss",
+        "primary_metric": "macro_f1",
+        "scope": "inner_validation_only",
+        "boundaries_fit_on": "training_features_only",
+        "baseline_loss": 0.8022528214074013,
+        "rows": 2931,
+        "minimum_support": 74,
+        "slices": [
+          {
+            "feature": "TITLE",
+            "kind": "text_words",
+            "slice": "[-inf, 7)",
+            "count": 455,
+            "fraction": 0.155237120436711,
+            "mean_loss": 0.9820940912769771,
+            "loss_ratio": 1.22417031772363
+          },
+          {
+            "feature": "TITLE",
+            "kind": "text_characters",
+            "slice": "[-inf, 45)",
+            "count": 676,
+            "fraction": 0.23063800750597066,
+            "mean_loss": 0.9336822588409663,
+            "loss_ratio": 1.1638254599129947
+          }
+        ],
+        "columns_inspected": 3
+      }
+    },
+    "elapsed_seconds": 8.596238578997145
+  },
+  {
+    "trial_id": "research_000_f1_candidate",
+    "candidate": {
+      "family": "text_linear",
+      "params": {
+        "C": 0.5,
+        "alpha": 2.0,
+        "max_iter": 300,
+        "tol": 0.0001
+      },
+      "features": {
+        "text_char_ngrams": true,
+        "text_max_features": 40000,
+        "text_char_max_features": 30000
+      },
+      "target_transform": "none",
+      "class_weight_power": 0.0,
+      "hypothesis": "Sparse text model regularization on the same inner split",
+      "parent_id": "t012_ce005afb",
+      "reference_ids": [],
+      "origin": "builtin",
+      "evidence_claims": [
+        {
+          "fact_id": "t001_f799a79d:score",
+          "value": 0.6985687393714337
+        }
+      ],
+      "feature_request": "Add one numeric feature, TITLE_LENGTH_LOG = log(1 + the number of whitespace-delimited words in TITLE); treat a missing TITLE as zero words.",
+      "changed_component": "regularization",
+      "evidence_audit": {
+        "status": "passed",
+        "passed": true,
+        "checks": [
+          {
+            "claim_index": 0,
+            "passed": true,
+            "fact_id": "t001_f799a79d:score",
+            "observed_value": 0.6985687393714337,
+            "claimed_value": 0.6985687393714337
+          }
+        ],
+        "errors": [],
+        "claims_checked": 1,
+        "facts_available": 3,
+        "claim_requirement_active": true,
+        "scope": "Structured observed-fact citations only; free-form reasoning and causal claims are not verified.",
+        "call": 1,
+        "request_sha256": "3acf3ba9e32176c56127927def092812e334e5fb90fb589e7bca697d69e37f0f",
+        "observed_facts_sha256": "bfabafe70e4669e0d3b918e554fa190b681673c6980177b6291d3d4e7cf5be98"
+      },
+      "feature_code": "def transform(X):\n    import numpy as np\n\n    X = X.copy()\n    title = X[\"TITLE\"].fillna(\"\").astype(str)\n    word_count = title.str.count(r\"\\S+\")\n    X[\"TITLE_LENGTH_LOG\"] = np.log1p(word_count.astype(float))\n    return X\n",
+      "parent_origin": "llm"
+    },
+    "fingerprint": "6a5cc54b20dcd0ef",
+    "effective_config": {
+      "family": "text_linear",
+      "params": {
+        "C": 0.5,
+        "max_iter": 300,
+        "tol": 0.0001
+      },
+      "features": {
+        "text_char_ngrams": true,
+        "text_max_features": 40000,
+        "text_char_max_features": 30000,
+        "domain_weighting": "none",
+        "text_min_df": 2,
+        "text_max_chars": 4096,
+        "onehot_min_frequency": 2,
+        "onehot_max_categories": 256
+      },
+      "target_transform": "none",
+      "class_weight_power": 0.0,
+      "feature_code_sha256": "35d3fc8057a0eaaeb334047e99dadf3ac09aee6242cc340f90859565f1cb03c0"
+    },
+    "semantic_fingerprint": "5deb7ea2826b7469",
+    "split_hash": "9ae59232478bae2716936c804de3bd7818c0e29d9c9581cba372d48e3196f291",
+    "status": "ok",
+    "score": 0.6505682529631354,
+    "utility": 0.6505682529631354,
+    "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v18_rev3_full_budget_20261022/runs/adaptive/news_title_text/task/frankenml_runs/20261022T004327_d0c297a2f97f473c9d283bdd4892a825/research_fits/research_000_f1_candidate",
+    "origin": "builtin",
+    "purpose": "secondary_validation",
+    "feature_requested": true,
+    "feature_execution_attempted": false,
+    "feature_executed": false,
+    "feature_applied": true,
+    "feature_cached": true,
+    "training_started": true,
+    "training_completed": true,
+    "worker_started": true,
+    "effective_parent_diff": {
+      "semantic_change": true,
+      "changes": [
+        {
+          "path": "params.C",
+          "before": 4.0,
+          "after": 0.5
+        }
+      ],
+      "candidate_fingerprint": "5deb7ea2826b7469",
+      "parent_fingerprint": "7951adbaaf3c401a"
+    },
+    "evidence_audit": {
+      "status": "passed",
+      "passed": true,
+      "checks": [
+        {
+          "claim_index": 0,
+          "passed": true,
+          "fact_id": "t001_f799a79d:score",
+          "observed_value": 0.6985687393714337,
+          "claimed_value": 0.6985687393714337
+        }
+      ],
+      "errors": [],
+      "claims_checked": 1,
+      "facts_available": 3,
+      "claim_requirement_active": true,
+      "scope": "Structured observed-fact citations only; free-form reasoning and causal claims are not verified.",
+      "call": 1,
+      "request_sha256": "3acf3ba9e32176c56127927def092812e334e5fb90fb589e7bca697d69e37f0f",
+      "observed_facts_sha256": "bfabafe70e4669e0d3b918e554fa190b681673c6980177b6291d3d4e7cf5be98"
+    },
+    "feature_code_sha256": "35d3fc8057a0eaaeb334047e99dadf3ac09aee6242cc340f90859565f1cb03c0",
+    "feature_delta": {
+      "added_columns": [
+        "TITLE_LENGTH_LOG"
+      ],
+      "removed_columns": [],
+      "changed_original_columns": [],
+      "dtype_changed_columns": [
+        "PUBLISHER",
+        "HOSTNAME"
+      ],
+      "changed": true,
+      "rows_checked": 2048,
+      "scope": "training_features_only_first_rows",
+      "numeric_rtol": 1e-12,
+      "numeric_atol": 1e-14,
+      "columns_before": 3,
+      "columns_after": 4
+    },
+    "execution": {
+      "status": "ok",
+      "returncode": 0,
+      "elapsed_seconds": 8.036319282000477,
+      "peak_rss_mb": 488.8203125,
+      "stdout_tail": "{\"status\": \"ok\", \"seconds\": 7.831176707004488, \"best_iteration\": 300}\n",
+      "stderr_tail": "FRANKEN_ISOLATION={\"sandboxed\": true, \"filesystem_isolated\": true, \"network_isolated\": true, \"reason\": \"\", \"landlock_abi\": 7}\n",
+      "sandboxed": true
+    },
+    "best_iteration": 300,
+    "feature_importance": {
+      "TITLE": 0.9707775979939841,
+      "PUBLISHER": 0.014601663316770546,
+      "HOSTNAME": 0.01460416090770836,
+      "TITLE_LENGTH_LOG": 1.6577781536862256e-05
+    },
+    "metadata": {
+      "family": "text_linear",
+      "target_transform": "none",
+      "target_baseline": null,
+      "residual_loss": null,
+      "fair_c": null,
+      "fair_c_source": null,
+      "class_weight_power": 0.0,
+      "domain_weighting": {
+        "requested": false,
+        "applied": false
+      },
+      "ignored_parameters": [],
+      "feature_seconds": 0.04179997799656121,
+      "validation_rows_with_unseen_training_class": 0,
+      "classes_seen": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "selection_metric": "macro_f1",
+      "selection_scale": "original_target",
+      "features": {
+        "text_columns": [
+          "TITLE"
+        ],
+        "source_columns": [
+          "TITLE",
+          "PUBLISHER",
+          "HOSTNAME",
+          "TITLE_LENGTH_LOG"
+        ],
+        "dropped_columns": [],
+        "output_features": 4,
+        "transformation": "Raw selected columns retained for train-only sparse text/tabular encoding"
+      },
+      "temporal_history": {
+        "enabled": false
+      },
+      "text_encoding": {
+        "text_columns": [
+          "TITLE"
+        ],
+        "numeric_columns": [
+          "TITLE_LENGTH_LOG"
+        ],
+        "categorical_columns": [
+          "PUBLISHER",
+          "HOSTNAME"
+        ],
+        "word_ngrams": [
+          1,
+          2
+        ],
+        "char_ngrams": [
+          3,
+          5
+        ],
+        "vocabulary_sizes": {
+          "word": 18599,
+          "char_wb": 30000
+        },
+        "vocabulary_fit_rows": 11525,
+        "vocabulary_fit_characters": 650664,
+        "vocabulary_and_idf_source": "Training features only; deterministic bounded subset if needed",
+        "category_fit_rows": 11525,
+        "numeric_fit_source": "All training features only",
+        "max_document_characters": 4096,
+        "max_sparse_entries": 20000000,
+        "training_sparse_entries": 1478444,
+        "output_features": 49112,
+        "empty_vocabulary_blocks": [],
+        "empty_input_fallback": false,
+        "text_importance_aggregation": "Shared text vocabulary attributed to the first text column as a combined block"
+      },
+      "text_solver": {
+        "solver": "lbfgs",
+        "iteration_cap": 300,
+        "converged": false,
+        "deadline_checks": "Between at most 20 optimizer iterations; outer worker hard deadline"
+      },
+      "cooperative_deadline_reached": false,
+      "total_seconds": 7.553214016996208,
+      "requested_max_seconds": 150.0,
+      "threads": 8
+    },
+    "actual_training_rows": 11525,
+    "actual_training_target_rows": 11525,
+    "actual_validation_rows": 2931,
+    "actual_test_rows": 2931,
+    "diagnostics": {
+      "metric": "macro_f1",
+      "direction": "maximize",
+      "n_rows": 2931,
+      "score": 0.6505682529631354,
+      "accuracy": 0.6912316615489594,
+      "macro_f1": 0.6505682529631354,
+      "weighted_f1": 0.7038936684670785,
+      "balanced_accuracy": 0.6894060492445319,
+      "per_class": [
+        {
+          "class_index": 0,
+          "class_label": "b",
+          "support": 274,
+          "predicted_count": 490,
+          "precision": 0.3469387755102041,
+          "recall": 0.6204379562043796,
+          "f1": 0.44502617801047123,
+          "error_count": 104
+        },
+        {
+          "class_index": 1,
+          "class_label": "e",
+          "support": 1135,
+          "predicted_count": 941,
+          "precision": 0.8852284803400637,
+          "recall": 0.733920704845815,
+          "f1": 0.802504816955684,
+          "error_count": 302
+        },
+        {
+          "class_index": 2,
+          "class_label": "m",
+          "support": 429,
+          "predicted_count": 544,
+          "precision": 0.6066176470588235,
+          "recall": 0.7692307692307693,
+          "f1": 0.6783144912641316,
+          "error_count": 99
+        },
+        {
+          "class_index": 3,
+          "class_label": "t",
+          "support": 1093,
+          "predicted_count": 956,
+          "precision": 0.7248953974895398,
+          "recall": 0.6340347666971637,
+          "f1": 0.6764275256222547,
+          "error_count": 400
+        }
+      ],
+      "confusion_matrix": [
+        [
+          170,
+          8,
+          35,
+          61
+        ],
+        [
+          86,
+          833,
+          69,
+          147
+        ],
+        [
+          27,
+          17,
+          330,
+          55
+        ],
+        [
+          207,
+          83,
+          110,
+          693
+        ]
+      ],
+      "largest_confusions": [
+        {
+          "true_class_index": 3,
+          "predicted_class_index": 0,
+          "count": 207
+        },
+        {
+          "true_class_index": 1,
+          "predicted_class_index": 3,
+          "count": 147
+        },
+        {
+          "true_class_index": 3,
+          "predicted_class_index": 2,
+          "count": 110
+        },
+        {
+          "true_class_index": 1,
+          "predicted_class_index": 0,
+          "count": 86
+        },
+        {
+          "true_class_index": 3,
+          "predicted_class_index": 1,
+          "count": 83
+        },
+        {
+          "true_class_index": 1,
+          "predicted_class_index": 2,
+          "count": 69
+        },
+        {
+          "true_class_index": 0,
+          "predicted_class_index": 3,
+          "count": 61
+        },
+        {
+          "true_class_index": 2,
+          "predicted_class_index": 3,
+          "count": 55
+        },
+        {
+          "true_class_index": 0,
+          "predicted_class_index": 2,
+          "count": 35
+        },
+        {
+          "true_class_index": 2,
+          "predicted_class_index": 0,
+          "count": 27
+        },
+        {
+          "true_class_index": 2,
+          "predicted_class_index": 1,
+          "count": 17
+        },
+        {
+          "true_class_index": 0,
+          "predicted_class_index": 1,
+          "count": 8
+        }
+      ],
+      "missing_validation_classes": [],
+      "feature_error_slices": {
+        "available": true,
+        "loss_name": "per_row_log_loss",
+        "primary_metric": "macro_f1",
+        "scope": "inner_validation_only",
+        "boundaries_fit_on": "training_features_only",
+        "baseline_loss": 0.8539418865592804,
+        "rows": 2931,
+        "minimum_support": 74,
+        "slices": [
+          {
+            "feature": "TITLE",
+            "kind": "text_words",
+            "slice": "[-inf, 7)",
+            "count": 455,
+            "fraction": 0.155237120436711,
+            "mean_loss": 1.0020050783228238,
+            "loss_ratio": 1.1733879015586441
+          },
+          {
+            "feature": "TITLE",
+            "kind": "text_characters",
+            "slice": "[-inf, 45)",
+            "count": 676,
+            "fraction": 0.23063800750597066,
+            "mean_loss": 0.9702479162631621,
+            "loss_ratio": 1.1361989984734258
+          }
+        ],
+        "columns_inspected": 3
+      }
+    },
+    "elapsed_seconds": 8.082774645998143
+  },
+  {
+    "trial_id": "research_001_f0_baseline",
+    "candidate": {
+      "family": "text_linear",
+      "params": {
+        "C": 0.5,
+        "alpha": 2.0,
+        "max_iter": 300,
+        "tol": 0.0001
+      },
+      "features": {
+        "text_char_ngrams": true,
+        "text_max_features": 40000,
+        "text_char_max_features": 30000
+      },
+      "target_transform": "none",
+      "class_weight_power": 0.0,
+      "hypothesis": "Sparse text model regularization on the same inner split",
+      "parent_id": "t012_ce005afb",
+      "reference_ids": [],
+      "origin": "builtin",
+      "evidence_claims": [
+        {
+          "fact_id": "t001_f799a79d:score",
+          "value": 0.6985687393714337
+        }
+      ],
+      "feature_request": "Add one numeric feature, TITLE_LENGTH_LOG = log(1 + the number of whitespace-delimited words in TITLE); treat a missing TITLE as zero words.",
+      "changed_component": "regularization",
+      "evidence_audit": {
+        "status": "passed",
+        "passed": true,
+        "checks": [
+          {
+            "claim_index": 0,
+            "passed": true,
+            "fact_id": "t001_f799a79d:score",
+            "observed_value": 0.6985687393714337,
+            "claimed_value": 0.6985687393714337
+          }
+        ],
+        "errors": [],
+        "claims_checked": 1,
+        "facts_available": 3,
+        "claim_requirement_active": true,
+        "scope": "Structured observed-fact citations only; free-form reasoning and causal claims are not verified.",
+        "call": 1,
+        "request_sha256": "3acf3ba9e32176c56127927def092812e334e5fb90fb589e7bca697d69e37f0f",
+        "observed_facts_sha256": "bfabafe70e4669e0d3b918e554fa190b681673c6980177b6291d3d4e7cf5be98"
+      },
+      "feature_code": "def transform(X):\n    import numpy as np\n\n    X = X.copy()\n    title = X[\"TITLE\"].fillna(\"\").astype(str)\n    word_count = title.str.count(r\"\\S+\")\n    X[\"TITLE_LENGTH_LOG\"] = np.log1p(word_count.astype(float))\n    return X\n",
+      "parent_origin": "llm"
+    },
+    "fingerprint": "6a5cc54b20dcd0ef",
+    "effective_config": {
+      "family": "text_linear",
+      "params": {
+        "C": 0.5,
+        "max_iter": 300,
+        "tol": 0.0001
+      },
+      "features": {
+        "text_char_ngrams": true,
+        "text_max_features": 40000,
+        "text_char_max_features": 30000,
+        "domain_weighting": "none",
+        "text_min_df": 2,
+        "text_max_chars": 4096,
+        "onehot_min_frequency": 2,
+        "onehot_max_categories": 256
+      },
+      "target_transform": "none",
+      "class_weight_power": 0.0,
+      "feature_code_sha256": "35d3fc8057a0eaaeb334047e99dadf3ac09aee6242cc340f90859565f1cb03c0"
+    },
+    "semantic_fingerprint": "5deb7ea2826b7469",
+    "split_hash": "8829217af50e94ab3bdeee2e3a9ae0853d0c3fab0ad53891aaf193ea44085332",
+    "status": "ok",
+    "score": 0.6724918000388592,
+    "utility": 0.6724918000388592,
+    "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v18_rev3_full_budget_20261022/runs/adaptive/news_title_text/task/frankenml_runs/20261022T004327_d0c297a2f97f473c9d283bdd4892a825/research_fits/research_001_f0_baseline",
+    "origin": "builtin",
+    "purpose": "secondary_validation",
+    "feature_requested": true,
+    "feature_execution_attempted": false,
+    "feature_executed": false,
+    "feature_applied": true,
+    "feature_cached": true,
+    "training_started": true,
+    "training_completed": true,
+    "worker_started": true,
+    "effective_parent_diff": {
+      "semantic_change": true,
+      "changes": [
+        {
+          "path": "params.C",
+          "before": 4.0,
+          "after": 0.5
+        }
+      ],
+      "candidate_fingerprint": "5deb7ea2826b7469",
+      "parent_fingerprint": "7951adbaaf3c401a"
+    },
+    "evidence_audit": {
+      "status": "passed",
+      "passed": true,
+      "checks": [
+        {
+          "claim_index": 0,
+          "passed": true,
+          "fact_id": "t001_f799a79d:score",
+          "observed_value": 0.6985687393714337,
+          "claimed_value": 0.6985687393714337
+        }
+      ],
+      "errors": [],
+      "claims_checked": 1,
+      "facts_available": 3,
+      "claim_requirement_active": true,
+      "scope": "Structured observed-fact citations only; free-form reasoning and causal claims are not verified.",
+      "call": 1,
+      "request_sha256": "3acf3ba9e32176c56127927def092812e334e5fb90fb589e7bca697d69e37f0f",
+      "observed_facts_sha256": "bfabafe70e4669e0d3b918e554fa190b681673c6980177b6291d3d4e7cf5be98"
+    },
+    "feature_code_sha256": "35d3fc8057a0eaaeb334047e99dadf3ac09aee6242cc340f90859565f1cb03c0",
+    "feature_delta": {
+      "added_columns": [
+        "TITLE_LENGTH_LOG"
+      ],
+      "removed_columns": [],
+      "changed_original_columns": [],
+      "dtype_changed_columns": [
+        "PUBLISHER",
+        "HOSTNAME"
+      ],
+      "changed": true,
+      "rows_checked": 2048,
+      "scope": "training_features_only_first_rows",
+      "numeric_rtol": 1e-12,
+      "numeric_atol": 1e-14,
+      "columns_before": 3,
+      "columns_after": 4
+    },
+    "execution": {
+      "status": "ok",
+      "returncode": 0,
+      "elapsed_seconds": 6.609027530001185,
+      "peak_rss_mb": 490.51171875,
+      "stdout_tail": "{\"status\": \"ok\", \"seconds\": 6.402220130003116, \"best_iteration\": 229}\n",
+      "stderr_tail": "FRANKEN_ISOLATION={\"sandboxed\": true, \"filesystem_isolated\": true, \"network_isolated\": true, \"reason\": \"\", \"landlock_abi\": 7}\n",
+      "sandboxed": true
+    },
+    "best_iteration": 229,
+    "feature_importance": {
+      "TITLE": 0.9703952525777968,
+      "PUBLISHER": 0.014681163269336644,
+      "HOSTNAME": 0.014897181197331666,
+      "TITLE_LENGTH_LOG": 2.6402955534951127e-05
+    },
+    "metadata": {
+      "family": "text_linear",
+      "target_transform": "none",
+      "target_baseline": null,
+      "residual_loss": null,
+      "fair_c": null,
+      "fair_c_source": null,
+      "class_weight_power": 0.0,
+      "domain_weighting": {
+        "requested": false,
+        "applied": false
+      },
+      "ignored_parameters": [],
+      "feature_seconds": 0.038850700002512895,
+      "validation_rows_with_unseen_training_class": 0,
+      "classes_seen": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "selection_metric": "macro_f1",
+      "selection_scale": "original_target",
+      "features": {
+        "text_columns": [
+          "TITLE"
+        ],
+        "source_columns": [
+          "TITLE",
+          "PUBLISHER",
+          "HOSTNAME",
+          "TITLE_LENGTH_LOG"
+        ],
+        "dropped_columns": [],
+        "output_features": 4,
+        "transformation": "Raw selected columns retained for train-only sparse text/tabular encoding"
+      },
+      "temporal_history": {
+        "enabled": false
+      },
+      "text_encoding": {
+        "text_columns": [
+          "TITLE"
+        ],
+        "numeric_columns": [
+          "TITLE_LENGTH_LOG"
+        ],
+        "categorical_columns": [
+          "PUBLISHER",
+          "HOSTNAME"
+        ],
+        "word_ngrams": [
+          1,
+          2
+        ],
+        "char_ngrams": [
+          3,
+          5
+        ],
+        "vocabulary_sizes": {
+          "word": 18270,
+          "char_wb": 30000
+        },
+        "vocabulary_fit_rows": 11385,
+        "vocabulary_fit_characters": 644763,
+        "vocabulary_and_idf_source": "Training features only; deterministic bounded subset if needed",
+        "category_fit_rows": 11385,
+        "numeric_fit_source": "All training features only",
+        "max_document_characters": 4096,
+        "max_sparse_entries": 20000000,
+        "training_sparse_entries": 1466047,
+        "output_features": 48783,
+        "empty_vocabulary_blocks": [],
+        "empty_input_fallback": false,
+        "text_importance_aggregation": "Shared text vocabulary attributed to the first text column as a combined block"
+      },
+      "text_solver": {
+        "solver": "lbfgs",
+        "iteration_cap": 300,
+        "converged": true,
+        "deadline_checks": "Between at most 20 optimizer iterations; outer worker hard deadline"
+      },
+      "cooperative_deadline_reached": false,
+      "total_seconds": 6.123947934000171,
+      "requested_max_seconds": 150.0,
+      "threads": 8
+    },
+    "actual_training_rows": 11385,
+    "actual_training_target_rows": 11385,
+    "actual_validation_rows": 3071,
+    "actual_test_rows": 3071,
+    "diagnostics": {
+      "metric": "macro_f1",
+      "direction": "maximize",
+      "n_rows": 3071,
+      "score": 0.6724918000388592,
+      "accuracy": 0.6974926733962878,
+      "macro_f1": 0.6724918000388592,
+      "weighted_f1": 0.7049690162613904,
+      "balanced_accuracy": 0.6902078804781083,
+      "per_class": [
+        {
+          "class_index": 0,
+          "class_label": "b",
+          "support": 309,
+          "predicted_count": 498,
+          "precision": 0.40763052208835343,
+          "recall": 0.656957928802589,
+          "f1": 0.5030978934324659,
+          "error_count": 106
+        },
+        {
+          "class_index": 1,
+          "class_label": "e",
+          "support": 1027,
+          "predicted_count": 1029,
+          "precision": 0.7482993197278912,
+          "recall": 0.7497565725413826,
+          "f1": 0.7490272373540856,
+          "error_count": 257
+        },
+        {
+          "class_index": 2,
+          "class_label": "m",
+          "support": 830,
+          "predicted_count": 707,
+          "precision": 0.884016973125884,
+          "recall": 0.7530120481927711,
+          "f1": 0.8132726089785296,
+          "error_count": 205
+        },
+        {
+          "class_index": 3,
+          "class_label": "t",
+          "support": 905,
+          "predicted_count": 837,
+          "precision": 0.6499402628434886,
+          "recall": 0.6011049723756906,
+          "f1": 0.6245694603903559,
+          "error_count": 361
+        }
+      ],
+      "confusion_matrix": [
+        [
+          203,
+          15,
+          3,
+          88
+        ],
+        [
+          81,
+          770,
+          50,
+          126
+        ],
+        [
+          82,
+          44,
+          625,
+          79
+        ],
+        [
+          132,
+          200,
+          29,
+          544
+        ]
+      ],
+      "largest_confusions": [
+        {
+          "true_class_index": 3,
+          "predicted_class_index": 1,
+          "count": 200
+        },
+        {
+          "true_class_index": 3,
+          "predicted_class_index": 0,
+          "count": 132
+        },
+        {
+          "true_class_index": 1,
+          "predicted_class_index": 3,
+          "count": 126
+        },
+        {
+          "true_class_index": 0,
+          "predicted_class_index": 3,
+          "count": 88
+        },
+        {
+          "true_class_index": 2,
+          "predicted_class_index": 0,
+          "count": 82
+        },
+        {
+          "true_class_index": 1,
+          "predicted_class_index": 0,
+          "count": 81
+        },
+        {
+          "true_class_index": 2,
+          "predicted_class_index": 3,
+          "count": 79
+        },
+        {
+          "true_class_index": 1,
+          "predicted_class_index": 2,
+          "count": 50
+        },
+        {
+          "true_class_index": 2,
+          "predicted_class_index": 1,
+          "count": 44
+        },
+        {
+          "true_class_index": 3,
+          "predicted_class_index": 2,
+          "count": 29
+        },
+        {
+          "true_class_index": 0,
+          "predicted_class_index": 1,
+          "count": 15
+        },
+        {
+          "true_class_index": 0,
+          "predicted_class_index": 2,
+          "count": 3
+        }
+      ],
+      "missing_validation_classes": [],
+      "feature_error_slices": {
+        "available": true,
+        "loss_name": "per_row_log_loss",
+        "primary_metric": "macro_f1",
+        "scope": "inner_validation_only",
+        "boundaries_fit_on": "training_features_only",
+        "baseline_loss": 0.8388107269299913,
+        "rows": 3071,
+        "minimum_support": 77,
+        "slices": [
+          {
+            "feature": "TITLE",
+            "kind": "text_words",
+            "slice": "[-inf, 7)",
+            "count": 537,
+            "fraction": 0.17486160859654837,
+            "mean_loss": 1.0017303673649265,
+            "loss_ratio": 1.1942269396472953
+          },
+          {
+            "feature": "TITLE",
+            "kind": "text_characters",
+            "slice": "[-inf, 46)",
+            "count": 805,
+            "fraction": 0.26212959947899706,
+            "mean_loss": 0.9584266605289843,
+            "loss_ratio": 1.1426018167850354
+          }
+        ],
+        "columns_inspected": 3
+      }
+    },
+    "elapsed_seconds": 6.6601923140042345
+  },
+  {
+    "trial_id": "research_001_f0_candidate",
+    "candidate": {
+      "family": "text_linear",
+      "params": {
+        "C": 0.5,
+        "max_iter": 300,
+        "tol": 0.0001
+      },
+      "features": {
+        "text_char_ngrams": true,
+        "text_max_features": 40000,
+        "text_char_max_features": 30000,
+        "domain_weighting": "none",
+        "text_min_df": 2,
+        "text_max_chars": 4096,
+        "onehot_min_frequency": 2,
+        "onehot_max_categories": 256
+      },
+      "target_transform": "none",
+      "class_weight_power": 0.5,
+      "hypothesis": "Observed weakness: the parent has macro_f1 0.7023799405075977, but class b recall is only 0.6094 while class t recall is 0.8; 278 class-b rows are predicted as t, and t receives 1241 predictions for 920 supporting rows. Mechanism hypothesis: a moderate blend toward inverse-frequency class weights may shift linear decision boundaries away from the overpredicted t class and toward underpredicted or lower-support classes, improving macro F1 without changing the validated sparse text representation. Inner refutation: reject this idea if the child's macro_f1 is below 0.7023799405075977, or if class-b recall fails to improve while class-t overprediction increases.",
+      "parent_id": "t013_6a5cc54b",
+      "reference_ids": [
+        "t014_51a5a067",
+        "t015_3080338f"
+      ],
+      "origin": "llm",
+      "evidence_claims": [
+        {
+          "fact_id": "t013_6a5cc54b:score",
+          "value": 0.7023799405075977
+        },
+        {
+          "fact_id": "t013_6a5cc54b:utility",
+          "value": 0.7023799405075977
+        },
+        {
+          "fact_id": "t014_51a5a067:parent_comparison.utility_delta",
+          "value": -0.005055008414085349
+        },
+        {
+          "fact_id": "t015_3080338f:parent_comparison.utility_delta",
+          "value": -0.008221099642799268
+        }
+      ],
+      "feature_code": "def transform(X):\n    import numpy as np\n\n    X = X.copy()\n    title = X[\"TITLE\"].fillna(\"\").astype(str)\n    word_count = title.str.count(r\"\\S+\")\n    X[\"TITLE_LENGTH_LOG\"] = np.log1p(word_count.astype(float))\n    return X\n",
+      "evidence_audit": {
+        "status": "passed",
+        "passed": true,
+        "checks": [
+          {
+            "claim_index": 0,
+            "passed": true,
+            "fact_id": "t013_6a5cc54b:score",
+            "observed_value": 0.7023799405075977,
+            "claimed_value": 0.7023799405075977
+          },
+          {
+            "claim_index": 1,
+            "passed": true,
+            "fact_id": "t013_6a5cc54b:utility",
+            "observed_value": 0.7023799405075977,
+            "claimed_value": 0.7023799405075977
+          },
+          {
+            "claim_index": 2,
+            "passed": true,
+            "fact_id": "t014_51a5a067:parent_comparison.utility_delta",
+            "observed_value": -0.005055008414085349,
+            "claimed_value": -0.005055008414085349
+          },
+          {
+            "claim_index": 3,
+            "passed": true,
+            "fact_id": "t015_3080338f:parent_comparison.utility_delta",
+            "observed_value": -0.008221099642799268,
+            "claimed_value": -0.008221099642799268
+          }
+        ],
+        "errors": [],
+        "claims_checked": 4,
+        "facts_available": 23,
+        "claim_requirement_active": true,
+        "scope": "Structured observed-fact citations only; free-form reasoning and causal claims are not verified.",
+        "call": 6,
+        "request_sha256": "b594ad6f2e3c4cc4a72dbecb4c17fb2b6ad1f7608c2465b8eb5ee42f6157cba1",
+        "observed_facts_sha256": "ef96c4d59b86cb8a8e85cc9c02ca3e24889a4d14c873a965a1e6113388a37efb"
+      }
+    },
+    "fingerprint": "a0c7f8fddd5b99c9",
+    "effective_config": {
+      "family": "text_linear",
+      "params": {
+        "C": 0.5,
+        "max_iter": 300,
+        "tol": 0.0001
+      },
+      "features": {
+        "text_char_ngrams": true,
+        "text_max_features": 40000,
+        "text_char_max_features": 30000,
+        "domain_weighting": "none",
+        "text_min_df": 2,
+        "text_max_chars": 4096,
+        "onehot_min_frequency": 2,
+        "onehot_max_categories": 256
+      },
+      "target_transform": "none",
+      "class_weight_power": 0.5,
+      "max_class_weight": 100.0,
+      "feature_code_sha256": "35d3fc8057a0eaaeb334047e99dadf3ac09aee6242cc340f90859565f1cb03c0"
+    },
+    "semantic_fingerprint": "489111ff47d5be2d",
+    "split_hash": "8829217af50e94ab3bdeee2e3a9ae0853d0c3fab0ad53891aaf193ea44085332",
+    "status": "ok",
+    "score": 0.6710014159422246,
+    "utility": 0.6710014159422246,
+    "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v18_rev3_full_budget_20261022/runs/adaptive/news_title_text/task/frankenml_runs/20261022T004327_d0c297a2f97f473c9d283bdd4892a825/research_fits/research_001_f0_candidate",
+    "origin": "llm",
+    "purpose": "secondary_validation",
+    "feature_requested": true,
+    "feature_execution_attempted": false,
+    "feature_executed": false,
+    "feature_applied": true,
+    "feature_cached": true,
+    "training_started": true,
+    "training_completed": true,
+    "worker_started": true,
+    "effective_parent_diff": {
+      "semantic_change": true,
+      "changes": [
+        {
+          "path": "class_weight_power",
+          "before": 0.0,
+          "after": 0.5
+        },
+        {
+          "path": "max_class_weight",
+          "before_present": false,
+          "after": 100.0
+        }
+      ],
+      "candidate_fingerprint": "489111ff47d5be2d",
+      "parent_fingerprint": "5deb7ea2826b7469"
+    },
+    "evidence_audit": {
+      "status": "passed",
+      "passed": true,
+      "checks": [
+        {
+          "claim_index": 0,
+          "passed": true,
+          "fact_id": "t013_6a5cc54b:score",
+          "observed_value": 0.7023799405075977,
+          "claimed_value": 0.7023799405075977
+        },
+        {
+          "claim_index": 1,
+          "passed": true,
+          "fact_id": "t013_6a5cc54b:utility",
+          "observed_value": 0.7023799405075977,
+          "claimed_value": 0.7023799405075977
+        },
+        {
+          "claim_index": 2,
+          "passed": true,
+          "fact_id": "t014_51a5a067:parent_comparison.utility_delta",
+          "observed_value": -0.005055008414085349,
+          "claimed_value": -0.005055008414085349
+        },
+        {
+          "claim_index": 3,
+          "passed": true,
+          "fact_id": "t015_3080338f:parent_comparison.utility_delta",
+          "observed_value": -0.008221099642799268,
+          "claimed_value": -0.008221099642799268
+        }
+      ],
+      "errors": [],
+      "claims_checked": 4,
+      "facts_available": 23,
+      "claim_requirement_active": true,
+      "scope": "Structured observed-fact citations only; free-form reasoning and causal claims are not verified.",
+      "call": 6,
+      "request_sha256": "b594ad6f2e3c4cc4a72dbecb4c17fb2b6ad1f7608c2465b8eb5ee42f6157cba1",
+      "observed_facts_sha256": "ef96c4d59b86cb8a8e85cc9c02ca3e24889a4d14c873a965a1e6113388a37efb"
+    },
+    "feature_code_sha256": "35d3fc8057a0eaaeb334047e99dadf3ac09aee6242cc340f90859565f1cb03c0",
+    "feature_delta": {
+      "added_columns": [
+        "TITLE_LENGTH_LOG"
+      ],
+      "removed_columns": [],
+      "changed_original_columns": [],
+      "dtype_changed_columns": [
+        "PUBLISHER",
+        "HOSTNAME"
+      ],
+      "changed": true,
+      "rows_checked": 2048,
+      "scope": "training_features_only_first_rows",
+      "numeric_rtol": 1e-12,
+      "numeric_atol": 1e-14,
+      "columns_before": 3,
+      "columns_after": 4
+    },
+    "execution": {
+      "status": "ok",
+      "returncode": 0,
+      "elapsed_seconds": 7.6157808499992825,
+      "peak_rss_mb": 487.39453125,
+      "stdout_tail": "{\"status\": \"ok\", \"seconds\": 7.405331339003169, \"best_iteration\": 266}\n",
+      "stderr_tail": "FRANKEN_ISOLATION={\"sandboxed\": true, \"filesystem_isolated\": true, \"network_isolated\": true, \"reason\": \"\", \"landlock_abi\": 7}\n",
+      "sandboxed": true
+    },
+    "best_iteration": 266,
+    "feature_importance": {
+      "TITLE": 0.9703160884298055,
+      "PUBLISHER": 0.014722548345748786,
+      "HOSTNAME": 0.014934489776290647,
+      "TITLE_LENGTH_LOG": 2.687344815508873e-05
+    },
+    "metadata": {
+      "family": "text_linear",
+      "target_transform": "none",
+      "target_baseline": null,
+      "residual_loss": null,
+      "fair_c": null,
+      "fair_c_source": null,
+      "class_weight_power": 0.5,
+      "domain_weighting": {
+        "requested": false,
+        "applied": false
+      },
+      "ignored_parameters": [],
+      "feature_seconds": 0.04169263900257647,
+      "validation_rows_with_unseen_training_class": 0,
+      "classes_seen": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "selection_metric": "macro_f1",
+      "selection_scale": "original_target",
+      "features": {
+        "text_columns": [
+          "TITLE"
+        ],
+        "source_columns": [
+          "TITLE",
+          "PUBLISHER",
+          "HOSTNAME",
+          "TITLE_LENGTH_LOG"
+        ],
+        "dropped_columns": [],
+        "output_features": 4,
+        "transformation": "Raw selected columns retained for train-only sparse text/tabular encoding"
+      },
+      "temporal_history": {
+        "enabled": false
+      },
+      "text_encoding": {
+        "text_columns": [
+          "TITLE"
+        ],
+        "numeric_columns": [
+          "TITLE_LENGTH_LOG"
+        ],
+        "categorical_columns": [
+          "PUBLISHER",
+          "HOSTNAME"
+        ],
+        "word_ngrams": [
+          1,
+          2
+        ],
+        "char_ngrams": [
+          3,
+          5
+        ],
+        "vocabulary_sizes": {
+          "word": 18270,
+          "char_wb": 30000
+        },
+        "vocabulary_fit_rows": 11385,
+        "vocabulary_fit_characters": 644763,
+        "vocabulary_and_idf_source": "Training features only; deterministic bounded subset if needed",
+        "category_fit_rows": 11385,
+        "numeric_fit_source": "All training features only",
+        "max_document_characters": 4096,
+        "max_sparse_entries": 20000000,
+        "training_sparse_entries": 1466047,
+        "output_features": 48783,
+        "empty_vocabulary_blocks": [],
+        "empty_input_fallback": false,
+        "text_importance_aggregation": "Shared text vocabulary attributed to the first text column as a combined block"
+      },
+      "text_solver": {
+        "solver": "lbfgs",
+        "iteration_cap": 300,
+        "converged": true,
+        "deadline_checks": "Between at most 20 optimizer iterations; outer worker hard deadline"
+      },
+      "cooperative_deadline_reached": false,
+      "total_seconds": 7.123737326997798,
+      "requested_max_seconds": 150.0,
+      "threads": 8
+    },
+    "actual_training_rows": 11385,
+    "actual_training_target_rows": 11385,
+    "actual_validation_rows": 3071,
+    "actual_test_rows": 3071,
+    "diagnostics": {
+      "metric": "macro_f1",
+      "direction": "maximize",
+      "n_rows": 3071,
+      "score": 0.6710014159422246,
+      "accuracy": 0.6945620319114295,
+      "macro_f1": 0.6710014159422246,
+      "weighted_f1": 0.7025380852247176,
+      "balanced_accuracy": 0.6957618094369983,
+      "per_class": [
+        {
+          "class_index": 0,
+          "class_label": "b",
+          "support": 309,
+          "predicted_count": 546,
+          "precision": 0.3956043956043956,
+          "recall": 0.6990291262135923,
+          "f1": 0.5052631578947369,
+          "error_count": 93
+        },
+        {
+          "class_index": 1,
+          "class_label": "e",
+          "support": 1027,
+          "predicted_count": 986,
+          "precision": 0.7596348884381339,
+          "recall": 0.7293086660175268,
+          "f1": 0.7441629408842524,
+          "error_count": 278
+        },
+        {
+          "class_index": 2,
+          "class_label": "m",
+          "support": 830,
+          "predicted_count": 744,
+          "precision": 0.8629032258064516,
+          "recall": 0.7734939759036145,
+          "f1": 0.8157560355781448,
+          "error_count": 188
+        },
+        {
+          "class_index": 3,
+          "class_label": "t",
+          "support": 905,
+          "predicted_count": 795,
+          "precision": 0.6616352201257861,
+          "recall": 0.5812154696132596,
+          "f1": 0.6188235294117647,
+          "error_count": 379
+        }
+      ],
+      "confusion_matrix": [
+        [
+          216,
+          14,
+          4,
+          75
+        ],
+        [
+          96,
+          749,
+          59,
+          123
+        ],
+        [
+          83,
+          34,
+          642,
+          71
+        ],
+        [
+          151,
+          189,
+          39,
+          526
+        ]
+      ],
+      "largest_confusions": [
+        {
+          "true_class_index": 3,
+          "predicted_class_index": 1,
+          "count": 189
+        },
+        {
+          "true_class_index": 3,
+          "predicted_class_index": 0,
+          "count": 151
+        },
+        {
+          "true_class_index": 1,
+          "predicted_class_index": 3,
+          "count": 123
+        },
+        {
+          "true_class_index": 1,
+          "predicted_class_index": 0,
+          "count": 96
+        },
+        {
+          "true_class_index": 2,
+          "predicted_class_index": 0,
+          "count": 83
+        },
+        {
+          "true_class_index": 0,
+          "predicted_class_index": 3,
+          "count": 75
+        },
+        {
+          "true_class_index": 2,
+          "predicted_class_index": 3,
+          "count": 71
+        },
+        {
+          "true_class_index": 1,
+          "predicted_class_index": 2,
+          "count": 59
+        },
+        {
+          "true_class_index": 3,
+          "predicted_class_index": 2,
+          "count": 39
+        },
+        {
+          "true_class_index": 2,
+          "predicted_class_index": 1,
+          "count": 34
+        },
+        {
+          "true_class_index": 0,
+          "predicted_class_index": 1,
+          "count": 14
+        },
+        {
+          "true_class_index": 0,
+          "predicted_class_index": 2,
+          "count": 4
+        }
+      ],
+      "missing_validation_classes": [],
+      "feature_error_slices": {
+        "available": true,
+        "loss_name": "per_row_log_loss",
+        "primary_metric": "macro_f1",
+        "scope": "inner_validation_only",
+        "boundaries_fit_on": "training_features_only",
+        "baseline_loss": 0.8428945628319761,
+        "rows": 3071,
+        "minimum_support": 77,
+        "slices": [
+          {
+            "feature": "TITLE",
+            "kind": "text_words",
+            "slice": "[-inf, 7)",
+            "count": 537,
+            "fraction": 0.17486160859654837,
+            "mean_loss": 1.0128531360404565,
+            "loss_ratio": 1.201636812838666
+          },
+          {
+            "feature": "TITLE",
+            "kind": "text_characters",
+            "slice": "[-inf, 46)",
+            "count": 805,
+            "fraction": 0.26212959947899706,
+            "mean_loss": 0.9687088616475333,
+            "loss_ratio": 1.1492645751478614
+          }
+        ],
+        "columns_inspected": 3
+      }
+    },
+    "elapsed_seconds": 7.668824956002936
+  },
+  {
+    "trial_id": "research_001_f1_baseline",
+    "candidate": {
+      "family": "text_linear",
+      "params": {
+        "C": 0.5,
+        "alpha": 2.0,
+        "max_iter": 300,
+        "tol": 0.0001
+      },
+      "features": {
+        "text_char_ngrams": true,
+        "text_max_features": 40000,
+        "text_char_max_features": 30000
+      },
+      "target_transform": "none",
+      "class_weight_power": 0.0,
+      "hypothesis": "Sparse text model regularization on the same inner split",
+      "parent_id": "t012_ce005afb",
+      "reference_ids": [],
+      "origin": "builtin",
+      "evidence_claims": [
+        {
+          "fact_id": "t001_f799a79d:score",
+          "value": 0.6985687393714337
+        }
+      ],
+      "feature_request": "Add one numeric feature, TITLE_LENGTH_LOG = log(1 + the number of whitespace-delimited words in TITLE); treat a missing TITLE as zero words.",
+      "changed_component": "regularization",
+      "evidence_audit": {
+        "status": "passed",
+        "passed": true,
+        "checks": [
+          {
+            "claim_index": 0,
+            "passed": true,
+            "fact_id": "t001_f799a79d:score",
+            "observed_value": 0.6985687393714337,
+            "claimed_value": 0.6985687393714337
+          }
+        ],
+        "errors": [],
+        "claims_checked": 1,
+        "facts_available": 3,
+        "claim_requirement_active": true,
+        "scope": "Structured observed-fact citations only; free-form reasoning and causal claims are not verified.",
+        "call": 1,
+        "request_sha256": "3acf3ba9e32176c56127927def092812e334e5fb90fb589e7bca697d69e37f0f",
+        "observed_facts_sha256": "bfabafe70e4669e0d3b918e554fa190b681673c6980177b6291d3d4e7cf5be98"
+      },
+      "feature_code": "def transform(X):\n    import numpy as np\n\n    X = X.copy()\n    title = X[\"TITLE\"].fillna(\"\").astype(str)\n    word_count = title.str.count(r\"\\S+\")\n    X[\"TITLE_LENGTH_LOG\"] = np.log1p(word_count.astype(float))\n    return X\n",
+      "parent_origin": "llm"
+    },
+    "fingerprint": "6a5cc54b20dcd0ef",
+    "effective_config": {
+      "family": "text_linear",
+      "params": {
+        "C": 0.5,
+        "max_iter": 300,
+        "tol": 0.0001
+      },
+      "features": {
+        "text_char_ngrams": true,
+        "text_max_features": 40000,
+        "text_char_max_features": 30000,
+        "domain_weighting": "none",
+        "text_min_df": 2,
+        "text_max_chars": 4096,
+        "onehot_min_frequency": 2,
+        "onehot_max_categories": 256
+      },
+      "target_transform": "none",
+      "class_weight_power": 0.0,
+      "feature_code_sha256": "35d3fc8057a0eaaeb334047e99dadf3ac09aee6242cc340f90859565f1cb03c0"
+    },
+    "semantic_fingerprint": "5deb7ea2826b7469",
+    "split_hash": "9ae59232478bae2716936c804de3bd7818c0e29d9c9581cba372d48e3196f291",
+    "status": "ok",
+    "score": 0.6505682529631354,
+    "utility": 0.6505682529631354,
+    "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v18_rev3_full_budget_20261022/runs/adaptive/news_title_text/task/frankenml_runs/20261022T004327_d0c297a2f97f473c9d283bdd4892a825/research_fits/research_001_f1_baseline",
+    "origin": "builtin",
+    "purpose": "secondary_validation",
+    "feature_requested": true,
+    "feature_execution_attempted": false,
+    "feature_executed": false,
+    "feature_applied": true,
+    "feature_cached": true,
+    "training_started": true,
+    "training_completed": true,
+    "worker_started": true,
+    "effective_parent_diff": {
+      "semantic_change": true,
+      "changes": [
+        {
+          "path": "params.C",
+          "before": 4.0,
+          "after": 0.5
+        }
+      ],
+      "candidate_fingerprint": "5deb7ea2826b7469",
+      "parent_fingerprint": "7951adbaaf3c401a"
+    },
+    "evidence_audit": {
+      "status": "passed",
+      "passed": true,
+      "checks": [
+        {
+          "claim_index": 0,
+          "passed": true,
+          "fact_id": "t001_f799a79d:score",
+          "observed_value": 0.6985687393714337,
+          "claimed_value": 0.6985687393714337
+        }
+      ],
+      "errors": [],
+      "claims_checked": 1,
+      "facts_available": 3,
+      "claim_requirement_active": true,
+      "scope": "Structured observed-fact citations only; free-form reasoning and causal claims are not verified.",
+      "call": 1,
+      "request_sha256": "3acf3ba9e32176c56127927def092812e334e5fb90fb589e7bca697d69e37f0f",
+      "observed_facts_sha256": "bfabafe70e4669e0d3b918e554fa190b681673c6980177b6291d3d4e7cf5be98"
+    },
+    "feature_code_sha256": "35d3fc8057a0eaaeb334047e99dadf3ac09aee6242cc340f90859565f1cb03c0",
+    "feature_delta": {
+      "added_columns": [
+        "TITLE_LENGTH_LOG"
+      ],
+      "removed_columns": [],
+      "changed_original_columns": [],
+      "dtype_changed_columns": [
+        "PUBLISHER",
+        "HOSTNAME"
+      ],
+      "changed": true,
+      "rows_checked": 2048,
+      "scope": "training_features_only_first_rows",
+      "numeric_rtol": 1e-12,
+      "numeric_atol": 1e-14,
+      "columns_before": 3,
+      "columns_after": 4
+    },
+    "execution": {
+      "status": "ok",
+      "returncode": 0,
+      "elapsed_seconds": 8.14323974299623,
+      "peak_rss_mb": 490.5,
+      "stdout_tail": "{\"status\": \"ok\", \"seconds\": 7.936595824001415, \"best_iteration\": 300}\n",
+      "stderr_tail": "FRANKEN_ISOLATION={\"sandboxed\": true, \"filesystem_isolated\": true, \"network_isolated\": true, \"reason\": \"\", \"landlock_abi\": 7}\n",
+      "sandboxed": true
+    },
+    "best_iteration": 300,
+    "feature_importance": {
+      "TITLE": 0.9707775979939841,
+      "PUBLISHER": 0.014601663316770546,
+      "HOSTNAME": 0.01460416090770836,
+      "TITLE_LENGTH_LOG": 1.6577781536862256e-05
+    },
+    "metadata": {
+      "family": "text_linear",
+      "target_transform": "none",
+      "target_baseline": null,
+      "residual_loss": null,
+      "fair_c": null,
+      "fair_c_source": null,
+      "class_weight_power": 0.0,
+      "domain_weighting": {
+        "requested": false,
+        "applied": false
+      },
+      "ignored_parameters": [],
+      "feature_seconds": 0.042863736001891084,
+      "validation_rows_with_unseen_training_class": 0,
+      "classes_seen": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "selection_metric": "macro_f1",
+      "selection_scale": "original_target",
+      "features": {
+        "text_columns": [
+          "TITLE"
+        ],
+        "source_columns": [
+          "TITLE",
+          "PUBLISHER",
+          "HOSTNAME",
+          "TITLE_LENGTH_LOG"
+        ],
+        "dropped_columns": [],
+        "output_features": 4,
+        "transformation": "Raw selected columns retained for train-only sparse text/tabular encoding"
+      },
+      "temporal_history": {
+        "enabled": false
+      },
+      "text_encoding": {
+        "text_columns": [
+          "TITLE"
+        ],
+        "numeric_columns": [
+          "TITLE_LENGTH_LOG"
+        ],
+        "categorical_columns": [
+          "PUBLISHER",
+          "HOSTNAME"
+        ],
+        "word_ngrams": [
+          1,
+          2
+        ],
+        "char_ngrams": [
+          3,
+          5
+        ],
+        "vocabulary_sizes": {
+          "word": 18599,
+          "char_wb": 30000
+        },
+        "vocabulary_fit_rows": 11525,
+        "vocabulary_fit_characters": 650664,
+        "vocabulary_and_idf_source": "Training features only; deterministic bounded subset if needed",
+        "category_fit_rows": 11525,
+        "numeric_fit_source": "All training features only",
+        "max_document_characters": 4096,
+        "max_sparse_entries": 20000000,
+        "training_sparse_entries": 1478444,
+        "output_features": 49112,
+        "empty_vocabulary_blocks": [],
+        "empty_input_fallback": false,
+        "text_importance_aggregation": "Shared text vocabulary attributed to the first text column as a combined block"
+      },
+      "text_solver": {
+        "solver": "lbfgs",
+        "iteration_cap": 300,
+        "converged": false,
+        "deadline_checks": "Between at most 20 optimizer iterations; outer worker hard deadline"
+      },
+      "cooperative_deadline_reached": false,
+      "total_seconds": 7.653397927999322,
+      "requested_max_seconds": 150.0,
+      "threads": 8
+    },
+    "actual_training_rows": 11525,
+    "actual_training_target_rows": 11525,
+    "actual_validation_rows": 2931,
+    "actual_test_rows": 2931,
+    "diagnostics": {
+      "metric": "macro_f1",
+      "direction": "maximize",
+      "n_rows": 2931,
+      "score": 0.6505682529631354,
+      "accuracy": 0.6912316615489594,
+      "macro_f1": 0.6505682529631354,
+      "weighted_f1": 0.7038936684670785,
+      "balanced_accuracy": 0.6894060492445319,
+      "per_class": [
+        {
+          "class_index": 0,
+          "class_label": "b",
+          "support": 274,
+          "predicted_count": 490,
+          "precision": 0.3469387755102041,
+          "recall": 0.6204379562043796,
+          "f1": 0.44502617801047123,
+          "error_count": 104
+        },
+        {
+          "class_index": 1,
+          "class_label": "e",
+          "support": 1135,
+          "predicted_count": 941,
+          "precision": 0.8852284803400637,
+          "recall": 0.733920704845815,
+          "f1": 0.802504816955684,
+          "error_count": 302
+        },
+        {
+          "class_index": 2,
+          "class_label": "m",
+          "support": 429,
+          "predicted_count": 544,
+          "precision": 0.6066176470588235,
+          "recall": 0.7692307692307693,
+          "f1": 0.6783144912641316,
+          "error_count": 99
+        },
+        {
+          "class_index": 3,
+          "class_label": "t",
+          "support": 1093,
+          "predicted_count": 956,
+          "precision": 0.7248953974895398,
+          "recall": 0.6340347666971637,
+          "f1": 0.6764275256222547,
+          "error_count": 400
+        }
+      ],
+      "confusion_matrix": [
+        [
+          170,
+          8,
+          35,
+          61
+        ],
+        [
+          86,
+          833,
+          69,
+          147
+        ],
+        [
+          27,
+          17,
+          330,
+          55
+        ],
+        [
+          207,
+          83,
+          110,
+          693
+        ]
+      ],
+      "largest_confusions": [
+        {
+          "true_class_index": 3,
+          "predicted_class_index": 0,
+          "count": 207
+        },
+        {
+          "true_class_index": 1,
+          "predicted_class_index": 3,
+          "count": 147
+        },
+        {
+          "true_class_index": 3,
+          "predicted_class_index": 2,
+          "count": 110
+        },
+        {
+          "true_class_index": 1,
+          "predicted_class_index": 0,
+          "count": 86
+        },
+        {
+          "true_class_index": 3,
+          "predicted_class_index": 1,
+          "count": 83
+        },
+        {
+          "true_class_index": 1,
+          "predicted_class_index": 2,
+          "count": 69
+        },
+        {
+          "true_class_index": 0,
+          "predicted_class_index": 3,
+          "count": 61
+        },
+        {
+          "true_class_index": 2,
+          "predicted_class_index": 3,
+          "count": 55
+        },
+        {
+          "true_class_index": 0,
+          "predicted_class_index": 2,
+          "count": 35
+        },
+        {
+          "true_class_index": 2,
+          "predicted_class_index": 0,
+          "count": 27
+        },
+        {
+          "true_class_index": 2,
+          "predicted_class_index": 1,
+          "count": 17
+        },
+        {
+          "true_class_index": 0,
+          "predicted_class_index": 1,
+          "count": 8
+        }
+      ],
+      "missing_validation_classes": [],
+      "feature_error_slices": {
+        "available": true,
+        "loss_name": "per_row_log_loss",
+        "primary_metric": "macro_f1",
+        "scope": "inner_validation_only",
+        "boundaries_fit_on": "training_features_only",
+        "baseline_loss": 0.8539418865592804,
+        "rows": 2931,
+        "minimum_support": 74,
+        "slices": [
+          {
+            "feature": "TITLE",
+            "kind": "text_words",
+            "slice": "[-inf, 7)",
+            "count": 455,
+            "fraction": 0.155237120436711,
+            "mean_loss": 1.0020050783228238,
+            "loss_ratio": 1.1733879015586441
+          },
+          {
+            "feature": "TITLE",
+            "kind": "text_characters",
+            "slice": "[-inf, 45)",
+            "count": 676,
+            "fraction": 0.23063800750597066,
+            "mean_loss": 0.9702479162631621,
+            "loss_ratio": 1.1361989984734258
+          }
+        ],
+        "columns_inspected": 3
+      }
+    },
+    "elapsed_seconds": 8.191043327002262
+  },
+  {
+    "trial_id": "research_001_f1_candidate",
+    "candidate": {
+      "family": "text_linear",
+      "params": {
+        "C": 0.5,
+        "max_iter": 300,
+        "tol": 0.0001
+      },
+      "features": {
+        "text_char_ngrams": true,
+        "text_max_features": 40000,
+        "text_char_max_features": 30000,
+        "domain_weighting": "none",
+        "text_min_df": 2,
+        "text_max_chars": 4096,
+        "onehot_min_frequency": 2,
+        "onehot_max_categories": 256
+      },
+      "target_transform": "none",
+      "class_weight_power": 0.5,
+      "hypothesis": "Observed weakness: the parent has macro_f1 0.7023799405075977, but class b recall is only 0.6094 while class t recall is 0.8; 278 class-b rows are predicted as t, and t receives 1241 predictions for 920 supporting rows. Mechanism hypothesis: a moderate blend toward inverse-frequency class weights may shift linear decision boundaries away from the overpredicted t class and toward underpredicted or lower-support classes, improving macro F1 without changing the validated sparse text representation. Inner refutation: reject this idea if the child's macro_f1 is below 0.7023799405075977, or if class-b recall fails to improve while class-t overprediction increases.",
+      "parent_id": "t013_6a5cc54b",
+      "reference_ids": [
+        "t014_51a5a067",
+        "t015_3080338f"
+      ],
+      "origin": "llm",
+      "evidence_claims": [
+        {
+          "fact_id": "t013_6a5cc54b:score",
+          "value": 0.7023799405075977
+        },
+        {
+          "fact_id": "t013_6a5cc54b:utility",
+          "value": 0.7023799405075977
+        },
+        {
+          "fact_id": "t014_51a5a067:parent_comparison.utility_delta",
+          "value": -0.005055008414085349
+        },
+        {
+          "fact_id": "t015_3080338f:parent_comparison.utility_delta",
+          "value": -0.008221099642799268
+        }
+      ],
+      "feature_code": "def transform(X):\n    import numpy as np\n\n    X = X.copy()\n    title = X[\"TITLE\"].fillna(\"\").astype(str)\n    word_count = title.str.count(r\"\\S+\")\n    X[\"TITLE_LENGTH_LOG\"] = np.log1p(word_count.astype(float))\n    return X\n",
+      "evidence_audit": {
+        "status": "passed",
+        "passed": true,
+        "checks": [
+          {
+            "claim_index": 0,
+            "passed": true,
+            "fact_id": "t013_6a5cc54b:score",
+            "observed_value": 0.7023799405075977,
+            "claimed_value": 0.7023799405075977
+          },
+          {
+            "claim_index": 1,
+            "passed": true,
+            "fact_id": "t013_6a5cc54b:utility",
+            "observed_value": 0.7023799405075977,
+            "claimed_value": 0.7023799405075977
+          },
+          {
+            "claim_index": 2,
+            "passed": true,
+            "fact_id": "t014_51a5a067:parent_comparison.utility_delta",
+            "observed_value": -0.005055008414085349,
+            "claimed_value": -0.005055008414085349
+          },
+          {
+            "claim_index": 3,
+            "passed": true,
+            "fact_id": "t015_3080338f:parent_comparison.utility_delta",
+            "observed_value": -0.008221099642799268,
+            "claimed_value": -0.008221099642799268
+          }
+        ],
+        "errors": [],
+        "claims_checked": 4,
+        "facts_available": 23,
+        "claim_requirement_active": true,
+        "scope": "Structured observed-fact citations only; free-form reasoning and causal claims are not verified.",
+        "call": 6,
+        "request_sha256": "b594ad6f2e3c4cc4a72dbecb4c17fb2b6ad1f7608c2465b8eb5ee42f6157cba1",
+        "observed_facts_sha256": "ef96c4d59b86cb8a8e85cc9c02ca3e24889a4d14c873a965a1e6113388a37efb"
+      }
+    },
+    "fingerprint": "a0c7f8fddd5b99c9",
+    "effective_config": {
+      "family": "text_linear",
+      "params": {
+        "C": 0.5,
+        "max_iter": 300,
+        "tol": 0.0001
+      },
+      "features": {
+        "text_char_ngrams": true,
+        "text_max_features": 40000,
+        "text_char_max_features": 30000,
+        "domain_weighting": "none",
+        "text_min_df": 2,
+        "text_max_chars": 4096,
+        "onehot_min_frequency": 2,
+        "onehot_max_categories": 256
+      },
+      "target_transform": "none",
+      "class_weight_power": 0.5,
+      "max_class_weight": 100.0,
+      "feature_code_sha256": "35d3fc8057a0eaaeb334047e99dadf3ac09aee6242cc340f90859565f1cb03c0"
+    },
+    "semantic_fingerprint": "489111ff47d5be2d",
+    "split_hash": "9ae59232478bae2716936c804de3bd7818c0e29d9c9581cba372d48e3196f291",
+    "status": "ok",
+    "score": 0.6383004881442437,
+    "utility": 0.6383004881442437,
+    "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v18_rev3_full_budget_20261022/runs/adaptive/news_title_text/task/frankenml_runs/20261022T004327_d0c297a2f97f473c9d283bdd4892a825/research_fits/research_001_f1_candidate",
+    "origin": "llm",
+    "purpose": "secondary_validation",
+    "feature_requested": true,
+    "feature_execution_attempted": false,
+    "feature_executed": false,
+    "feature_applied": true,
+    "feature_cached": true,
+    "training_started": true,
+    "training_completed": true,
+    "worker_started": true,
+    "effective_parent_diff": {
+      "semantic_change": true,
+      "changes": [
+        {
+          "path": "class_weight_power",
+          "before": 0.0,
+          "after": 0.5
+        },
+        {
+          "path": "max_class_weight",
+          "before_present": false,
+          "after": 100.0
+        }
+      ],
+      "candidate_fingerprint": "489111ff47d5be2d",
+      "parent_fingerprint": "5deb7ea2826b7469"
+    },
+    "evidence_audit": {
+      "status": "passed",
+      "passed": true,
+      "checks": [
+        {
+          "claim_index": 0,
+          "passed": true,
+          "fact_id": "t013_6a5cc54b:score",
+          "observed_value": 0.7023799405075977,
+          "claimed_value": 0.7023799405075977
+        },
+        {
+          "claim_index": 1,
+          "passed": true,
+          "fact_id": "t013_6a5cc54b:utility",
+          "observed_value": 0.7023799405075977,
+          "claimed_value": 0.7023799405075977
+        },
+        {
+          "claim_index": 2,
+          "passed": true,
+          "fact_id": "t014_51a5a067:parent_comparison.utility_delta",
+          "observed_value": -0.005055008414085349,
+          "claimed_value": -0.005055008414085349
+        },
+        {
+          "claim_index": 3,
+          "passed": true,
+          "fact_id": "t015_3080338f:parent_comparison.utility_delta",
+          "observed_value": -0.008221099642799268,
+          "claimed_value": -0.008221099642799268
+        }
+      ],
+      "errors": [],
+      "claims_checked": 4,
+      "facts_available": 23,
+      "claim_requirement_active": true,
+      "scope": "Structured observed-fact citations only; free-form reasoning and causal claims are not verified.",
+      "call": 6,
+      "request_sha256": "b594ad6f2e3c4cc4a72dbecb4c17fb2b6ad1f7608c2465b8eb5ee42f6157cba1",
+      "observed_facts_sha256": "ef96c4d59b86cb8a8e85cc9c02ca3e24889a4d14c873a965a1e6113388a37efb"
+    },
+    "feature_code_sha256": "35d3fc8057a0eaaeb334047e99dadf3ac09aee6242cc340f90859565f1cb03c0",
+    "feature_delta": {
+      "added_columns": [
+        "TITLE_LENGTH_LOG"
+      ],
+      "removed_columns": [],
+      "changed_original_columns": [],
+      "dtype_changed_columns": [
+        "PUBLISHER",
+        "HOSTNAME"
+      ],
+      "changed": true,
+      "rows_checked": 2048,
+      "scope": "training_features_only_first_rows",
+      "numeric_rtol": 1e-12,
+      "numeric_atol": 1e-14,
+      "columns_before": 3,
+      "columns_after": 4
+    },
+    "execution": {
+      "status": "ok",
+      "returncode": 0,
+      "elapsed_seconds": 7.841512409999268,
+      "peak_rss_mb": 490.83984375,
+      "stdout_tail": "{\"status\": \"ok\", \"seconds\": 7.631649757997366, \"best_iteration\": 282}\n",
+      "stderr_tail": "FRANKEN_ISOLATION={\"sandboxed\": true, \"filesystem_isolated\": true, \"network_isolated\": true, \"reason\": \"\", \"landlock_abi\": 7}\n",
+      "sandboxed": true
+    },
+    "best_iteration": 282,
+    "feature_importance": {
+      "TITLE": 0.9709429082115427,
+      "PUBLISHER": 0.014521659588047091,
+      "HOSTNAME": 0.014518691232738199,
+      "TITLE_LENGTH_LOG": 1.6740967672048342e-05
+    },
+    "metadata": {
+      "family": "text_linear",
+      "target_transform": "none",
+      "target_baseline": null,
+      "residual_loss": null,
+      "fair_c": null,
+      "fair_c_source": null,
+      "class_weight_power": 0.5,
+      "domain_weighting": {
+        "requested": false,
+        "applied": false
+      },
+      "ignored_parameters": [],
+      "feature_seconds": 0.04101525000442052,
+      "validation_rows_with_unseen_training_class": 0,
+      "classes_seen": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "selection_metric": "macro_f1",
+      "selection_scale": "original_target",
+      "features": {
+        "text_columns": [
+          "TITLE"
+        ],
+        "source_columns": [
+          "TITLE",
+          "PUBLISHER",
+          "HOSTNAME",
+          "TITLE_LENGTH_LOG"
+        ],
+        "dropped_columns": [],
+        "output_features": 4,
+        "transformation": "Raw selected columns retained for train-only sparse text/tabular encoding"
+      },
+      "temporal_history": {
+        "enabled": false
+      },
+      "text_encoding": {
+        "text_columns": [
+          "TITLE"
+        ],
+        "numeric_columns": [
+          "TITLE_LENGTH_LOG"
+        ],
+        "categorical_columns": [
+          "PUBLISHER",
+          "HOSTNAME"
+        ],
+        "word_ngrams": [
+          1,
+          2
+        ],
+        "char_ngrams": [
+          3,
+          5
+        ],
+        "vocabulary_sizes": {
+          "word": 18599,
+          "char_wb": 30000
+        },
+        "vocabulary_fit_rows": 11525,
+        "vocabulary_fit_characters": 650664,
+        "vocabulary_and_idf_source": "Training features only; deterministic bounded subset if needed",
+        "category_fit_rows": 11525,
+        "numeric_fit_source": "All training features only",
+        "max_document_characters": 4096,
+        "max_sparse_entries": 20000000,
+        "training_sparse_entries": 1478444,
+        "output_features": 49112,
+        "empty_vocabulary_blocks": [],
+        "empty_input_fallback": false,
+        "text_importance_aggregation": "Shared text vocabulary attributed to the first text column as a combined block"
+      },
+      "text_solver": {
+        "solver": "lbfgs",
+        "iteration_cap": 300,
+        "converged": true,
+        "deadline_checks": "Between at most 20 optimizer iterations; outer worker hard deadline"
+      },
+      "cooperative_deadline_reached": false,
+      "total_seconds": 7.3430765670054825,
+      "requested_max_seconds": 150.0,
+      "threads": 8
+    },
+    "actual_training_rows": 11525,
+    "actual_training_target_rows": 11525,
+    "actual_validation_rows": 2931,
+    "actual_test_rows": 2931,
+    "diagnostics": {
+      "metric": "macro_f1",
+      "direction": "maximize",
+      "n_rows": 2931,
+      "score": 0.6383004881442437,
+      "accuracy": 0.676560900716479,
+      "macro_f1": 0.6383004881442437,
+      "weighted_f1": 0.6913752342013625,
+      "balanced_accuracy": 0.6852507486214999,
+      "per_class": [
+        {
+          "class_index": 0,
+          "class_label": "b",
+          "support": 274,
+          "predicted_count": 527,
+          "precision": 0.33586337760910817,
+          "recall": 0.6459854014598541,
+          "f1": 0.4419475655430712,
+          "error_count": 97
+        },
+        {
+          "class_index": 1,
+          "class_label": "e",
+          "support": 1135,
+          "predicted_count": 905,
+          "precision": 0.8961325966850828,
+          "recall": 0.7145374449339207,
+          "f1": 0.7950980392156862,
+          "error_count": 324
+        },
+        {
+          "class_index": 2,
+          "class_label": "m",
+          "support": 429,
+          "predicted_count": 583,
+          "precision": 0.5694682675814752,
+          "recall": 0.7738927738927739,
+          "f1": 0.6561264822134387,
+          "error_count": 97
+        },
+        {
+          "class_index": 3,
+          "class_label": "t",
+          "support": 1093,
+          "predicted_count": 916,
+          "precision": 0.7237991266375546,
+          "recall": 0.6065873741994511,
+          "f1": 0.6600298656047785,
+          "error_count": 430
+        }
+      ],
+      "confusion_matrix": [
+        [
+          177,
+          5,
+          37,
+          55
+        ],
+        [
+          101,
+          811,
+          78,
+          145
+        ],
+        [
+          29,
+          15,
+          332,
+          53
+        ],
+        [
+          220,
+          74,
+          136,
+          663
+        ]
+      ],
+      "largest_confusions": [
+        {
+          "true_class_index": 3,
+          "predicted_class_index": 0,
+          "count": 220
+        },
+        {
+          "true_class_index": 1,
+          "predicted_class_index": 3,
+          "count": 145
+        },
+        {
+          "true_class_index": 3,
+          "predicted_class_index": 2,
+          "count": 136
+        },
+        {
+          "true_class_index": 1,
+          "predicted_class_index": 0,
+          "count": 101
+        },
+        {
+          "true_class_index": 1,
+          "predicted_class_index": 2,
+          "count": 78
+        },
+        {
+          "true_class_index": 3,
+          "predicted_class_index": 1,
+          "count": 74
+        },
+        {
+          "true_class_index": 0,
+          "predicted_class_index": 3,
+          "count": 55
+        },
+        {
+          "true_class_index": 2,
+          "predicted_class_index": 3,
+          "count": 53
+        },
+        {
+          "true_class_index": 0,
+          "predicted_class_index": 2,
+          "count": 37
+        },
+        {
+          "true_class_index": 2,
+          "predicted_class_index": 0,
+          "count": 29
+        },
+        {
+          "true_class_index": 2,
+          "predicted_class_index": 1,
+          "count": 15
+        },
+        {
+          "true_class_index": 0,
+          "predicted_class_index": 1,
+          "count": 5
+        }
+      ],
+      "missing_validation_classes": [],
+      "feature_error_slices": {
+        "available": true,
+        "loss_name": "per_row_log_loss",
+        "primary_metric": "macro_f1",
+        "scope": "inner_validation_only",
+        "boundaries_fit_on": "training_features_only",
+        "baseline_loss": 0.8671777129200618,
+        "rows": 2931,
+        "minimum_support": 74,
+        "slices": [
+          {
+            "feature": "TITLE",
+            "kind": "text_words",
+            "slice": "[-inf, 7)",
+            "count": 455,
+            "fraction": 0.155237120436711,
+            "mean_loss": 1.012969679944701,
+            "loss_ratio": 1.1681223639082137
+          },
+          {
+            "feature": "TITLE",
+            "kind": "text_characters",
+            "slice": "[-inf, 45)",
+            "count": 676,
+            "fraction": 0.23063800750597066,
+            "mean_loss": 0.9830210170790823,
+            "loss_ratio": 1.1335865791210655
+          }
+        ],
+        "columns_inspected": 3
+      }
+    },
+    "elapsed_seconds": 7.889172340997902
+  }
+]

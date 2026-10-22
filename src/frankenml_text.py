@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import time
 import warnings
+import os
 
 import numpy as np
 import pandas as pd
@@ -73,6 +74,9 @@ class TextFrameBuilder:
     def fit(self, X):
         declared = self.config.get("text_columns", X.attrs.get("text_columns") or None)
         frame = _canonical_frame(X)
+        if os.environ.get("FRANKEN_LLM_TOOLKIT", "1") != "0":
+            from frankenml_candidates import validate_feature_column_references
+            validate_feature_column_references(self.config, frame.columns, scopes=("selectors", "text"))
         drops = {str(c) for c in self.config.get("drop_columns", [])}
         requested = self.config.get("selected_columns")
         selected = set(str(c) for c in requested) if requested is not None else set(frame.columns)

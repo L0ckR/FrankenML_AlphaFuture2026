@@ -1,0 +1,389 @@
+[
+  {
+    "trial_id": "research_000",
+    "tool": "validate_recipe_pair",
+    "action": {
+      "tool": "validate_recipe_pair",
+      "trial_id": "t013_6a5cc54b",
+      "baseline_trial_id": "t012_ce005afb"
+    },
+    "status": "ok",
+    "score": null,
+    "utility": null,
+    "scope": "adaptive diagnostic on supplied training data; never outer/test labels",
+    "evidence_audit": {
+      "status": "passed",
+      "passed": true,
+      "checks": [
+        {
+          "claim_index": 0,
+          "passed": true,
+          "fact_id": "t013_6a5cc54b:score",
+          "observed_value": 0.7023799405075977,
+          "claimed_value": 0.7023799405075977
+        },
+        {
+          "claim_index": 1,
+          "passed": true,
+          "fact_id": "t012_ce005afb:score",
+          "observed_value": 0.6950459255576581,
+          "claimed_value": 0.6950459255576581
+        },
+        {
+          "claim_index": 2,
+          "passed": true,
+          "fact_id": "t013_6a5cc54b:parent_comparison.utility_delta",
+          "observed_value": 0.007334014949939571,
+          "claimed_value": 0.007334014949939571
+        },
+        {
+          "claim_index": 3,
+          "passed": true,
+          "fact_id": "t014_51a5a067:parent_comparison.utility_delta",
+          "observed_value": -0.005055008414085349,
+          "claimed_value": -0.005055008414085349
+        }
+      ],
+      "errors": [],
+      "claims_checked": 4,
+      "facts_available": 21,
+      "claim_requirement_active": true,
+      "scope": "Structured observed-fact citations only; free-form reasoning and causal claims are not verified.",
+      "call": 4,
+      "request_sha256": "921e129d2ba3bf1ac0d2444be873fd3229f96d500d2cd0d8155c1a970fd6460d",
+      "observed_facts_sha256": "fe6241eafb940ee76e22e8408998f89c1622cb8aff02369f750da20d59de07b8"
+    },
+    "validation_plan": {
+      "available": true,
+      "status": "available",
+      "scope": "primary_training_only",
+      "purpose": "additional_development_diagnostics",
+      "seed": 20261025,
+      "requested_folds": 2,
+      "bounded_max_folds": 2,
+      "primary_training_rows": 14456,
+      "primary_validation_rows_excluded": 3478,
+      "source_signature": "ab23f775f828c0a2d8b9d113d868579bfca9cee05373c71b9cf1ed4c551001ea",
+      "n_components": 258,
+      "explicit_groups": true,
+      "primary_validation_labels_used": false,
+      "class_coverage_policy": "every_primary_training_class_on_both_sides",
+      "n_classes": 4,
+      "rejected_folds": [],
+      "limitations": [
+        "Secondary folds reuse primary training data and provide adaptive development evidence, not unseen test evidence.",
+        "Fold scores are correlated; their mean/minimum and sign consistency do not establish statistical significance.",
+        "These splits do not form an OOF feature contract and do not change primary model selection.",
+        "Exact duplicate grouping does not identify every latent entity or near-duplicate; supply known groups when available."
+      ],
+      "kind": "stratified_component_holdout",
+      "independent_components_per_class": [
+        69,
+        58,
+        62,
+        70
+      ],
+      "stratification_n_splits": 5,
+      "folds_created": 2,
+      "reason": null
+    },
+    "wall_reservations": {
+      "feedback_seconds": 180.0,
+      "followup_fit_seconds": 11.447431843617595,
+      "refit_and_review_seconds": 480.0,
+      "tool_budget_seconds": 600.0
+    },
+    "per_fit_time_cap_seconds": 150.0,
+    "evaluations": {
+      "candidate": [
+        {
+          "fold_id": "secondary_01",
+          "fit_trial_id": "research_000_f0_candidate",
+          "split_hash": "8829217af50e94ab3bdeee2e3a9ae0853d0c3fab0ad53891aaf193ea44085332",
+          "status": "ok",
+          "metric": "macro_f1",
+          "score": 0.6724918000388592,
+          "time_cap_seconds": 150.0
+        },
+        {
+          "fold_id": "secondary_02",
+          "fit_trial_id": "research_000_f1_candidate",
+          "split_hash": "9ae59232478bae2716936c804de3bd7818c0e29d9c9581cba372d48e3196f291",
+          "status": "ok",
+          "metric": "macro_f1",
+          "score": 0.6505682529631354,
+          "time_cap_seconds": 150.0
+        }
+      ],
+      "baseline": [
+        {
+          "fold_id": "secondary_01",
+          "fit_trial_id": "research_000_f0_baseline",
+          "split_hash": "8829217af50e94ab3bdeee2e3a9ae0853d0c3fab0ad53891aaf193ea44085332",
+          "status": "ok",
+          "metric": "macro_f1",
+          "score": 0.6722241569305655,
+          "time_cap_seconds": 150.0
+        },
+        {
+          "fold_id": "secondary_02",
+          "fit_trial_id": "research_000_f1_baseline",
+          "split_hash": "9ae59232478bae2716936c804de3bd7818c0e29d9c9581cba372d48e3196f291",
+          "status": "ok",
+          "metric": "macro_f1",
+          "score": 0.6376072327230682,
+          "time_cap_seconds": 150.0
+        }
+      ]
+    },
+    "diagnostics": {
+      "validation_audit": {
+        "available": true,
+        "scope": "paired_secondary_development_folds",
+        "folds": [
+          {
+            "fold_id": "secondary_01",
+            "split_hash": "8829217af50e94ab3bdeee2e3a9ae0853d0c3fab0ad53891aaf193ea44085332",
+            "candidate_status": "ok",
+            "parent_status": "ok",
+            "available": true,
+            "candidate_score": 0.6724918000388592,
+            "parent_score": 0.6722241569305655,
+            "metric": "macro_f1",
+            "candidate_utility": 0.6724918000388592,
+            "parent_utility": 0.6722241569305655,
+            "utility_gain": 0.00026764310829374693
+          },
+          {
+            "fold_id": "secondary_02",
+            "split_hash": "9ae59232478bae2716936c804de3bd7818c0e29d9c9581cba372d48e3196f291",
+            "candidate_status": "ok",
+            "parent_status": "ok",
+            "available": true,
+            "candidate_score": 0.6505682529631354,
+            "parent_score": 0.6376072327230682,
+            "metric": "macro_f1",
+            "candidate_utility": 0.6505682529631354,
+            "parent_utility": 0.6376072327230682,
+            "utility_gain": 0.012961020240067178
+          }
+        ],
+        "paired_folds": 2,
+        "missing_or_failed_folds": 0,
+        "mean_utility_gain": 0.0066143316741804625,
+        "min_utility_gain": 0.00026764310829374693,
+        "max_utility_gain": 0.012961020240067178,
+        "improved_folds": 2,
+        "worsened_folds": 0,
+        "unchanged_folds": 0,
+        "stability": "consistently_improved",
+        "fold_weighting": "equal_successfully_paired_folds",
+        "statistical_significance_established": false,
+        "limitations": [
+          "Secondary folds reuse primary training data and provide adaptive development evidence, not unseen test evidence.",
+          "Fold scores are correlated; their mean/minimum and sign consistency do not establish statistical significance.",
+          "These splits do not form an OOF feature contract and do not change primary model selection.",
+          "Exact duplicate grouping does not identify every latent entity or near-duplicate; supply known groups when available."
+        ]
+      }
+    },
+    "elapsed_seconds": 32.00722267500532
+  },
+  {
+    "trial_id": "research_001",
+    "tool": "validate_recipe_pair",
+    "action": {
+      "tool": "validate_recipe_pair",
+      "trial_id": "t016_a0c7f8fd",
+      "baseline_trial_id": "t013_6a5cc54b"
+    },
+    "status": "ok",
+    "score": null,
+    "utility": null,
+    "scope": "adaptive diagnostic on supplied training data; never outer/test labels",
+    "evidence_audit": {
+      "status": "passed",
+      "passed": true,
+      "checks": [
+        {
+          "claim_index": 0,
+          "passed": true,
+          "fact_id": "research_000:validation_audit.mean_utility_gain",
+          "observed_value": 0.0066143316741804625,
+          "claimed_value": 0.0066143316741804625
+        },
+        {
+          "claim_index": 1,
+          "passed": true,
+          "fact_id": "research_000:validation_audit.paired_folds",
+          "observed_value": 2,
+          "claimed_value": 2
+        },
+        {
+          "claim_index": 2,
+          "passed": true,
+          "fact_id": "t013_6a5cc54b:score",
+          "observed_value": 0.7023799405075977,
+          "claimed_value": 0.7023799405075977
+        },
+        {
+          "claim_index": 3,
+          "passed": true,
+          "fact_id": "t016_a0c7f8fd:score",
+          "observed_value": 0.7020970226695211,
+          "claimed_value": 0.7020970226695211
+        },
+        {
+          "claim_index": 4,
+          "passed": true,
+          "fact_id": "t016_a0c7f8fd:parent_comparison.utility_delta",
+          "observed_value": -0.00028291783807654625,
+          "claimed_value": -0.00028291783807654625
+        }
+      ],
+      "errors": [],
+      "claims_checked": 5,
+      "facts_available": 24,
+      "claim_requirement_active": true,
+      "scope": "Structured observed-fact citations only; free-form reasoning and causal claims are not verified.",
+      "call": 7,
+      "request_sha256": "4667c778c84571561ac9173b42e324ae5c8ba4f74ac52be831b7cd3c69dbd135",
+      "observed_facts_sha256": "17b9ea1b1c60cf879c65db7589fe048404e2c788dba2b522683f352654c05ed5"
+    },
+    "validation_plan": {
+      "available": true,
+      "status": "available",
+      "scope": "primary_training_only",
+      "purpose": "additional_development_diagnostics",
+      "seed": 20261025,
+      "requested_folds": 2,
+      "bounded_max_folds": 2,
+      "primary_training_rows": 14456,
+      "primary_validation_rows_excluded": 3478,
+      "source_signature": "ab23f775f828c0a2d8b9d113d868579bfca9cee05373c71b9cf1ed4c551001ea",
+      "n_components": 258,
+      "explicit_groups": true,
+      "primary_validation_labels_used": false,
+      "class_coverage_policy": "every_primary_training_class_on_both_sides",
+      "n_classes": 4,
+      "rejected_folds": [],
+      "limitations": [
+        "Secondary folds reuse primary training data and provide adaptive development evidence, not unseen test evidence.",
+        "Fold scores are correlated; their mean/minimum and sign consistency do not establish statistical significance.",
+        "These splits do not form an OOF feature contract and do not change primary model selection.",
+        "Exact duplicate grouping does not identify every latent entity or near-duplicate; supply known groups when available."
+      ],
+      "kind": "stratified_component_holdout",
+      "independent_components_per_class": [
+        69,
+        58,
+        62,
+        70
+      ],
+      "stratification_n_splits": 5,
+      "folds_created": 2,
+      "reason": null
+    },
+    "wall_reservations": {
+      "feedback_seconds": 180.0,
+      "followup_fit_seconds": 10.0,
+      "refit_and_review_seconds": 480.0,
+      "tool_budget_seconds": 600.0
+    },
+    "per_fit_time_cap_seconds": 150.0,
+    "evaluations": {
+      "candidate": [
+        {
+          "fold_id": "secondary_01",
+          "fit_trial_id": "research_001_f0_candidate",
+          "split_hash": "8829217af50e94ab3bdeee2e3a9ae0853d0c3fab0ad53891aaf193ea44085332",
+          "status": "ok",
+          "metric": "macro_f1",
+          "score": 0.6710014159422246,
+          "time_cap_seconds": 150.0
+        },
+        {
+          "fold_id": "secondary_02",
+          "fit_trial_id": "research_001_f1_candidate",
+          "split_hash": "9ae59232478bae2716936c804de3bd7818c0e29d9c9581cba372d48e3196f291",
+          "status": "ok",
+          "metric": "macro_f1",
+          "score": 0.6383004881442437,
+          "time_cap_seconds": 150.0
+        }
+      ],
+      "baseline": [
+        {
+          "fold_id": "secondary_01",
+          "fit_trial_id": "research_001_f0_baseline",
+          "split_hash": "8829217af50e94ab3bdeee2e3a9ae0853d0c3fab0ad53891aaf193ea44085332",
+          "status": "ok",
+          "metric": "macro_f1",
+          "score": 0.6724918000388592,
+          "time_cap_seconds": 150.0
+        },
+        {
+          "fold_id": "secondary_02",
+          "fit_trial_id": "research_001_f1_baseline",
+          "split_hash": "9ae59232478bae2716936c804de3bd7818c0e29d9c9581cba372d48e3196f291",
+          "status": "ok",
+          "metric": "macro_f1",
+          "score": 0.6505682529631354,
+          "time_cap_seconds": 150.0
+        }
+      ]
+    },
+    "diagnostics": {
+      "validation_audit": {
+        "available": true,
+        "scope": "paired_secondary_development_folds",
+        "folds": [
+          {
+            "fold_id": "secondary_01",
+            "split_hash": "8829217af50e94ab3bdeee2e3a9ae0853d0c3fab0ad53891aaf193ea44085332",
+            "candidate_status": "ok",
+            "parent_status": "ok",
+            "available": true,
+            "candidate_score": 0.6710014159422246,
+            "parent_score": 0.6724918000388592,
+            "metric": "macro_f1",
+            "candidate_utility": 0.6710014159422246,
+            "parent_utility": 0.6724918000388592,
+            "utility_gain": -0.0014903840966346005
+          },
+          {
+            "fold_id": "secondary_02",
+            "split_hash": "9ae59232478bae2716936c804de3bd7818c0e29d9c9581cba372d48e3196f291",
+            "candidate_status": "ok",
+            "parent_status": "ok",
+            "available": true,
+            "candidate_score": 0.6383004881442437,
+            "parent_score": 0.6505682529631354,
+            "metric": "macro_f1",
+            "candidate_utility": 0.6383004881442437,
+            "parent_utility": 0.6505682529631354,
+            "utility_gain": -0.012267764818891691
+          }
+        ],
+        "paired_folds": 2,
+        "missing_or_failed_folds": 0,
+        "mean_utility_gain": -0.006879074457763146,
+        "min_utility_gain": -0.012267764818891691,
+        "max_utility_gain": -0.0014903840966346005,
+        "improved_folds": 0,
+        "worsened_folds": 2,
+        "unchanged_folds": 0,
+        "stability": "consistently_worsened",
+        "fold_weighting": "equal_successfully_paired_folds",
+        "statistical_significance_established": false,
+        "limitations": [
+          "Secondary folds reuse primary training data and provide adaptive development evidence, not unseen test evidence.",
+          "Fold scores are correlated; their mean/minimum and sign consistency do not establish statistical significance.",
+          "These splits do not form an OOF feature contract and do not change primary model selection.",
+          "Exact duplicate grouping does not identify every latent entity or near-duplicate; supply known groups when available."
+        ]
+      }
+    },
+    "elapsed_seconds": 30.495882616000017
+  }
+]

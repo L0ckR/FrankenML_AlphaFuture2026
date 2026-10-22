@@ -38,7 +38,8 @@ _MISSING = object()
 _BOOL_FIELDS = {"effective_parent_diff.semantic_change", "anomaly.nondegenerate", "anomaly.labels_used",
                 "anomaly.external_quality_observable", "anomaly.perturbation_probe.available",
                 "anomaly.perturbation_probe.finite"}
-_STRING_FIELDS = {"status", "failure.category", "parent_comparison.parent_id"}
+_STRING_FIELDS = {"status", "failure.category", "parent_comparison.parent_id", "acceptance.evaluation", "inspection.feature", "inspection.loss_name", "inspection.slice"}
+_BOOL_FIELDS.add("acceptance.machine_evaluated")
 
 
 def _scalar(value):
@@ -117,6 +118,64 @@ def make_observed_facts(compact_payload: dict) -> list[dict]:
         for name, path in _RECORD_FIELDS:
             add(trial_id + ":" + name, _get(record, path), name)
     comparisons = compact_payload.get("parent_comparisons", [])
+    memory = compact_payload.get("research_memory", {})
+    if isinstance(memory, dict):
+        recent = memory.get("latest_llm_parent_comparison")
+        if isinstance(recent, dict) and recent.get("comparison_available") is True:
+            child_id, parent_id = recent.get("trial_id"), recent.get("parent_id")
+            if isinstance(child_id, str) and child_id and isinstance(parent_id, str) and parent_id:
+                add(child_id + ":parent_comparison.parent_id", parent_id, "parent_comparison.parent_id")
+                add(child_id + ":parent_comparison.utility_delta", recent.get("utility_delta"), "parent_comparison.utility_delta")
+                for field in ("score", "utility"):
+                    add(child_id + ":" + field, recent.get(field), field)
+                    add(parent_id + ":" + field, recent.get("parent_" + field), field)
+        adverse = memory.get("negative_secondary_comparisons", [])
+        for row in adverse if isinstance(adverse, list) else []:
+            if not isinstance(row, dict) or not isinstance(row.get("trial_id"), str) or not row["trial_id"]:
+                continue
+            for field in ("mean_utility_gain", "min_utility_gain", "paired_folds"):
+                name = "validation_audit." + field
+                add(row["trial_id"] + ":" + name, row.get(field), name)
+            acceptance = row.get("acceptance")
+            if isinstance(acceptance, dict):
+                for field in ("evaluation", "machine_evaluated"):
+                    name = "acceptance." + field
+                    add(row["trial_id"] + ":" + name, acceptance.get(field), name)
+    for record in records:
+        result_id, inspection = record.get("trial_id"), record.get("inspection")
+        if not isinstance(result_id, str) or not result_id or not isinstance(inspection, dict):
+            continue
+        if inspection.get("kind") == "error_inspection" and inspection.get("available") is True:
+            for field in ("baseline_loss", "rows", "minimum_support", "columns_inspected", "loss_name"):
+                add(result_id + ":inspection." + field, inspection.get(field), "inspection." + field)
+            for index, row in enumerate(inspection.get("slices", [])):
+                if not isinstance(row, dict):
+                    continue
+                for field in ("feature", "slice", "count", "fraction", "mean_loss", "loss_ratio", "mean_residual"):
+                    add(result_id + ":inspection.slice." + str(index) + "." + field, row.get(field), "inspection." + field)
+        features = inspection.get("features", [])
+        for index, feature in enumerate(features if isinstance(features, list) else []):
+            if not isinstance(feature, dict):
+                continue
+            prefix = result_id + ":inspection." + str(index)
+            add(prefix + ".feature", feature.get("feature"), "inspection.feature")
+            numeric = feature.get("characters", {}) if feature.get("kind") == "text" else feature
+            if feature.get("kind") == "text":
+                prefix += ".characters"
+            for split, summary in numeric.get("splits", {}).items():
+                if split not in {"train", "validation", "test"} or not isinstance(summary, dict):
+                    continue
+                for field in ("rows", "finite", "missing", "nonfinite_nonmissing", "unique_in_sample"):
+                    add(prefix + "." + split + "." + field, summary.get(field), "inspection." + field)
+                levels, quantiles = numeric.get("quantile_levels", []), summary.get("quantiles")
+                if isinstance(levels, list) and isinstance(quantiles, list) and len(levels) == len(quantiles) and .5 in levels:
+                    add(prefix + "." + split + ".median", quantiles[levels.index(.5)], "inspection.median")
+            for split, shift in numeric.get("shift", {}).items():
+                if split not in {"validation", "test"} or not isinstance(shift, dict) or shift.get("available") is not True:
+                    continue
+                for field in ("ks_statistic", "histogram_total_variation", "outside_sampled_train_range_fraction",
+                              "unseen_in_sampled_train_fraction", "top_levels_total_variation"):
+                    add(prefix + "." + split + "." + field, shift.get(field), "inspection." + field)
     if isinstance(comparisons, list):
         for row in comparisons:
             if not isinstance(row, dict):

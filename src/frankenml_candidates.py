@@ -43,6 +43,115 @@ _TABULAR_KEYS = {"drop_constant", "numeric_coercion", "numeric_coercion_threshol
     "max_pairwise_features"}
 
 
+def validate_feature_column_references(features, available_columns, *, scopes=("selectors", "fitted", "interactions")):
+    """Validate explicit references against the caller's actual representation.
+
+    Call selectors/fitted before selection, then interactions after row-code,
+    temporal and fitted outputs exist, before constant/type pruning. This pure
+    helper never guesses column names, executes code, or interprets dtypes.
+    Automatic interaction selection has no explicit column references.
+    """
+    if not isinstance(features, dict):
+        raise ValueError("features must be an object")
+    scopes = tuple(scopes)
+    if set(scopes) - {"selectors", "fitted", "interactions", "text"}:
+        raise ValueError("Unknown column-validation scope")
+    known = {str(c) for c in available_columns}
+    references = []
+
+    def one(value, path):
+        if not isinstance(value, str):
+            raise ValueError(f"Explicit column at {path} must be a string")
+        references.append((path, value))
+
+    def names(values, path):
+        if not isinstance(values, (list, tuple)):
+            raise ValueError(f"{path} must be a list of column names")
+        for index, value in enumerate(values):
+            one(value, f"{path}[{index}]")
+
+    if "selectors" in scopes:
+        for key in ("selected_columns", "drop_columns"):
+            if key in features and features[key] is not None:
+                names(features[key], key)
+    if "text" in scopes and features.get("text_columns") is not None:
+        names(features["text_columns"], "text_columns")
+    if "fitted" in scopes and features.get("fitted_transforms"):
+        config = features["fitted_transforms"]
+        if not isinstance(config, dict):
+            raise ValueError("fitted_transforms must be an object")
+        for index, spec in enumerate(config.get("numeric", [])):
+            one(spec.get("column"), f"fitted_transforms.numeric[{index}].column")
+        for index, spec in enumerate(config.get("groups", [])):
+            for key in ("by", "columns"):
+                names(spec.get(key, []), f"fitted_transforms.groups[{index}].{key}")
+    if "interactions" in scopes:
+        key = "pairwise" if "pairwise" in features else "numeric_interactions"
+        spec = features.get(key)
+        if isinstance(spec, (list, tuple)):
+            for index, pair in enumerate(spec):
+                path = f"{key}[{index}]"
+                if isinstance(pair, dict):
+                    one(pair.get("left", pair.get("a")), path + ".left")
+                    one(pair.get("right", pair.get("b")), path + ".right")
+                elif isinstance(pair, (list, tuple)) and len(pair) >= 2:
+                    one(pair[0], path + "[0]")
+                    one(pair[1], path + "[1]")
+                else:
+                    raise ValueError(f"Invalid explicit numeric interaction at {path}")
+        crosses = features.get("category_interactions")
+        if isinstance(crosses, (list, tuple)):
+            for index, pair in enumerate(crosses):
+                path = f"category_interactions[{index}]"
+                if isinstance(pair, dict):
+                    pair = pair.get("columns", [pair.get("left"), pair.get("right")])
+                if not isinstance(pair, (list, tuple)) or len(pair) != 2:
+                    raise ValueError(f"Invalid explicit categorical interaction at {path}")
+                one(pair[0], path + "[0]")
+                one(pair[1], path + "[1]")
+    missing = [(path, name) for path, name in references if name not in known]
+    if missing:
+        detail = "; ".join(f"{path}={name!r}" for path, name in missing[:12])
+        raise ValueError("Unknown requested feature column(s) in the supplied representation: " + detail)
+    return {"status": "validated", "scopes": list(scopes), "reference_count": len(references),
+            "available_column_count": len(known), "names_guessed": False}
+
+
+def normalize_fitted_feature_config(features: dict, family: str) -> dict:
+    """Validate the opt-in fitted transform contract before worker admission.
+
+    Other feature controls retain their existing semantics. Empty fitted config
+    has the same execution identity as omission; active transforms cannot be
+    silently ignored by text or distance builders.
+    """
+    if not isinstance(features, dict):
+        raise ValueError("features must be an object")
+    result = copy.deepcopy(features)
+    if "fitted_transforms" not in result:
+        return result
+    from frankenml_fitted_transforms import FittedTransforms
+    fitted = FittedTransforms(result["fitted_transforms"]).config
+    if not fitted["numeric"] and not fitted["groups"]:
+        result.pop("fitted_transforms")
+        return result
+    supported = {"catboost", "lightgbm", "xgboost", "extra_trees", "histgb", "linear",
+                 "lightgbm_ranker", "catboost_ranker"}
+    if family not in supported:
+        raise ValueError(f"fitted_transforms is not supported for family {family!r}")
+    required = {s["column"] for s in fitted["numeric"]}
+    for spec in fitted["groups"]:
+        required.update(spec["by"] + spec["columns"])
+    dropped = {str(c) for c in result.get("drop_columns", [])}
+    selected = result.get("selected_columns")
+    unavailable = required & dropped
+    if selected is not None:
+        unavailable |= required - {str(c) for c in selected}
+    if unavailable:
+        raise ValueError(f"fitted_transforms requires excluded source columns: {sorted(unavailable)}")
+    result["fitted_transforms"] = fitted
+    return result
+
+
 def _number(value, *, normalize_floats=True):
     # Numeric equivalence is safe only after executor coercion. The fingerprint
     # restores count/fraction union types below; display always retains types.
@@ -61,7 +170,7 @@ def _bounded_int(value, low, high):
 
 def _feature_config(candidate, params):
     family = candidate["family"]
-    f = copy.deepcopy(candidate.get("features") or {})
+    f = normalize_fitted_feature_config(candidate.get("features") or {}, family)
     if family in _DISTANCE:
         # Unknown settings must survive: the executor rejects them, rather than
         # silently treating an invalid candidate as a valid existing recipe.

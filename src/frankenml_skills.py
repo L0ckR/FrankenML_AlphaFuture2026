@@ -8,6 +8,11 @@ from __future__ import annotations
 import hashlib
 import json
 import math
+import os
+
+
+def toolkit_enabled():
+    return os.environ.get("FRANKEN_LLM_TOOLKIT", "1") != "0"
 
 
 def research_skills(task: dict, profile: dict) -> list[dict]:
@@ -71,6 +76,16 @@ def research_skills(task: dict, profile: dict) -> list[dict]:
             ],
             "tools": ["domain_weighting", "validate_recipe_pair"],
         })
+    if toolkit_enabled():
+        cards.append({"id": "inspect_before_transform", "procedure": [
+            "Use inspect_data for one to three schema-derived columns: train/validation/test distributions, train-defined bins, missingness, tails, new categories, and text length. Test features reveal support, never test accuracy or labels.",
+            "A distribution shift or skew is an observation, not a proof that normalization improves prediction. State the expected model benefit and a numerical rejection criterion.",
+            "Use inspect_errors on an existing supervised trial to locate concentrated validation loss in named features, including generated features. These adaptively chosen slices are descriptive; classification slices use log loss even when the task metric is F1/AUC.",
+            "Use exact parent overrides for one change. Opt-in fitted_transforms learn quantiles, clipping and group covariate statistics on training X only. No target encoding; never fit generated row-wise code across rows.",
+            "Inspect generated code with inspect_trial and its page continuation before attributing a gain to a formula. For a clean entire-program ablation use ablate_feature_code; it locks model and structured settings on identical secondary training splits.",
+            "Read negative and mixed secondary outcomes in research_memory. Declare acceptance_criterion before validation and follow its machine evaluation; accurate citations alone do not validate your interpretation.",
+        ], "tools": ["inspect_data", "inspect_trial"] +
+            (["inspect_errors", "ablate_feature_code", "fitted_transforms"] if supervised else [])})
     for card in cards:
         card["sha256"] = hashlib.sha256(json.dumps(card, sort_keys=True).encode()).hexdigest()
     return cards
@@ -122,15 +137,46 @@ def validate_research_action(raw: dict, history: list[dict]) -> dict:
     if not isinstance(raw, dict):
         raise ValueError("A research action must be an object")
     tool = raw.get("tool")
-    if tool not in {"inspect_trial", "validate_recipe_pair"}:
+    if tool not in {"inspect_trial", "validate_recipe_pair", "inspect_data", "inspect_errors", "ablate_feature_code"}:
         raise ValueError("Unsupported research tool")
+    if not toolkit_enabled() and tool not in {"inspect_trial", "validate_recipe_pair"}:
+        raise ValueError("The research toolkit is disabled in this comparison arm")
     indexed = {r.get("trial_id"): r for r in history}
     trial_id = raw.get("trial_id")
-    if not isinstance(trial_id, str) or trial_id not in indexed:
+    if not (tool == "inspect_data" and trial_id is None) and (not isinstance(trial_id, str) or trial_id not in indexed):
         raise ValueError("trial_id must name an existing experiment")
     action = {"tool": tool, "trial_id": trial_id,
               "reason": str(raw.get("reason", ""))[:800],
               "evidence_claims": raw.get("evidence_claims", [])}
+    if tool in {"inspect_data", "inspect_errors"}:
+        columns = raw.get("columns")
+        if (not isinstance(columns, list) or not 1 <= len(columns) <= 3
+                or any(not isinstance(c, str) or not 1 <= len(c) <= 240 for c in columns)
+                or len(set(columns)) != len(columns)):
+            raise ValueError("Inspect one to three distinct feature columns")
+        action["columns"] = list(columns)
+    if tool == "inspect_trial":
+        for key, default, minimum, maximum in (("code_start_line", 1, 1, 10000), ("code_start_column", 0, 0, 16000)):
+            value = raw.get(key, default)
+            if isinstance(value, bool) or not isinstance(value, int) or not minimum <= value <= maximum:
+                raise ValueError(key + " must be an integer within the supported source page")
+            if key in raw:
+                action[key] = value
+    if tool in {"inspect_errors", "ablate_feature_code"} and indexed[trial_id].get("status") != "ok":
+        raise ValueError("This tool requires a successfully trained recipe")
+    if tool == "ablate_feature_code" and not (indexed[trial_id].get("candidate") or {}).get("feature_code"):
+        raise ValueError("The requested recipe has no generated feature code to ablate")
+    if "acceptance_criterion" in raw:
+        criterion = raw["acceptance_criterion"]
+        if tool not in {"validate_recipe_pair", "ablate_feature_code"}:
+            raise ValueError("An acceptance criterion applies only to paired validation")
+        if (not isinstance(criterion, dict) or set(criterion) != {"minimum_utility_gain", "require_all_folds"}
+                or isinstance(criterion["minimum_utility_gain"], bool)
+                or not isinstance(criterion["minimum_utility_gain"], (int, float))
+                or not math.isfinite(criterion["minimum_utility_gain"])
+                or not isinstance(criterion["require_all_folds"], bool)):
+            raise ValueError("Acceptance requires a finite utility threshold and Boolean require_all_folds")
+        action["acceptance_criterion"] = dict(criterion)
     if tool == "validate_recipe_pair":
         baseline = raw.get("baseline_trial_id")
         if not isinstance(baseline, str) or baseline not in indexed or baseline == trial_id:

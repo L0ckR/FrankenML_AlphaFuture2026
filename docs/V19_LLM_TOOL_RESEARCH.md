@@ -1,5 +1,7 @@
 # V19: executable research tools for the LLM
 
+The tested V19 candidate is now integrated into the main `src/` after completion of the frozen V18 rev3 series. The rebuilt archive is byte-identical to the already frozen V19 ZIP; its live comparison is running. Sections describing the isolated candidate retain the development history. See the [Russian tool guide](V19_LLM_TOOLKIT.md) and [integration identity check](../experiments/v19_tools_development/integration_verification.json).
+
 Status: implemented in the isolated v19 candidate and frozen as `frankenml_solution_v19_flat.zip` on 2026-10-22 (SHA256 `01fe8383623da0db0f213fcad726e9d93424f7156fa0f60c1251ab61f87fca2f`). All 689 tests passed, including small real supervised/ranking fits and isolated worker checks. No new live MiniMax run or outer scoring has started at this freeze. Production and the running rev3 archive remain unchanged. Measured quality is pending the [frozen comparison](V19_TOOLKIT_COMPARISON_PROTOCOL.md).
 
 The useful minimum is three research actions plus a shared evidence ledger: inspect specified data distributions, retrieve and explain a measured feature program, and test one isolated representation change. Fitted transformations make the third action useful beyond row-wise formulas. Full AutoML frameworks, pretrained weights and additional dependencies are unnecessary for this increment. Implemented contracts are described below; deferred extensions are identified explicitly.

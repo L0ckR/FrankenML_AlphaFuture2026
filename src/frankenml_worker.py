@@ -19,6 +19,10 @@ from pathlib import Path
 
 def main(request_path: Path):
     request = json.loads(Path(request_path).read_text())
+    toolkit_enabled = request.get("toolkit_enabled", True)
+    if not isinstance(toolkit_enabled, bool):
+        raise ValueError("Trusted toolkit_enabled must be Boolean")
+    os.environ["FRANKEN_LLM_TOOLKIT"] = "1" if toolkit_enabled else "0"
     directory = Path(request["work_dir"]).resolve()
     started = time.monotonic()
     threads = int(request.get("threads", 8))
@@ -72,6 +76,7 @@ def main(request_path: Path):
     report["actual_test_rows"] = len(data["X_test"])
     report["actual_confirmation_rows"] = len(data["X_confirmation"]) if data.get("X_confirmation") is not None else 0
     report["worker_elapsed_seconds"] = time.monotonic() - started
+    report["toolkit_enabled"] = toolkit_enabled
     report["isolation"] = isolation
     from frankenml_journal import atomic_json
     atomic_json(directory / "result.json", report)

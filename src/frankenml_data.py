@@ -17,7 +17,7 @@ import numpy as np
 import pandas as pd
 from sklearn.model_selection import GroupShuffleSplit, StratifiedGroupKFold, train_test_split
 
-from frankenml_metrics import CLASSIFICATION_METRICS, CLUSTERING_METRICS, PROBABILITY_METRICS, normalize_metric
+from frankenml_metrics import CLASSIFICATION_METRICS, CLUSTERING_METRICS, PROBABILITY_METRICS, REGRESSION_METRICS, normalize_metric
 from frankenml_paths import resolve_input as _resolve_input, resolve_inputs, resolve_output_path, profile_input_path
 
 
@@ -273,7 +273,68 @@ def _output_contract(
 
 
 def _task_kind(description: str, metric: str) -> str:
-    """Explicit non-supervised intent takes precedence over an evaluation metric."""
+    """Validate explicit task declarations before the legacy prose fallback."""
+    aliases = {
+        "classification": "classification", "binary classification": "classification",
+        "multiclass classification": "classification", "multi class classification": "classification",
+        "классификация": "classification", "бинарная классификация": "classification",
+        "многоклассовая классификация": "classification",
+        "regression": "regression", "регрессия": "regression",
+        "clustering": "clustering", "кластеризация": "clustering",
+        "ranking": "ranking", "learning to rank": "ranking", "ранжирование": "ranking",
+        "anomaly detection": "anomaly_detection", "outlier detection": "anomaly_detection",
+        "обнаружение аномалий": "anomaly_detection", "поиск аномалий": "anomaly_detection",
+    }
+    # A declaration starts a line or sentence; arbitrary mentions remain prose.
+    # Strip common Markdown emphasis, preserving underscores within field names.
+    declared_text = description.replace("**", "").replace("__", "").replace("`", "")
+    declared_text = re.sub(r"(?<!\w)([*_])(?=\S)([^\r\n]*?\S)\1(?!\w)", r"\2", declared_text)
+    declarations = re.finditer(
+        r"(?:^|(?<=[.;])\s+)[ \t]*(?:[#>+*-][ \t]*)*"
+        r"(?:task[ _]+type|тип\s+задачи)\s*[:=]\s*((?:\([^()\r\n]*\)|[^.;\r\n])*)",
+        declared_text, re.I | re.M,
+    )
+    kinds = set()
+    for declaration in declarations:
+        value = re.sub(r"[_-]+", " ", declaration.group(1)).strip().lower()
+        value = re.sub(r"\s+", " ", value).strip("\"'")
+        # A bounded annotation may follow an exact alias; it must not declare
+        # a different supported task kind or supervision mode.
+        value, separator, comment = value.partition("#")
+        annotations = [comment] if separator else []
+        parenthetical = re.fullmatch(r"(.*?)\s*\(([^()]*)\)\s*", value)
+        if parenthetical:
+            value = parenthetical.group(1)
+            annotations.append(parenthetical.group(2))
+        value = value.strip()
+        qualifier = re.match(r"^(supervised|unsupervised)\s+", value)
+        kind = aliases.get(value[qualifier.end():] if qualifier else value)
+        if kind is None or (qualifier and
+                ((qualifier.group(1) == "unsupervised") != (kind in {"clustering", "anomaly_detection"}))):
+            raise ValueError(f"Unsupported explicit task type {declaration.group(1)!r}")
+        annotation = " ".join(annotations)
+        annotated_kinds = {route for alias, route in aliases.items()
+                           if re.search(r"(?<!\w)" + re.escape(alias) + r"(?!\w)", annotation)}
+        incompatible_mode = ((re.search(r"\bunsupervised\b", annotation) and kind not in {"clustering", "anomaly_detection"}) or
+                             (re.search(r"\bsupervised\b", annotation) and kind in {"clustering", "anomaly_detection"}))
+        if annotated_kinds - {kind} or incompatible_mode:
+            raise ValueError("Conflicting explicit task type annotation")
+        kinds.add(kind)
+    if len(kinds) > 1:
+        raise ValueError("Conflicting explicit task type declarations")
+    if kinds:
+        kind = next(iter(kinds))
+        compatible = {
+            "classification": metric in CLASSIFICATION_METRICS,
+            "regression": metric in REGRESSION_METRICS,
+            "clustering": metric in CLUSTERING_METRICS,
+            "ranking": metric.startswith("ndcg_at_"),
+            "anomaly_detection": metric in {"roc_auc", "pr_auc"},
+        }
+        if not compatible[kind]:
+            raise ValueError(f"Explicit task type {kind!r} conflicts with primary metric {metric!r}")
+        return kind
+
     text = description.lower()
     if metric.startswith("ndcg_at_"):
         return "ranking"

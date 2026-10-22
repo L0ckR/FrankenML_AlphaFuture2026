@@ -324,9 +324,25 @@ def minimal_diagnostics(diagnostics):
 
 
 def compact_tool_result(result, maximum=3200):
+    from frankenml_evidence_memory import compact_code_inspection
     value = {k: _small(result[k]) for k in (
         "trial_id", "tool", "action", "status", "score", "utility", "scope", "error", "reason",
-        "cached_from", "new_training_performed", "retrieved_trial_id", "per_fit_time_cap_seconds") if k in result}
+        "cached_from", "new_training_performed", "retrieved_trial_id", "per_fit_time_cap_seconds",
+        "acceptance_criterion", "baseline_record_id", "candidate_record_sha256",
+        "baseline_record_sha256", "baseline_source_kind") if k in result}
+    if isinstance(result.get("generated_code"), dict):
+        value["generated_code"] = compact_code_inspection(result["generated_code"], maximum=1500)
+    if isinstance(result.get("inspection"), dict):
+        from frankenml_exploration import compact_inspection
+        value["inspection"] = compact_inspection(result["inspection"], maximum=2400)
+    if isinstance(result.get("representation"), dict):
+        value["representation"] = {k: _small(result["representation"][k]) for k in (
+            "representation", "model_training_performed", "transformer_fitted", "fitted_on")
+            if k in result["representation"]}
+        if result["representation"].get("fitted_transform_metadata"):
+            value["representation"]["fitted_transform_metadata_sha256"] = hashlib.sha256(
+                json.dumps(result["representation"]["fitted_transform_metadata"], sort_keys=True,
+                           ensure_ascii=False, default=str).encode()).hexdigest()
     for key in ("experiment", "parent"):
         if isinstance(result.get(key), dict):
             value[key] = decision_record(result[key])
@@ -367,13 +383,25 @@ def compact_tool_result(result, maximum=3200):
     if size(value) > maximum:
         # Keep only the requested record, diagnosis and explicit recipe state.
         value = {k: v for k, v in value.items() if k in {
-            "trial_id", "tool", "status", "score", "utility", "retrieved_trial_id", "experiment", "diagnostics"}}
+            "trial_id", "tool", "status", "score", "utility", "retrieved_trial_id", "experiment", "diagnostics",
+            "generated_code", "inspection", "representation", "baseline_record_id", "baseline_source_kind", "acceptance_criterion"}}
         value["details_truncated"] = True
+    if size(value) > maximum and "generated_code" in value:
+        value["generated_code"] = compact_code_inspection(value["generated_code"], maximum=900)
+    if size(value) > maximum and "inspection" in value:
+        value["inspection"] = compact_inspection(value["inspection"], maximum=1000)
     return value
 
 
-def bound_payload(payload, maximum, make_facts):
+def bound_payload(payload, maximum, make_facts, memory_fallback=None):
     """Trim context by usefulness; recipes are exact or explicitly unavailable."""
+    # Final review and role-specific callers may supply a smaller evidence
+    # envelope. Missing optional containers do not authorize any new facts.
+    for key in ("task", "profile", "budget", "experiment_ledger"):
+        payload.setdefault(key, {})
+    for key in ("research_skills", "evidence", "research_results", "parent_comparisons",
+                "recent_proposal_rejections", "parent_ids", "recent_ids"):
+        payload.setdefault(key, [])
     cap = maximum - 1200
     over = lambda: size(payload) > cap
     if isinstance(payload.get("latest_execution_failure"), dict):
@@ -446,6 +474,19 @@ def bound_payload(payload, maximum, make_facts):
         for r in payload["research_results"]:
             if isinstance(r.get("experiment"), dict):
                 omit_recipe(r["experiment"])
+        payload["research_results"] = [compact_tool_result(r, maximum=2200) for r in payload["research_results"]]
+    if over() and isinstance(memory_fallback, dict):
+        # This view was rebuilt from all original records, so its omitted-result
+        # count and identity hash remain exact after discarding visible rows.
+        existing = payload.get("research_memory") or {}
+        if size(memory_fallback) < size(existing):
+            payload["research_memory"] = {**copy.deepcopy(memory_fallback), **{
+                k: existing[k] for k in ("archive_file", "archive_persisted") if k in existing}}
+    if over() and payload.get("parent_comparisons"):
+        # Protected latest LLM/parent facts live in research_memory. Old recent
+        # comparisons must not crowd out required execution/tool status facts.
+        payload["parent_comparisons_omitted_for_budget"] = len(payload["parent_comparisons"])
+        payload["parent_comparisons"] = []
     visible = {r.get("trial_id") for r in payload["evidence"]}
     payload["parent_ids"] = [t for t in payload["parent_ids"] if t in visible]
     payload["recent_ids"] = [t for t in payload["recent_ids"] if t in visible]
@@ -454,6 +495,24 @@ def bound_payload(payload, maximum, make_facts):
                              ("failures", "failures_total", "failed_trials"), ("family_bests", "family_count", "best_by_family")):
         ledger["omitted_" + kind] = ledger.get(total, 0) - len(ledger.get(rows, []))
     payload["observed_facts"] = make_facts(payload)
+    required = payload.get("review_requirements") or {}
+    protected = set()
+    if required:
+        required_ids = set(required.get("reviewed_trial_ids", []) + required.get("reviewed_research_ids", []))
+        protected = {i + ":" + field for i in required_ids for field in ("score", "status", "failure.category")}
+    memory = payload.get("research_memory") or {}
+    latest = memory.get("latest_llm_parent_comparison") or {}
+    if latest.get("comparison_available") and latest.get("trial_id"):
+        protected.update(latest["trial_id"] + ":" + name for name in
+                         ("score", "parent_comparison.parent_id", "parent_comparison.utility_delta"))
+    for row in memory.get("negative_secondary_comparisons", []):
+        if row.get("trial_id"):
+            protected.update(row["trial_id"] + ":" + name for name in (
+                "validation_audit.mean_utility_gain", "validation_audit.min_utility_gain", "acceptance.evaluation"))
     while size(payload) > maximum and payload["observed_facts"]:
-        payload["observed_facts"].pop()
+        removable = next((i for i in range(len(payload["observed_facts"]) - 1, -1, -1)
+                          if payload["observed_facts"][i].get("fact_id") not in protected), None)
+        if removable is None:
+            break
+        payload["observed_facts"].pop(removable)
     return payload

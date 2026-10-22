@@ -5,6 +5,7 @@ describes the end-to-end search interface, which is narrower than models.py.
 No model is trained, no data are read and no provider is contacted here.
 """
 from __future__ import annotations
+import os
 
 
 def experiment_vocabulary() -> dict:
@@ -17,8 +18,8 @@ def experiment_vocabulary() -> dict:
     """
     from frankenml_search import PARAMS
 
-    return {
-        "schema_version": 6,
+    vocabulary = {
+        "schema_version": 7,
         "task_routes": {
             "classification_regression": "Existing tree/linear families; use text_linear when profile.text_columns is nonempty. Word-only and word+character models can complement trees on structured features.",
             "clustering": "kmeans|minibatch_kmeans|gaussian_mixture. Respect declared n_clusters; compare assignments in the SAME original train-fitted evaluation geometry. Do not average cluster IDs or use a missing target.",
@@ -149,7 +150,8 @@ def experiment_vocabulary() -> dict:
             "pairwise": "boolean OR generic {top_n,ops} object OR list of {left,right,op}; numeric inputs only, default []",
             "max_pairwise_features": "int 0..64, default 12",
             "drop_columns": "list[str], default []; names from current schema",
-            "selected_columns": "list[str] OR null, default null=all; applied after generated code and temporal history, so a raw-only list drops new columns",
+            "selected_columns": "list[str] OR null, default null=all; applied after generated code and temporal history, so a raw-only list drops those new columns. For fitted_transforms this selects available SOURCE columns; configured transform outputs are then appended deterministically. All requested transform inputs must remain selected and not dropped.",
+            "fitted_transforms": "null/{} (off) OR {numeric:list,groups:list}, opt-in for catboost/lightgbm/xgboost/extra_trees/histgb/linear and the two rankers ONLY; unsupported for text_linear and clustering/anomaly families. numeric: <=8 {column:str,kind:'quantile_normal'|'quantile_uniform',n_quantiles?:int2..256(default128)} OR {column:str,kind:'winsorize',lower?:number0..1(default0.01),upper?:number0..1(default0.99),lower<upper}. groups: <=4 {by:list[str] length1..2,columns:list[str] length1..8,statistics?:subset of ['mean','std','count','deviation'](default all)}. Numeric columns require real numeric dtype, not numeric-looking text or bool. Max24 outputs, 10000 learned keys/group and 10000 deterministic quantile-fit rows; cap violations/unknown fields/duplicates fail. State fits training X only; originals kept; missing keys get a separate bucket, unseen groups count0/momentsNaN; group std ddof0 includes training row X itself. No y/history encoding. Quantiles saturate outside train support and can hurt extrapolation; test one component with matched validation before combining.",
             "onehot_min_frequency": "int >=1, default 2; linear models only",
             "onehot_max_categories": "int 8..1024, default 256; linear models only",
             "temporal_history": "null/false OR {time_column:str,keys:list[list[str]],smoothing:number,residual_baseline?:str}; regression only; 1..3 keys, each 2..5 distinct existing columns excluding time; smoothing 0..10000, default 5. Optional residual_baseline='mean'|'last_mean' trains residuals from the first key and adds the past-only baseline back; requires raw rmse/mae and target_transform='none'. Optional lag_columns=list[str]|'auto' adds previous-period numeric value/change/relative-change/missing; auto ranks only fit-training Spearman, lag_max_columns=1..4. include_time_gap and include_target_trend are separate booleans, default false; trend uses the two strictly earlier entity targets. Relative scales fit training only. Cold histories yield missing new numeric values. Compare these options separately and across earlier windows; combinations can worsen transfer.",
@@ -177,6 +179,7 @@ def experiment_vocabulary() -> dict:
             "Explicit pairwise must be a LIST of objects. A bare {left,right,op} object is interpreted as generic selection and ignores those column names.",
             "Pairwise ops: ratio, product, difference, sum, min, max. Generic top_n is int 2..16 (default 4), ops defaults to ['ratio','product']; rank is target-free completeness/cardinality, not importance.",
             "Categorical crosses require categorical inputs. Dictionary-declared categories retain categorical semantics even when their values look numeric. Fitted frequencies, rare levels, scales and categories use train only.",
+            "Fitted transforms are declarative training-state tools, not row-wise feature_code. No train/test concatenation, target encoding or inference-batch fitting. Group aggregates include training-row X values; singleton/cold groups and temporal changes need explicit validation. Start with one transform and a rejection criterion.",
             "Temporal history is a trusted supervised feature, not feature_request code: every row uses only training labels at strictly earlier times. Keep its time/key columns available.",
             "Domain weighting is a trusted training option, not generated feature code. It may use source/validation/test features but never validation/test labels; a complete-data refit recomputes weights on its training rows. It does not change output columns or class order.",
             "Use schema-derived column names, not the placeholder names below. Do not propose target encoding, global normalization, PCA or rolling/group features in row-wise code.",
@@ -186,6 +189,8 @@ def experiment_vocabulary() -> dict:
             "pairwise_generic": {"pairwise": {"top_n": 4, "ops": ["difference", "product"]}},
             "category_cross": {"category_interactions": [["category_a", "category_b"]]},
             "named_log": {"log_skew": ["nonnegative_numeric"]},
+            "fitted_quantile": {"fitted_transforms": {"numeric": [{"column": "numeric_a", "kind": "quantile_normal", "n_quantiles": 128}]}},
+            "fitted_group_context": {"fitted_transforms": {"groups": [{"by": ["category_a"], "columns": ["numeric_a"], "statistics": ["mean", "count", "deviation"]}]}},
             "temporal_history": {"temporal_history": {"time_column": "observation_time", "keys": [["entity_descriptor", "stable_measure"]], "smoothing": 5.0}},
             "fair_historical_residual": {"family": "lightgbm", "params": {"residual_loss": "fair"}, "features": {"temporal_history": {"time_column": "observation_time", "keys": [["entity_descriptor", "stable_measure"]], "smoothing": 5.0, "residual_baseline": "last_mean"}}, "target_transform": "none", "hypothesis": "Test robust historical residual fitting; only valid for an RMSE regression task"},
         },
@@ -200,3 +205,20 @@ def experiment_vocabulary() -> dict:
             "confirmation": "Applied to a trained model requires record.feature_applied and record.training_completed. feature_executed means a fresh successful transform; feature_cached means reused transformed frames. These flags concern generated Python only, not built-in feature toggles. A request/hash alone does not prove application or numerical change.",
         },
     }
+    if os.environ.get("FRANKEN_LLM_TOOLKIT", "1") != "0":
+        vocabulary["research_tools"].update({
+            "inspect_trial": "Retrieve existing trial_id recipe/outcome and exact generated-code page. Optional code_start_line (1-based), code_start_column (0-based) continue a truncated source page; source/page SHA accompany exact bytes. No model fitting.",
+            "inspect_data": "Inspect 1..3 distinct columns from raw features, or the named trial_id's generated-code + explicit fitted representation. Train/validation/test quantiles, train-defined bins, missingness, KS/TV support differences; text lengths/counts without raw text. Deterministic samples <=4096 per split, feature-only, no test quality. No predictive model is trained; optional transformer fits primary train X only.",
+            "inspect_errors": "Supervised trial_id +1..3 columns. Inspect aligned primary validation loss slices in that recipe's input representation. Training-only slice boundaries, minimum support; classification loss=logloss even if primary F1/AUC. Adaptive descriptive evidence, not confirmation or causality.",
+            "ablate_feature_code": "Existing successful trial_id with generated code. Compare its whole exact feature program with the same locked recipe minus code on matched secondary training-only folds; consumes fit budget, both sides stay out of ensemble. Unsupported if other explicit settings depend on a removed code column; such failure is not a zero score.",
+            "acceptance_criterion": "Optional for validate_recipe_pair/ablate_feature_code: {minimum_utility_gain:finite_number,require_all_folds:boolean}. Strict gain > threshold, every complete fold if true else mean. Missing/failed folds are insufficient_evidence. Freeform reasons are stored, not machine-interpreted.",
+            "response": "Return research_actions:[{tool,trial_id?,baseline_trial_id?,columns?,code_start_line?,code_start_column?,acceptance_criterion?,reason,evidence_claims}] instead of candidates for one tool call. Read its research_results and retained negative research_memory next turn.",
+        })
+        vocabulary["candidate_contract"]["change"] = "Prefer {parent_id:observed_trial,overrides:{only_changed_fields},hypothesis,evidence_claims}; untouched settings and exact code are copied. For a complete candidate supply full params/features, but parent_id alone does not inherit. Verify effective_parent_diff after execution."
+    else:
+        vocabulary["features"].pop("fitted_transforms", None)
+        vocabulary["features"]["selected_columns"] = "list[str] OR null, default null=all; applied after generated code and temporal history, so a raw-only list drops those new columns."
+        vocabulary["structured_examples"].pop("fitted_quantile", None)
+        vocabulary["structured_examples"].pop("fitted_group_context", None)
+        vocabulary["feature_rules"] = [rule for rule in vocabulary["feature_rules"] if not rule.startswith("Fitted transforms are")]
+    return vocabulary

@@ -1,0 +1,101 @@
+{
+  "weights": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+  ],
+  "score": 0.2757370173931122,
+  "single_best_score": 0.2757370173931122,
+  "single_best_trial": "t005_01e929c2",
+  "postprocess": {
+    "kind": "identity"
+  },
+  "members": [
+    {
+      "trial_id": "t005_01e929c2",
+      "weight": 1.0,
+      "candidate": {
+        "family": "kmeans",
+        "params": {
+          "n_init": 10,
+          "max_iter": 200,
+          "n_clusters": 10
+        },
+        "features": {
+          "scaling": "robust",
+          "log1p": false
+        },
+        "target_transform": "none",
+        "class_weight_power": 0.0,
+        "hypothesis": "Vary fitted model geometry while keeping the evaluator geometry fixed",
+        "parent_id": "t003_e451a1d3",
+        "reference_ids": [],
+        "origin": "builtin",
+        "evidence_claims": [
+          {
+            "fact_id": "t000_306b2106:score",
+            "value": 0.26396214962005615
+          }
+        ],
+        "feature_request": "Append 16 row-normalized trajectory coordinates: for p_j=(x_j,y_j), let c be the row’s mean point and append (p_j-c)/max(1e-9,max_k ||p_k-c||) for j=1..8, leaving the original features unchanged.",
+        "changed_component": "geometry",
+        "evidence_audit": {
+          "status": "passed",
+          "passed": true,
+          "checks": [
+            {
+              "claim_index": 0,
+              "passed": true,
+              "fact_id": "t000_306b2106:score",
+              "observed_value": 0.26396214962005615,
+              "claimed_value": 0.26396214962005615
+            }
+          ],
+          "errors": [],
+          "claims_checked": 1,
+          "facts_available": 3,
+          "claim_requirement_active": true,
+          "scope": "Structured observed-fact citations only; free-form reasoning and causal claims are not verified.",
+          "call": 1,
+          "request_sha256": "8b4fe987990abae6b54213fa4d583d7c97bf4b358e1f33ace00b3f842cfa88ee",
+          "observed_facts_sha256": "0dfbfa9122fb25c660f89bbdef056a8b722f12dbab6fbeb588e0d05fabdd8113"
+        },
+        "feature_code": "import numpy as np\n\ndef transform(X):\n    X = X.copy()\n    coords = X[[\"x_1\", \"y_1\", \"x_2\", \"y_2\", \"x_3\", \"y_3\", \"x_4\", \"y_4\", \"x_5\", \"y_5\", \"x_6\", \"y_6\", \"x_7\", \"y_7\", \"x_8\", \"y_8\"]].to_numpy(dtype=float)\n    points = coords.reshape(len(X), 8, 2)\n    centered = points - np.mean(points, axis=1, keepdims=True)\n    squared = centered[:, :, 0] ** 2 + centered[:, :, 1] ** 2\n    radii = np.sqrt(squared)\n    scale = np.maximum(np.max(radii, axis=1), 1e-9)\n    normalized = centered / scale[:, None, None]\n    for j in range(8):\n        X[f\"norm_x_{j + 1}\"] = normalized[:, j, 0]\n        X[f\"norm_y_{j + 1}\"] = normalized[:, j, 1]\n    return X",
+        "parent_origin": "llm"
+      },
+      "best_iteration": null,
+      "trial_seconds": 1.7318351290014107
+    }
+  ],
+  "pre_refit_score": 0.2757370173931122,
+  "score_scope": "inner_predictions_of_original_fits_not_full_refit_quality",
+  "refit_selection": {
+    "complete": true,
+    "members_changed": false,
+    "original_trial_ids": [
+      "t005_01e929c2"
+    ]
+  }
+}

@@ -33,6 +33,8 @@ from frankenml_anomaly import anomaly_diagnostics, exploratory_anomaly_selection
 from frankenml_ranking import make_ranking_confirmation_split, paired_query_comparison, ranking_confirmation_decision
 from frankenml_validation import secondary_splits, summarize_paired_folds
 from frankenml_skills import experiment_ledger, validate_research_action
+from frankenml_exploration import inspect_distributions
+from frankenml_evidence_memory import inspect_generated_code, sha256 as evidence_sha256
 
 
 class Engine:
@@ -124,6 +126,7 @@ class Engine:
         self.records = []
         self.research_results = []
         self.research_cache = {}
+        self.research_fit_cache = {}
         if self.task.task_type == "classification":
             from frankenml_ambiguity import classification_ambiguity
             self.task.profile["training_label_ambiguity"] = classification_ambiguity(
@@ -341,6 +344,8 @@ class Engine:
                   "feature_execution_attempted": False, "feature_executed": False,
                   "feature_applied": False, "feature_cached": False, "training_started": False,
                   "training_completed": False, "worker_started": False}
+        record["execution_settings"] = {"seed": self.config.seed, "threads": self.config.threads,
+            "memory_mb": self.config.memory_mb, "time_cap_seconds": allowance}
         parent = next((r for r in self.records if r["trial_id"] == candidate.get("parent_id")), None)
         if parent is not None:
             record["effective_parent_diff"] = effective_diff(candidate, parent["candidate"],
@@ -393,7 +398,8 @@ class Engine:
                        "task_type": self.task.task_type, "metric": self.task.metric,
                        "n_classes": len(self.task.classes), "candidate": trusted_candidate,
                        "seed": self.config.seed, "threads": self.config.threads,
-                       "max_seconds": allowance, "save_model": full}
+                       "max_seconds": allowance, "save_model": full,
+                       "toolkit_enabled": os.environ.get("FRANKEN_LLM_TOOLKIT", "1") != "0"}
             request["task_metadata"] = self.task.task_metadata
             atomic_json(directory / "request.json", request)
             # A complete, replayable program records what the agent actually ran.
@@ -792,6 +798,26 @@ class Engine:
         finally:
             self.planner.max_calls = total_limit
 
+    def _inspection_frames(self, record=None):
+        """Reproduce input features without fitting a prediction model."""
+        recipe = record["candidate"] if record else {}
+        frames = self._frames(recipe, allowance=min(30., max(0., self._llm_allowance() - 10.)))
+        frames = [frames[0], frames[1], frames[-1]]
+        metadata = {"representation": "raw_features_after_recorded_row_code",
+                    "model_training_performed": False, "transformer_fitted": False}
+        configured = (recipe.get("features") or {}).get("fitted_transforms")
+        if configured:
+            from frankenml_fitted_transforms import FittedTransforms
+            features = recipe.get("features") or {}
+            selected, dropped = features.get("selected_columns"), set(features.get("drop_columns", []))
+            allowed = [c for c in frames[0] if c not in dropped and (selected is None or c in selected)]
+            transformer = FittedTransforms(configured).fit(frames[0].loc[:, allowed])
+            frames = [transformer.transform(frame.loc[:, allowed]) for frame in frames]
+            metadata.update(representation="raw_features_after_row_code_and_explicit_fitted_transforms",
+                transformer_fitted=True, fitted_on="primary_training_features_only",
+                fitted_transform_metadata=transformer.metadata())
+        return frames, metadata
+
     def _research_action(self, proposed):
         """Execute a bounded trusted tool; its fits never enter the ensemble."""
         action = validate_research_action(proposed, self.records)
@@ -817,6 +843,12 @@ class Engine:
             replay = copy.deepcopy(cached)
             replay.update(trial_id=f"research_{len(self.research_results):03d}", cached_from=cached["trial_id"],
                           elapsed_seconds=0., new_training_performed=False)
+            if "actual_model_fits" in replay:
+                replay["origin_actual_model_fits"] = replay["actual_model_fits"]
+                replay["actual_model_fits"] = 0
+                replay["reused_model_fits"] = sum(row.get("status") == "ok"
+                    for rows in replay.get("evaluations", {}).values() for row in rows)
+                replay["evaluations_describe_cached_source_action"] = True
             self.research_results.append(replay)
             atomic_json(self.directory / "research_results.json", self.research_results)
             return True
@@ -824,22 +856,65 @@ class Engine:
                   "tool": action["tool"], "action": identity, "status": "unavailable",
                   "score": None, "utility": None,
                   "scope": "adaptive diagnostic on supplied training data; never outer/test labels",
-                  "evidence_audit": proposed.get("evidence_audit")}
+                  "evidence_audit": proposed.get("evidence_audit"), "reason": action.get("reason"),
+                  "acceptance_criterion": action.get("acceptance_criterion")}
         started = time.monotonic()
         indexed = {r["trial_id"]: r for r in self.records}
         try:
-            current = indexed[action["trial_id"]]
+            current = indexed.get(action.get("trial_id"))
             if action["tool"] == "inspect_trial":
                 result.update(status="ok", experiment=compact_experiment(current),
                               score=current.get("score"), utility=current.get("utility"),
                               retrieved_trial_id=current["trial_id"], new_training_performed=False)
+                if os.environ.get("FRANKEN_LLM_TOOLKIT", "1") != "0":
+                    result["generated_code"] = inspect_generated_code(current,
+                        start_line=action.get("code_start_line", 1), start_column=action.get("code_start_column", 0))
                 parent = indexed.get(current["candidate"].get("parent_id"))
                 if parent:
                     result["parent"] = compact_experiment(parent)
+            elif action["tool"] in {"inspect_data", "inspect_errors"}:
+                frames, representation = self._inspection_frames(current)
+                columns = action["columns"]
+                if any(c not in frame for frame in frames for c in columns):
+                    raise ValueError("Requested feature is absent from the chosen representation")
+                if action["tool"] == "inspect_data":
+                    inspection = inspect_distributions(*frames, columns,
+                        text_columns=self.task.task_metadata.get("text_columns", []), seed=self.config.seed)
+                else:
+                    if self.task.task_type not in {"classification", "regression"}:
+                        raise ValueError("Supervised error slices require regression or classification")
+                    matched = next((item for item in self.successes if item[0]["trial_id"] == current["trial_id"]), None)
+                    if matched is None:
+                        raise ValueError("The requested trial's aligned validation predictions are unavailable")
+                    inspection = feature_error_slices(frames[0].loc[:, columns], frames[1].loc[:, columns],
+                        self.y_valid, matched[1], task_type=self.task.task_type, metric=self.task.metric,
+                        text_columns=self.task.task_metadata.get("text_columns", []),
+                        max_columns=len(columns), max_slices=8)
+                    inspection.update(kind="error_inspection", requested_columns=columns,
+                        labels_used="primary_inner_validation_only", independent_confirmation=False)
+                result.update(status="ok", inspection=inspection, representation=representation,
+                    retrieved_trial_id=current["trial_id"] if current else None,
+                    new_training_performed=False, model_training_performed=False)
             else:
                 if self.task.task_type not in {"regression", "classification"}:
                     raise ValueError("Secondary validation is available for supervised tabular tasks only")
-                baseline = indexed[action["baseline_trial_id"]]
+                if action["tool"] == "ablate_feature_code":
+                    recipe = copy.deepcopy(current["candidate"])
+                    for key in ("feature_code", "feature_code_sha256", "feature_request"):
+                        recipe.pop(key, None)
+                    baseline = {"trial_id": result["trial_id"] + "_without_code", "candidate": recipe,
+                                "elapsed_seconds": current.get("elapsed_seconds", 0)}
+                    result.update(baseline_record_id=baseline["trial_id"],
+                        baseline_source_kind="generated_code_removed_from_locked_candidate",
+                        candidate_record_sha256=evidence_sha256(current), baseline_record_sha256=evidence_sha256(baseline),
+                        baseline_recipe=recipe, candidate_recipe=current["candidate"],
+                        ablation_scope="entire generated feature program; all model and structured-feature settings locked")
+                    before, after = effective_config(current["candidate"]), effective_config(recipe)
+                    without_code = {k: v for k, v in before.items() if k != "feature_code_sha256"}
+                    if without_code != after:
+                        raise ValueError("Generated-code ablation altered another effective recipe component")
+                else:
+                    baseline = indexed[action["baseline_trial_id"]]
                 folds, metadata = secondary_splits(self.task.X, self.task.y, self.task.task_type,
                     self.train_idx, self.valid_idx, self.split_info, self.config.seed,
                     max_folds=2, groups=self.task.groups)
@@ -865,6 +940,9 @@ class Engine:
                     per_fit_cap = min(self.config.trial_seconds, budget / (2 * len(folds)))
                     result["per_fit_time_cap_seconds"] = per_fit_cap
                     fit_records = []
+                    cache = getattr(self, "research_fit_cache", {})
+                    self.research_fit_cache = cache
+                    actual_fits = 0
                     for fold_index, fold in enumerate(folds):
                         if tool_deadline - time.monotonic() < 2 * per_fit_cap - .5:
                             result["budget_stopped_before_fold"] = fold["fold_id"]
@@ -874,17 +952,45 @@ class Engine:
                                             self.remaining() - self._search_reserve()
                                             - feedback_reserve - followup_fit_reserve - 5.)
                             fit_id = f"{result['trial_id']}_f{fold_index}_{side}"
-                            if available < per_fit_cap - .5:
+                            execution_identity = {"recipe": effective_config(record["candidate"],
+                                    task_type=self.task.task_type, metric=self.task.metric,
+                                    task_metadata=self.task.task_metadata),
+                                "split_hash": fold["split_hash"], "seed": self.config.seed,
+                                "threads": self.config.threads, "memory_mb": self.config.memory_mb,
+                                "time_cap_seconds": per_fit_cap}
+                            fit_key = evidence_sha256(execution_identity)
+                            cache_enabled = os.environ.get("FRANKEN_LLM_TOOLKIT", "1") != "0"
+                            cached_fit = cache.get(fit_key) if cache_enabled else None
+                            if cached_fit is not None:
+                                item = copy.deepcopy(cached_fit)
+                                fit_id = item["trial_id"]
+                            elif available < per_fit_cap - .5:
                                 item = {"status": "unavailable", "score": None}
                             else:
                                 item, _, _ = self.run_trial(copy.deepcopy(record["candidate"]),
                                     fit_id, per_fit_cap, evaluation=fold)
+                                actual_fits += 1
+                                item.setdefault("trial_id", fit_id)
                                 fit_records.append(item)
+                                if cache_enabled and item.get("status") == "ok":
+                                    cache[fit_key] = copy.deepcopy(item)
                             evaluations[side].append({"fold_id": fold["fold_id"], "fit_trial_id": fit_id,
                                 "split_hash": fold["split_hash"], "status": item["status"],
                                 "metric": self.task.metric, "score": item.get("score"),
-                                "time_cap_seconds": per_fit_cap})
+                                "time_cap_seconds": per_fit_cap, "cached_fit": cached_fit is not None,
+                                "execution_identity": execution_identity,
+                                "execution_identity_sha256": fit_key})
+                    for fold_index, fold in enumerate(folds):
+                        for side in ("candidate", "baseline"):
+                            if not any(row["fold_id"] == fold["fold_id"] for row in evaluations[side]):
+                                evaluations[side].append({"fold_id": fold["fold_id"],
+                                    "fit_trial_id": f"{result['trial_id']}_f{fold_index}_{side}",
+                                    "split_hash": fold["split_hash"], "status": "unavailable", "score": None,
+                                    "metric": self.task.metric, "time_cap_seconds": per_fit_cap,
+                                    "cached_fit": False, "reason": "planned_fold_not_executed_within_budget"})
                     result["evaluations"] = evaluations
+                    result.update(new_training_performed=bool(actual_fits), actual_model_fits=actual_fits,
+                        reused_model_fits=sum(row["cached_fit"] for rows in evaluations.values() for row in rows))
                     summary = summarize_paired_folds(evaluations["candidate"], evaluations["baseline"])
                     result["diagnostics"] = {"validation_audit": summary}
                     result["status"] = "ok" if summary.get("paired_folds", 0) else "unavailable"
@@ -953,7 +1059,7 @@ class Engine:
                              "trial_slots_remaining": slots, "max_new_candidates": min(slots, 1 if self.config.llm_loop == "adaptive" else 3),
                              "pending_candidates": self.graph.pending_count,
                              "recent_proposal_rejections": self.graph.last_enqueue_rejections[-3:],
-                             "research_results": getattr(self, "research_results", [])[-2:],
+                             "research_results": getattr(self, "research_results", []),
                              "remaining_builtin_recipes": self.graph.remaining_builtin_recipes()})
             action_completed = False
             for action in getattr(self.planner, "pending_research_actions", [])[:1]:
@@ -1047,7 +1153,7 @@ class Engine:
             parents.append(last_llm)
         try:
             outcome = self.planner.review(self.task.profile, self.records, parents, allowance,
-                                           research_results=self.research_results[-2:])
+                                           research_results=self.research_results)
             atomic_json(self.directory / "llm_final_review.json", outcome)
             self.journal.emit("llm_final_review", status=outcome.get("status"),
                               time_allowance_seconds=round(allowance, 3))

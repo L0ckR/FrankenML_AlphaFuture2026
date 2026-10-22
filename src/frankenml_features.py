@@ -10,6 +10,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from itertools import combinations
 from typing import Any
+import os
 import warnings
 
 import numpy as np
@@ -91,8 +92,13 @@ class FeatureBuilder:
         self.fitted_ = False
 
     def fit(self, X: pd.DataFrame) -> "FeatureBuilder":
+        if "fitted_transforms" in self.config or getattr(self, "fitted_transforms_", None) is not None:
+            self.fitted_ = False
         frame = _canonical_frame(X)
         self.input_columns_ = list(frame.columns)
+        if os.environ.get("FRANKEN_LLM_TOOLKIT", "1") != "0":
+            from frankenml_candidates import validate_feature_column_references
+            validate_feature_column_references(self.config, frame.columns, scopes=("selectors", "fitted"))
         drops = {str(c) for c in self.config.get("drop_columns", [])}
         selection = self.config.get("selected_columns")
         if selection is not None:
@@ -101,6 +107,22 @@ class FeatureBuilder:
             selected = set(self.input_columns_)
         self.source_columns_ = [c for c in self.input_columns_ if c in selected and c not in drops]
         self.dropped_columns_ = [c for c in self.input_columns_ if c not in self.source_columns_]
+        self.__dict__.pop("fitted_transforms_", None)
+        feature_columns = list(self.source_columns_)
+        if "fitted_transforms" in self.config:
+            from frankenml_candidates import normalize_fitted_feature_config
+            from frankenml_fitted_transforms import FittedTransforms
+            normalized = normalize_fitted_feature_config(self.config, self.family)
+            if "fitted_transforms" in normalized:
+                # Restrict all fit inputs to the explicitly retained sources.
+                # Generated columns are then part of this builder's ordinary
+                # numeric pipeline and are serialized with the fitted state.
+                fitted = FittedTransforms(normalized["fitted_transforms"])
+                frame = fitted.fit_transform(frame[self.source_columns_])
+                self.fitted_transforms_ = fitted
+                feature_columns.extend(fitted.output_columns_)
+        if os.environ.get("FRANKEN_LLM_TOOLKIT", "1") != "0":
+            validate_feature_column_references(self.config, feature_columns, scopes=("interactions",))
         self.numeric_columns_: list[str] = []
         self.categorical_columns_: list[str] = []
         self.datetime_columns_: list[str] = []
@@ -115,7 +137,7 @@ class FeatureBuilder:
         self.row_aggregates_enabled_ = _flag(self.config, "row_aggregates", "numeric_row_aggregates")
         self.impute_ = self.family in {"linear", "extra_trees"}
 
-        for column in self.source_columns_:
+        for column in feature_columns:
             series = frame[column]
             if self.config.get("drop_constant", True) and series.nunique(dropna=False) <= 1:
                 self.dropped_columns_.append(column)
@@ -414,6 +436,12 @@ class FeatureBuilder:
         if not self.fitted_:
             raise RuntimeError("FeatureBuilder must be fitted before transform")
         frame = _canonical_frame(X)
+        fitted = getattr(self, "fitted_transforms_", None)
+        if fitted is not None:
+            missing = set(self.source_columns_) - set(frame.columns)
+            if missing:
+                raise ValueError(f"Missing fitted transform source columns: {sorted(missing)}")
+            frame = fitted.transform(frame[self.source_columns_])
         for column in self.source_columns_:
             if column not in frame:
                 frame[column] = np.nan
@@ -433,7 +461,7 @@ class FeatureBuilder:
         return self.fit(X).transform(X)
 
     def metadata(self) -> dict:
-        return {
+        result = {
             "n_input_features": len(self.input_columns_),
             "n_output_features": len(self.output_feature_names_),
             "n_categorical_features": len(self.categorical_indices_),
@@ -443,3 +471,12 @@ class FeatureBuilder:
             "numeric_interactions": [list(p) for p in self.pairwise_specs_],
             "category_cardinalities": {c: len(s.vocabulary) for c, s in self.category_states_.items()},
         }
+        fitted = getattr(self, "fitted_transforms_", None)
+        if fitted is not None:
+            result["fitted_transforms"] = fitted.metadata()
+            result["fitted_transforms"]["retained_output_columns"] = [
+                c for c in fitted.output_columns_ if c in self.display_feature_names_]
+            result["fitted_transforms"]["dropped_output_columns"] = [
+                c for c in fitted.output_columns_ if c not in self.display_feature_names_]
+            result["fitted_transforms"]["pipeline_order"] = "source_selection_then_fitted_transforms_then_standard_builder"
+        return result

@@ -1,0 +1,571 @@
+{
+  "schema_version": 1,
+  "case": "online_shoppers",
+  "scope": "Both naturally completed; saved inner evidence only. No outer labels/predictions/model training/API calls in this audit.",
+  "archive_sha256": "9d84250104f060de0f0ee6aa362a43840dbfd1b06cdca885449ecfba8bfa8765",
+  "same_inner_split": true,
+  "split": {
+    "kind": "stratified_group",
+    "seed": 20261025,
+    "requested_valid_fraction": 0.2,
+    "valid_fraction": 0.20087159217594,
+    "n_train": 7885,
+    "n_valid": 1982,
+    "excluded_rows": 0,
+    "split_hash": "371bc2e1701b28777ef69703",
+    "duplicate_overlap": 0,
+    "details": {
+      "group_definition": "hash_of_all_non_identifier_features",
+      "n_groups": 9764
+    },
+    "class_distributions": {
+      "train": [
+        6679,
+        1206
+      ],
+      "validation": [
+        1682,
+        300
+      ]
+    },
+    "missing_train_classes": [],
+    "missing_validation_classes": []
+  },
+  "output_contract": {
+    "source": "frozen input manifest metadata plus saved harness csv_contract gate, not independent prediction inspection",
+    "target": "Revenue",
+    "metric": "roc_auc",
+    "output_kind": "positive_class_probability",
+    "positive_class": 1,
+    "labels": [
+      "0",
+      "1"
+    ]
+  },
+  "arms": {
+    "offline": {
+      "wall_seconds": 153.622,
+      "passed_pre_outer": true,
+      "primary_attempts": 72,
+      "primary_successes": 72,
+      "secondary_fit_count": 0,
+      "refits_attempted": 3,
+      "refits_complete": 3,
+      "selected_inner_auc": 0.9383293697978596,
+      "postprocess": {
+        "kind": "identity",
+        "accepted": false
+      },
+      "refit_guard_rejections": 2,
+      "runtime": {
+        "budget_seconds": 10620,
+        "threads": 8,
+        "affinity_cpus": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "memory_limit_mb": 26000
+      },
+      "harness_checks": {
+        "exit_zero": true,
+        "run_artifacts_readable": true,
+        "wall_budget": true,
+        "source_hashes_match_archive": true,
+        "inputs_match_protocol": true,
+        "submission_verified": true,
+        "full_refit_complete": true,
+        "runtime_csv_hash_matches": true,
+        "task_type_matches": true,
+        "metric_matches": true,
+        "llm_mode_evidence": true,
+        "research_provenance": true,
+        "csv_contract": true
+      }
+    },
+    "adaptive": {
+      "wall_seconds": 895.08,
+      "passed_pre_outer": true,
+      "primary_attempts": 72,
+      "primary_successes": 72,
+      "secondary_fit_count": 12,
+      "refits_attempted": 3,
+      "refits_complete": 3,
+      "selected_inner_auc": 0.9389655172413794,
+      "postprocess": {
+        "kind": "identity",
+        "accepted": false
+      },
+      "refit_guard_rejections": 2,
+      "runtime": {
+        "budget_seconds": 10620,
+        "threads": 8,
+        "affinity_cpus": [
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "memory_limit_mb": 26000
+      },
+      "harness_checks": {
+        "exit_zero": true,
+        "run_artifacts_readable": true,
+        "wall_budget": true,
+        "source_hashes_match_archive": true,
+        "inputs_match_protocol": true,
+        "submission_verified": true,
+        "full_refit_complete": true,
+        "runtime_csv_hash_matches": true,
+        "task_type_matches": true,
+        "metric_matches": true,
+        "llm_mode_evidence": true,
+        "research_provenance": true,
+        "csv_contract": true
+      }
+    }
+  },
+  "llm_interventions": [
+    {
+      "trial_id": "t008_61b60005",
+      "parent_id": "t005_a9d1ddd6",
+      "score": 0.9373840665873959,
+      "parent_score": 0.9362722948870392,
+      "utility_delta": 0.0011117717003567007,
+      "effective_diff_paths": [
+        "feature_code_sha256"
+      ],
+      "feature_code_sha256": "0221ab5f6b18e32f68adc3cdb8b359291fbd6626e4f94a836f55e7daf1b10b03",
+      "feature_applied": true,
+      "feature_cached": false,
+      "feature_delta": {
+        "added_columns": [
+          "Administrative_Dwell_Per_Page"
+        ],
+        "removed_columns": [],
+        "changed_original_columns": [],
+        "dtype_changed_columns": [],
+        "changed": true,
+        "rows_checked": 2048,
+        "scope": "training_features_only_first_rows",
+        "numeric_rtol": 1e-12,
+        "numeric_atol": 1e-14,
+        "columns_before": 17,
+        "columns_after": 18
+      }
+    },
+    {
+      "trial_id": "t009_2066ae92",
+      "parent_id": "t008_61b60005",
+      "score": 0.9354240982956797,
+      "parent_score": 0.9373840665873959,
+      "utility_delta": -0.0019599682917161854,
+      "effective_diff_paths": [
+        "class_weight_power",
+        "max_class_weight"
+      ],
+      "feature_code_sha256": "0221ab5f6b18e32f68adc3cdb8b359291fbd6626e4f94a836f55e7daf1b10b03",
+      "feature_applied": true,
+      "feature_cached": true,
+      "feature_delta": {
+        "added_columns": [
+          "Administrative_Dwell_Per_Page"
+        ],
+        "removed_columns": [],
+        "changed_original_columns": [],
+        "dtype_changed_columns": [],
+        "changed": true,
+        "rows_checked": 2048,
+        "scope": "training_features_only_first_rows",
+        "numeric_rtol": 1e-12,
+        "numeric_atol": 1e-14,
+        "columns_before": 17,
+        "columns_after": 18
+      }
+    },
+    {
+      "trial_id": "t010_726b8ac7",
+      "parent_id": "t008_61b60005",
+      "score": 0.9376555687673406,
+      "parent_score": 0.9373840665873959,
+      "utility_delta": 0.0002715021799446493,
+      "effective_diff_paths": [
+        "features.max_pairwise_features",
+        "features.pairwise"
+      ],
+      "feature_code_sha256": "0221ab5f6b18e32f68adc3cdb8b359291fbd6626e4f94a836f55e7daf1b10b03",
+      "feature_applied": true,
+      "feature_cached": true,
+      "feature_delta": {
+        "added_columns": [
+          "Administrative_Dwell_Per_Page"
+        ],
+        "removed_columns": [],
+        "changed_original_columns": [],
+        "dtype_changed_columns": [],
+        "changed": true,
+        "rows_checked": 2048,
+        "scope": "training_features_only_first_rows",
+        "numeric_rtol": 1e-12,
+        "numeric_atol": 1e-14,
+        "columns_before": 17,
+        "columns_after": 18
+      }
+    },
+    {
+      "trial_id": "t011_75970ee6",
+      "parent_id": "t010_726b8ac7",
+      "score": 0.9379409433214427,
+      "parent_score": 0.9376555687673406,
+      "utility_delta": 0.00028537455410215795,
+      "effective_diff_paths": [
+        "features.pairwise"
+      ],
+      "feature_code_sha256": "0221ab5f6b18e32f68adc3cdb8b359291fbd6626e4f94a836f55e7daf1b10b03",
+      "feature_applied": true,
+      "feature_cached": true,
+      "feature_delta": {
+        "added_columns": [
+          "Administrative_Dwell_Per_Page"
+        ],
+        "removed_columns": [],
+        "changed_original_columns": [],
+        "dtype_changed_columns": [],
+        "changed": true,
+        "rows_checked": 2048,
+        "scope": "training_features_only_first_rows",
+        "numeric_rtol": 1e-12,
+        "numeric_atol": 1e-14,
+        "columns_before": 17,
+        "columns_after": 18
+      }
+    },
+    {
+      "trial_id": "t012_d9dfbed7",
+      "parent_id": "t011_75970ee6",
+      "score": 0.9370907649623464,
+      "parent_score": 0.9379409433214427,
+      "utility_delta": -0.0008501783590962875,
+      "effective_diff_paths": [
+        "features.pairwise"
+      ],
+      "feature_code_sha256": "0221ab5f6b18e32f68adc3cdb8b359291fbd6626e4f94a836f55e7daf1b10b03",
+      "feature_applied": true,
+      "feature_cached": true,
+      "feature_delta": {
+        "added_columns": [
+          "Administrative_Dwell_Per_Page"
+        ],
+        "removed_columns": [],
+        "changed_original_columns": [],
+        "dtype_changed_columns": [],
+        "changed": true,
+        "rows_checked": 2048,
+        "scope": "training_features_only_first_rows",
+        "numeric_rtol": 1e-12,
+        "numeric_atol": 1e-14,
+        "columns_before": 17,
+        "columns_after": 18
+      }
+    },
+    {
+      "trial_id": "t013_1282f309",
+      "parent_id": "t011_75970ee6",
+      "score": 0.9370035671819262,
+      "parent_score": 0.9379409433214427,
+      "utility_delta": -0.0009373761395164992,
+      "effective_diff_paths": [
+        "class_weight_power",
+        "max_class_weight"
+      ],
+      "feature_code_sha256": "0221ab5f6b18e32f68adc3cdb8b359291fbd6626e4f94a836f55e7daf1b10b03",
+      "feature_applied": true,
+      "feature_cached": true,
+      "feature_delta": {
+        "added_columns": [
+          "Administrative_Dwell_Per_Page"
+        ],
+        "removed_columns": [],
+        "changed_original_columns": [],
+        "dtype_changed_columns": [],
+        "changed": true,
+        "rows_checked": 2048,
+        "scope": "training_features_only_first_rows",
+        "numeric_rtol": 1e-12,
+        "numeric_atol": 1e-14,
+        "columns_before": 17,
+        "columns_after": 18
+      }
+    }
+  ],
+  "api": {
+    "calls_attempted": 11,
+    "successful_calls": 11,
+    "completion_tokens_observed": 55730,
+    "output_budget_charged": 55730,
+    "wall_seconds": 732.1043
+  },
+  "research": {
+    "actions_recorded": 3,
+    "actions_status_ok": 3,
+    "results_visible_in_later_requests": 3,
+    "observations": [
+      {
+        "result_id": "research_000",
+        "tool": "validate_recipe_pair",
+        "status": "ok",
+        "cached": false,
+        "initiating_call": 3,
+        "feedback_calls": [
+          4,
+          5,
+          6
+        ],
+        "normal_feedback_calls": [
+          4,
+          5,
+          6
+        ],
+        "final_review_calls": [],
+        "normal_feedback_before_final_review": true,
+        "impossible_feedback_call_order": [],
+        "paired_folds": 2,
+        "mean_inner_utility_gain": -0.0010152285140833661,
+        "min_inner_utility_gain": -0.0020434259352121176,
+        "negative_secondary_evidence": true,
+        "feedback_is_not_proof_of_understanding": true
+      },
+      {
+        "result_id": "research_001",
+        "tool": "validate_recipe_pair",
+        "status": "ok",
+        "cached": false,
+        "initiating_call": 6,
+        "feedback_calls": [
+          7,
+          8
+        ],
+        "normal_feedback_calls": [
+          7,
+          8
+        ],
+        "final_review_calls": [],
+        "normal_feedback_before_final_review": true,
+        "impossible_feedback_call_order": [],
+        "paired_folds": 2,
+        "mean_inner_utility_gain": 0.0011504876417491317,
+        "min_inner_utility_gain": 0.0006743831663585942,
+        "negative_secondary_evidence": false,
+        "feedback_is_not_proof_of_understanding": true
+      },
+      {
+        "result_id": "research_002",
+        "tool": "validate_recipe_pair",
+        "status": "ok",
+        "cached": false,
+        "initiating_call": 8,
+        "feedback_calls": [
+          9,
+          10,
+          11
+        ],
+        "normal_feedback_calls": [
+          9,
+          10
+        ],
+        "final_review_calls": [
+          11
+        ],
+        "normal_feedback_before_final_review": true,
+        "impossible_feedback_call_order": [],
+        "paired_folds": 2,
+        "mean_inner_utility_gain": 0.00018254271563850066,
+        "min_inner_utility_gain": -0.0005265269280914087,
+        "negative_secondary_evidence": true,
+        "feedback_is_not_proof_of_understanding": true
+      }
+    ]
+  },
+  "review": {
+    "status": "accepted",
+    "independent_citation_contract_passed": true,
+    "research_ids_delivered": [
+      "research_002"
+    ],
+    "research_results_omitted": [
+      {
+        "trial_id": "research_001",
+        "tool": "validate_recipe_pair",
+        "retrieved_trial_id": null,
+        "reason": "older_result_exceeds_context_budget"
+      }
+    ],
+    "last_llm_parent_delta_fact_delivered": false,
+    "limitation": "Latest review correctly calls the class-weight result unresolved from delivered evidence, although full saved history contains its negative primary parent delta."
+  },
+  "selected_ancestry": {
+    "direct_trials": [
+      {
+        "trial_id": "t008_61b60005",
+        "parent_id": "t005_a9d1ddd6",
+        "parent_rank_at_trial": 1,
+        "origin": "llm",
+        "status": "ok",
+        "training_completed": true,
+        "inner_utility_gain_from_parent": 0.0011117717003567007,
+        "selected_descendant_weight": 0.7200000000000001
+      },
+      {
+        "trial_id": "t009_2066ae92",
+        "parent_id": "t008_61b60005",
+        "parent_rank_at_trial": 1,
+        "origin": "llm",
+        "status": "ok",
+        "training_completed": true,
+        "inner_utility_gain_from_parent": -0.0019599682917161854,
+        "selected_descendant_weight": 0.7200000000000001
+      },
+      {
+        "trial_id": "t010_726b8ac7",
+        "parent_id": "t008_61b60005",
+        "parent_rank_at_trial": 1,
+        "origin": "llm",
+        "status": "ok",
+        "training_completed": true,
+        "inner_utility_gain_from_parent": 0.0002715021799446493,
+        "selected_descendant_weight": 0.7200000000000001
+      },
+      {
+        "trial_id": "t011_75970ee6",
+        "parent_id": "t010_726b8ac7",
+        "parent_rank_at_trial": 1,
+        "origin": "llm",
+        "status": "ok",
+        "training_completed": true,
+        "inner_utility_gain_from_parent": 0.00028537455410215795,
+        "selected_descendant_weight": 0.7200000000000001
+      },
+      {
+        "trial_id": "t012_d9dfbed7",
+        "parent_id": "t011_75970ee6",
+        "parent_rank_at_trial": 1,
+        "origin": "llm",
+        "status": "ok",
+        "training_completed": true,
+        "inner_utility_gain_from_parent": -0.0008501783590962875,
+        "selected_descendant_weight": 0.36000000000000004
+      },
+      {
+        "trial_id": "t013_1282f309",
+        "parent_id": "t011_75970ee6",
+        "parent_rank_at_trial": 1,
+        "origin": "llm",
+        "status": "ok",
+        "training_completed": true,
+        "inner_utility_gain_from_parent": -0.0009373761395164992,
+        "selected_descendant_weight": 0
+      }
+    ],
+    "direct_trials_attempted": 6,
+    "direct_trials_trained": 6,
+    "direct_positive_parent_gains": 3,
+    "selected_llm_ancestry_weight": 0.7200000000000001,
+    "selected_unresolved_ancestry_weight": 0.0,
+    "members": [
+      {
+        "trial_id": "t022_664a660e",
+        "weight": 0.36000000000000004,
+        "contains_llm": true,
+        "pure_builtin": false,
+        "unresolved": [],
+        "ancestor_ids": [
+          "t005_a9d1ddd6",
+          "t008_61b60005",
+          "t009_2066ae92",
+          "t010_726b8ac7",
+          "t011_75970ee6",
+          "t012_d9dfbed7",
+          "t022_664a660e"
+        ]
+      },
+      {
+        "trial_id": "t030_93ed5aaa",
+        "weight": 0.36000000000000004,
+        "contains_llm": true,
+        "pure_builtin": false,
+        "unresolved": [],
+        "ancestor_ids": [
+          "t005_a9d1ddd6",
+          "t008_61b60005",
+          "t009_2066ae92",
+          "t010_726b8ac7",
+          "t011_75970ee6",
+          "t030_93ed5aaa"
+        ]
+      },
+      {
+        "trial_id": "t071_980cab43",
+        "weight": 0.28,
+        "contains_llm": false,
+        "pure_builtin": true,
+        "unresolved": [],
+        "ancestor_ids": [
+          "t001_313ae1c7",
+          "t071_980cab43"
+        ]
+      }
+    ],
+    "causal_contribution_established": false
+  },
+  "selected_members_with_generated_code": [
+    {
+      "trial_id": "t022_664a660e",
+      "weight": 0.36000000000000004,
+      "code_sha256": "0221ab5f6b18e32f68adc3cdb8b359291fbd6626e4f94a836f55e7daf1b10b03"
+    },
+    {
+      "trial_id": "t030_93ed5aaa",
+      "weight": 0.36000000000000004,
+      "code_sha256": "0221ab5f6b18e32f68adc3cdb8b359291fbd6626e4f94a836f55e7daf1b10b03"
+    }
+  ],
+  "full_refit_generated_code_evidence": [
+    {
+      "trial_id": "refit_t022_664a660e",
+      "feature_applied": true,
+      "training_completed": true,
+      "feature_code_sha256": "0221ab5f6b18e32f68adc3cdb8b359291fbd6626e4f94a836f55e7daf1b10b03",
+      "refit_complete": true
+    },
+    {
+      "trial_id": "refit_t030_93ed5aaa",
+      "feature_applied": true,
+      "training_completed": true,
+      "feature_code_sha256": "0221ab5f6b18e32f68adc3cdb8b359291fbd6626e4f94a836f55e7daf1b10b03",
+      "refit_complete": true
+    }
+  ],
+  "limitations": [
+    "Primary and secondary scores are adaptive development evidence, not outer quality or statistical significance.",
+    "LLM ancestry and selected generated-code weight are structural evidence, not isolated causal contribution.",
+    "No model execution failure or provider error occurred, so failure-delivery and retry behavior were not exercised.",
+    "CSV probabilities/order/finiteness are saved harness claims; prediction bytes were not opened."
+  ],
+  "evidence_sha256": {
+    "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v18_rev3_full_budget_20261022/runs/adaptive/online_shoppers/task/frankenml_runs/20261022T002831_9a48e0db031a4cd1921441c558bb6e7c/trials.json": "4ba8daafa5f397d375ad2b9829ece91d5dca122375f21793283780300eb59604",
+    "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v18_rev3_full_budget_20261022/runs/adaptive/online_shoppers/task/frankenml_runs/20261022T002831_9a48e0db031a4cd1921441c558bb6e7c/llm_events.jsonl": "faf70047a5cc12d8f0a4475f592be402d02daa357210f7233c0b0c040e28729b",
+    "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v18_rev3_full_budget_20261022/runs/adaptive/online_shoppers/task/frankenml_runs/20261022T002831_9a48e0db031a4cd1921441c558bb6e7c/research_results.json": "081ba21f591aaed04a3a0c514fceb119306592b201c042e8e47bb752be5c087e",
+    "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v18_rev3_full_budget_20261022/runs/adaptive/online_shoppers/task/frankenml_runs/20261022T002831_9a48e0db031a4cd1921441c558bb6e7c/selection.json": "b0a5df761e97e8cac3ae75408400f52061f13d028a92b6c7eb074efd4e69738c",
+    "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v18_rev3_full_budget_20261022/runs/adaptive/online_shoppers/task/frankenml_runs/20261022T002831_9a48e0db031a4cd1921441c558bb6e7c/refits.json": "81b27ec71a1335014067433726f65f3c4be0432c33291765aa976d2f146fa3d3",
+    "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v18_rev3_full_budget_20261022/runs/adaptive/online_shoppers/task/frankenml_runs/20261022T002831_9a48e0db031a4cd1921441c558bb6e7c/refit_plan.json": "0f01330f73b5ff4b090cb18644a2a672ef7a494f5f98017552a94f83dcd3f893"
+  }
+}
