@@ -1,0 +1,1030 @@
+[
+  {
+    "trial_id": "research_000",
+    "tool": "validate_recipe_pair",
+    "action": {
+      "tool": "validate_recipe_pair",
+      "trial_id": "t012_d68a6ea5",
+      "baseline_trial_id": "t001_f799a79d"
+    },
+    "status": "ok",
+    "score": null,
+    "utility": null,
+    "scope": "adaptive diagnostic on supplied training data; never outer/test labels",
+    "evidence_audit": {
+      "status": "passed",
+      "passed": true,
+      "checks": [
+        {
+          "claim_index": 0,
+          "passed": true,
+          "fact_id": "t012_d68a6ea5:score",
+          "observed_value": 0.9566814179019453,
+          "claimed_value": 0.9566814179019453
+        },
+        {
+          "claim_index": 1,
+          "passed": true,
+          "fact_id": "t001_f799a79d:score",
+          "observed_value": 0.9533227674741254,
+          "claimed_value": 0.9533227674741254
+        },
+        {
+          "claim_index": 2,
+          "passed": true,
+          "fact_id": "t012_d68a6ea5:parent_comparison.utility_delta",
+          "observed_value": 0.003358650427819909,
+          "claimed_value": 0.003358650427819909
+        },
+        {
+          "claim_index": 3,
+          "passed": true,
+          "fact_id": "t012_d68a6ea5:effective_parent_diff.semantic_change",
+          "observed_value": true,
+          "claimed_value": true
+        }
+      ],
+      "errors": [],
+      "claims_checked": 4,
+      "facts_available": 18,
+      "claim_requirement_active": true,
+      "scope": "Structured observed-fact citations only; free-form reasoning and causal claims are not verified.",
+      "call": 3,
+      "request_sha256": "befd5047fb1913a21989a03fbf79e970b941ad08526f296c5c3ac9678132c5d5",
+      "observed_facts_sha256": "230c3ded2bcfb65d0576210d28c9b698e601d31817111ad62e7ddd7cccff30a6"
+    },
+    "reason": "Observed weakness: t012's advantage over t001 is a small 0.003358650427819909 utility gain measured only on the same adaptive inner split, so portability is uncertain. Mechanism under test: the generated title-feature code may encode stable signals that improve macro F1 across folds rather than split-specific cues. The paired secondary-split comparison will hold folds fixed. A nonpositive mean macro-F1 delta, or losses on both secondary splits, would refute the portability hypothesis and argue against retaining t012 as the anchor for subsequent weak-class tuning; gains on both splits would support doing so.",
+    "acceptance_criterion": null,
+    "validation_plan": {
+      "available": true,
+      "status": "available",
+      "scope": "primary_training_only",
+      "purpose": "additional_development_diagnostics",
+      "seed": 20261025,
+      "requested_folds": 2,
+      "bounded_max_folds": 2,
+      "primary_training_rows": 6970,
+      "primary_validation_rows_excluded": 1724,
+      "source_signature": "acf6c9ebe29e28dfec2e20fc91225c82a59e32cff4155d9183889eed55c7268a",
+      "n_components": 2529,
+      "explicit_groups": true,
+      "primary_validation_labels_used": false,
+      "class_coverage_policy": "every_primary_training_class_on_both_sides",
+      "n_classes": 10,
+      "rejected_folds": [],
+      "limitations": [
+        "Secondary folds reuse primary training data and provide adaptive development evidence, not unseen test evidence.",
+        "Fold scores are correlated; their mean/minimum and sign consistency do not establish statistical significance.",
+        "These splits do not form an OOF feature contract and do not change primary model selection.",
+        "Exact duplicate grouping does not identify every latent entity or near-duplicate; supply known groups when available."
+      ],
+      "kind": "stratified_component_holdout",
+      "independent_components_per_class": [
+        348,
+        258,
+        338,
+        144,
+        150,
+        284,
+        200,
+        135,
+        375,
+        297
+      ],
+      "stratification_n_splits": 5,
+      "folds_created": 2,
+      "reason": null
+    },
+    "wall_reservations": {
+      "feedback_seconds": 180.0,
+      "followup_fit_seconds": 10.0,
+      "refit_and_review_seconds": 480.0,
+      "tool_budget_seconds": 600.0
+    },
+    "per_fit_time_cap_seconds": 150.0,
+    "evaluations": {
+      "candidate": [
+        {
+          "fold_id": "secondary_01",
+          "fit_trial_id": "research_000_f0_candidate",
+          "split_hash": "a689e2fb361a8855744ff869200be44508f8f59e9b781993e8ba3106129f060a",
+          "status": "ok",
+          "metric": "macro_f1",
+          "score": 0.9606736906325709,
+          "time_cap_seconds": 150.0,
+          "cached_fit": false,
+          "execution_identity": {
+            "recipe": {
+              "family": "text_linear",
+              "params": {
+                "C": 4.0,
+                "max_iter": 300,
+                "tol": 0.0001
+              },
+              "features": {
+                "text_char_ngrams": true,
+                "text_max_features": 40000,
+                "text_char_max_features": 30000,
+                "domain_weighting": "none",
+                "text_min_df": 2,
+                "text_max_chars": 4096,
+                "onehot_min_frequency": 2,
+                "onehot_max_categories": 256
+              },
+              "target_transform": "none",
+              "class_weight_power": 0.0,
+              "feature_code_sha256": "3647b40469911b462afef34c746e7f92f4f4320ce032433e860b5e6e28ed33ac"
+            },
+            "split_hash": "a689e2fb361a8855744ff869200be44508f8f59e9b781993e8ba3106129f060a",
+            "seed": 20261025,
+            "threads": 8,
+            "memory_mb": 26000,
+            "time_cap_seconds": 150.0
+          },
+          "execution_identity_sha256": "00c9634839dd683783f5c039d456faaa6799757d0a06bbf37986e0b6c5b6575a"
+        },
+        {
+          "fold_id": "secondary_02",
+          "fit_trial_id": "research_000_f1_candidate",
+          "split_hash": "4af7ba4669c7a46f4029a07c6554c964999c60e42641d6323061c6ee4df87256",
+          "status": "ok",
+          "metric": "macro_f1",
+          "score": 0.955800632030267,
+          "time_cap_seconds": 150.0,
+          "cached_fit": false,
+          "execution_identity": {
+            "recipe": {
+              "family": "text_linear",
+              "params": {
+                "C": 4.0,
+                "max_iter": 300,
+                "tol": 0.0001
+              },
+              "features": {
+                "text_char_ngrams": true,
+                "text_max_features": 40000,
+                "text_char_max_features": 30000,
+                "domain_weighting": "none",
+                "text_min_df": 2,
+                "text_max_chars": 4096,
+                "onehot_min_frequency": 2,
+                "onehot_max_categories": 256
+              },
+              "target_transform": "none",
+              "class_weight_power": 0.0,
+              "feature_code_sha256": "3647b40469911b462afef34c746e7f92f4f4320ce032433e860b5e6e28ed33ac"
+            },
+            "split_hash": "4af7ba4669c7a46f4029a07c6554c964999c60e42641d6323061c6ee4df87256",
+            "seed": 20261025,
+            "threads": 8,
+            "memory_mb": 26000,
+            "time_cap_seconds": 150.0
+          },
+          "execution_identity_sha256": "4838056207674746c13307a87ce7a77120f1eef7d26998314a27fd639bc14ce7"
+        }
+      ],
+      "baseline": [
+        {
+          "fold_id": "secondary_01",
+          "fit_trial_id": "research_000_f0_baseline",
+          "split_hash": "a689e2fb361a8855744ff869200be44508f8f59e9b781993e8ba3106129f060a",
+          "status": "ok",
+          "metric": "macro_f1",
+          "score": 0.9645893522551973,
+          "time_cap_seconds": 150.0,
+          "cached_fit": false,
+          "execution_identity": {
+            "recipe": {
+              "family": "text_linear",
+              "params": {
+                "C": 4.0,
+                "max_iter": 300,
+                "tol": 0.0001
+              },
+              "features": {
+                "text_char_ngrams": true,
+                "text_max_features": 40000,
+                "text_char_max_features": 30000,
+                "domain_weighting": "none",
+                "text_min_df": 2,
+                "text_max_chars": 4096,
+                "onehot_min_frequency": 2,
+                "onehot_max_categories": 256
+              },
+              "target_transform": "none",
+              "class_weight_power": 0.0
+            },
+            "split_hash": "a689e2fb361a8855744ff869200be44508f8f59e9b781993e8ba3106129f060a",
+            "seed": 20261025,
+            "threads": 8,
+            "memory_mb": 26000,
+            "time_cap_seconds": 150.0
+          },
+          "execution_identity_sha256": "0deb684beed42bc9e076f562ca42d28f3f5f9c156373c79beedd83c6bbe8eee4"
+        },
+        {
+          "fold_id": "secondary_02",
+          "fit_trial_id": "research_000_f1_baseline",
+          "split_hash": "4af7ba4669c7a46f4029a07c6554c964999c60e42641d6323061c6ee4df87256",
+          "status": "ok",
+          "metric": "macro_f1",
+          "score": 0.9595623982600306,
+          "time_cap_seconds": 150.0,
+          "cached_fit": false,
+          "execution_identity": {
+            "recipe": {
+              "family": "text_linear",
+              "params": {
+                "C": 4.0,
+                "max_iter": 300,
+                "tol": 0.0001
+              },
+              "features": {
+                "text_char_ngrams": true,
+                "text_max_features": 40000,
+                "text_char_max_features": 30000,
+                "domain_weighting": "none",
+                "text_min_df": 2,
+                "text_max_chars": 4096,
+                "onehot_min_frequency": 2,
+                "onehot_max_categories": 256
+              },
+              "target_transform": "none",
+              "class_weight_power": 0.0
+            },
+            "split_hash": "4af7ba4669c7a46f4029a07c6554c964999c60e42641d6323061c6ee4df87256",
+            "seed": 20261025,
+            "threads": 8,
+            "memory_mb": 26000,
+            "time_cap_seconds": 150.0
+          },
+          "execution_identity_sha256": "bf819b176828c0d88b1fa278a175ee8c2122118f14ce0d66186ee6afd9625d39"
+        }
+      ]
+    },
+    "new_training_performed": true,
+    "actual_model_fits": 4,
+    "reused_model_fits": 0,
+    "diagnostics": {
+      "validation_audit": {
+        "available": true,
+        "scope": "paired_secondary_development_folds",
+        "folds": [
+          {
+            "fold_id": "secondary_01",
+            "split_hash": "a689e2fb361a8855744ff869200be44508f8f59e9b781993e8ba3106129f060a",
+            "candidate_status": "ok",
+            "parent_status": "ok",
+            "available": true,
+            "candidate_score": 0.9606736906325709,
+            "parent_score": 0.9645893522551973,
+            "metric": "macro_f1",
+            "candidate_utility": 0.9606736906325709,
+            "parent_utility": 0.9645893522551973,
+            "utility_gain": -0.003915661622626354
+          },
+          {
+            "fold_id": "secondary_02",
+            "split_hash": "4af7ba4669c7a46f4029a07c6554c964999c60e42641d6323061c6ee4df87256",
+            "candidate_status": "ok",
+            "parent_status": "ok",
+            "available": true,
+            "candidate_score": 0.955800632030267,
+            "parent_score": 0.9595623982600306,
+            "metric": "macro_f1",
+            "candidate_utility": 0.955800632030267,
+            "parent_utility": 0.9595623982600306,
+            "utility_gain": -0.0037617662297636523
+          }
+        ],
+        "paired_folds": 2,
+        "missing_or_failed_folds": 0,
+        "mean_utility_gain": -0.003838713926195003,
+        "min_utility_gain": -0.003915661622626354,
+        "max_utility_gain": -0.0037617662297636523,
+        "improved_folds": 0,
+        "worsened_folds": 2,
+        "unchanged_folds": 0,
+        "stability": "consistently_worsened",
+        "fold_weighting": "equal_successfully_paired_folds",
+        "statistical_significance_established": false,
+        "limitations": [
+          "Secondary folds reuse primary training data and provide adaptive development evidence, not unseen test evidence.",
+          "Fold scores are correlated; their mean/minimum and sign consistency do not establish statistical significance.",
+          "These splits do not form an OOF feature contract and do not change primary model selection.",
+          "Exact duplicate grouping does not identify every latent entity or near-duplicate; supply known groups when available."
+        ]
+      }
+    },
+    "elapsed_seconds": 15.853561877003813
+  },
+  {
+    "trial_id": "research_001",
+    "tool": "validate_recipe_pair",
+    "action": {
+      "tool": "validate_recipe_pair",
+      "trial_id": "t013_bae39927",
+      "baseline_trial_id": "t001_f799a79d"
+    },
+    "status": "ok",
+    "score": null,
+    "utility": null,
+    "scope": "adaptive diagnostic on supplied training data; never outer/test labels",
+    "evidence_audit": {
+      "status": "passed",
+      "passed": true,
+      "checks": [
+        {
+          "claim_index": 0,
+          "passed": true,
+          "fact_id": "t013_bae39927:parent_comparison.utility_delta",
+          "observed_value": 0.0005540630472719021,
+          "claimed_value": 0.0005540630472719021
+        },
+        {
+          "claim_index": 1,
+          "passed": true,
+          "fact_id": "research_000:validation_audit.mean_utility_gain",
+          "observed_value": -0.003838713926195003,
+          "claimed_value": -0.003838713926195003
+        },
+        {
+          "claim_index": 2,
+          "passed": true,
+          "fact_id": "research_000:validation_audit.paired_folds",
+          "observed_value": 2,
+          "claimed_value": 2
+        }
+      ],
+      "errors": [],
+      "claims_checked": 3,
+      "facts_available": 22,
+      "claim_requirement_active": true,
+      "scope": "Structured observed-fact citations only; free-form reasoning and causal claims are not verified.",
+      "call": 5,
+      "request_sha256": "6c318e965e58ea8d11fd5f90df0cd3f62d83296fe490cf9fabaeaba3d447680e",
+      "observed_facts_sha256": "7b19482434d202064c8207f796f4a3cc7fd472f7be9e723dded4fe200184814b"
+    },
+    "reason": "Observed weakness: t013's class_weight_power=0.25 gain over t001 was only 0.000554 utility on one adaptive inner split, while a similarly small gain from t012 proved non-portable, worsening on both paired secondary folds with mean utility gain -0.003838713926195003. Mechanism under test: bounded class weighting may improve minority-class recall without broadly harming other classes. This affordable paired retraining checks whether t013 improves consistently on the same two secondary folds; no positive gain on either fold would refute portability of this weighting, while consistent gains would justify carrying the measured parent forward.",
+    "acceptance_criterion": null,
+    "validation_plan": {
+      "available": true,
+      "status": "available",
+      "scope": "primary_training_only",
+      "purpose": "additional_development_diagnostics",
+      "seed": 20261025,
+      "requested_folds": 2,
+      "bounded_max_folds": 2,
+      "primary_training_rows": 6970,
+      "primary_validation_rows_excluded": 1724,
+      "source_signature": "acf6c9ebe29e28dfec2e20fc91225c82a59e32cff4155d9183889eed55c7268a",
+      "n_components": 2529,
+      "explicit_groups": true,
+      "primary_validation_labels_used": false,
+      "class_coverage_policy": "every_primary_training_class_on_both_sides",
+      "n_classes": 10,
+      "rejected_folds": [],
+      "limitations": [
+        "Secondary folds reuse primary training data and provide adaptive development evidence, not unseen test evidence.",
+        "Fold scores are correlated; their mean/minimum and sign consistency do not establish statistical significance.",
+        "These splits do not form an OOF feature contract and do not change primary model selection.",
+        "Exact duplicate grouping does not identify every latent entity or near-duplicate; supply known groups when available."
+      ],
+      "kind": "stratified_component_holdout",
+      "independent_components_per_class": [
+        348,
+        258,
+        338,
+        144,
+        150,
+        284,
+        200,
+        135,
+        375,
+        297
+      ],
+      "stratification_n_splits": 5,
+      "folds_created": 2,
+      "reason": null
+    },
+    "wall_reservations": {
+      "feedback_seconds": 180.0,
+      "followup_fit_seconds": 10.0,
+      "refit_and_review_seconds": 480.0,
+      "tool_budget_seconds": 600.0
+    },
+    "per_fit_time_cap_seconds": 150.0,
+    "evaluations": {
+      "candidate": [
+        {
+          "fold_id": "secondary_01",
+          "fit_trial_id": "research_001_f0_candidate",
+          "split_hash": "a689e2fb361a8855744ff869200be44508f8f59e9b781993e8ba3106129f060a",
+          "status": "ok",
+          "metric": "macro_f1",
+          "score": 0.9634891356103695,
+          "time_cap_seconds": 150.0,
+          "cached_fit": false,
+          "execution_identity": {
+            "recipe": {
+              "family": "text_linear",
+              "params": {
+                "C": 4.0,
+                "max_iter": 300,
+                "tol": 0.0001
+              },
+              "features": {
+                "text_char_ngrams": true,
+                "text_max_features": 40000,
+                "text_char_max_features": 30000,
+                "domain_weighting": "none",
+                "text_min_df": 2,
+                "text_max_chars": 4096,
+                "onehot_min_frequency": 2,
+                "onehot_max_categories": 256
+              },
+              "target_transform": "none",
+              "class_weight_power": 0.25,
+              "max_class_weight": 100.0
+            },
+            "split_hash": "a689e2fb361a8855744ff869200be44508f8f59e9b781993e8ba3106129f060a",
+            "seed": 20261025,
+            "threads": 8,
+            "memory_mb": 26000,
+            "time_cap_seconds": 150.0
+          },
+          "execution_identity_sha256": "9e1a1ab56cff580a37fd7bd4f7a4d93df19c7991a72bb229b765b2d6a6bcebee"
+        },
+        {
+          "fold_id": "secondary_02",
+          "fit_trial_id": "research_001_f1_candidate",
+          "split_hash": "4af7ba4669c7a46f4029a07c6554c964999c60e42641d6323061c6ee4df87256",
+          "status": "ok",
+          "metric": "macro_f1",
+          "score": 0.9585509298336105,
+          "time_cap_seconds": 150.0,
+          "cached_fit": false,
+          "execution_identity": {
+            "recipe": {
+              "family": "text_linear",
+              "params": {
+                "C": 4.0,
+                "max_iter": 300,
+                "tol": 0.0001
+              },
+              "features": {
+                "text_char_ngrams": true,
+                "text_max_features": 40000,
+                "text_char_max_features": 30000,
+                "domain_weighting": "none",
+                "text_min_df": 2,
+                "text_max_chars": 4096,
+                "onehot_min_frequency": 2,
+                "onehot_max_categories": 256
+              },
+              "target_transform": "none",
+              "class_weight_power": 0.25,
+              "max_class_weight": 100.0
+            },
+            "split_hash": "4af7ba4669c7a46f4029a07c6554c964999c60e42641d6323061c6ee4df87256",
+            "seed": 20261025,
+            "threads": 8,
+            "memory_mb": 26000,
+            "time_cap_seconds": 150.0
+          },
+          "execution_identity_sha256": "8599a09f9aeb3a77afe46eb70ee30f281eba1b0c0b75cf60026fac9d78fd8e74"
+        }
+      ],
+      "baseline": [
+        {
+          "fold_id": "secondary_01",
+          "fit_trial_id": "research_001_f0_baseline",
+          "split_hash": "a689e2fb361a8855744ff869200be44508f8f59e9b781993e8ba3106129f060a",
+          "status": "ok",
+          "metric": "macro_f1",
+          "score": 0.9645893522551973,
+          "time_cap_seconds": 150.0,
+          "cached_fit": false,
+          "execution_identity": {
+            "recipe": {
+              "family": "text_linear",
+              "params": {
+                "C": 4.0,
+                "max_iter": 300,
+                "tol": 0.0001
+              },
+              "features": {
+                "text_char_ngrams": true,
+                "text_max_features": 40000,
+                "text_char_max_features": 30000,
+                "domain_weighting": "none",
+                "text_min_df": 2,
+                "text_max_chars": 4096,
+                "onehot_min_frequency": 2,
+                "onehot_max_categories": 256
+              },
+              "target_transform": "none",
+              "class_weight_power": 0.0
+            },
+            "split_hash": "a689e2fb361a8855744ff869200be44508f8f59e9b781993e8ba3106129f060a",
+            "seed": 20261025,
+            "threads": 8,
+            "memory_mb": 26000,
+            "time_cap_seconds": 150.0
+          },
+          "execution_identity_sha256": "0deb684beed42bc9e076f562ca42d28f3f5f9c156373c79beedd83c6bbe8eee4"
+        },
+        {
+          "fold_id": "secondary_02",
+          "fit_trial_id": "research_001_f1_baseline",
+          "split_hash": "4af7ba4669c7a46f4029a07c6554c964999c60e42641d6323061c6ee4df87256",
+          "status": "ok",
+          "metric": "macro_f1",
+          "score": 0.9595623982600306,
+          "time_cap_seconds": 150.0,
+          "cached_fit": false,
+          "execution_identity": {
+            "recipe": {
+              "family": "text_linear",
+              "params": {
+                "C": 4.0,
+                "max_iter": 300,
+                "tol": 0.0001
+              },
+              "features": {
+                "text_char_ngrams": true,
+                "text_max_features": 40000,
+                "text_char_max_features": 30000,
+                "domain_weighting": "none",
+                "text_min_df": 2,
+                "text_max_chars": 4096,
+                "onehot_min_frequency": 2,
+                "onehot_max_categories": 256
+              },
+              "target_transform": "none",
+              "class_weight_power": 0.0
+            },
+            "split_hash": "4af7ba4669c7a46f4029a07c6554c964999c60e42641d6323061c6ee4df87256",
+            "seed": 20261025,
+            "threads": 8,
+            "memory_mb": 26000,
+            "time_cap_seconds": 150.0
+          },
+          "execution_identity_sha256": "bf819b176828c0d88b1fa278a175ee8c2122118f14ce0d66186ee6afd9625d39"
+        }
+      ]
+    },
+    "new_training_performed": true,
+    "actual_model_fits": 4,
+    "reused_model_fits": 0,
+    "diagnostics": {
+      "validation_audit": {
+        "available": true,
+        "scope": "paired_secondary_development_folds",
+        "folds": [
+          {
+            "fold_id": "secondary_01",
+            "split_hash": "a689e2fb361a8855744ff869200be44508f8f59e9b781993e8ba3106129f060a",
+            "candidate_status": "ok",
+            "parent_status": "ok",
+            "available": true,
+            "candidate_score": 0.9634891356103695,
+            "parent_score": 0.9645893522551973,
+            "metric": "macro_f1",
+            "candidate_utility": 0.9634891356103695,
+            "parent_utility": 0.9645893522551973,
+            "utility_gain": -0.001100216644827734
+          },
+          {
+            "fold_id": "secondary_02",
+            "split_hash": "4af7ba4669c7a46f4029a07c6554c964999c60e42641d6323061c6ee4df87256",
+            "candidate_status": "ok",
+            "parent_status": "ok",
+            "available": true,
+            "candidate_score": 0.9585509298336105,
+            "parent_score": 0.9595623982600306,
+            "metric": "macro_f1",
+            "candidate_utility": 0.9585509298336105,
+            "parent_utility": 0.9595623982600306,
+            "utility_gain": -0.0010114684264201923
+          }
+        ],
+        "paired_folds": 2,
+        "missing_or_failed_folds": 0,
+        "mean_utility_gain": -0.0010558425356239631,
+        "min_utility_gain": -0.001100216644827734,
+        "max_utility_gain": -0.0010114684264201923,
+        "improved_folds": 0,
+        "worsened_folds": 2,
+        "unchanged_folds": 0,
+        "stability": "consistently_worsened",
+        "fold_weighting": "equal_successfully_paired_folds",
+        "statistical_significance_established": false,
+        "limitations": [
+          "Secondary folds reuse primary training data and provide adaptive development evidence, not unseen test evidence.",
+          "Fold scores are correlated; their mean/minimum and sign consistency do not establish statistical significance.",
+          "These splits do not form an OOF feature contract and do not change primary model selection.",
+          "Exact duplicate grouping does not identify every latent entity or near-duplicate; supply known groups when available."
+        ]
+      }
+    },
+    "elapsed_seconds": 11.359008829000231
+  },
+  {
+    "trial_id": "research_002",
+    "tool": "inspect_trial",
+    "action": {
+      "tool": "inspect_trial",
+      "trial_id": "t012_d68a6ea5"
+    },
+    "status": "ok",
+    "score": 0.9566814179019453,
+    "utility": 0.9566814179019453,
+    "scope": "adaptive diagnostic on supplied training data; never outer/test labels",
+    "evidence_audit": {
+      "status": "passed",
+      "passed": true,
+      "checks": [
+        {
+          "claim_index": 0,
+          "passed": true,
+          "fact_id": "t012_d68a6ea5:status",
+          "observed_value": "ok",
+          "claimed_value": "ok"
+        },
+        {
+          "claim_index": 1,
+          "passed": true,
+          "fact_id": "t012_d68a6ea5:score",
+          "observed_value": 0.9566814179019453,
+          "claimed_value": 0.9566814179019453
+        },
+        {
+          "claim_index": 2,
+          "passed": true,
+          "fact_id": "t012_d68a6ea5:parent_comparison.utility_delta",
+          "observed_value": 0.003358650427819909,
+          "claimed_value": 0.003358650427819909
+        }
+      ],
+      "errors": [],
+      "claims_checked": 3,
+      "facts_available": 24,
+      "claim_requirement_active": true,
+      "scope": "Structured observed-fact citations only; free-form reasoning and causal claims are not verified.",
+      "call": 8,
+      "request_sha256": "32882a37df37cc7507e99f17f38b1784935ca58a414c199b70e1f9f678ec02f8",
+      "observed_facts_sha256": "8043ce6bef30261526f23338e7a944d5cdb07419a7c2f344e72628c636cc8fc7"
+    },
+    "reason": "Observed weakness: the current best trial's diagnostics show elevated per-row loss for merchant_id=119 and product titles with fewer than six words, while Fridges and Freezers are the weakest classes. Mechanism uncertainty: the generated feature implementation is not visible in the supplied recipe, so a targeted row-wise merchant/title interaction could duplicate an existing transform. Inspecting the exact trial will recover that implementation; if it already contains an equivalent merchant-by-title interaction or title-length feature, that observation would refute the planned feature-addition hypothesis and avoid spending a trial on a duplicate.",
+    "acceptance_criterion": null,
+    "experiment": {
+      "trial_id": "t012_d68a6ea5",
+      "status": "ok",
+      "origin": "llm",
+      "score": 0.9566814179019453,
+      "utility": 0.9566814179019453,
+      "elapsed_seconds": 5.490167561998533,
+      "feature_requested": true,
+      "feature_executed": true,
+      "feature_applied": true,
+      "feature_cached": false,
+      "training_started": true,
+      "training_completed": true,
+      "best_iteration": 113,
+      "semantic_fingerprint": "436c4cc74bafebe9",
+      "effective_parent_diff": {
+        "semantic_change": true,
+        "changes": [
+          {
+            "path": "feature_code_sha256",
+            "before_present": false,
+            "after": "3647b40469911b462afef34c746e7f92f4f4320ce032433e860b5e6e28ed33ac"
+          }
+        ],
+        "candidate_fingerprint": "436c4cc74bafebe9",
+        "parent_fingerprint": "edeff058a55ca08f"
+      },
+      "evidence_audit": {
+        "status": "passed",
+        "passed": true,
+        "checks": [
+          {
+            "claim_index": 0,
+            "passed": true,
+            "fact_id": "t001_f799a79d:score",
+            "observed_value": 0.9533227674741254,
+            "claimed_value": 0.9533227674741254
+          }
+        ],
+        "errors": [],
+        "claims_checked": 1,
+        "facts_available": 3,
+        "claim_requirement_active": true,
+        "scope": "Structured observed-fact citations only; free-form reasoning and causal claims are not verified.",
+        "call": 1,
+        "request_sha256": "b3eb1f516b39d7f82f13464b0351b299e93c4ae33c5623baac34dcdaf4d7341f",
+        "observed_facts_sha256": "4d2f5d76d5f10486fc42d60d470df943bc28a6f8bbc7e5f15a18843fc7b7f386"
+      },
+      "candidate": {
+        "family": "text_linear",
+        "params": {
+          "C": 4.0,
+          "max_iter": 300,
+          "tol": 0.0001
+        },
+        "features": {
+          "text_char_ngrams": true,
+          "text_max_features": 40000,
+          "text_char_max_features": 30000,
+          "domain_weighting": "none",
+          "text_min_df": 2,
+          "text_max_chars": 4096,
+          "onehot_min_frequency": 2,
+          "onehot_max_categories": 256
+        },
+        "target_transform": "none",
+        "class_weight_power": 0.0,
+        "feature_code_sha256": "3647b40469911b462afef34c746e7f92f4f4320ce032433e860b5e6e28ed33ac",
+        "parent_id": "t001_f799a79d"
+      },
+      "recipe_complete": true,
+      "recipe_basis": "effective_config",
+      "hypothesis": "The parent already scores 0.9533227674741254, but its largest reported confusion is Fridges→Fridge Freezers (20), with 7 reciprocal errors, and titles shorter than six words have 2.52 times baseline loss. A linear bag-of-words representatio",
+      "top_features": {
+        "product_title": 0.9696648274070833,
+        "merchant_id": 0.02892491279813484,
+        "title_fridge_freezer_relation_neither": 0.0004450204846332204,
+        "title_fridge_freezer_relation_both": 0.00037391658542747865,
+        "title_fridge_freezer_relation_fridge_only": 0.0003141880655400733,
+        "title_fridge_freezer_relation_freezer_only": 0.0002771346591813229
+      },
+      "diagnostics": {
+        "metric": "macro_f1",
+        "direction": "maximize",
+        "n_rows": 1724,
+        "score": 0.9566814179019453,
+        "macro_f1": 0.9566814179019453,
+        "accuracy": 0.95707656612529,
+        "balanced_accuracy": 0.9571764396049633,
+        "weighted_f1": 0.9567600394652812,
+        "weakest_classes": [
+          {
+            "class_index": 3,
+            "class_label": "Freezers",
+            "support": 88,
+            "predicted_count": 84,
+            "precision": 0.9166666666666666,
+            "recall": 0.875,
+            "f1": 0.8953488372093024
+          },
+          {
+            "class_index": 5,
+            "class_label": "Fridges",
+            "support": 236,
+            "predicted_count": 214,
+            "precision": 0.9579439252336449,
+            "recall": 0.8686440677966102,
+            "f1": 0.9111111111111111
+          },
+          {
+            "class_index": 4,
+            "class_label": "Fridge Freezers",
+            "support": 244,
+            "predicted_count": 248,
+            "precision": 0.9233870967741935,
+            "recall": 0.9385245901639344,
+            "f1": 0.9308943089430894
+          },
+          {
+            "class_index": 2,
+            "class_label": "Dishwashers",
+            "support": 178,
+            "predicted_count": 192,
+            "precision": 0.90625,
+            "recall": 0.9775280898876404,
+            "f1": 0.9405405405405406
+          }
+        ],
+        "largest_confusions": [
+          {
+            "true_class_index": 5,
+            "predicted_class_index": 4,
+            "count": 11
+          },
+          {
+            "true_class_index": 5,
+            "predicted_class_index": 2,
+            "count": 10
+          },
+          {
+            "true_class_index": 4,
+            "predicted_class_index": 5,
+            "count": 5
+          },
+          {
+            "true_class_index": 4,
+            "predicted_class_index": 3,
+            "count": 4
+          }
+        ],
+        "feature_error_slices": {
+          "available": true,
+          "loss_name": "per_row_log_loss",
+          "primary_metric": "macro_f1",
+          "scope": "inner_validation_only",
+          "boundaries_fit_on": "training_features_only",
+          "baseline_loss": 0.17526786012305035,
+          "rows": 1724,
+          "minimum_support": 44,
+          "slices": [
+            {
+              "feature": "merchant_id",
+              "kind": "category",
+              "slice": "equals 119",
+              "count": 69,
+              "fraction": 0.040023201856148494,
+              "mean_loss": 0.6578831543387716,
+              "loss_ratio": 3.7535869604209893
+            },
+            {
+              "feature": "product_title",
+              "kind": "text_words",
+              "slice": "[-inf, 6)",
+              "count": 381,
+              "fraction": 0.22099767981438515,
+              "mean_loss": 0.4785512065027645,
+              "loss_ratio": 2.7303990940882596
+            },
+            {
+              "feature": "product_title",
+              "kind": "text_characters",
+              "slice": "[-inf, 38)",
+              "count": 422,
+              "fraction": 0.24477958236658934,
+              "mean_loss": 0.4133259185624376,
+              "loss_ratio": 2.358252781041851
+            }
+          ],
+          "columns_inspected": 2
+        }
+      }
+    },
+    "retrieved_trial_id": "t012_d68a6ea5",
+    "new_training_performed": false,
+    "parent": {
+      "trial_id": "t001_f799a79d",
+      "status": "ok",
+      "origin": "builtin",
+      "score": 0.9533227674741254,
+      "utility": 0.9533227674741254,
+      "elapsed_seconds": 3.5493789989996003,
+      "feature_requested": false,
+      "feature_executed": false,
+      "feature_applied": false,
+      "feature_cached": false,
+      "training_started": true,
+      "training_completed": true,
+      "best_iteration": 41,
+      "semantic_fingerprint": "edeff058a55ca08f",
+      "candidate": {
+        "family": "text_linear",
+        "params": {
+          "C": 4.0,
+          "max_iter": 300,
+          "tol": 0.0001
+        },
+        "features": {
+          "text_char_ngrams": true,
+          "text_max_features": 40000,
+          "text_char_max_features": 30000,
+          "domain_weighting": "none",
+          "text_min_df": 2,
+          "text_max_chars": 4096,
+          "onehot_min_frequency": 2,
+          "onehot_max_categories": 256
+        },
+        "target_transform": "none",
+        "class_weight_power": 0.0
+      },
+      "recipe_complete": true,
+      "recipe_basis": "effective_config",
+      "hypothesis": "Train-only sparse word TF-IDF and structured columns plus character n-grams",
+      "top_features": {
+        "product_title": 0.9736008387307161,
+        "merchant_id": 0.0263991612692839
+      },
+      "diagnostics": {
+        "metric": "macro_f1",
+        "direction": "maximize",
+        "n_rows": 1724,
+        "score": 0.9533227674741254,
+        "macro_f1": 0.9533227674741254,
+        "accuracy": 0.953016241299304,
+        "balanced_accuracy": 0.9520620007995386,
+        "weighted_f1": 0.9526744155871645,
+        "weakest_classes": [
+          {
+            "class_index": 3,
+            "class_label": "Freezers",
+            "support": 88,
+            "predicted_count": 83,
+            "precision": 0.9036144578313253,
+            "recall": 0.8522727272727273,
+            "f1": 0.8771929824561403
+          },
+          {
+            "class_index": 5,
+            "class_label": "Fridges",
+            "support": 236,
+            "predicted_count": 214,
+            "precision": 0.9392523364485982,
+            "recall": 0.8516949152542372,
+            "f1": 0.8933333333333333
+          },
+          {
+            "class_index": 4,
+            "class_label": "Fridge Freezers",
+            "support": 244,
+            "predicted_count": 260,
+            "precision": 0.8846153846153846,
+            "recall": 0.9426229508196722,
+            "f1": 0.9126984126984127
+          },
+          {
+            "class_index": 2,
+            "class_label": "Dishwashers",
+            "support": 178,
+            "predicted_count": 186,
+            "precision": 0.9354838709677419,
+            "recall": 0.9775280898876404,
+            "f1": 0.9560439560439561
+          }
+        ],
+        "largest_confusions": [
+          {
+            "true_class_index": 5,
+            "predicted_class_index": 4,
+            "count": 20
+          },
+          {
+            "true_class_index": 4,
+            "predicted_class_index": 5,
+            "count": 7
+          },
+          {
+            "true_class_index": 5,
+            "predicted_class_index": 3,
+            "count": 5
+          },
+          {
+            "true_class_index": 5,
+            "predicted_class_index": 2,
+            "count": 5
+          }
+        ],
+        "feature_error_slices": {
+          "available": true,
+          "loss_name": "per_row_log_loss",
+          "primary_metric": "macro_f1",
+          "scope": "inner_validation_only",
+          "boundaries_fit_on": "training_features_only",
+          "baseline_loss": 0.19001653892858897,
+          "rows": 1724,
+          "minimum_support": 44,
+          "slices": [
+            {
+              "feature": "merchant_id",
+              "kind": "category",
+              "slice": "equals 119",
+              "count": 69,
+              "fraction": 0.040023201856148494,
+              "mean_loss": 0.6470884663730458,
+              "loss_ratio": 3.405432337741039
+            },
+            {
+              "feature": "product_title",
+              "kind": "text_words",
+              "slice": "[-inf, 6)",
+              "count": 381,
+              "fraction": 0.22099767981438515,
+              "mean_loss": 0.4788937509055991,
+              "loss_ratio": 2.520274043542991
+            },
+            {
+              "feature": "product_title",
+              "kind": "text_characters",
+              "slice": "[-inf, 38)",
+              "count": 422,
+              "fraction": 0.24477958236658934,
+              "mean_loss": 0.4214417515874455,
+              "loss_ratio": 2.217921418649929
+            }
+          ],
+          "columns_inspected": 2
+        }
+      }
+    },
+    "elapsed_seconds": 0.00019040900224354118
+  }
+]

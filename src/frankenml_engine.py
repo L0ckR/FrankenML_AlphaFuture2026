@@ -1058,9 +1058,9 @@ class Engine:
                              "review_reserve_seconds": round(self._review_wall_reserve(), 2),
                              "trial_slots_remaining": slots, "max_new_candidates": min(slots, 1 if self.config.llm_loop == "adaptive" else 3),
                              "pending_candidates": self.graph.pending_count,
-                             "recent_proposal_rejections": self.graph.last_enqueue_rejections[-3:],
                              "research_results": getattr(self, "research_results", []),
                              "remaining_builtin_recipes": self.graph.remaining_builtin_recipes()})
+            proposal_request = copy.deepcopy(getattr(self.planner, "_last_successful_request", None))
             action_completed = False
             for action in getattr(self.planner, "pending_research_actions", [])[:1]:
                 action_completed = self._research_action(action) or action_completed
@@ -1070,6 +1070,9 @@ class Engine:
                               queued_count=queued, planning_round=self._planning_rounds,
                               loop=self.config.llm_loop, time_allowance_seconds=round(allowance, 3))
             if self.graph.last_enqueue_rejections:
+                feedback = getattr(self.planner, "record_proposal_rejections", None)
+                if callable(feedback):
+                    feedback(self.graph.last_enqueue_rejections, proposed[:slots], proposal_request)
                 self.journal.emit("llm_proposals_rejected", reasons=self.graph.last_enqueue_rejections)
             if action_completed and not queued and self.config.llm_loop == "adaptive":
                 # Interpret a fresh tool result before an unrelated built-in
@@ -1412,6 +1415,11 @@ class Engine:
                     self.graph.last_enqueue_rejections.append(rejection)
                     counts = self.graph.proposal_rejections_by_reason
                     counts[rejection["reason"]] = counts.get(rejection["reason"], 0) + 1
+                    feedback = getattr(self.planner, "record_proposal_rejections", None)
+                    if callable(feedback):
+                        # The recipe may inherit an old proposal's call. This
+                        # execution-time rejection has no proven fresh one.
+                        feedback([rejection], [candidate], request=None, stage="post_codegen")
                     self.journal.emit("llm_proposals_rejected", reasons=[rejection])
                     continue
                 self.graph.mark_seen(candidate)

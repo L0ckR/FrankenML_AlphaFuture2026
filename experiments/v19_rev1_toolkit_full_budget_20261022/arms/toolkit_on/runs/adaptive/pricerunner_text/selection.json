@@ -1,0 +1,240 @@
+{
+  "weights": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.65,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.35,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+  ],
+  "score": 0.9579342053161769,
+  "single_best_score": 0.957414401909882,
+  "single_best_trial": "t019_b3f42817",
+  "postprocess": {
+    "kind": "identity",
+    "accepted": false,
+    "gate_gain": 0.00016750627741701773,
+    "validation_gain": 0.00019950026470605398,
+    "gate_kind": "grouped"
+  },
+  "selection_guard": {
+    "kind": "final_only_builtin_pool_guard",
+    "chosen_pool": "family_diverse",
+    "all_pool_score": 0.957414401909882,
+    "builtin_pool_score": 0.9536824385363476,
+    "family_diverse_pool_score": 0.9579342053161769,
+    "incumbent_score": 0.957414401909882,
+    "gain_vs_all_pool": 0.000519803406294872,
+    "all_pool_trial_ids": [
+      "t019_b3f42817",
+      "t026_851d30ac",
+      "t022_c25ef089",
+      "t013_8f149e9e",
+      "t012_2f1f8db8",
+      "t014_5177de28",
+      "t018_f6b2e331",
+      "t021_52abe063"
+    ],
+    "builtin_pool_trial_ids": [
+      "t001_f799a79d",
+      "t000_6d86b60f",
+      "t002_f548c4a0",
+      "t039_1de3835b",
+      "t064_1fc26a7d",
+      "t049_27a8cee1",
+      "t059_8892e517",
+      "t011_b26d343c"
+    ],
+    "family_diverse_pool_trial_ids": [
+      "t019_b3f42817",
+      "t026_851d30ac",
+      "t022_c25ef089",
+      "t013_8f149e9e",
+      "t012_2f1f8db8",
+      "t014_5177de28",
+      "t018_f6b2e331",
+      "t021_52abe063",
+      "t039_1de3835b",
+      "t055_0d1b4808",
+      "t070_61ec5eb9",
+      "t066_97f0437e",
+      "t038_08d814e7"
+    ],
+    "builtin_pool_reused_all_pool": false,
+    "builtin_pool_provenance": "all resolved recipe ancestors are builtin; not an independent offline run",
+    "scope": "builtin_and_family_diverse_pools_and_materialized_incumbent_at_finalization"
+  },
+  "members": [
+    {
+      "trial_id": "t019_b3f42817",
+      "weight": 0.65,
+      "candidate": {
+        "family": "text_linear",
+        "params": {
+          "C": 8.0,
+          "alpha": 0.125,
+          "max_iter": 300,
+          "tol": 0.0001
+        },
+        "features": {
+          "text_char_ngrams": true,
+          "text_max_features": 40000,
+          "text_char_max_features": 30000
+        },
+        "target_transform": "none",
+        "class_weight_power": 0.5,
+        "hypothesis": "Sparse text model regularization on the same inner split",
+        "parent_id": "t018_f6b2e331",
+        "reference_ids": [],
+        "origin": "builtin",
+        "evidence_claims": [
+          {
+            "fact_id": "t013_8f149e9e:parent_comparison.utility_delta",
+            "value": 0.0002881705590933592
+          },
+          {
+            "fact_id": "t013_8f149e9e:score",
+            "value": 0.9556222993413652
+          }
+        ],
+        "feature_code": "def transform(X):\n    out = X.copy()\n    title = out[\"product_title\"].fillna(\"\").astype(str)\n    has_fridge = title.str.contains(r\"fridge|refrigerator\", case=False, regex=True)\n    has_freezer = title.str.contains(r\"freezer\", case=False, regex=True)\n\n    out[\"refrigerator_scope\"] = \"none\"\n    out.loc[has_freezer & ~has_fridge, \"refrigerator_scope\"] = \"freezer_only\"\n    out.loc[has_fridge & ~has_freezer, \"refrigerator_scope\"] = \"fridge_only\"\n    out.loc[has_fridge & has_freezer, \"refrigerator_scope\"] = \"combined\"\n    return out",
+        "feature_request": "Add one nominal derived column named refrigerator_scope from the current product_title: combined if it contains fridge or refrigerator and also freezer, fridge_only if it contains fridge or refrigerator but not freezer, freezer_only if it contains freezer but neither fridge nor refrigerator, and none otherwise; retain all existing columns and model settings unchanged.",
+        "column_validation": {
+          "status": "deferred",
+          "reason": "requires_actual_generated_representation"
+        },
+        "evidence_audit": {
+          "status": "passed",
+          "passed": true,
+          "checks": [
+            {
+              "claim_index": 0,
+              "passed": true,
+              "fact_id": "t013_8f149e9e:parent_comparison.utility_delta",
+              "observed_value": 0.0002881705590933592,
+              "claimed_value": 0.0002881705590933592
+            },
+            {
+              "claim_index": 1,
+              "passed": true,
+              "fact_id": "t013_8f149e9e:score",
+              "observed_value": 0.9556222993413652,
+              "claimed_value": 0.9556222993413652
+            }
+          ],
+          "errors": [],
+          "claims_checked": 2,
+          "facts_available": 15,
+          "claim_requirement_active": true,
+          "scope": "Structured observed-fact citations only; free-form reasoning and causal claims are not verified.",
+          "call": 5,
+          "request_sha256": "07525c4022b233a57fb0ed283f367b4253a4646b04a61a351dfe052555f62eed",
+          "observed_facts_sha256": "0b8fea8283dcc5212c53b2b5b1317c8a5ac3af5cb441b308276bfab8c4e9c0dd"
+        },
+        "changed_component": "regularization",
+        "parent_origin": "builtin"
+      },
+      "best_iteration": 56,
+      "trial_seconds": 3.2895906419944367
+    },
+    {
+      "trial_id": "t038_08d814e7",
+      "weight": 0.35,
+      "candidate": {
+        "family": "extra_trees",
+        "params": {
+          "n_estimators": 400,
+          "min_samples_leaf": 2,
+          "max_features": 0.85
+        },
+        "features": {},
+        "class_weight_power": 0.35,
+        "target_transform": "none",
+        "hypothesis": "Change class-cost weighting; measure unweighted task metric",
+        "changed_component": "class_balance",
+        "parent_id": "t006_517cce7b",
+        "reference_ids": [],
+        "origin": "builtin",
+        "parent_origin": "builtin"
+      },
+      "best_iteration": 400,
+      "trial_seconds": 1.9528869420028059
+    }
+  ],
+  "pre_refit_score": 0.9579342053161769,
+  "score_scope": "inner_predictions_of_original_fits_not_full_refit_quality",
+  "refit_selection": {
+    "complete": true,
+    "members_changed": false,
+    "original_trial_ids": [
+      "t019_b3f42817",
+      "t038_08d814e7"
+    ]
+  }
+}

@@ -16,6 +16,93 @@ def size(value):
     return len(json.dumps(value, ensure_ascii=False, default=str))
 
 
+def rejection_intent(proposal=None, effective_changes=None):
+    """Describe the rejected action, never transport executable code here."""
+    def safe(value, path="", depth=0):
+        if path.rsplit(".", 1)[-1] == "feature_code" and isinstance(value, str):
+            return {"code_sha256": hashlib.sha256(value.encode()).hexdigest()}
+        if depth > 12:
+            return {"truncated": True, "reason": "nesting_limit"}
+        if isinstance(value, float) and not math.isfinite(value):
+            return {"invalid_number": str(value)}
+        if isinstance(value, dict):
+            return {str(k): safe(v, path + "." + str(k), depth + 1) for k, v in value.items()}
+        if isinstance(value, list):
+            return [safe(v, path, depth + 1) for v in value]
+        return value
+
+    proposal = proposal if isinstance(proposal, dict) else {}
+    changes = []
+    if isinstance(effective_changes, list):
+        source = "effective_parent_changes"
+        changes = [{k: safe(v, row.get("path", "") if k in {"before", "after"} else k)
+                    for k, v in row.items()} for row in effective_changes if isinstance(row, dict)]
+        # Effective diffs contain only a source hash, never generated source.
+    else:
+        source = "requested_overrides" if isinstance(proposal.get("overrides"), dict) else "requested_recipe"
+        raw = proposal.get("overrides") if source == "requested_overrides" else {
+            k: v for k, v in proposal.items() if k in RECIPE_KEYS}
+        def flatten(value, path="", depth=0):
+            if isinstance(value, dict) and depth < 4 and "$delete" not in value:
+                for key, item in value.items():
+                    flatten(item, path + "." + str(key) if path else str(key), depth + 1)
+            else:
+                changes.append({"path": path, "requested": safe(value, path)})
+        flatten(raw)
+    encoded = json.dumps(changes, ensure_ascii=False, sort_keys=True, default=str)
+    visible = []
+    for row in changes[:3]:
+        compact = {}
+        for key, value in row.items():
+            text = json.dumps(value, ensure_ascii=False, sort_keys=True, default=str)
+            compact[key] = value if len(text) <= 240 else {
+                "truncated": True, "json_prefix": text[:60],
+                "sha256": hashlib.sha256(text.encode()).hexdigest()}
+        visible.append(compact)
+    result = {"source": source, "changes": visible, "omitted_changes": max(0, len(changes) - len(visible)),
+              "identity_sha256": hashlib.sha256(encoded.encode()).hexdigest()}
+    if isinstance(proposal.get("feature_code"), str):
+        result["code_sha256"] = hashlib.sha256(proposal["feature_code"].encode()).hexdigest()
+    elif isinstance(proposal.get("feature_code_sha256"), str):
+        result["code_sha256"] = proposal["feature_code_sha256"][:64]
+    return result
+
+
+def bound_rejection_feedback(payload, maximum):
+    """Keep the latest actionable rejection; label omitted tail/history rows."""
+    rows = payload.get("recent_proposal_rejections", [])
+    if not rows:
+        return
+    # The producer already bounds each record. Pressure may discard older
+    # records, but never turns a nonempty feedback history into an empty list.
+    retain = 1 if size(payload) > maximum - 1200 else 3
+    payload["recent_proposal_rejections"] = rows[-retain:]
+    if retain == 1:
+        latest = payload["recent_proposal_rejections"][-1]
+        intent = latest.get("intent") or {}
+        changes = intent.get("changes", [])
+        if len(changes) > 1:
+            intent["changes"] = changes[:1]
+            intent["omitted_changes"] = intent.get("omitted_changes", 0) + len(changes) - 1
+        # record_id binds the full journal record, including omitted text/hash.
+        for field in ("proposal_sha256", "error", "error_sha256", "error_truncated"):
+            if field in latest:
+                latest.pop(field)
+                latest["details_omitted_for_budget"] = True
+        if size(latest) > 900:
+            intent.pop("identity_sha256", None)
+            for row in intent.get("changes", []):
+                for key, value in list(row.items()):
+                    encoded = json.dumps(value, ensure_ascii=False, default=str)
+                    if len(encoded) > 120:
+                        row[key] = {"truncated": True, "json_prefix": encoded[:40]}
+            latest["details_omitted_for_budget"] = True
+    summary = payload.setdefault("proposal_rejection_feedback", {})
+    total = summary.get("observed_count", len(rows))
+    summary.update(visible_count=len(payload["recent_proposal_rejections"]),
+                   omitted_count=max(0, total - len(payload["recent_proposal_rejections"])))
+
+
 def resolve_recipe_override(proposal: dict, records: list[dict]) -> dict:
     """Copy a successful recipe; code/reference deletion removes its whole unit.
 
@@ -431,6 +518,7 @@ def bound_payload(payload, maximum, make_facts, memory_fallback=None):
     for key in ("research_skills", "evidence", "research_results", "parent_comparisons",
                 "recent_proposal_rejections", "parent_ids", "recent_ids"):
         payload.setdefault(key, [])
+    bound_rejection_feedback(payload, maximum)
     cap = maximum - 1200
     over = lambda: size(payload) > cap
     if isinstance(payload.get("latest_execution_failure"), dict):
@@ -454,7 +542,6 @@ def bound_payload(payload, maximum, make_facts, memory_fallback=None):
                                          for row in payload["profile"].get("schema", [])[:20]]}
         payload["task"] = {k: payload["task"][k] for k in ("task_type", "metric", "research_contract") if k in payload["task"]}
         payload["budget"] = {k: v for k, v in payload["budget"].items() if isinstance(v, (int, float, bool, type(None)))}
-        payload["recent_proposal_rejections"] = []
     while over() and len(payload["research_results"]) > 1:
         omitted = payload["research_results"].pop(0)
         payload.setdefault("research_results_omitted", []).append({
@@ -511,11 +598,30 @@ def bound_payload(payload, maximum, make_facts, memory_fallback=None):
         if size(memory_fallback) < size(existing):
             payload["research_memory"] = {**copy.deepcopy(memory_fallback), **{
                 k: existing[k] for k in ("archive_file", "archive_persisted") if k in existing}}
-    if over() and payload.get("parent_comparisons"):
+    if over() and payload.get("parent_comparisons") and isinstance(payload.get("research_memory"), dict):
         # Protected latest LLM/parent facts live in research_memory. Old recent
         # comparisons must not crowd out required execution/tool status facts.
+        # Without that memory view (toolkit off), these comparisons may be the
+        # only delivered numerical evidence for a required reviewed trial.
         payload["parent_comparisons_omitted_for_budget"] = len(payload["parent_comparisons"])
         payload["parent_comparisons"] = []
+    if over() and payload.get("recent_proposal_rejections"):
+        # Newly protected admission feedback must not exceed the wire cap or
+        # evict execution failures, latest LLM deltas, tool results and review
+        # requirements. Older parent recipes remain retrievable by their IDs.
+        required = payload.get("review_requirements") or {}
+        protected_ids = set(required.get("reviewed_trial_ids", []))
+        latest = (payload.get("research_memory") or {}).get("latest_llm_parent_comparison") or {}
+        protected_ids.update(x for x in (latest.get("trial_id"), latest.get("parent_id")) if x)
+        while over():
+            index = next((i for i in range(len(payload["evidence"]) - 1, -1, -1)
+                          if payload["evidence"][i].get("trial_id") not in protected_ids), None)
+            if index is None:
+                break
+            omitted = payload["evidence"].pop(index)
+            payload.setdefault("evidence_omitted_for_rejection_feedback", []).append({
+                "trial_id": omitted.get("trial_id"),
+                "sha256": hashlib.sha256(json.dumps(omitted, sort_keys=True, default=str).encode()).hexdigest()})
     visible = {r.get("trial_id") for r in payload["evidence"]}
     payload["parent_ids"] = [t for t in payload["parent_ids"] if t in visible]
     payload["recent_ids"] = [t for t in payload["recent_ids"] if t in visible]
@@ -528,7 +634,8 @@ def bound_payload(payload, maximum, make_facts, memory_fallback=None):
     protected = set()
     if required:
         required_ids = set(required.get("reviewed_trial_ids", []) + required.get("reviewed_research_ids", []))
-        protected = {i + ":" + field for i in required_ids for field in ("score", "status", "failure.category")}
+        protected = {i + ":" + field for i in required_ids for field in (
+            "score", "status", "failure.category", "parent_comparison.parent_id", "parent_comparison.utility_delta")}
     memory = payload.get("research_memory") or {}
     latest = memory.get("latest_llm_parent_comparison") or {}
     if latest.get("comparison_available") and latest.get("trial_id"):

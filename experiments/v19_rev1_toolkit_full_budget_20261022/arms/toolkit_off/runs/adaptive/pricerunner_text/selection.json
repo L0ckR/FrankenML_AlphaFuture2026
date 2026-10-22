@@ -1,0 +1,224 @@
+{
+  "weights": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+  ],
+  "score": 0.9579480316978897,
+  "single_best_score": 0.9579480316978897,
+  "single_best_trial": "t017_03e3101e",
+  "postprocess": {
+    "kind": "identity",
+    "accepted": false,
+    "gate_gain": -0.0010394796497513736,
+    "validation_gain": -6.745192683421664e-05,
+    "gate_kind": "grouped"
+  },
+  "selection_guard": {
+    "kind": "final_only_builtin_pool_guard",
+    "chosen_pool": "all_origin",
+    "all_pool_score": 0.9579480316978897,
+    "builtin_pool_score": 0.9536824385363476,
+    "family_diverse_pool_score": 0.9579480316978897,
+    "incumbent_score": 0.9579480316978897,
+    "gain_vs_all_pool": 0.0,
+    "all_pool_trial_ids": [
+      "t017_03e3101e",
+      "t018_479451bc",
+      "t027_a374010e",
+      "t012_d68a6ea5",
+      "t016_ff87d2cf",
+      "t015_cf435ef7",
+      "t013_bae39927",
+      "t001_f799a79d"
+    ],
+    "builtin_pool_trial_ids": [
+      "t001_f799a79d",
+      "t000_6d86b60f",
+      "t002_f548c4a0",
+      "t040_1de3835b",
+      "t065_1fc26a7d",
+      "t050_27a8cee1",
+      "t060_8892e517",
+      "t011_b26d343c"
+    ],
+    "family_diverse_pool_trial_ids": [
+      "t017_03e3101e",
+      "t018_479451bc",
+      "t027_a374010e",
+      "t012_d68a6ea5",
+      "t016_ff87d2cf",
+      "t015_cf435ef7",
+      "t013_bae39927",
+      "t001_f799a79d",
+      "t040_1de3835b",
+      "t056_0d1b4808",
+      "t071_61ec5eb9",
+      "t067_97f0437e",
+      "t039_08d814e7"
+    ],
+    "builtin_pool_reused_all_pool": false,
+    "builtin_pool_provenance": "all resolved recipe ancestors are builtin; not an independent offline run",
+    "scope": "builtin_and_family_diverse_pools_and_materialized_incumbent_at_finalization"
+  },
+  "members": [
+    {
+      "trial_id": "t017_03e3101e",
+      "weight": 1.0,
+      "candidate": {
+        "family": "text_linear",
+        "params": {
+          "C": 8.0,
+          "max_iter": 300,
+          "tol": 0.0001
+        },
+        "features": {
+          "text_char_ngrams": true,
+          "text_max_features": 40000,
+          "text_char_max_features": 30000,
+          "domain_weighting": "none",
+          "text_min_df": 2,
+          "text_max_chars": 4096,
+          "onehot_min_frequency": 2,
+          "onehot_max_categories": 256
+        },
+        "target_transform": "none",
+        "class_weight_power": 0.0,
+        "hypothesis": "Observed weakness: the measured t012 parent has its weakest class F1 on Freezers (0.89535) and Fridges (0.91111), with elevated per-row log loss on merchant_id=119 (loss ratio 3.7536) and titles containing fewer than 6 words (loss ratio 2.7304). Mechanism to test: increasing only the logistic regularization parameter C from 4 to 8 permits informative rare word and character n-grams from sparse or short titles to receive stronger weights, potentially improving minority-class margins without adding unsupported feature engineering. This is one affordable text_linear refit with unchanged features. Falsification: an inner macro-F1 at or below 0.9566814179019453 refutes the proposed gain; if score improves but neither weak-class F1 nor the targeted slice losses improve, the proposed mechanism is unsupported.",
+        "parent_id": "t012_d68a6ea5",
+        "reference_ids": [],
+        "origin": "llm",
+        "evidence_claims": [
+          {
+            "fact_id": "t012_d68a6ea5:score",
+            "value": 0.9566814179019453
+          },
+          {
+            "fact_id": "t014_d82141c9:parent_comparison.utility_delta",
+            "value": -0.006859924902723025
+          },
+          {
+            "fact_id": "t015_cf435ef7:parent_comparison.utility_delta",
+            "value": -0.0004960868920612649
+          }
+        ],
+        "feature_code": "def transform(X):\n    out = X.copy()\n    title = out[\"product_title\"].astype(\"string\").fillna(\"\").str.lower()\n    has_fridge = title.str.contains(\"fridge\", case=False, regex=False, na=False)\n    has_freezer = title.str.contains(\"freezer\", case=False, regex=False, na=False)\n    out[\"title_fridge_freezer_relation_both\"] = (has_fridge & has_freezer).astype(\"int8\")\n    out[\"title_fridge_freezer_relation_fridge_only\"] = (has_fridge & ~has_freezer).astype(\"int8\")\n    out[\"title_fridge_freezer_relation_freezer_only\"] = (~has_fridge & has_freezer).astype(\"int8\")\n    out[\"title_fridge_freezer_relation_neither\"] = (~has_fridge & ~has_freezer).astype(\"int8\")\n    return out",
+        "evidence_audit": {
+          "status": "passed",
+          "passed": true,
+          "checks": [
+            {
+              "claim_index": 0,
+              "passed": true,
+              "fact_id": "t012_d68a6ea5:score",
+              "observed_value": 0.9566814179019453,
+              "claimed_value": 0.9566814179019453
+            },
+            {
+              "claim_index": 1,
+              "passed": true,
+              "fact_id": "t014_d82141c9:parent_comparison.utility_delta",
+              "observed_value": -0.006859924902723025,
+              "claimed_value": -0.006859924902723025
+            },
+            {
+              "claim_index": 2,
+              "passed": true,
+              "fact_id": "t015_cf435ef7:parent_comparison.utility_delta",
+              "observed_value": -0.0004960868920612649,
+              "claimed_value": -0.0004960868920612649
+            }
+          ],
+          "errors": [],
+          "claims_checked": 3,
+          "facts_available": 16,
+          "claim_requirement_active": true,
+          "scope": "Structured observed-fact citations only; free-form reasoning and causal claims are not verified.",
+          "call": 10,
+          "request_sha256": "693d746e2c3a77c93f68fcb798ef36044e7990b6cac0a8d87405791cd627cb87",
+          "observed_facts_sha256": "aabff488350f5575a8d0680ebe0138660d4e7e4ec95dc1075d02850242cdb490"
+        }
+      },
+      "best_iteration": 133,
+      "trial_seconds": 6.924061869001889
+    }
+  ],
+  "pre_refit_score": 0.9579480316978897,
+  "score_scope": "inner_predictions_of_original_fits_not_full_refit_quality",
+  "refit_selection": {
+    "complete": true,
+    "members_changed": false,
+    "original_trial_ids": [
+      "t017_03e3101e"
+    ]
+  }
+}

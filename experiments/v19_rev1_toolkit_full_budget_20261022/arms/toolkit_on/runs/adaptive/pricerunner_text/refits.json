@@ -1,0 +1,464 @@
+[
+  {
+    "trial_id": "refit_t019_b3f42817",
+    "candidate": {
+      "family": "text_linear",
+      "params": {
+        "C": 8.0,
+        "alpha": 0.125,
+        "max_iter": 56,
+        "tol": 0.0001
+      },
+      "features": {
+        "text_char_ngrams": true,
+        "text_max_features": 40000,
+        "text_char_max_features": 30000
+      },
+      "target_transform": "none",
+      "class_weight_power": 0.5,
+      "hypothesis": "Sparse text model regularization on the same inner split",
+      "parent_id": "t018_f6b2e331",
+      "reference_ids": [],
+      "origin": "builtin",
+      "evidence_claims": [
+        {
+          "fact_id": "t013_8f149e9e:parent_comparison.utility_delta",
+          "value": 0.0002881705590933592
+        },
+        {
+          "fact_id": "t013_8f149e9e:score",
+          "value": 0.9556222993413652
+        }
+      ],
+      "feature_code": "def transform(X):\n    out = X.copy()\n    title = out[\"product_title\"].fillna(\"\").astype(str)\n    has_fridge = title.str.contains(r\"fridge|refrigerator\", case=False, regex=True)\n    has_freezer = title.str.contains(r\"freezer\", case=False, regex=True)\n\n    out[\"refrigerator_scope\"] = \"none\"\n    out.loc[has_freezer & ~has_fridge, \"refrigerator_scope\"] = \"freezer_only\"\n    out.loc[has_fridge & ~has_freezer, \"refrigerator_scope\"] = \"fridge_only\"\n    out.loc[has_fridge & has_freezer, \"refrigerator_scope\"] = \"combined\"\n    return out",
+      "feature_request": "Add one nominal derived column named refrigerator_scope from the current product_title: combined if it contains fridge or refrigerator and also freezer, fridge_only if it contains fridge or refrigerator but not freezer, freezer_only if it contains freezer but neither fridge nor refrigerator, and none otherwise; retain all existing columns and model settings unchanged.",
+      "column_validation": {
+        "status": "deferred",
+        "reason": "requires_actual_generated_representation"
+      },
+      "evidence_audit": {
+        "status": "passed",
+        "passed": true,
+        "checks": [
+          {
+            "claim_index": 0,
+            "passed": true,
+            "fact_id": "t013_8f149e9e:parent_comparison.utility_delta",
+            "observed_value": 0.0002881705590933592,
+            "claimed_value": 0.0002881705590933592
+          },
+          {
+            "claim_index": 1,
+            "passed": true,
+            "fact_id": "t013_8f149e9e:score",
+            "observed_value": 0.9556222993413652,
+            "claimed_value": 0.9556222993413652
+          }
+        ],
+        "errors": [],
+        "claims_checked": 2,
+        "facts_available": 15,
+        "claim_requirement_active": true,
+        "scope": "Structured observed-fact citations only; free-form reasoning and causal claims are not verified.",
+        "call": 5,
+        "request_sha256": "07525c4022b233a57fb0ed283f367b4253a4646b04a61a351dfe052555f62eed",
+        "observed_facts_sha256": "0b8fea8283dcc5212c53b2b5b1317c8a5ac3af5cb441b308276bfab8c4e9c0dd"
+      },
+      "changed_component": "regularization",
+      "parent_origin": "builtin"
+    },
+    "fingerprint": "35526b885e18d12b",
+    "effective_config": {
+      "family": "text_linear",
+      "params": {
+        "C": 8.0,
+        "max_iter": 56,
+        "tol": 0.0001
+      },
+      "features": {
+        "text_char_ngrams": true,
+        "text_max_features": 40000,
+        "text_char_max_features": 30000,
+        "domain_weighting": "none",
+        "text_min_df": 2,
+        "text_max_chars": 4096,
+        "onehot_min_frequency": 2,
+        "onehot_max_categories": 256
+      },
+      "target_transform": "none",
+      "class_weight_power": 0.5,
+      "max_class_weight": 100.0,
+      "feature_code_sha256": "bbe29ed854b7f58d252a9fc3e0878b5af8461b7924e7f3f9fd83a196a5cd4ac2"
+    },
+    "semantic_fingerprint": "99a43ee4c57139cb",
+    "split_hash": "full_training",
+    "status": "ok",
+    "score": null,
+    "utility": null,
+    "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v19_rev1_toolkit_full_budget_20261022/arms/toolkit_on/runs/adaptive/pricerunner_text/task/frankenml_runs/20261022T042856_4f76854a99534f07b803c4120132b813/refits/refit_t019_b3f42817",
+    "origin": "builtin",
+    "purpose": "full_refit",
+    "feature_requested": true,
+    "feature_execution_attempted": true,
+    "feature_executed": true,
+    "feature_applied": true,
+    "feature_cached": false,
+    "training_started": true,
+    "training_completed": true,
+    "worker_started": true,
+    "execution_settings": {
+      "seed": 20261025,
+      "threads": 8,
+      "memory_mb": 26000,
+      "time_cap_seconds": 9513.151638298012
+    },
+    "effective_parent_diff": {
+      "semantic_change": true,
+      "changes": [
+        {
+          "path": "params.C",
+          "before": 2.0,
+          "after": 8.0
+        },
+        {
+          "path": "params.max_iter",
+          "before": 300,
+          "after": 56
+        }
+      ],
+      "candidate_fingerprint": "99a43ee4c57139cb",
+      "parent_fingerprint": "1228fbe9fc462833"
+    },
+    "evidence_audit": {
+      "status": "passed",
+      "passed": true,
+      "checks": [
+        {
+          "claim_index": 0,
+          "passed": true,
+          "fact_id": "t013_8f149e9e:parent_comparison.utility_delta",
+          "observed_value": 0.0002881705590933592,
+          "claimed_value": 0.0002881705590933592
+        },
+        {
+          "claim_index": 1,
+          "passed": true,
+          "fact_id": "t013_8f149e9e:score",
+          "observed_value": 0.9556222993413652,
+          "claimed_value": 0.9556222993413652
+        }
+      ],
+      "errors": [],
+      "claims_checked": 2,
+      "facts_available": 15,
+      "claim_requirement_active": true,
+      "scope": "Structured observed-fact citations only; free-form reasoning and causal claims are not verified.",
+      "call": 5,
+      "request_sha256": "07525c4022b233a57fb0ed283f367b4253a4646b04a61a351dfe052555f62eed",
+      "observed_facts_sha256": "0b8fea8283dcc5212c53b2b5b1317c8a5ac3af5cb441b308276bfab8c4e9c0dd"
+    },
+    "feature_code_sha256": "bbe29ed854b7f58d252a9fc3e0878b5af8461b7924e7f3f9fd83a196a5cd4ac2",
+    "feature_delta": {
+      "added_columns": [
+        "refrigerator_scope"
+      ],
+      "removed_columns": [],
+      "changed_original_columns": [],
+      "dtype_changed_columns": [],
+      "changed": true,
+      "rows_checked": 2048,
+      "scope": "training_features_only_first_rows",
+      "numeric_rtol": 1e-12,
+      "numeric_atol": 1e-14,
+      "columns_before": 2,
+      "columns_after": 3
+    },
+    "execution": {
+      "status": "ok",
+      "returncode": 0,
+      "elapsed_seconds": 3.5926960249998956,
+      "peak_rss_mb": 403.69921875,
+      "stdout_tail": "{\"status\": \"ok\", \"seconds\": 3.3875365529966075, \"best_iteration\": 56}\n",
+      "stderr_tail": "FRANKEN_ISOLATION={\"sandboxed\": true, \"filesystem_isolated\": true, \"network_isolated\": true, \"reason\": \"\", \"landlock_abi\": 7}\n",
+      "sandboxed": true
+    },
+    "best_iteration": 56,
+    "feature_importance": {
+      "product_title": 0.9693848652570771,
+      "merchant_id": 0.027832957129909568,
+      "refrigerator_scope": 0.0027821776130133357
+    },
+    "metadata": {
+      "family": "text_linear",
+      "target_transform": "none",
+      "target_baseline": null,
+      "residual_loss": null,
+      "fair_c": null,
+      "fair_c_source": null,
+      "class_weight_power": 0.5,
+      "domain_weighting": {
+        "requested": false,
+        "applied": false
+      },
+      "ignored_parameters": [],
+      "feature_seconds": 0.04703720700490521,
+      "validation_rows_with_unseen_training_class": 0,
+      "classes_seen": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "selection_metric": "macro_f1",
+      "selection_scale": "original_target",
+      "features": {
+        "text_columns": [
+          "product_title"
+        ],
+        "source_columns": [
+          "product_title",
+          "merchant_id",
+          "refrigerator_scope"
+        ],
+        "dropped_columns": [],
+        "output_features": 3,
+        "transformation": "Raw selected columns retained for train-only sparse text/tabular encoding"
+      },
+      "temporal_history": {
+        "enabled": false
+      },
+      "text_encoding": {
+        "text_columns": [
+          "product_title"
+        ],
+        "numeric_columns": [],
+        "categorical_columns": [
+          "merchant_id",
+          "refrigerator_scope"
+        ],
+        "word_ngrams": [
+          1,
+          2
+        ],
+        "char_ngrams": [
+          3,
+          5
+        ],
+        "vocabulary_sizes": {
+          "word": 12340,
+          "char_wb": 30000
+        },
+        "vocabulary_fit_rows": 8694,
+        "vocabulary_fit_characters": 456973,
+        "vocabulary_and_idf_source": "Training features only; deterministic bounded subset if needed",
+        "category_fit_rows": 8694,
+        "numeric_fit_source": "All training features only",
+        "max_document_characters": 4096,
+        "max_sparse_entries": 20000000,
+        "training_sparse_entries": 1021890,
+        "output_features": 42542,
+        "empty_vocabulary_blocks": [],
+        "empty_input_fallback": false,
+        "text_importance_aggregation": "Shared text vocabulary attributed to the first text column as a combined block"
+      },
+      "text_solver": {
+        "solver": "lbfgs",
+        "iteration_cap": 56,
+        "converged": false,
+        "deadline_checks": "Between at most 20 optimizer iterations; outer worker hard deadline"
+      },
+      "cooperative_deadline_reached": false,
+      "total_seconds": 3.054118717001984,
+      "requested_max_seconds": 9513.151638298012,
+      "threads": 8
+    },
+    "actual_training_rows": 8694,
+    "actual_training_target_rows": 8694,
+    "actual_validation_rows": 0,
+    "actual_test_rows": 3306,
+    "elapsed_seconds": 4.04159770100523,
+    "refit_completion": {
+      "full_training_rows": true,
+      "requested_iterations": 56,
+      "actual_iterations": 56,
+      "iteration_contract": "converged_fit",
+      "iterations_complete": true,
+      "complete": true,
+      "full_fit_natural_convergence": false,
+      "fit_capacity_complete": true,
+      "cooperative_deadline_reached": false
+    }
+  },
+  {
+    "trial_id": "refit_t038_08d814e7",
+    "candidate": {
+      "family": "extra_trees",
+      "params": {
+        "n_estimators": 400,
+        "min_samples_leaf": 2,
+        "max_features": 0.85
+      },
+      "features": {},
+      "class_weight_power": 0.35,
+      "target_transform": "none",
+      "hypothesis": "Change class-cost weighting; measure unweighted task metric",
+      "changed_component": "class_balance",
+      "parent_id": "t006_517cce7b",
+      "reference_ids": [],
+      "origin": "builtin",
+      "parent_origin": "builtin"
+    },
+    "fingerprint": "08d814e76eb189dd",
+    "effective_config": {
+      "family": "extra_trees",
+      "params": {
+        "n_estimators": 400,
+        "min_samples_leaf": 2,
+        "min_samples_split": 2,
+        "max_features": 0.85,
+        "bootstrap": false,
+        "max_depth": null,
+        "criterion": "gini"
+      },
+      "features": {
+        "domain_weighting": "none",
+        "frequency_encoding": false,
+        "row_aggregates": false,
+        "drop_constant": true,
+        "numeric_coercion": true,
+        "parse_datetimes": false,
+        "missing_count": false,
+        "missing_indicators": false,
+        "numeric_coercion_threshold": 0.98,
+        "max_categories": 4096,
+        "min_category_count": 1,
+        "log_skew": false,
+        "category_interactions": false,
+        "pairwise": []
+      },
+      "target_transform": "none",
+      "class_weight_power": 0.35,
+      "max_class_weight": 100.0
+    },
+    "semantic_fingerprint": "ba384ef13e603243",
+    "split_hash": "full_training",
+    "status": "ok",
+    "score": null,
+    "utility": null,
+    "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v19_rev1_toolkit_full_budget_20261022/arms/toolkit_on/runs/adaptive/pricerunner_text/task/frankenml_runs/20261022T042856_4f76854a99534f07b803c4120132b813/refits/refit_t038_08d814e7",
+    "origin": "builtin",
+    "purpose": "full_refit",
+    "feature_requested": false,
+    "feature_execution_attempted": false,
+    "feature_executed": false,
+    "feature_applied": false,
+    "feature_cached": false,
+    "training_started": true,
+    "training_completed": true,
+    "worker_started": true,
+    "execution_settings": {
+      "seed": 20261025,
+      "threads": 8,
+      "memory_mb": 26000,
+      "time_cap_seconds": 9518.094204893008
+    },
+    "effective_parent_diff": {
+      "semantic_change": true,
+      "changes": [
+        {
+          "path": "class_weight_power",
+          "before": 0.5,
+          "after": 0.35
+        }
+      ],
+      "candidate_fingerprint": "ba384ef13e603243",
+      "parent_fingerprint": "cfb01e1f47277326"
+    },
+    "execution": {
+      "status": "ok",
+      "returncode": 0,
+      "elapsed_seconds": 1.8410361979986192,
+      "peak_rss_mb": 304.546875,
+      "stdout_tail": "{\"status\": \"ok\", \"seconds\": 1.6385673810000299, \"best_iteration\": 400}\n",
+      "stderr_tail": "FRANKEN_ISOLATION={\"sandboxed\": true, \"filesystem_isolated\": true, \"network_isolated\": true, \"reason\": \"\", \"landlock_abi\": 7}\n",
+      "sandboxed": true
+    },
+    "best_iteration": 400,
+    "feature_importance": {
+      "product_title": 0.5567362381739351,
+      "merchant_id": 0.4432637618260649
+    },
+    "metadata": {
+      "family": "extra_trees",
+      "target_transform": "none",
+      "target_baseline": null,
+      "residual_loss": null,
+      "fair_c": null,
+      "fair_c_source": null,
+      "class_weight_power": 0.35,
+      "domain_weighting": {
+        "requested": false,
+        "applied": false
+      },
+      "ignored_parameters": [],
+      "feature_seconds": 0.04346575699310051,
+      "validation_rows_with_unseen_training_class": 0,
+      "classes_seen": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "selection_metric": "macro_f1",
+      "selection_scale": "original_target",
+      "features": {
+        "n_input_features": 2,
+        "n_output_features": 2,
+        "n_categorical_features": 0,
+        "dropped_columns": [],
+        "log_columns": [],
+        "category_interactions": [],
+        "numeric_interactions": [],
+        "category_cardinalities": {
+          "product_title": 4099,
+          "merchant_id": 251
+        }
+      },
+      "temporal_history": {
+        "enabled": false
+      },
+      "cooperative_deadline_reached": false,
+      "total_seconds": 1.2958750799953123,
+      "requested_max_seconds": 9518.094204893008,
+      "threads": 8
+    },
+    "actual_training_rows": 8694,
+    "actual_training_target_rows": 8694,
+    "actual_validation_rows": 0,
+    "actual_test_rows": 3306,
+    "elapsed_seconds": 1.855143778004276,
+    "refit_completion": {
+      "full_training_rows": true,
+      "requested_iterations": 400,
+      "actual_iterations": 400,
+      "iteration_contract": "fixed_count",
+      "iterations_complete": true,
+      "complete": true,
+      "full_fit_natural_convergence": false,
+      "fit_capacity_complete": true,
+      "cooperative_deadline_reached": false
+    }
+  }
+]

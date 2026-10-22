@@ -1,0 +1,325 @@
+[
+  {
+    "trial_id": "refit_t017_03e3101e",
+    "candidate": {
+      "family": "text_linear",
+      "params": {
+        "C": 8.0,
+        "max_iter": 133,
+        "tol": 0.0001
+      },
+      "features": {
+        "text_char_ngrams": true,
+        "text_max_features": 40000,
+        "text_char_max_features": 30000,
+        "domain_weighting": "none",
+        "text_min_df": 2,
+        "text_max_chars": 4096,
+        "onehot_min_frequency": 2,
+        "onehot_max_categories": 256
+      },
+      "target_transform": "none",
+      "class_weight_power": 0.0,
+      "hypothesis": "Observed weakness: the measured t012 parent has its weakest class F1 on Freezers (0.89535) and Fridges (0.91111), with elevated per-row log loss on merchant_id=119 (loss ratio 3.7536) and titles containing fewer than 6 words (loss ratio 2.7304). Mechanism to test: increasing only the logistic regularization parameter C from 4 to 8 permits informative rare word and character n-grams from sparse or short titles to receive stronger weights, potentially improving minority-class margins without adding unsupported feature engineering. This is one affordable text_linear refit with unchanged features. Falsification: an inner macro-F1 at or below 0.9566814179019453 refutes the proposed gain; if score improves but neither weak-class F1 nor the targeted slice losses improve, the proposed mechanism is unsupported.",
+      "parent_id": "t012_d68a6ea5",
+      "reference_ids": [],
+      "origin": "llm",
+      "evidence_claims": [
+        {
+          "fact_id": "t012_d68a6ea5:score",
+          "value": 0.9566814179019453
+        },
+        {
+          "fact_id": "t014_d82141c9:parent_comparison.utility_delta",
+          "value": -0.006859924902723025
+        },
+        {
+          "fact_id": "t015_cf435ef7:parent_comparison.utility_delta",
+          "value": -0.0004960868920612649
+        }
+      ],
+      "feature_code": "def transform(X):\n    out = X.copy()\n    title = out[\"product_title\"].astype(\"string\").fillna(\"\").str.lower()\n    has_fridge = title.str.contains(\"fridge\", case=False, regex=False, na=False)\n    has_freezer = title.str.contains(\"freezer\", case=False, regex=False, na=False)\n    out[\"title_fridge_freezer_relation_both\"] = (has_fridge & has_freezer).astype(\"int8\")\n    out[\"title_fridge_freezer_relation_fridge_only\"] = (has_fridge & ~has_freezer).astype(\"int8\")\n    out[\"title_fridge_freezer_relation_freezer_only\"] = (~has_fridge & has_freezer).astype(\"int8\")\n    out[\"title_fridge_freezer_relation_neither\"] = (~has_fridge & ~has_freezer).astype(\"int8\")\n    return out",
+      "evidence_audit": {
+        "status": "passed",
+        "passed": true,
+        "checks": [
+          {
+            "claim_index": 0,
+            "passed": true,
+            "fact_id": "t012_d68a6ea5:score",
+            "observed_value": 0.9566814179019453,
+            "claimed_value": 0.9566814179019453
+          },
+          {
+            "claim_index": 1,
+            "passed": true,
+            "fact_id": "t014_d82141c9:parent_comparison.utility_delta",
+            "observed_value": -0.006859924902723025,
+            "claimed_value": -0.006859924902723025
+          },
+          {
+            "claim_index": 2,
+            "passed": true,
+            "fact_id": "t015_cf435ef7:parent_comparison.utility_delta",
+            "observed_value": -0.0004960868920612649,
+            "claimed_value": -0.0004960868920612649
+          }
+        ],
+        "errors": [],
+        "claims_checked": 3,
+        "facts_available": 16,
+        "claim_requirement_active": true,
+        "scope": "Structured observed-fact citations only; free-form reasoning and causal claims are not verified.",
+        "call": 10,
+        "request_sha256": "693d746e2c3a77c93f68fcb798ef36044e7990b6cac0a8d87405791cd627cb87",
+        "observed_facts_sha256": "aabff488350f5575a8d0680ebe0138660d4e7e4ec95dc1075d02850242cdb490"
+      }
+    },
+    "fingerprint": "e4734497923c53da",
+    "effective_config": {
+      "family": "text_linear",
+      "params": {
+        "C": 8.0,
+        "max_iter": 133,
+        "tol": 0.0001
+      },
+      "features": {
+        "text_char_ngrams": true,
+        "text_max_features": 40000,
+        "text_char_max_features": 30000,
+        "domain_weighting": "none",
+        "text_min_df": 2,
+        "text_max_chars": 4096,
+        "onehot_min_frequency": 2,
+        "onehot_max_categories": 256
+      },
+      "target_transform": "none",
+      "class_weight_power": 0.0,
+      "feature_code_sha256": "3647b40469911b462afef34c746e7f92f4f4320ce032433e860b5e6e28ed33ac"
+    },
+    "semantic_fingerprint": "314c1d3e33a60578",
+    "split_hash": "full_training",
+    "status": "ok",
+    "score": null,
+    "utility": null,
+    "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v19_rev1_toolkit_full_budget_20261022/arms/toolkit_off/runs/adaptive/pricerunner_text/task/frankenml_runs/20261022T042856_648ef9e24339499ea524153612f13e2e/refits/refit_t017_03e3101e",
+    "origin": "llm",
+    "purpose": "full_refit",
+    "feature_requested": true,
+    "feature_execution_attempted": true,
+    "feature_executed": true,
+    "feature_applied": true,
+    "feature_cached": false,
+    "training_started": true,
+    "training_completed": true,
+    "worker_started": true,
+    "execution_settings": {
+      "seed": 20261025,
+      "threads": 8,
+      "memory_mb": 26000,
+      "time_cap_seconds": 9387.680936256002
+    },
+    "effective_parent_diff": {
+      "semantic_change": true,
+      "changes": [
+        {
+          "path": "params.C",
+          "before": 4.0,
+          "after": 8.0
+        },
+        {
+          "path": "params.max_iter",
+          "before": 300,
+          "after": 133
+        }
+      ],
+      "candidate_fingerprint": "314c1d3e33a60578",
+      "parent_fingerprint": "436c4cc74bafebe9"
+    },
+    "evidence_audit": {
+      "status": "passed",
+      "passed": true,
+      "checks": [
+        {
+          "claim_index": 0,
+          "passed": true,
+          "fact_id": "t012_d68a6ea5:score",
+          "observed_value": 0.9566814179019453,
+          "claimed_value": 0.9566814179019453
+        },
+        {
+          "claim_index": 1,
+          "passed": true,
+          "fact_id": "t014_d82141c9:parent_comparison.utility_delta",
+          "observed_value": -0.006859924902723025,
+          "claimed_value": -0.006859924902723025
+        },
+        {
+          "claim_index": 2,
+          "passed": true,
+          "fact_id": "t015_cf435ef7:parent_comparison.utility_delta",
+          "observed_value": -0.0004960868920612649,
+          "claimed_value": -0.0004960868920612649
+        }
+      ],
+      "errors": [],
+      "claims_checked": 3,
+      "facts_available": 16,
+      "claim_requirement_active": true,
+      "scope": "Structured observed-fact citations only; free-form reasoning and causal claims are not verified.",
+      "call": 10,
+      "request_sha256": "693d746e2c3a77c93f68fcb798ef36044e7990b6cac0a8d87405791cd627cb87",
+      "observed_facts_sha256": "aabff488350f5575a8d0680ebe0138660d4e7e4ec95dc1075d02850242cdb490"
+    },
+    "feature_code_sha256": "3647b40469911b462afef34c746e7f92f4f4320ce032433e860b5e6e28ed33ac",
+    "feature_delta": {
+      "added_columns": [
+        "title_fridge_freezer_relation_both",
+        "title_fridge_freezer_relation_fridge_only",
+        "title_fridge_freezer_relation_freezer_only",
+        "title_fridge_freezer_relation_neither"
+      ],
+      "removed_columns": [],
+      "changed_original_columns": [],
+      "dtype_changed_columns": [],
+      "changed": true,
+      "rows_checked": 2048,
+      "scope": "training_features_only_first_rows",
+      "numeric_rtol": 1e-12,
+      "numeric_atol": 1e-14,
+      "columns_before": 2,
+      "columns_after": 6
+    },
+    "execution": {
+      "status": "ok",
+      "returncode": 0,
+      "elapsed_seconds": 5.2487302369991085,
+      "peak_rss_mb": 448.30078125,
+      "stdout_tail": "{\"status\": \"ok\", \"seconds\": 5.0457591349986615, \"best_iteration\": 105}\n",
+      "stderr_tail": "FRANKEN_ISOLATION={\"sandboxed\": true, \"filesystem_isolated\": true, \"network_isolated\": true, \"reason\": \"\", \"landlock_abi\": 7}\n",
+      "sandboxed": true
+    },
+    "best_iteration": 105,
+    "feature_importance": {
+      "product_title": 0.9693018999195562,
+      "merchant_id": 0.02818260097129946,
+      "title_fridge_freezer_relation_both": 0.0007689945939536376,
+      "title_fridge_freezer_relation_fridge_only": 0.0006810078861681853,
+      "title_fridge_freezer_relation_freezer_only": 0.0006598167388991972,
+      "title_fridge_freezer_relation_neither": 0.0004056798901233975
+    },
+    "metadata": {
+      "family": "text_linear",
+      "target_transform": "none",
+      "target_baseline": null,
+      "residual_loss": null,
+      "fair_c": null,
+      "fair_c_source": null,
+      "class_weight_power": 0.0,
+      "domain_weighting": {
+        "requested": false,
+        "applied": false
+      },
+      "ignored_parameters": [],
+      "feature_seconds": 0.043664097000146285,
+      "validation_rows_with_unseen_training_class": 0,
+      "classes_seen": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "selection_metric": "macro_f1",
+      "selection_scale": "original_target",
+      "features": {
+        "text_columns": [
+          "product_title"
+        ],
+        "source_columns": [
+          "product_title",
+          "merchant_id",
+          "title_fridge_freezer_relation_both",
+          "title_fridge_freezer_relation_fridge_only",
+          "title_fridge_freezer_relation_freezer_only",
+          "title_fridge_freezer_relation_neither"
+        ],
+        "dropped_columns": [],
+        "output_features": 6,
+        "transformation": "Raw selected columns retained for train-only sparse text/tabular encoding"
+      },
+      "temporal_history": {
+        "enabled": false
+      },
+      "text_encoding": {
+        "text_columns": [
+          "product_title"
+        ],
+        "numeric_columns": [
+          "title_fridge_freezer_relation_both",
+          "title_fridge_freezer_relation_fridge_only",
+          "title_fridge_freezer_relation_freezer_only",
+          "title_fridge_freezer_relation_neither"
+        ],
+        "categorical_columns": [
+          "merchant_id"
+        ],
+        "word_ngrams": [
+          1,
+          2
+        ],
+        "char_ngrams": [
+          3,
+          5
+        ],
+        "vocabulary_sizes": {
+          "word": 12340,
+          "char_wb": 30000
+        },
+        "vocabulary_fit_rows": 8694,
+        "vocabulary_fit_characters": 456973,
+        "vocabulary_and_idf_source": "Training features only; deterministic bounded subset if needed",
+        "category_fit_rows": 8694,
+        "numeric_fit_source": "All training features only",
+        "max_document_characters": 4096,
+        "max_sparse_entries": 20000000,
+        "training_sparse_entries": 1021890,
+        "output_features": 42542,
+        "empty_vocabulary_blocks": [],
+        "empty_input_fallback": false,
+        "text_importance_aggregation": "Shared text vocabulary attributed to the first text column as a combined block"
+      },
+      "text_solver": {
+        "solver": "lbfgs",
+        "iteration_cap": 133,
+        "converged": true,
+        "deadline_checks": "Between at most 20 optimizer iterations; outer worker hard deadline"
+      },
+      "cooperative_deadline_reached": false,
+      "total_seconds": 4.694495611998718,
+      "requested_max_seconds": 9387.680936256002,
+      "threads": 8
+    },
+    "actual_training_rows": 8694,
+    "actual_training_target_rows": 8694,
+    "actual_validation_rows": 0,
+    "actual_test_rows": 3306,
+    "elapsed_seconds": 5.715218536002794,
+    "refit_completion": {
+      "full_training_rows": true,
+      "requested_iterations": 133,
+      "actual_iterations": 105,
+      "iteration_contract": "converged_fit",
+      "iterations_complete": true,
+      "complete": true,
+      "full_fit_natural_convergence": false,
+      "fit_capacity_complete": true,
+      "cooperative_deadline_reached": false
+    }
+  }
+]

@@ -1,0 +1,592 @@
+--- a/src/frankenml_context.py
++++ b/src/frankenml_context.py
+@@ -14,6 +14,93 @@
+ 
+ def size(value):
+     return len(json.dumps(value, ensure_ascii=False, default=str))
++
++
++def rejection_intent(proposal=None, effective_changes=None):
++    """Describe the rejected action, never transport executable code here."""
++    def safe(value, path="", depth=0):
++        if path.rsplit(".", 1)[-1] == "feature_code" and isinstance(value, str):
++            return {"code_sha256": hashlib.sha256(value.encode()).hexdigest()}
++        if depth > 12:
++            return {"truncated": True, "reason": "nesting_limit"}
++        if isinstance(value, float) and not math.isfinite(value):
++            return {"invalid_number": str(value)}
++        if isinstance(value, dict):
++            return {str(k): safe(v, path + "." + str(k), depth + 1) for k, v in value.items()}
++        if isinstance(value, list):
++            return [safe(v, path, depth + 1) for v in value]
++        return value
++
++    proposal = proposal if isinstance(proposal, dict) else {}
++    changes = []
++    if isinstance(effective_changes, list):
++        source = "effective_parent_changes"
++        changes = [{k: safe(v, row.get("path", "") if k in {"before", "after"} else k)
++                    for k, v in row.items()} for row in effective_changes if isinstance(row, dict)]
++        # Effective diffs contain only a source hash, never generated source.
++    else:
++        source = "requested_overrides" if isinstance(proposal.get("overrides"), dict) else "requested_recipe"
++        raw = proposal.get("overrides") if source == "requested_overrides" else {
++            k: v for k, v in proposal.items() if k in RECIPE_KEYS}
++        def flatten(value, path="", depth=0):
++            if isinstance(value, dict) and depth < 4 and "$delete" not in value:
++                for key, item in value.items():
++                    flatten(item, path + "." + str(key) if path else str(key), depth + 1)
++            else:
++                changes.append({"path": path, "requested": safe(value, path)})
++        flatten(raw)
++    encoded = json.dumps(changes, ensure_ascii=False, sort_keys=True, default=str)
++    visible = []
++    for row in changes[:3]:
++        compact = {}
++        for key, value in row.items():
++            text = json.dumps(value, ensure_ascii=False, sort_keys=True, default=str)
++            compact[key] = value if len(text) <= 240 else {
++                "truncated": True, "json_prefix": text[:60],
++                "sha256": hashlib.sha256(text.encode()).hexdigest()}
++        visible.append(compact)
++    result = {"source": source, "changes": visible, "omitted_changes": max(0, len(changes) - len(visible)),
++              "identity_sha256": hashlib.sha256(encoded.encode()).hexdigest()}
++    if isinstance(proposal.get("feature_code"), str):
++        result["code_sha256"] = hashlib.sha256(proposal["feature_code"].encode()).hexdigest()
++    elif isinstance(proposal.get("feature_code_sha256"), str):
++        result["code_sha256"] = proposal["feature_code_sha256"][:64]
++    return result
++
++
++def bound_rejection_feedback(payload, maximum):
++    """Keep the latest actionable rejection; label omitted tail/history rows."""
++    rows = payload.get("recent_proposal_rejections", [])
++    if not rows:
++        return
++    # The producer already bounds each record. Pressure may discard older
++    # records, but never turns a nonempty feedback history into an empty list.
++    retain = 1 if size(payload) > maximum - 1200 else 3
++    payload["recent_proposal_rejections"] = rows[-retain:]
++    if retain == 1:
++        latest = payload["recent_proposal_rejections"][-1]
++        intent = latest.get("intent") or {}
++        changes = intent.get("changes", [])
++        if len(changes) > 1:
++            intent["changes"] = changes[:1]
++            intent["omitted_changes"] = intent.get("omitted_changes", 0) + len(changes) - 1
++        # record_id binds the full journal record, including omitted text/hash.
++        for field in ("proposal_sha256", "error", "error_sha256", "error_truncated"):
++            if field in latest:
++                latest.pop(field)
++                latest["details_omitted_for_budget"] = True
++        if size(latest) > 900:
++            intent.pop("identity_sha256", None)
++            for row in intent.get("changes", []):
++                for key, value in list(row.items()):
++                    encoded = json.dumps(value, ensure_ascii=False, default=str)
++                    if len(encoded) > 120:
++                        row[key] = {"truncated": True, "json_prefix": encoded[:40]}
++            latest["details_omitted_for_budget"] = True
++    summary = payload.setdefault("proposal_rejection_feedback", {})
++    total = summary.get("observed_count", len(rows))
++    summary.update(visible_count=len(payload["recent_proposal_rejections"]),
++                   omitted_count=max(0, total - len(payload["recent_proposal_rejections"])))
+ 
+ 
+ def resolve_recipe_override(proposal: dict, records: list[dict]) -> dict:
+@@ -431,6 +518,7 @@
+     for key in ("research_skills", "evidence", "research_results", "parent_comparisons",
+                 "recent_proposal_rejections", "parent_ids", "recent_ids"):
+         payload.setdefault(key, [])
++    bound_rejection_feedback(payload, maximum)
+     cap = maximum - 1200
+     over = lambda: size(payload) > cap
+     if isinstance(payload.get("latest_execution_failure"), dict):
+@@ -454,7 +542,6 @@
+                                          for row in payload["profile"].get("schema", [])[:20]]}
+         payload["task"] = {k: payload["task"][k] for k in ("task_type", "metric", "research_contract") if k in payload["task"]}
+         payload["budget"] = {k: v for k, v in payload["budget"].items() if isinstance(v, (int, float, bool, type(None)))}
+-        payload["recent_proposal_rejections"] = []
+     while over() and len(payload["research_results"]) > 1:
+         omitted = payload["research_results"].pop(0)
+         payload.setdefault("research_results_omitted", []).append({
+@@ -516,6 +603,23 @@
+         # comparisons must not crowd out required execution/tool status facts.
+         payload["parent_comparisons_omitted_for_budget"] = len(payload["parent_comparisons"])
+         payload["parent_comparisons"] = []
++    if over() and payload.get("recent_proposal_rejections"):
++        # Newly protected admission feedback must not exceed the wire cap or
++        # evict execution failures, latest LLM deltas, tool results and review
++        # requirements. Older parent recipes remain retrievable by their IDs.
++        required = payload.get("review_requirements") or {}
++        protected_ids = set(required.get("reviewed_trial_ids", []))
++        latest = (payload.get("research_memory") or {}).get("latest_llm_parent_comparison") or {}
++        protected_ids.update(x for x in (latest.get("trial_id"), latest.get("parent_id")) if x)
++        while over():
++            index = next((i for i in range(len(payload["evidence"]) - 1, -1, -1)
++                          if payload["evidence"][i].get("trial_id") not in protected_ids), None)
++            if index is None:
++                break
++            omitted = payload["evidence"].pop(index)
++            payload.setdefault("evidence_omitted_for_rejection_feedback", []).append({
++                "trial_id": omitted.get("trial_id"),
++                "sha256": hashlib.sha256(json.dumps(omitted, sort_keys=True, default=str).encode()).hexdigest()})
+     visible = {r.get("trial_id") for r in payload["evidence"]}
+     payload["parent_ids"] = [t for t in payload["parent_ids"] if t in visible]
+     payload["recent_ids"] = [t for t in payload["recent_ids"] if t in visible]
+--- a/src/frankenml_llm.py
++++ b/src/frankenml_llm.py
+@@ -850,6 +850,7 @@
+         self.features_disabled_rejections = 0
+         self.candidate_rejections_by_reason: dict[str, int] = {}
+         self._recent_proposal_rejections = []
++        self._proposal_rejection_ids = []
+         self.response_model = None
+         self.response_models: set[str] = set()
+         self.unknown_usage_calls = 0
+@@ -1203,6 +1204,9 @@
+         task = dict(self.task)
+         task["description"] = str(task.get("description", ""))[:1200]
+         context = dict(context or {})
++        # Queue feedback arrives through record_proposal_rejections at the
++        # fresh response/enqueue boundary, not inside expendable budget data.
++        context.pop("recent_proposal_rejections", None)
+         research_results = context.pop("research_results", [])
+         from frankenml_evidence_memory import research_memory, research_memory_archive, canonical_json, sha256
+         full_cap = max(8000, _env_int("FRANKEN_LLM_CONTEXT_CHARS", 18000, 100000))
+@@ -1238,13 +1242,20 @@
+                    "experiment_ledger": experiment_ledger(history),
+                    "research_results": [compact_research_result(r) for r in delivered_results],
+                    "parent_comparisons": measured_parent_comparisons(history, maximum=4),
+-                   "recent_proposal_rejections": self._recent_proposal_rejections[-3:],
++                   "recent_proposal_rejections": copy.deepcopy(self._recent_proposal_rejections),
+                    "llm_time_allowance_seconds": round(max(0, remaining_seconds), 1),
+                    "request": 'Choose ONE affordable model experiment OR ONE research action to resolve a measured uncertainty. Read research_memory, research_results and the experiment ledger, including negative/mixed folds and latest LLM parent delta. State the observed weakness separately from the mechanism. For follow-ups use parent_id plus minimal overrides, preserving untouched features and code exactly; do not retype parent lists. Do not repeat failed ideas. Use validate_recipe_pair for split uncertainty, ablate_feature_code for a locked code/no-code comparison, inspect_trial for exact recipe/code pages, inspect_data or inspect_errors for supported column diagnostics. Prefer supported fitted features. Return {"candidates":[one candidate]}, {"research_actions":[one action]}, or {"candidates":[]}.'}
+         if memory is not None:
+             payload["research_memory"] = memory
+         else:
+             payload["request"] = 'Choose ONE affordable model experiment OR ONE research action to resolve a measured uncertainty. Read research_results and the experiment ledger before proceeding. State the observed weakness separately from the mechanism. Copy a complete measured parent and change one component; preserve its feature_code_sha256 explicitly. Do not repeat failed ideas or remaining_builtin_recipes. Use validate_recipe_pair when a primary gain may be split-specific, or inspect_trial to recover a forgotten exact recipe. Prefer supported fitted features; row-wise feature_request cannot learn from targets. Return {"candidates":[one complete candidate]}, {"research_actions":[one action]}, or {"candidates":[]}.'
++        rejection_ids = getattr(self, "_proposal_rejection_ids", [])
++        if rejection_ids:
++            payload["proposal_rejection_feedback"] = {
++                "observed_count": len(rejection_ids),
++                "history_identity_sha256": hashlib.sha256(json.dumps(rejection_ids).encode()).hexdigest(),
++                "scope": "Admission outcomes, not model scores; history hash includes visible and omitted records."}
++            payload["request"] += " Read recent_proposal_rejections before proposing: these actions were rejected before training. Use parent references and changes to avoid repeating them; a rejection is not a measured quality loss."
+         from frankenml_context import bound_payload, latest_execution_failure
+         failure = latest_execution_failure(history)
+         if failure is not None:
+@@ -1378,30 +1389,30 @@
+         parent_map = {row["trial_id"]: row["candidate"] for row in history + parents
+                       if isinstance(row, dict) and isinstance(row.get("trial_id"), str)
+                       and isinstance(row.get("candidate"), dict)}
+-        for value in values[:1 if self.loop == "adaptive" else 3]:
++        for proposal_index, value in enumerate(values[:1 if self.loop == "adaptive" else 3]):
+             try:
+                 from frankenml_context import resolve_recipe_override
+                 value = resolve_recipe_override(value, history + parents)
+                 value = _normalize_feature_request(value)
+             except ValueError as exc:
+-                self._reject_proposal("feature_request_schema", str(exc))
++                self._reject_proposal("feature_request_schema", str(exc), value, proposal_index)
+                 continue
+             if not self.features_enabled and (value.get("feature_request") or value.get("feature_code")
+                                               or value.get("feature_code_sha256") is not None):
+                 self.features_disabled_rejections += 1
+-                self._reject_proposal("features_disabled", "Generated features are disabled")
++                self._reject_proposal("features_disabled", "Generated features are disabled", value, proposal_index)
+                 continue
+             try:
+                 value = _materialize_parent_code(value, parent_map)
+             except (ValueError, TypeError) as exc:
+-                self._reject_proposal("feature_code_reference", str(exc))
++                self._reject_proposal("feature_code_reference", str(exc), value, proposal_index)
+                 continue
+             if value.get("feature_request") and not value.get("feature_code"):
+                 status = self.budget_status()
+                 if (status["calls_remaining"] - status["calls_reserved_for_review"]
+                         - status["additional_reserved_calls"] < 1
+                         or status["output_tokens_remaining"] < 2 * self._review_token_reserve()):
+-                    self._reject_proposal("codegen_followup_budget", "No protected budget for the requested coder")
++                    self._reject_proposal("codegen_followup_budget", "No protected budget for the requested coder", value, proposal_index)
+                     continue
+             item = sanitize_candidate(value)
+             if item is not None:
+@@ -1409,7 +1420,7 @@
+                     try:
+                         item["column_validation"] = preflight_candidate_columns(item, profile)
+                     except (ValueError, TypeError) as exc:
+-                        self._reject_proposal("unknown_feature_column", str(exc))
++                        self._reject_proposal("unknown_feature_column", str(exc), item, proposal_index)
+                         continue
+                 routes = {"clustering": {"kmeans", "minibatch_kmeans", "gaussian_mixture"},
+                           "anomaly_detection": {"isolation_forest", "lof", "ecod", "anomaly_ensemble"},
+@@ -1417,17 +1428,17 @@
+                 route = self.task.get("task_type")
+                 allowed = routes.get(route, FAMILIES - set().union(*routes.values()))
+                 if item["family"] not in allowed:
+-                    self._reject_proposal("unsupported_task_family", f"{item['family']} is not supported for {route}")
++                    self._reject_proposal("unsupported_task_family", f"{item['family']} is not supported for {route}", item, proposal_index)
+                     continue
+                 if route in {"clustering", "anomaly_detection"}:
+                     invalid = sorted(set(item["features"]) - {"scaling", "log1p"})
+                     if invalid:
+-                        self._reject_proposal("unsupported_unsupervised_features", "Only scaling/log1p are built-in for this route; use row-wise code for other transforms. Unsupported: " + str(invalid))
++                        self._reject_proposal("unsupported_unsupervised_features", "Only scaling/log1p are built-in for this route; use row-wise code for other transforms. Unsupported: " + str(invalid), item, proposal_index)
+                         continue
+                 if self.task.get("research_contract") == "verified_evidence_v1":
+                     audit = validate_evidence_claims(item, payload.get("observed_facts", make_observed_facts(payload)))
+                     if not audit.get("passed"):
+-                        self._reject_proposal("ungrounded_evidence", json.dumps(audit, ensure_ascii=False))
++                        self._reject_proposal("ungrounded_evidence", json.dumps(audit, ensure_ascii=False), item, proposal_index)
+                         continue
+                     audit.update(self._last_successful_request or {})
+                     item["evidence_audit"] = audit
+@@ -1435,15 +1446,67 @@
+                     metric=self.task.get("metric"), task_metadata=self.task.get("task_metadata"))
+                 candidates.append(item)
+             else:
+-                self._reject_proposal("candidate_schema", "Unsupported or incomplete candidate")
++                self._reject_proposal("candidate_schema", "Unsupported or incomplete candidate", value, proposal_index)
+         self.proposals_accepted += len(candidates)
+         self._log("proposals", {"accepted": candidates})
+         return candidates
+ 
+-    def _reject_proposal(self, reason: str, error: str) -> None:
++    def record_proposal_rejections(self, rejections, proposals=(), request=None, stage="queue") -> None:
++        """Capture admission feedback without changing the queue or its policy.
++
++        request must belong to this fresh response. Never infer it from a
++        candidate's evidence_audit: built-in descendants inherit that field.
++        """
++        from frankenml_context import rejection_intent
++        from frankenml_candidates import semantic_fingerprint
++        request = request if isinstance(request, dict) else {}
++        matched = {}
++        for proposal in proposals:
++            if isinstance(proposal, dict) and proposal.get("family"):
++                try:
++                    key = semantic_fingerprint(proposal, task_type=self.task.get("task_type"),
++                        metric=self.task.get("metric"), task_metadata=self.task.get("task_metadata"))
++                    matched.setdefault(key, []).append(proposal)
++                except (ValueError, TypeError, OverflowError):
++                    pass
++        for rejection_index, rejection in enumerate(rejections):
++            key = rejection.get("fingerprint", rejection.get("semantic_fingerprint"))
++            matching = matched.get(key, [])
++            proposal = matching[0] if len(matching) == 1 else None
++            if proposal is None and key is None and len(proposals) == 1:
++                proposal = proposals[0]
++            proposal = proposal if isinstance(proposal, dict) else {}
++            call = request.get("call")
++            parent = proposal.get("parent_id", rejection.get("parent_id"))
++            error = str(rejection.get("error", ""))
++            row = {"stage": stage, "reason": str(rejection.get("reason", "unknown"))[:80],
++                "rejection_index": rejection.get("rejection_index", rejection_index),
++                "fingerprint": key if isinstance(key, str) and re.fullmatch(r"[a-f0-9]{16,64}", key) else None,
++                "parent_id": parent if isinstance(parent, str) and len(parent) <= 160 else None,
++                "proposal_call": call if type(call) is int and call > 0 else None,
++                "request_sha256": request.get("request_sha256") if isinstance(request.get("request_sha256"), str) and re.fullmatch(r"[a-f0-9]{64}", request["request_sha256"]) else None,
++                "proposal_sha256": hashlib.sha256(json.dumps(proposal, ensure_ascii=False,
++                    sort_keys=True, default=str).encode()).hexdigest() if proposal else None,
++                "intent": rejection_intent(proposal, rejection.get("parent_effective_diff", {}).get("changes"))}
++            if len(matching) > 1:
++                row["proposal_match"] = "ambiguous"
++            if error:
++                row.update(error=error[:160], error_truncated=len(error) > 160,
++                           error_sha256=hashlib.sha256(error.encode()).hexdigest())
++            row["record_id"] = hashlib.sha256(json.dumps(row, ensure_ascii=False,
++                sort_keys=True, default=str).encode()).hexdigest()
++            ids = self._proposal_rejection_ids
++            if row["record_id"] not in ids:
++                ids.append(row["record_id"])
++                self._recent_proposal_rejections.append(row)
++                self._recent_proposal_rejections = self._recent_proposal_rejections[-5:]
++                self._log("proposal_rejection_feedback", row)
++
++    def _reject_proposal(self, reason: str, error: str, proposal=None, proposal_index=None) -> None:
+         self.candidate_rejections_by_reason[reason] = self.candidate_rejections_by_reason.get(reason, 0) + 1
+-        self._recent_proposal_rejections.append({"reason": reason, "error": error[:1000]})
+-        self._recent_proposal_rejections = self._recent_proposal_rejections[-5:]
++        self.record_proposal_rejections([{"reason": reason, "error": error,
++            **({"rejection_index": proposal_index} if proposal_index is not None else {})}],
++            [proposal] if isinstance(proposal, dict) else [], self._last_successful_request, stage="parser")
+         self._log("proposal_rejected", {"reason": reason, "error": error[:1600]})
+ 
+     def review(self, profile: dict, history: list, parents: list,
+--- a/src/frankenml_engine.py
++++ b/src/frankenml_engine.py
+@@ -1058,9 +1058,9 @@
+                              "review_reserve_seconds": round(self._review_wall_reserve(), 2),
+                              "trial_slots_remaining": slots, "max_new_candidates": min(slots, 1 if self.config.llm_loop == "adaptive" else 3),
+                              "pending_candidates": self.graph.pending_count,
+-                             "recent_proposal_rejections": self.graph.last_enqueue_rejections[-3:],
+                              "research_results": getattr(self, "research_results", []),
+                              "remaining_builtin_recipes": self.graph.remaining_builtin_recipes()})
++            proposal_request = copy.deepcopy(getattr(self.planner, "_last_successful_request", None))
+             action_completed = False
+             for action in getattr(self.planner, "pending_research_actions", [])[:1]:
+                 action_completed = self._research_action(action) or action_completed
+@@ -1070,6 +1070,9 @@
+                               queued_count=queued, planning_round=self._planning_rounds,
+                               loop=self.config.llm_loop, time_allowance_seconds=round(allowance, 3))
+             if self.graph.last_enqueue_rejections:
++                feedback = getattr(self.planner, "record_proposal_rejections", None)
++                if callable(feedback):
++                    feedback(self.graph.last_enqueue_rejections, proposed[:slots], proposal_request)
+                 self.journal.emit("llm_proposals_rejected", reasons=self.graph.last_enqueue_rejections)
+             if action_completed and not queued and self.config.llm_loop == "adaptive":
+                 # Interpret a fresh tool result before an unrelated built-in
+@@ -1412,6 +1415,11 @@
+                     self.graph.last_enqueue_rejections.append(rejection)
+                     counts = self.graph.proposal_rejections_by_reason
+                     counts[rejection["reason"]] = counts.get(rejection["reason"], 0) + 1
++                    feedback = getattr(self.planner, "record_proposal_rejections", None)
++                    if callable(feedback):
++                        # The recipe may inherit an old proposal's call. This
++                        # execution-time rejection has no proven fresh one.
++                        feedback([rejection], [candidate], request=None, stage="post_codegen")
+                     self.journal.emit("llm_proposals_rejected", reasons=[rejection])
+                     continue
+                 self.graph.mark_seen(candidate)
+--- /dev/null
++++ b/tests/test_rejection_feedback_v19.py
+@@ -0,0 +1,238 @@
++"""Synthetic admission/context tests; no real models, API or dataset access."""
++import copy
++import hashlib
++import json
++import os
++from pathlib import Path
++import sys
++import tempfile
++import time
++from types import SimpleNamespace
++import unittest
++from unittest.mock import AsyncMock, Mock, patch
++
++sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'src'))
++from frankenml_llm import Planner
++from frankenml_search import ExperimentGraph
++from frankenml_engine import Engine
++from frankenml_context import rejection_intent
++from frankenml_evidence_memory import inspect_generated_code
++from test_evidence_wire_v19 import records, secondary, sdk_response
++
++
++def environment(cap=18000, toolkit=True):
++    return {'FRANKEN_LLM_CONTEXT_CHARS': str(cap), 'FRANKEN_LLM_TOOLKIT': str(int(toolkit)),
++            'OPENAI_API_KEY': 'synthetic', 'OPENAI_MODEL': 'synthetic',
++            'OPENAI_BASE_URL': 'https://example.invalid/v1'}
++
++
++def planner(directory, task_type='classification', metric='macro_f1'):
++    return Planner({'task_type': task_type, 'metric': metric}, Path(directory),
++                   time.monotonic() + 60, enabled=True, loop='adaptive')
++
++
++def queue_feedback(p, call=3, inherited_call=1):
++    graph = ExperimentGraph('classification', 'macro_f1', 'portfolio', 42, 'adaptive')
++    proposal = copy.deepcopy(graph.drafts[0])
++    parent = copy.deepcopy(proposal)
++    parent['params']['num_leaves'] = int(parent['params'].get('num_leaves', 31)) + 1
++    # Distinct effective parent; the child remains an existing built-in recipe.
++    proposal.update(parent_id='parent_1', evidence_audit={'call': inherited_call})
++    graph.records = [{'trial_id': 'parent_1', 'candidate': parent}]
++    graph.mark_seen(proposal)
++    graph.enqueue([proposal])
++    request = {'call': call, 'request_sha256': f'{call:064x}'}
++    p.record_proposal_rejections(graph.last_enqueue_rejections, [proposal], request)
++    return graph, proposal, request
++
++
++class RejectionFeedbackTests(unittest.TestCase):
++    def test_fresh_queue_boundary_identity_dedups_event_not_repeated_calls(self):
++        with tempfile.TemporaryDirectory() as d, patch.dict(os.environ, environment(), clear=True):
++            p = planner(d)
++            graph, proposal, request = queue_feedback(p, call=4, inherited_call=1)
++            p.record_proposal_rejections(graph.last_enqueue_rejections, [proposal], request)
++            self.assertEqual(len(p._proposal_rejection_ids), 1)
++            row = p._recent_proposal_rejections[-1]
++            self.assertEqual(row['proposal_call'], 4)
++            self.assertEqual(row['parent_id'], 'parent_1')
++            self.assertEqual(row['fingerprint'], graph.semantic_fingerprint(proposal))
++            self.assertEqual(row['stage'], 'queue')
++            p.record_proposal_rejections(graph.last_enqueue_rejections, [proposal],
++                                        {'call': 5, 'request_sha256': '5' * 64})
++            self.assertEqual(len(p._proposal_rejection_ids), 2)
++            self.assertEqual([r['proposal_call'] for r in p._recent_proposal_rejections], [4, 5])
++            p.record_proposal_rejections(graph.last_enqueue_rejections, [proposal], request=None,
++                                        stage='post_codegen')
++            self.assertIsNone(p._recent_proposal_rejections[-1]['proposal_call'])
++            self.assertIsNone(p._recent_proposal_rejections[-1]['request_sha256'])
++
++    def test_engine_queue_hook_preserves_admission_and_fresh_call(self):
++        with tempfile.TemporaryDirectory() as d, patch.dict(os.environ, environment(), clear=True):
++            p = planner(d, 'regression', 'rmse')
++            g = ExperimentGraph('regression', 'rmse', 'portfolio', 42, 'adaptive')
++            for i, c in enumerate(g.drafts[:3]):
++                g.observe({'trial_id': f't{i}', 'candidate': copy.deepcopy(c), 'origin': 'builtin',
++                           'status': 'ok', 'score': float(i+1), 'utility': -float(i+1)})
++            proposal = copy.deepcopy(g.drafts[0]); proposal['parent_id'] = 't1'
++            proposal['evidence_audit'] = {'call': 1}
++            def propose(*args, **kwargs):
++                p._last_successful_request = {'call': 4, 'request_sha256': '4' * 64}
++                return [proposal]
++            p.propose = Mock(side_effect=propose)
++            e = Engine.__new__(Engine)
++            e.planner, e.graph, e.records = p, g, g.records
++            e.config = SimpleNamespace(max_trials=72, llm_loop='adaptive', policy='portfolio', llm_features=False)
++            e.task = SimpleNamespace(profile={}); e.journal = SimpleNamespace(emit=Mock())
++            e._coding_phase_attempted = True; e._last_plan_record_count = 0
++            e._planning_rounds = e._proposals_enqueued = e._planning_skipped_pending = 0
++            e.remaining = lambda: 1000.; e.reserve = lambda: 100.; e._review_wall_reserve = lambda: 0.
++            e._llm_allowance = lambda: 60.; e._release_unaffordable_coding_phase = lambda: None
++            records_before, seen_before = copy.deepcopy(g.records), set(g.seen)
++            self.assertFalse(e._ask(idle=True))
++            self.assertEqual(g.pending_count, 0)
++            self.assertEqual(g.records, records_before)
++            self.assertEqual(g.seen, seen_before)
++            row = p._recent_proposal_rejections[-1]
++            self.assertEqual((row['stage'], row['reason'], row['proposal_call'], row['parent_id']),
++                             ('queue', 'builtin_duplicate', 4, 't1'))
++            self.assertNotIn('recent_proposal_rejections', p.propose.call_args.kwargs['context'])
++
++    def test_parser_and_queue_share_tail_with_exact_omission_accounting(self):
++        with tempfile.TemporaryDirectory() as d, patch.dict(os.environ, environment(), clear=True):
++            p = planner(d)
++            for call in range(1, 10):
++                p._last_successful_request = {'call': call, 'request_sha256': f'{call:064x}'}
++                p._reject_proposal('feature_request_schema', 'invalid request',
++                    {'parent_id': 'p', 'overrides': {'target_transform': 'none'}})
++            queue_feedback(p, call=10)
++            payload = p._compact_payload({}, [], [], 30., {})
++            self.assertEqual(len(p._recent_proposal_rejections), 5)
++            self.assertEqual(payload['proposal_rejection_feedback']['observed_count'], 10)
++            self.assertEqual(payload['proposal_rejection_feedback']['omitted_count'],
++                             10-len(payload['recent_proposal_rejections']))
++            self.assertEqual(payload['recent_proposal_rejections'][-1]['proposal_call'], 10)
++            self.assertEqual(payload['recent_proposal_rejections'][-2]['stage'], 'parser')
++            self.assertEqual(payload['recent_proposal_rejections'][-2]['intent']['changes'][0],
++                             {'path': 'target_transform', 'requested': 'none'})
++
++    def test_code_intent_is_hash_only_and_large_lists_explicitly_truncated(self):
++        code = 'def transform(X):\n    return X.copy() # UNIQUE_SOURCE_SENTINEL'
++        intent = rejection_intent({'feature_code': code, 'features': {'selected_columns': ['long_'*30]*100},
++                                  'params': {'a': 1, 'b': 2, 'c': 3}})
++        self.assertNotIn('UNIQUE_SOURCE_SENTINEL', json.dumps(intent))
++        self.assertIn(hashlib.sha256(code.encode()).hexdigest(), json.dumps(intent))
++        self.assertGreater(intent['omitted_changes'], 0)
++        self.assertIn('truncated', json.dumps(intent))
++
++    def test_unmatched_fingerprint_does_not_invent_parent_or_request(self):
++        with tempfile.TemporaryDirectory() as d, patch.dict(os.environ, environment(), clear=True):
++            p = planner(d)
++            p.record_proposal_rejections([{'reason': 'seen_duplicate', 'fingerprint': 'a'*16}],
++                [{'family':'lightgbm', 'params':{}, 'features':{}, 'parent_id':'wrong_parent',
++                  'evidence_audit':{'call':99, 'request_sha256':'b'*64}}])
++            row = p._recent_proposal_rejections[-1]
++            self.assertIsNone(row['parent_id'])
++            self.assertIsNone(row['proposal_call'])
++            self.assertIsNone(row['request_sha256'])
++            self.assertEqual(row['fingerprint'], 'a'*16)
++
++    def test_legacy_batch_preserves_occurrences_without_guessing_ambiguous_parent(self):
++        with tempfile.TemporaryDirectory() as d, patch.dict(os.environ, environment(), clear=True):
++            p = planner(d)
++            graph = ExperimentGraph('classification','macro_f1','portfolio',42,'legacy')
++            candidates = [{**copy.deepcopy(graph.drafts[0]), 'parent_id':name} for name in ('A','B')]
++            graph.records = [{'trial_id':c['parent_id'],'candidate':copy.deepcopy(c)} for c in candidates]
++            self.assertEqual(graph.enqueue(candidates),0)
++            request = {'call':3,'request_sha256':'3'*64}
++            p.record_proposal_rejections(graph.last_enqueue_rejections,candidates,request)
++            p.record_proposal_rejections(graph.last_enqueue_rejections,candidates,request)
++            self.assertEqual(len(p._proposal_rejection_ids),2)
++            self.assertEqual([r['rejection_index'] for r in p._recent_proposal_rejections],[0,1])
++            self.assertTrue(all(r['parent_id'] is None and r['proposal_match']=='ambiguous'
++                                for r in p._recent_proposal_rejections))
++
++    def test_legacy_parser_preserves_separate_response_item_indexes(self):
++        with tempfile.TemporaryDirectory() as d, patch.dict(os.environ, environment(), clear=True):
++            p = planner(d); p.loop = 'legacy'
++            malformed = {'parent_id':'missing_parent','overrides':{'target_transform':'none'}}
++            with patch.object(p,'_sdk_chat',return_value=sdk_response(json.dumps({'candidates':[malformed]*2}))):
++                self.assertEqual(p.propose({},[],[],30.),[])
++            self.assertEqual(len(p._proposal_rejection_ids),2)
++            self.assertEqual([r['rejection_index'] for r in p._recent_proposal_rejections],[0,1])
++
++    def test_actual_parser_rejection_reaches_next_planner_wire(self):
++        for cap in (8000, 18000):
++            for toolkit in (False, True):
++                with self.subTest(cap=cap, toolkit=toolkit), tempfile.TemporaryDirectory() as d:
++                    captured = []
++                    bad = {'parent_id':'trial_01', 'overrides':{'target_transform':'none', 'unknown':1}}
++                    async def reply(body, timeout):
++                        captured.append(json.loads(body['messages'][-1]['content']))
++                        return sdk_response(json.dumps({'candidates':[bad] if len(captured)==1 else []}))
++                    with patch.dict(os.environ, environment(cap, toolkit), clear=True):
++                        p = planner(d)
++                        with patch.object(p, '_sdk_chat', side_effect=reply):
++                            self.assertEqual(p.propose({}, records(), records()[-2:], 30.), [])
++                            first_request = copy.deepcopy(p._last_successful_request)
++                            self.assertEqual(p.propose({}, records(), records()[-2:], 30.), [])
++                    wire = captured[-1]
++                    self.assertLessEqual(len(json.dumps(wire, ensure_ascii=False)), cap)
++                    row = wire['recent_proposal_rejections'][-1]
++                    self.assertEqual((row['stage'],row['reason'],row['parent_id']),
++                                     ('parser','feature_request_schema','trial_01'))
++                    self.assertIsNone(row['fingerprint'])
++                    self.assertEqual(row['proposal_call'],first_request['call'])
++                    self.assertEqual(row['request_sha256'],first_request['request_sha256'])
++                    self.assertIn({'path':'target_transform','requested':'none'}, row['intent']['changes'])
++
++    def test_actual_review_wire_survives_8k_18k_with_existing_protected_evidence(self):
++        for cap in (8000, 18000):
++            for toolkit in (False, True):
++                for long_rejection in (False, True):
++                    with self.subTest(cap=cap, toolkit=toolkit, long_rejection=long_rejection), tempfile.TemporaryDirectory() as d:
++                        h = records()
++                        h.append({'trial_id': 'bad', 'status': 'error', 'origin': 'llm',
++                            'candidate': {'family': 'lightgbm', 'params': {'max_depth': 'bad'}, 'parent_id': 'trial_02'},
++                            'error': 'ValueError: invalid setting', 'failure': {'category': 'worker_execution'}})
++                        r = [secondary(i) for i in range(20)] + [{'trial_id': 'inspect_latest', 'tool': 'inspect_trial',
++                            'status': 'ok', 'retrieved_trial_id': 'trial_02', 'experiment': h[2],
++                            'generated_code': inspect_generated_code(h[2])}]
++                        captured = []
++                        async def reply(body, timeout):
++                            wire = json.loads(body['messages'][-1]['content']); captured.append(wire)
++                            req = wire['review_requirements']
++                            claims = [next(f for f in wire['observed_facts'] if f['fact_id'] == ident + ':status')
++                                      for ident in req['reviewed_trial_ids'] + req['reviewed_research_ids']]
++                            return sdk_response(json.dumps({'summary': 'Recorded failure and queue admission only.',
++                                **{k:req[k] for k in ('reviewed_trial_ids','reviewed_research_ids')}, 'evidence_claims':claims}))
++                        with patch.dict(os.environ, environment(cap, toolkit), clear=True):
++                            p = planner(d)
++                            for call in range(1, 9): queue_feedback(p, call=call)
++                            if long_rejection:
++                                p._last_successful_request = {'call':8,'request_sha256':'8'*64}
++                                p._reject_proposal('candidate_schema', 'E'*1000,
++                                    {'parent_id':'p'*160,'overrides':{'params':{
++                                        'a'*120:'x'*1000,'b'*120:'y'*1000,'c'*120:'z'*1000}}})
++                            p.calls = 8
++                            with patch.object(p, '_sdk_chat', side_effect=reply):
++                                outcome = p.review({}, h, h[-3:-1], 30., r)
++                        self.assertEqual(outcome['status'], 'accepted')
++                        wire = captured[0]
++                        self.assertLessEqual(len(json.dumps(wire, ensure_ascii=False)), cap)
++                        latest = wire['recent_proposal_rejections'][-1]
++                        self.assertEqual((latest['stage'],latest['reason'],latest['parent_id'],latest['proposal_call']),
++                                         (('parser','candidate_schema','p'*160,8) if long_rejection else ('queue','builtin_duplicate','parent_1',8)))
++                        self.assertTrue(latest['intent']['changes'])
++                        meta = wire['proposal_rejection_feedback']
++                        self.assertEqual(meta['observed_count'], 9 if long_rejection else 8)
++                        self.assertEqual(meta['omitted_count'], meta['observed_count']-len(wire['recent_proposal_rejections']))
++                        facts = {f['fact_id']:f['value'] for f in wire['observed_facts']}
++                        self.assertEqual(facts['bad:status'], 'error')
++                        self.assertEqual(facts['inspect_latest:status'], 'ok')
++                        if toolkit:
++                            self.assertEqual(facts['research_019:validation_audit.min_utility_gain'], -.02)
++
++
++if __name__ == '__main__':
++    unittest.main()

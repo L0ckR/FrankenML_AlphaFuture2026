@@ -850,6 +850,7 @@ class Planner:
         self.features_disabled_rejections = 0
         self.candidate_rejections_by_reason: dict[str, int] = {}
         self._recent_proposal_rejections = []
+        self._proposal_rejection_ids = []
         self.response_model = None
         self.response_models: set[str] = set()
         self.unknown_usage_calls = 0
@@ -1203,6 +1204,9 @@ class Planner:
         task = dict(self.task)
         task["description"] = str(task.get("description", ""))[:1200]
         context = dict(context or {})
+        # Queue feedback arrives through record_proposal_rejections at the
+        # fresh response/enqueue boundary, not inside expendable budget data.
+        context.pop("recent_proposal_rejections", None)
         research_results = context.pop("research_results", [])
         from frankenml_evidence_memory import research_memory, research_memory_archive, canonical_json, sha256
         full_cap = max(8000, _env_int("FRANKEN_LLM_CONTEXT_CHARS", 18000, 100000))
@@ -1238,13 +1242,20 @@ class Planner:
                    "experiment_ledger": experiment_ledger(history),
                    "research_results": [compact_research_result(r) for r in delivered_results],
                    "parent_comparisons": measured_parent_comparisons(history, maximum=4),
-                   "recent_proposal_rejections": self._recent_proposal_rejections[-3:],
+                   "recent_proposal_rejections": copy.deepcopy(self._recent_proposal_rejections),
                    "llm_time_allowance_seconds": round(max(0, remaining_seconds), 1),
                    "request": 'Choose ONE affordable model experiment OR ONE research action to resolve a measured uncertainty. Read research_memory, research_results and the experiment ledger, including negative/mixed folds and latest LLM parent delta. State the observed weakness separately from the mechanism. For follow-ups use parent_id plus minimal overrides, preserving untouched features and code exactly; do not retype parent lists. Do not repeat failed ideas. Use validate_recipe_pair for split uncertainty, ablate_feature_code for a locked code/no-code comparison, inspect_trial for exact recipe/code pages, inspect_data or inspect_errors for supported column diagnostics. Prefer supported fitted features. Return {"candidates":[one candidate]}, {"research_actions":[one action]}, or {"candidates":[]}.'}
         if memory is not None:
             payload["research_memory"] = memory
         else:
             payload["request"] = 'Choose ONE affordable model experiment OR ONE research action to resolve a measured uncertainty. Read research_results and the experiment ledger before proceeding. State the observed weakness separately from the mechanism. Copy a complete measured parent and change one component; preserve its feature_code_sha256 explicitly. Do not repeat failed ideas or remaining_builtin_recipes. Use validate_recipe_pair when a primary gain may be split-specific, or inspect_trial to recover a forgotten exact recipe. Prefer supported fitted features; row-wise feature_request cannot learn from targets. Return {"candidates":[one complete candidate]}, {"research_actions":[one action]}, or {"candidates":[]}.'
+        rejection_ids = getattr(self, "_proposal_rejection_ids", [])
+        if rejection_ids:
+            payload["proposal_rejection_feedback"] = {
+                "observed_count": len(rejection_ids),
+                "history_identity_sha256": hashlib.sha256(json.dumps(rejection_ids).encode()).hexdigest(),
+                "scope": "Admission outcomes, not model scores; history hash includes visible and omitted records."}
+            payload["request"] += " Read recent_proposal_rejections before proposing: these actions were rejected before training. Use parent references and changes to avoid repeating them; a rejection is not a measured quality loss."
         from frankenml_context import bound_payload, latest_execution_failure
         failure = latest_execution_failure(history)
         if failure is not None:
@@ -1378,30 +1389,30 @@ class Planner:
         parent_map = {row["trial_id"]: row["candidate"] for row in history + parents
                       if isinstance(row, dict) and isinstance(row.get("trial_id"), str)
                       and isinstance(row.get("candidate"), dict)}
-        for value in values[:1 if self.loop == "adaptive" else 3]:
+        for proposal_index, value in enumerate(values[:1 if self.loop == "adaptive" else 3]):
             try:
                 from frankenml_context import resolve_recipe_override
                 value = resolve_recipe_override(value, history + parents)
                 value = _normalize_feature_request(value)
             except ValueError as exc:
-                self._reject_proposal("feature_request_schema", str(exc))
+                self._reject_proposal("feature_request_schema", str(exc), value, proposal_index)
                 continue
             if not self.features_enabled and (value.get("feature_request") or value.get("feature_code")
                                               or value.get("feature_code_sha256") is not None):
                 self.features_disabled_rejections += 1
-                self._reject_proposal("features_disabled", "Generated features are disabled")
+                self._reject_proposal("features_disabled", "Generated features are disabled", value, proposal_index)
                 continue
             try:
                 value = _materialize_parent_code(value, parent_map)
             except (ValueError, TypeError) as exc:
-                self._reject_proposal("feature_code_reference", str(exc))
+                self._reject_proposal("feature_code_reference", str(exc), value, proposal_index)
                 continue
             if value.get("feature_request") and not value.get("feature_code"):
                 status = self.budget_status()
                 if (status["calls_remaining"] - status["calls_reserved_for_review"]
                         - status["additional_reserved_calls"] < 1
                         or status["output_tokens_remaining"] < 2 * self._review_token_reserve()):
-                    self._reject_proposal("codegen_followup_budget", "No protected budget for the requested coder")
+                    self._reject_proposal("codegen_followup_budget", "No protected budget for the requested coder", value, proposal_index)
                     continue
             item = sanitize_candidate(value)
             if item is not None:
@@ -1409,7 +1420,7 @@ class Planner:
                     try:
                         item["column_validation"] = preflight_candidate_columns(item, profile)
                     except (ValueError, TypeError) as exc:
-                        self._reject_proposal("unknown_feature_column", str(exc))
+                        self._reject_proposal("unknown_feature_column", str(exc), item, proposal_index)
                         continue
                 routes = {"clustering": {"kmeans", "minibatch_kmeans", "gaussian_mixture"},
                           "anomaly_detection": {"isolation_forest", "lof", "ecod", "anomaly_ensemble"},
@@ -1417,17 +1428,17 @@ class Planner:
                 route = self.task.get("task_type")
                 allowed = routes.get(route, FAMILIES - set().union(*routes.values()))
                 if item["family"] not in allowed:
-                    self._reject_proposal("unsupported_task_family", f"{item['family']} is not supported for {route}")
+                    self._reject_proposal("unsupported_task_family", f"{item['family']} is not supported for {route}", item, proposal_index)
                     continue
                 if route in {"clustering", "anomaly_detection"}:
                     invalid = sorted(set(item["features"]) - {"scaling", "log1p"})
                     if invalid:
-                        self._reject_proposal("unsupported_unsupervised_features", "Only scaling/log1p are built-in for this route; use row-wise code for other transforms. Unsupported: " + str(invalid))
+                        self._reject_proposal("unsupported_unsupervised_features", "Only scaling/log1p are built-in for this route; use row-wise code for other transforms. Unsupported: " + str(invalid), item, proposal_index)
                         continue
                 if self.task.get("research_contract") == "verified_evidence_v1":
                     audit = validate_evidence_claims(item, payload.get("observed_facts", make_observed_facts(payload)))
                     if not audit.get("passed"):
-                        self._reject_proposal("ungrounded_evidence", json.dumps(audit, ensure_ascii=False))
+                        self._reject_proposal("ungrounded_evidence", json.dumps(audit, ensure_ascii=False), item, proposal_index)
                         continue
                     audit.update(self._last_successful_request or {})
                     item["evidence_audit"] = audit
@@ -1435,15 +1446,67 @@ class Planner:
                     metric=self.task.get("metric"), task_metadata=self.task.get("task_metadata"))
                 candidates.append(item)
             else:
-                self._reject_proposal("candidate_schema", "Unsupported or incomplete candidate")
+                self._reject_proposal("candidate_schema", "Unsupported or incomplete candidate", value, proposal_index)
         self.proposals_accepted += len(candidates)
         self._log("proposals", {"accepted": candidates})
         return candidates
 
-    def _reject_proposal(self, reason: str, error: str) -> None:
+    def record_proposal_rejections(self, rejections, proposals=(), request=None, stage="queue") -> None:
+        """Capture admission feedback without changing the queue or its policy.
+
+        request must belong to this fresh response. Never infer it from a
+        candidate's evidence_audit: built-in descendants inherit that field.
+        """
+        from frankenml_context import rejection_intent
+        from frankenml_candidates import semantic_fingerprint
+        request = request if isinstance(request, dict) else {}
+        matched = {}
+        for proposal in proposals:
+            if isinstance(proposal, dict) and proposal.get("family"):
+                try:
+                    key = semantic_fingerprint(proposal, task_type=self.task.get("task_type"),
+                        metric=self.task.get("metric"), task_metadata=self.task.get("task_metadata"))
+                    matched.setdefault(key, []).append(proposal)
+                except (ValueError, TypeError, OverflowError):
+                    pass
+        for rejection_index, rejection in enumerate(rejections):
+            key = rejection.get("fingerprint", rejection.get("semantic_fingerprint"))
+            matching = matched.get(key, [])
+            proposal = matching[0] if len(matching) == 1 else None
+            if proposal is None and key is None and len(proposals) == 1:
+                proposal = proposals[0]
+            proposal = proposal if isinstance(proposal, dict) else {}
+            call = request.get("call")
+            parent = proposal.get("parent_id", rejection.get("parent_id"))
+            error = str(rejection.get("error", ""))
+            row = {"stage": stage, "reason": str(rejection.get("reason", "unknown"))[:80],
+                "rejection_index": rejection.get("rejection_index", rejection_index),
+                "fingerprint": key if isinstance(key, str) and re.fullmatch(r"[a-f0-9]{16,64}", key) else None,
+                "parent_id": parent if isinstance(parent, str) and len(parent) <= 160 else None,
+                "proposal_call": call if type(call) is int and call > 0 else None,
+                "request_sha256": request.get("request_sha256") if isinstance(request.get("request_sha256"), str) and re.fullmatch(r"[a-f0-9]{64}", request["request_sha256"]) else None,
+                "proposal_sha256": hashlib.sha256(json.dumps(proposal, ensure_ascii=False,
+                    sort_keys=True, default=str).encode()).hexdigest() if proposal else None,
+                "intent": rejection_intent(proposal, rejection.get("parent_effective_diff", {}).get("changes"))}
+            if len(matching) > 1:
+                row["proposal_match"] = "ambiguous"
+            if error:
+                row.update(error=error[:160], error_truncated=len(error) > 160,
+                           error_sha256=hashlib.sha256(error.encode()).hexdigest())
+            row["record_id"] = hashlib.sha256(json.dumps(row, ensure_ascii=False,
+                sort_keys=True, default=str).encode()).hexdigest()
+            ids = self._proposal_rejection_ids
+            if row["record_id"] not in ids:
+                ids.append(row["record_id"])
+                self._recent_proposal_rejections.append(row)
+                self._recent_proposal_rejections = self._recent_proposal_rejections[-5:]
+                self._log("proposal_rejection_feedback", row)
+
+    def _reject_proposal(self, reason: str, error: str, proposal=None, proposal_index=None) -> None:
         self.candidate_rejections_by_reason[reason] = self.candidate_rejections_by_reason.get(reason, 0) + 1
-        self._recent_proposal_rejections.append({"reason": reason, "error": error[:1000]})
-        self._recent_proposal_rejections = self._recent_proposal_rejections[-5:]
+        self.record_proposal_rejections([{"reason": reason, "error": error,
+            **({"rejection_index": proposal_index} if proposal_index is not None else {})}],
+            [proposal] if isinstance(proposal, dict) else [], self._last_successful_request, stage="parser")
         self._log("proposal_rejected", {"reason": reason, "error": error[:1600]})
 
     def review(self, profile: dict, history: list, parents: list,

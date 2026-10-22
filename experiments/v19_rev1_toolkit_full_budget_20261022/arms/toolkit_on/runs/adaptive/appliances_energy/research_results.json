@@ -1,0 +1,495 @@
+[
+  {
+    "trial_id": "research_000",
+    "tool": "inspect_trial",
+    "action": {
+      "tool": "inspect_trial",
+      "trial_id": "t009_223980d8"
+    },
+    "status": "ok",
+    "score": 87.75553915951716,
+    "utility": -87.75553915951716,
+    "scope": "adaptive diagnostic on supplied training data; never outer/test labels",
+    "evidence_audit": {
+      "status": "passed",
+      "passed": true,
+      "checks": [
+        {
+          "claim_index": 0,
+          "passed": true,
+          "fact_id": "t009_223980d8:parent_comparison.utility_delta",
+          "observed_value": -0.5146215306342441,
+          "claimed_value": -0.5146215306342441
+        },
+        {
+          "claim_index": 1,
+          "passed": true,
+          "fact_id": "t009_223980d8:score",
+          "observed_value": 87.75553915951716,
+          "claimed_value": 87.75553915951716
+        },
+        {
+          "claim_index": 2,
+          "passed": true,
+          "fact_id": "t008_71e298d0:score",
+          "observed_value": 87.24091762888291,
+          "claimed_value": 87.24091762888291
+        }
+      ],
+      "errors": [],
+      "claims_checked": 3,
+      "facts_available": 12,
+      "claim_requirement_active": true,
+      "scope": "Structured observed-fact citations only; free-form reasoning and causal claims are not verified.",
+      "call": 3,
+      "request_sha256": "4be479551339091428a052d35e3ba264dd18d1dc08ae84f654066e8de551221c",
+      "observed_facts_sha256": "2ded433c3d4bfec2fc7ae14ca31403a98de9f442dd7f682f7adaf3001f4e48fe"
+    },
+    "reason": "Observed weakness: the generated-feature child worsened the same-split RMSE from 87.24091762888291 to 87.75553915951716, with utility delta -0.5146215306342441. The exact generated program is not visible, and its SHA alone cannot establish which rows or columns it changed. Inspect the saved recipe and exact code before deciding whether an ablation is warranted or whether the feature program should be replaced by a different mechanism.",
+    "acceptance_criterion": null,
+    "experiment": {
+      "trial_id": "t009_223980d8",
+      "status": "ok",
+      "origin": "llm",
+      "score": 87.75553915951716,
+      "utility": -87.75553915951716,
+      "elapsed_seconds": 1.8012555170062114,
+      "feature_requested": true,
+      "feature_executed": true,
+      "feature_applied": true,
+      "feature_cached": false,
+      "training_started": true,
+      "training_completed": true,
+      "best_iteration": 102,
+      "semantic_fingerprint": "33c62a3ed875f96e",
+      "effective_parent_diff": {
+        "semantic_change": true,
+        "changes": [
+          {
+            "path": "feature_code_sha256",
+            "before_present": false,
+            "after": "97ef56d5e4ec853788455dc0a3d4a92167f6fb3ec28763b9b7199ec3e9e3fe06"
+          }
+        ],
+        "candidate_fingerprint": "33c62a3ed875f96e",
+        "parent_fingerprint": "d11fdc5f15e94ece"
+      },
+      "evidence_audit": {
+        "status": "passed",
+        "passed": true,
+        "checks": [
+          {
+            "claim_index": 0,
+            "passed": true,
+            "fact_id": "t008_71e298d0:score",
+            "observed_value": 87.24091762888291,
+            "claimed_value": 87.24091762888291
+          },
+          {
+            "claim_index": 1,
+            "passed": true,
+            "fact_id": "t008_71e298d0:status",
+            "observed_value": "ok",
+            "claimed_value": "ok"
+          }
+        ],
+        "errors": [],
+        "claims_checked": 2,
+        "facts_available": 3,
+        "claim_requirement_active": true,
+        "scope": "Structured observed-fact citations only; free-form reasoning and causal claims are not verified.",
+        "call": 1,
+        "request_sha256": "359d8a1d4f4a3ef6f0b7d7eab413e481ab1075ab09c3641dcc2bce7abbe9517a",
+        "observed_facts_sha256": "cf783b7a839d3317cbc8c60c0c3f703f55d4c5ae7e31606d4e7fdd0d4b850264"
+      },
+      "candidate": {
+        "family": "lightgbm",
+        "params": {
+          "n_estimators": 1200,
+          "learning_rate": 0.05,
+          "num_leaves": 31,
+          "min_child_samples": 25,
+          "colsample_bytree": 0.9,
+          "subsample": 0.85,
+          "subsample_freq": 1,
+          "reg_alpha": 0.05,
+          "reg_lambda": 2.0,
+          "max_bin": 127,
+          "max_depth": -1,
+          "min_child_weight": 0.001,
+          "min_split_gain": 0.0,
+          "early_stopping_rounds": 75,
+          "residual_loss": "squared"
+        },
+        "features": {
+          "domain_weighting": "none",
+          "frequency_encoding": false,
+          "row_aggregates": false,
+          "drop_constant": true,
+          "numeric_coercion": true,
+          "parse_datetimes": false,
+          "missing_count": false,
+          "missing_indicators": false,
+          "numeric_coercion_threshold": 0.98,
+          "max_categories": 4096,
+          "min_category_count": 1,
+          "log_skew": false,
+          "category_interactions": false,
+          "pairwise": []
+        },
+        "target_transform": "log1p",
+        "feature_code_sha256": "97ef56d5e4ec853788455dc0a3d4a92167f6fb3ec28763b9b7199ec3e9e3fe06",
+        "parent_id": "t008_71e298d0"
+      },
+      "recipe_complete": true,
+      "recipe_basis": "effective_config",
+      "hypothesis": "The completed parent has original-scale RMSE 87.24091762888291. Its effective configuration has parse_datetimes=false and its reported top features contain no time-derived coordinate, so the model has no explicit representation of a diurnal",
+      "top_features": {
+        "time_of_day_cos": 0.08202614379084967,
+        "T8": 0.058823529411764705,
+        "T3": 0.05784313725490196,
+        "time_of_day_sin": 0.05718954248366013,
+        "Press_mm_hg": 0.05522875816993464,
+        "RH_5": 0.05,
+        "RH_3": 0.04869281045751634,
+        "RH_2": 0.044444444444444446
+      },
+      "diagnostics": {
+        "metric": "rmse",
+        "direction": "minimize",
+        "n_rows": 3129,
+        "score": 87.75553915951716,
+        "rmse": 87.75553915951716,
+        "mae": 41.927733165661955,
+        "r2": 0.17282573550343483,
+        "residual_by_target_decile": [
+          {
+            "bin": 0,
+            "count": 277,
+            "target_min": 20.0,
+            "target_max": 40.0,
+            "mean_target": 36.64259927797834,
+            "mean_prediction": 63.854851361613086,
+            "bias": 27.212252083634738,
+            "mae": 27.212252083634738,
+            "rmse": 34.11438797744448
+          },
+          {
+            "bin": 1,
+            "count": 719,
+            "target_min": 50.0,
+            "target_max": 50.0,
+            "mean_target": 50.0,
+            "mean_prediction": 64.68524836645562,
+            "bias": 14.685248366455628,
+            "mae": 15.169919048057142,
+            "rmse": 24.933734814357635
+          },
+          {
+            "bin": 2,
+            "count": 639,
+            "target_min": 60.0,
+            "target_max": 60.0,
+            "mean_target": 60.0,
+            "mean_prediction": 70.4675293581111,
+            "bias": 10.467529358111092,
+            "mae": 17.989016517921403,
+            "rmse": 28.13229172952327
+          },
+          {
+            "bin": 3,
+            "count": 513,
+            "target_min": 70.0,
+            "target_max": 80.0,
+            "mean_target": 73.89863547758284,
+            "mean_prediction": 87.90337089032035,
+            "bias": 14.004735412737492,
+            "mae": 27.49940177239766,
+            "rmse": 42.47681750942234
+          }
+        ],
+        "feature_error_slices": {
+          "available": true,
+          "loss_name": "squared_residual",
+          "primary_metric": "rmse",
+          "scope": "inner_validation_only",
+          "boundaries_fit_on": "training_features_only",
+          "baseline_loss": 7701.034653177549,
+          "rows": 3129,
+          "minimum_support": 79,
+          "slices": [
+            {
+              "feature": "RH_9",
+              "kind": "numeric",
+              "slice": "[44.933, +inf)",
+              "count": 147,
+              "fraction": 0.04697986577181208,
+              "mean_loss": 15150.553454226143,
+              "loss_ratio": 1.9673399921625885,
+              "mean_residual": -34.754753738156964,
+              "bias_direction": "underprediction"
+            },
+            {
+              "feature": "T2",
+              "kind": "numeric",
+              "slice": "[20.5, +inf)",
+              "count": 1288,
+              "fraction": 0.4116331096196868,
+              "mean_loss": 13482.431749152442,
+              "loss_ratio": 1.7507299156989782,
+              "mean_residual": -10.51253382924399,
+              "bias_direction": "underprediction"
+            },
+            {
+              "feature": "T_out",
+              "kind": "numeric",
+              "slice": "[8.2333, +inf)",
+              "count": 1500,
+              "fraction": 0.4793863854266539,
+              "mean_loss": 12647.870730985833,
+              "loss_ratio": 1.6423599296189575,
+              "mean_residual": -13.971172249389321,
+              "bias_direction": "underprediction"
+            },
+            {
+              "feature": "Tdewpoint",
+              "kind": "numeric",
+              "slice": "[-inf, 5.5511e-17)",
+              "count": 203,
+              "fraction": 0.06487695749440715,
+              "mean_loss": 11573.70841594065,
+              "loss_ratio": 1.5028770726496061,
+              "mean_residual": -9.280734119668447,
+              "bias_direction": "underprediction"
+            }
+          ],
+          "residual_definition": "prediction minus target; positive means overprediction, negative means underprediction (log1p scale for RMSLE)",
+          "columns_inspected": 16
+        }
+      }
+    },
+    "retrieved_trial_id": "t009_223980d8",
+    "new_training_performed": false,
+    "generated_code": {
+      "available": true,
+      "trial_id": "t009_223980d8",
+      "source_sha256": "97ef56d5e4ec853788455dc0a3d4a92167f6fb3ec28763b9b7199ec3e9e3fe06",
+      "recorded_reference_sha256": null,
+      "reference_matches_source": null,
+      "page_sha256": "97ef56d5e4ec853788455dc0a3d4a92167f6fb3ec28763b9b7199ec3e9e3fe06",
+      "source_characters": 318,
+      "total_lines": 11,
+      "start_line": 1,
+      "start_column": 0,
+      "start_offset": 0,
+      "end_offset": 318,
+      "code": "import pandas as pd\nimport numpy as np\n\ndef transform(X):\n    X = X.copy()\n    dt = pd.to_datetime(X[\"date\"], utc=True)\n    minutes = dt.dt.hour * 60 + dt.dt.minute + dt.dt.second / 60\n    phase = 2 * np.pi * minutes / 1440\n    X[\"time_of_day_sin\"] = np.sin(phase)\n    X[\"time_of_day_cos\"] = np.cos(phase)\n    return X",
+      "truncated": false,
+      "continuation": null,
+      "applied_limits": {
+        "max_lines": 40,
+        "chars": 1600
+      },
+      "feature_delta": {
+        "n_input_features": 30,
+        "n_output_features": 30,
+        "n_categorical_features": 1,
+        "feature_requested": true,
+        "feature_executed": true,
+        "feature_applied": true,
+        "feature_cached": false,
+        "recorded_delta": {
+          "changed": true,
+          "rows_checked": 2048,
+          "numeric_rtol": 1e-12,
+          "numeric_atol": 1e-14,
+          "columns_before": 28,
+          "columns_after": 30
+        },
+        "recorded_delta_available": true,
+        "scope": "Recorded metadata; input/output counts are not causal feature utility."
+      },
+      "source_reconstructed": false
+    },
+    "parent": {
+      "trial_id": "t008_71e298d0",
+      "status": "ok",
+      "origin": "builtin",
+      "score": 87.24091762888291,
+      "utility": -87.24091762888291,
+      "elapsed_seconds": 1.235424216996762,
+      "feature_requested": false,
+      "feature_executed": false,
+      "feature_applied": false,
+      "feature_cached": false,
+      "training_started": true,
+      "training_completed": true,
+      "best_iteration": 232,
+      "semantic_fingerprint": "d11fdc5f15e94ece",
+      "candidate": {
+        "family": "lightgbm",
+        "params": {
+          "n_estimators": 1200,
+          "learning_rate": 0.05,
+          "num_leaves": 31,
+          "min_child_samples": 25,
+          "colsample_bytree": 0.9,
+          "subsample": 0.85,
+          "subsample_freq": 1,
+          "reg_alpha": 0.05,
+          "reg_lambda": 2.0,
+          "max_bin": 127,
+          "max_depth": -1,
+          "min_child_weight": 0.001,
+          "min_split_gain": 0.0,
+          "early_stopping_rounds": 75,
+          "residual_loss": "squared"
+        },
+        "features": {
+          "domain_weighting": "none",
+          "frequency_encoding": false,
+          "row_aggregates": false,
+          "drop_constant": true,
+          "numeric_coercion": true,
+          "parse_datetimes": false,
+          "missing_count": false,
+          "missing_indicators": false,
+          "numeric_coercion_threshold": 0.98,
+          "max_categories": 4096,
+          "min_category_count": 1,
+          "log_skew": false,
+          "category_interactions": false,
+          "pairwise": []
+        },
+        "target_transform": "log1p"
+      },
+      "recipe_complete": true,
+      "recipe_basis": "effective_config",
+      "hypothesis": "Test a log target; select strictly by the original task metric",
+      "top_features": {
+        "RH_8": 0.057614942528735634,
+        "RH_5": 0.05344827586206897,
+        "Press_mm_hg": 0.04956896551724138,
+        "RH_2": 0.04942528735632184,
+        "T4": 0.04741379310344827,
+        "RH_1": 0.04655172413793104,
+        "T3": 0.045402298850574715,
+        "T2": 0.044971264367816094
+      },
+      "diagnostics": {
+        "metric": "rmse",
+        "direction": "minimize",
+        "n_rows": 3129,
+        "score": 87.24091762888291,
+        "rmse": 87.24091762888291,
+        "mae": 43.144120370941344,
+        "r2": 0.1824988236196997,
+        "residual_by_target_decile": [
+          {
+            "bin": 0,
+            "count": 277,
+            "target_min": 20.0,
+            "target_max": 40.0,
+            "mean_target": 36.64259927797834,
+            "mean_prediction": 69.90196837496748,
+            "bias": 33.25936909698915,
+            "mae": 33.25936909698915,
+            "rmse": 37.773279216504264
+          },
+          {
+            "bin": 1,
+            "count": 719,
+            "target_min": 50.0,
+            "target_max": 50.0,
+            "mean_target": 50.0,
+            "mean_prediction": 71.84355781965638,
+            "bias": 21.84355781965639,
+            "mae": 22.196360854170067,
+            "rmse": 28.813374829903214
+          },
+          {
+            "bin": 2,
+            "count": 639,
+            "target_min": 60.0,
+            "target_max": 60.0,
+            "mean_target": 60.0,
+            "mean_prediction": 76.5823309134115,
+            "bias": 16.5823309134115,
+            "mae": 19.753208985131334,
+            "rmse": 28.4662787260537
+          },
+          {
+            "bin": 3,
+            "count": 513,
+            "target_min": 70.0,
+            "target_max": 80.0,
+            "mean_target": 73.89863547758284,
+            "mean_prediction": 88.95926143963469,
+            "bias": 15.060625962051834,
+            "mae": 22.650322457861122,
+            "rmse": 35.431518904374116
+          }
+        ],
+        "feature_error_slices": {
+          "available": true,
+          "loss_name": "squared_residual",
+          "primary_metric": "rmse",
+          "scope": "inner_validation_only",
+          "boundaries_fit_on": "training_features_only",
+          "baseline_loss": 7610.977708729533,
+          "rows": 3129,
+          "minimum_support": 79,
+          "slices": [
+            {
+              "feature": "RH_1",
+              "kind": "numeric",
+              "slice": "[43.2, +inf)",
+              "count": 303,
+              "fraction": 0.09683604985618409,
+              "mean_loss": 21673.858140231845,
+              "loss_ratio": 2.847710106333995,
+              "mean_residual": -39.33368207267366,
+              "bias_direction": "underprediction"
+            },
+            {
+              "feature": "RH_9",
+              "kind": "numeric",
+              "slice": "[44.933, +inf)",
+              "count": 147,
+              "fraction": 0.04697986577181208,
+              "mean_loss": 13559.126586906494,
+              "loss_ratio": 1.781522309723051,
+              "mean_residual": -23.394570385310768,
+              "bias_direction": "underprediction"
+            },
+            {
+              "feature": "T2",
+              "kind": "numeric",
+              "slice": "[20.5, +inf)",
+              "count": 1288,
+              "fraction": 0.4116331096196868,
+              "mean_loss": 13337.470163440714,
+              "loss_ratio": 1.7523990575012574,
+              "mean_residual": -14.357856285438364,
+              "bias_direction": "underprediction"
+            },
+            {
+              "feature": "T6",
+              "kind": "numeric",
+              "slice": "[8.69, +inf)",
+              "count": 1558,
+              "fraction": 0.4979226589964845,
+              "mean_loss": 12455.990472836944,
+              "loss_ratio": 1.63658217768137,
+              "mean_residual": -14.533711754953934,
+              "bias_direction": "underprediction"
+            }
+          ],
+          "residual_definition": "prediction minus target; positive means overprediction, negative means underprediction (log1p scale for RMSLE)",
+          "columns_inspected": 16
+        }
+      }
+    },
+    "elapsed_seconds": 0.00025453799753449857
+  }
+]

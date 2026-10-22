@@ -1,0 +1,838 @@
+[
+  {
+    "trial_id": "research_000",
+    "tool": "validate_recipe_pair",
+    "action": {
+      "tool": "validate_recipe_pair",
+      "trial_id": "t009_a40da93f",
+      "baseline_trial_id": "t008_71e298d0"
+    },
+    "status": "ok",
+    "score": null,
+    "utility": null,
+    "scope": "adaptive diagnostic on supplied training data; never outer/test labels",
+    "evidence_audit": {
+      "status": "passed",
+      "passed": true,
+      "checks": [
+        {
+          "claim_index": 0,
+          "passed": true,
+          "fact_id": "t009_a40da93f:parent_comparison.utility_delta",
+          "observed_value": 2.3729859278494416,
+          "claimed_value": 2.3729859278494416
+        },
+        {
+          "claim_index": 1,
+          "passed": true,
+          "fact_id": "t009_a40da93f:score",
+          "observed_value": 84.86793170103347,
+          "claimed_value": 84.86793170103347
+        },
+        {
+          "claim_index": 2,
+          "passed": true,
+          "fact_id": "t008_71e298d0:score",
+          "observed_value": 87.24091762888291,
+          "claimed_value": 87.24091762888291
+        },
+        {
+          "claim_index": 3,
+          "passed": true,
+          "fact_id": "t009_a40da93f:status",
+          "observed_value": "ok",
+          "claimed_value": "ok"
+        },
+        {
+          "claim_index": 4,
+          "passed": true,
+          "fact_id": "t008_71e298d0:status",
+          "observed_value": "ok",
+          "claimed_value": "ok"
+        }
+      ],
+      "errors": [],
+      "claims_checked": 5,
+      "facts_available": 15,
+      "claim_requirement_active": true,
+      "scope": "Structured observed-fact citations only; free-form reasoning and causal claims are not verified.",
+      "call": 3,
+      "request_sha256": "15f3e634d7dc3d10f47a47b630dc74328b388bb5bf646fc5e633152fd7b9b26a",
+      "observed_facts_sha256": "2a1582b6e32b4a6d6f8a36cd14873f4c0b57a95882721fb19ec265e206fcdffa"
+    },
+    "reason": "The generated-feature child improved primary inner RMSE from 87.2409 to 84.8679, a measured utility delta of 2.3730, but this is an adaptive comparison on one split with no independent confirmation. Retrain the exact t009 and t008 recipes on up to two trusted secondary splits to determine whether the generated-feature gain persists or is split-specific; consistently non-positive or inconsistent deltas would refute extending that feature-code idea.",
+    "acceptance_criterion": null,
+    "validation_plan": {
+      "available": true,
+      "status": "available",
+      "scope": "primary_training_only",
+      "purpose": "additional_development_diagnostics",
+      "seed": 20261025,
+      "requested_folds": 2,
+      "bounded_max_folds": 2,
+      "primary_training_rows": 12515,
+      "primary_validation_rows_excluded": 3129,
+      "source_signature": "3acc2570556dd1f104711db79eedac2839273f30d6c0d27e1d8387020f991697",
+      "n_components": 12515,
+      "explicit_groups": false,
+      "primary_validation_labels_used": false,
+      "class_coverage_policy": null,
+      "n_classes": null,
+      "rejected_folds": [],
+      "limitations": [
+        "Secondary folds reuse primary training data and provide adaptive development evidence, not unseen test evidence.",
+        "Fold scores are correlated; their mean/minimum and sign consistency do not establish statistical significance.",
+        "These splits do not form an OOF feature contract and do not change primary model selection.",
+        "Exact duplicate grouping does not identify every latent entity or near-duplicate; supply known groups when available."
+      ],
+      "time_column": "date",
+      "time_kind": "datetime_nanoseconds",
+      "excluded_missing_time_rows": 0,
+      "kind": "temporal_expanding",
+      "folds_created": 2,
+      "reason": null
+    },
+    "wall_reservations": {
+      "feedback_seconds": 180.0,
+      "followup_fit_seconds": 10.0,
+      "refit_and_review_seconds": 480.0,
+      "tool_budget_seconds": 600.0
+    },
+    "per_fit_time_cap_seconds": 150.0,
+    "evaluations": {
+      "candidate": [
+        {
+          "fold_id": "secondary_01",
+          "fit_trial_id": "research_000_f0_candidate",
+          "split_hash": "1347c74dbc8937ae279c0e864909b902a32a317d76dfa276eaa06fd56f8a7f5f",
+          "status": "ok",
+          "metric": "rmse",
+          "score": 93.14055009272145,
+          "time_cap_seconds": 150.0,
+          "cached_fit": false,
+          "execution_identity": {
+            "recipe": {
+              "family": "lightgbm",
+              "params": {
+                "n_estimators": 1200,
+                "learning_rate": 0.05,
+                "num_leaves": 31,
+                "min_child_samples": 25,
+                "colsample_bytree": 0.9,
+                "subsample": 0.85,
+                "subsample_freq": 1,
+                "reg_alpha": 0.05,
+                "reg_lambda": 2.0,
+                "max_bin": 127,
+                "max_depth": -1,
+                "min_child_weight": 0.001,
+                "min_split_gain": 0.0,
+                "early_stopping_rounds": 75,
+                "residual_loss": "squared"
+              },
+              "features": {
+                "domain_weighting": "none",
+                "frequency_encoding": false,
+                "row_aggregates": false,
+                "drop_constant": true,
+                "numeric_coercion": true,
+                "parse_datetimes": false,
+                "missing_count": false,
+                "missing_indicators": false,
+                "numeric_coercion_threshold": 0.98,
+                "max_categories": 4096,
+                "min_category_count": 1,
+                "log_skew": false,
+                "category_interactions": false,
+                "pairwise": []
+              },
+              "target_transform": "log1p",
+              "feature_code_sha256": "c816445232586d68a1b1113250a967bc5f6fb040ee3724bf87e528ccfd308290"
+            },
+            "split_hash": "1347c74dbc8937ae279c0e864909b902a32a317d76dfa276eaa06fd56f8a7f5f",
+            "seed": 20261025,
+            "threads": 8,
+            "memory_mb": 26000,
+            "time_cap_seconds": 150.0
+          },
+          "execution_identity_sha256": "b439bb600da5c7fc0502cfdd432cc7e79539fef976fe7b93a33d22d9c7a5f2b8"
+        },
+        {
+          "fold_id": "secondary_02",
+          "fit_trial_id": "research_000_f1_candidate",
+          "split_hash": "60b85da4250b409616cd51672ec87fcb720ba692cc23256ce84540b4f94d0e9f",
+          "status": "ok",
+          "metric": "rmse",
+          "score": 94.73805631616183,
+          "time_cap_seconds": 150.0,
+          "cached_fit": false,
+          "execution_identity": {
+            "recipe": {
+              "family": "lightgbm",
+              "params": {
+                "n_estimators": 1200,
+                "learning_rate": 0.05,
+                "num_leaves": 31,
+                "min_child_samples": 25,
+                "colsample_bytree": 0.9,
+                "subsample": 0.85,
+                "subsample_freq": 1,
+                "reg_alpha": 0.05,
+                "reg_lambda": 2.0,
+                "max_bin": 127,
+                "max_depth": -1,
+                "min_child_weight": 0.001,
+                "min_split_gain": 0.0,
+                "early_stopping_rounds": 75,
+                "residual_loss": "squared"
+              },
+              "features": {
+                "domain_weighting": "none",
+                "frequency_encoding": false,
+                "row_aggregates": false,
+                "drop_constant": true,
+                "numeric_coercion": true,
+                "parse_datetimes": false,
+                "missing_count": false,
+                "missing_indicators": false,
+                "numeric_coercion_threshold": 0.98,
+                "max_categories": 4096,
+                "min_category_count": 1,
+                "log_skew": false,
+                "category_interactions": false,
+                "pairwise": []
+              },
+              "target_transform": "log1p",
+              "feature_code_sha256": "c816445232586d68a1b1113250a967bc5f6fb040ee3724bf87e528ccfd308290"
+            },
+            "split_hash": "60b85da4250b409616cd51672ec87fcb720ba692cc23256ce84540b4f94d0e9f",
+            "seed": 20261025,
+            "threads": 8,
+            "memory_mb": 26000,
+            "time_cap_seconds": 150.0
+          },
+          "execution_identity_sha256": "b3b30f0e65844131713b1ab80abc2b19f51f632c6c156f80ae1037651a8894e7"
+        }
+      ],
+      "baseline": [
+        {
+          "fold_id": "secondary_01",
+          "fit_trial_id": "research_000_f0_baseline",
+          "split_hash": "1347c74dbc8937ae279c0e864909b902a32a317d76dfa276eaa06fd56f8a7f5f",
+          "status": "ok",
+          "metric": "rmse",
+          "score": 96.94884240015405,
+          "time_cap_seconds": 150.0,
+          "cached_fit": false,
+          "execution_identity": {
+            "recipe": {
+              "family": "lightgbm",
+              "params": {
+                "n_estimators": 1200,
+                "learning_rate": 0.05,
+                "num_leaves": 31,
+                "min_child_samples": 25,
+                "colsample_bytree": 0.9,
+                "subsample": 0.85,
+                "subsample_freq": 1,
+                "reg_alpha": 0.05,
+                "reg_lambda": 2.0,
+                "max_bin": 127,
+                "max_depth": -1,
+                "min_child_weight": 0.001,
+                "min_split_gain": 0.0,
+                "early_stopping_rounds": 75,
+                "residual_loss": "squared"
+              },
+              "features": {
+                "domain_weighting": "none",
+                "frequency_encoding": false,
+                "row_aggregates": false,
+                "drop_constant": true,
+                "numeric_coercion": true,
+                "parse_datetimes": false,
+                "missing_count": false,
+                "missing_indicators": false,
+                "numeric_coercion_threshold": 0.98,
+                "max_categories": 4096,
+                "min_category_count": 1,
+                "log_skew": false,
+                "category_interactions": false,
+                "pairwise": []
+              },
+              "target_transform": "log1p"
+            },
+            "split_hash": "1347c74dbc8937ae279c0e864909b902a32a317d76dfa276eaa06fd56f8a7f5f",
+            "seed": 20261025,
+            "threads": 8,
+            "memory_mb": 26000,
+            "time_cap_seconds": 150.0
+          },
+          "execution_identity_sha256": "752f7703dff67aa53e6516d3a79c3ba8b2568db425012d46969fd106b551c7e2"
+        },
+        {
+          "fold_id": "secondary_02",
+          "fit_trial_id": "research_000_f1_baseline",
+          "split_hash": "60b85da4250b409616cd51672ec87fcb720ba692cc23256ce84540b4f94d0e9f",
+          "status": "ok",
+          "metric": "rmse",
+          "score": 97.93352741516898,
+          "time_cap_seconds": 150.0,
+          "cached_fit": false,
+          "execution_identity": {
+            "recipe": {
+              "family": "lightgbm",
+              "params": {
+                "n_estimators": 1200,
+                "learning_rate": 0.05,
+                "num_leaves": 31,
+                "min_child_samples": 25,
+                "colsample_bytree": 0.9,
+                "subsample": 0.85,
+                "subsample_freq": 1,
+                "reg_alpha": 0.05,
+                "reg_lambda": 2.0,
+                "max_bin": 127,
+                "max_depth": -1,
+                "min_child_weight": 0.001,
+                "min_split_gain": 0.0,
+                "early_stopping_rounds": 75,
+                "residual_loss": "squared"
+              },
+              "features": {
+                "domain_weighting": "none",
+                "frequency_encoding": false,
+                "row_aggregates": false,
+                "drop_constant": true,
+                "numeric_coercion": true,
+                "parse_datetimes": false,
+                "missing_count": false,
+                "missing_indicators": false,
+                "numeric_coercion_threshold": 0.98,
+                "max_categories": 4096,
+                "min_category_count": 1,
+                "log_skew": false,
+                "category_interactions": false,
+                "pairwise": []
+              },
+              "target_transform": "log1p"
+            },
+            "split_hash": "60b85da4250b409616cd51672ec87fcb720ba692cc23256ce84540b4f94d0e9f",
+            "seed": 20261025,
+            "threads": 8,
+            "memory_mb": 26000,
+            "time_cap_seconds": 150.0
+          },
+          "execution_identity_sha256": "ca16f3b746bcb13581bee828cd24747bf6ff527679b2b261cf68f814a9f98491"
+        }
+      ]
+    },
+    "new_training_performed": true,
+    "actual_model_fits": 4,
+    "reused_model_fits": 0,
+    "diagnostics": {
+      "validation_audit": {
+        "available": true,
+        "scope": "paired_secondary_development_folds",
+        "folds": [
+          {
+            "fold_id": "secondary_01",
+            "split_hash": "1347c74dbc8937ae279c0e864909b902a32a317d76dfa276eaa06fd56f8a7f5f",
+            "candidate_status": "ok",
+            "parent_status": "ok",
+            "available": true,
+            "candidate_score": 93.14055009272145,
+            "parent_score": 96.94884240015405,
+            "metric": "rmse",
+            "candidate_utility": -93.14055009272145,
+            "parent_utility": -96.94884240015405,
+            "utility_gain": 3.8082923074325947
+          },
+          {
+            "fold_id": "secondary_02",
+            "split_hash": "60b85da4250b409616cd51672ec87fcb720ba692cc23256ce84540b4f94d0e9f",
+            "candidate_status": "ok",
+            "parent_status": "ok",
+            "available": true,
+            "candidate_score": 94.73805631616183,
+            "parent_score": 97.93352741516898,
+            "metric": "rmse",
+            "candidate_utility": -94.73805631616183,
+            "parent_utility": -97.93352741516898,
+            "utility_gain": 3.1954710990071504
+          }
+        ],
+        "paired_folds": 2,
+        "missing_or_failed_folds": 0,
+        "mean_utility_gain": 3.5018817032198726,
+        "min_utility_gain": 3.1954710990071504,
+        "max_utility_gain": 3.8082923074325947,
+        "improved_folds": 2,
+        "worsened_folds": 0,
+        "unchanged_folds": 0,
+        "stability": "consistently_improved",
+        "fold_weighting": "equal_successfully_paired_folds",
+        "statistical_significance_established": false,
+        "limitations": [
+          "Secondary folds reuse primary training data and provide adaptive development evidence, not unseen test evidence.",
+          "Fold scores are correlated; their mean/minimum and sign consistency do not establish statistical significance.",
+          "These splits do not form an OOF feature contract and do not change primary model selection.",
+          "Exact duplicate grouping does not identify every latent entity or near-duplicate; supply known groups when available."
+        ]
+      }
+    },
+    "elapsed_seconds": 4.953250855003716
+  },
+  {
+    "trial_id": "research_001",
+    "tool": "inspect_trial",
+    "action": {
+      "tool": "inspect_trial",
+      "trial_id": "t009_a40da93f"
+    },
+    "status": "ok",
+    "score": 84.86793170103347,
+    "utility": -84.86793170103347,
+    "scope": "adaptive diagnostic on supplied training data; never outer/test labels",
+    "evidence_audit": {
+      "status": "passed",
+      "passed": true,
+      "checks": [
+        {
+          "claim_index": 0,
+          "passed": true,
+          "fact_id": "t009_a40da93f:score",
+          "observed_value": 84.86793170103347,
+          "claimed_value": 84.86793170103347
+        },
+        {
+          "claim_index": 1,
+          "passed": true,
+          "fact_id": "research_000:validation_audit.mean_utility_gain",
+          "observed_value": 3.5018817032198726,
+          "claimed_value": 3.5018817032198726
+        },
+        {
+          "claim_index": 2,
+          "passed": true,
+          "fact_id": "research_000:validation_audit.paired_folds",
+          "observed_value": 2,
+          "claimed_value": 2
+        },
+        {
+          "claim_index": 3,
+          "passed": true,
+          "fact_id": "t010_a991c4bb:parent_comparison.utility_delta",
+          "observed_value": -2.7051202159047563,
+          "claimed_value": -2.7051202159047563
+        }
+      ],
+      "errors": [],
+      "claims_checked": 4,
+      "facts_available": 18,
+      "claim_requirement_active": true,
+      "scope": "Structured observed-fact citations only; free-form reasoning and causal claims are not verified.",
+      "call": 5,
+      "request_sha256": "cee29e8d38229ebb4e8f950fdecd49b6129cf267304705ffa8a3410c7becc570",
+      "observed_facts_sha256": "0089d425aa4f11f2b086670a201276c7d0cfac0df8b889b515e6828af023431c"
+    },
+    "reason": "Observed weakness: the best recipe still has high-loss, underpredicting validation slices at high T2 and high RH_9. Mechanism uncertainty: the supplied trial record exposes the generated feature SHA but not the generated column definitions, so a proposed temperature-humidity interaction could duplicate an existing successful feature. Inspecting the exact saved trial is a no-training check that will reveal whether such an interaction is already present. If it is absent, a one-component T2×RH_9 interaction is a justified next experiment; if an equivalent interaction is already present, that hypothesis is refuted before fitting. The generated feature should be preserved because it improved both paired secondary folds, and log1p should remain because the target-transform ablation worsened.",
+    "acceptance_criterion": null,
+    "experiment": {
+      "trial_id": "t009_a40da93f",
+      "status": "ok",
+      "origin": "llm",
+      "score": 84.86793170103347,
+      "utility": -84.86793170103347,
+      "elapsed_seconds": 2.0884039789962117,
+      "feature_requested": true,
+      "feature_executed": true,
+      "feature_applied": true,
+      "feature_cached": false,
+      "training_started": true,
+      "training_completed": true,
+      "best_iteration": 164,
+      "semantic_fingerprint": "592e41253be58e62",
+      "effective_parent_diff": {
+        "semantic_change": true,
+        "changes": [
+          {
+            "path": "feature_code_sha256",
+            "before_present": false,
+            "after": "c816445232586d68a1b1113250a967bc5f6fb040ee3724bf87e528ccfd308290"
+          }
+        ],
+        "candidate_fingerprint": "592e41253be58e62",
+        "parent_fingerprint": "d11fdc5f15e94ece"
+      },
+      "evidence_audit": {
+        "status": "passed",
+        "passed": true,
+        "checks": [
+          {
+            "claim_index": 0,
+            "passed": true,
+            "fact_id": "t008_71e298d0:score",
+            "observed_value": 87.24091762888291,
+            "claimed_value": 87.24091762888291
+          }
+        ],
+        "errors": [],
+        "claims_checked": 1,
+        "facts_available": 3,
+        "claim_requirement_active": true,
+        "scope": "Structured observed-fact citations only; free-form reasoning and causal claims are not verified.",
+        "call": 1,
+        "request_sha256": "6c4a3d3866c7f186ba74f5227d05cad03b18f3f74ad29c464e0df843b58b6aea",
+        "observed_facts_sha256": "cf783b7a839d3317cbc8c60c0c3f703f55d4c5ae7e31606d4e7fdd0d4b850264"
+      },
+      "candidate": {
+        "family": "lightgbm",
+        "params": {
+          "n_estimators": 1200,
+          "learning_rate": 0.05,
+          "num_leaves": 31,
+          "min_child_samples": 25,
+          "colsample_bytree": 0.9,
+          "subsample": 0.85,
+          "subsample_freq": 1,
+          "reg_alpha": 0.05,
+          "reg_lambda": 2.0,
+          "max_bin": 127,
+          "max_depth": -1,
+          "min_child_weight": 0.001,
+          "min_split_gain": 0.0,
+          "early_stopping_rounds": 75,
+          "residual_loss": "squared"
+        },
+        "features": {
+          "domain_weighting": "none",
+          "frequency_encoding": false,
+          "row_aggregates": false,
+          "drop_constant": true,
+          "numeric_coercion": true,
+          "parse_datetimes": false,
+          "missing_count": false,
+          "missing_indicators": false,
+          "numeric_coercion_threshold": 0.98,
+          "max_categories": 4096,
+          "min_category_count": 1,
+          "log_skew": false,
+          "category_interactions": false,
+          "pairwise": []
+        },
+        "target_transform": "log1p",
+        "feature_code_sha256": "c816445232586d68a1b1113250a967bc5f6fb040ee3724bf87e528ccfd308290",
+        "parent_id": "t008_71e298d0"
+      },
+      "recipe_complete": true,
+      "recipe_basis": "effective_config",
+      "hypothesis": "The measured parent scores RMSE 87.24091762888291 with datetime parsing disabled, and its top features expose sensor variables but no clock-time component. Appliance demand plausibly follows daily occupancy cycles that contemporaneous senso",
+      "top_features": {
+        "time_of_day": 0.10284552845528455,
+        "RH_2": 0.0524390243902439,
+        "T8": 0.05223577235772358,
+        "Press_mm_hg": 0.0491869918699187,
+        "T3": 0.04695121951219512,
+        "RH_5": 0.04247967479674797,
+        "RH_9": 0.041463414634146344,
+        "RH_3": 0.040040650406504064
+      },
+      "diagnostics": {
+        "metric": "rmse",
+        "direction": "minimize",
+        "n_rows": 3129,
+        "score": 84.86793170103347,
+        "rmse": 84.86793170103347,
+        "mae": 40.04746475465459,
+        "r2": 0.2263666686057536,
+        "residual_by_target_decile": [
+          {
+            "bin": 0,
+            "count": 277,
+            "target_min": 20.0,
+            "target_max": 40.0,
+            "mean_target": 36.64259927797834,
+            "mean_prediction": 60.979933886564964,
+            "bias": 24.337334608586627,
+            "mae": 24.337334608586627,
+            "rmse": 30.279357196149807
+          },
+          {
+            "bin": 1,
+            "count": 719,
+            "target_min": 50.0,
+            "target_max": 50.0,
+            "mean_target": 50.0,
+            "mean_prediction": 62.13844680997947,
+            "bias": 12.138446809979474,
+            "mae": 13.10253323149685,
+            "rmse": 22.33202546629679
+          },
+          {
+            "bin": 2,
+            "count": 639,
+            "target_min": 60.0,
+            "target_max": 60.0,
+            "mean_target": 60.0,
+            "mean_prediction": 68.51222940051238,
+            "bias": 8.51222940051239,
+            "mae": 17.594960726720654,
+            "rmse": 26.563971444375145
+          },
+          {
+            "bin": 3,
+            "count": 513,
+            "target_min": 70.0,
+            "target_max": 80.0,
+            "mean_target": 73.89863547758284,
+            "mean_prediction": 87.30856284056088,
+            "bias": 13.409927362978031,
+            "mae": 27.513651060280356,
+            "rmse": 40.58651977179308
+          }
+        ],
+        "feature_error_slices": {
+          "available": true,
+          "loss_name": "squared_residual",
+          "primary_metric": "rmse",
+          "scope": "inner_validation_only",
+          "boundaries_fit_on": "training_features_only",
+          "baseline_loss": 7202.565831211281,
+          "rows": 3129,
+          "minimum_support": 79,
+          "slices": [
+            {
+              "feature": "RH_9",
+              "kind": "numeric",
+              "slice": "[44.933, +inf)",
+              "count": 147,
+              "fraction": 0.04697986577181208,
+              "mean_loss": 14286.002698049266,
+              "loss_ratio": 1.9834602047152325,
+              "mean_residual": -32.68663330310264,
+              "bias_direction": "underprediction"
+            },
+            {
+              "feature": "T2",
+              "kind": "numeric",
+              "slice": "[20.5, +inf)",
+              "count": 1288,
+              "fraction": 0.4116331096196868,
+              "mean_loss": 12461.742173825243,
+              "loss_ratio": 1.7301809474373813,
+              "mean_residual": -10.730515873405631,
+              "bias_direction": "underprediction"
+            },
+            {
+              "feature": "RH_out",
+              "kind": "numeric",
+              "slice": "[-inf, 75.667)",
+              "count": 1444,
+              "fraction": 0.4614892937040588,
+              "mean_loss": 10516.73722722845,
+              "loss_ratio": 1.460137605637103,
+              "mean_residual": -10.83318941835813,
+              "bias_direction": "underprediction"
+            },
+            {
+              "feature": "Tdewpoint",
+              "kind": "numeric",
+              "slice": "[-inf, 5.5511e-17)",
+              "count": 203,
+              "fraction": 0.06487695749440715,
+              "mean_loss": 10377.333043109813,
+              "loss_ratio": 1.4407828107785057,
+              "mean_residual": -5.547016580234292,
+              "bias_direction": "underprediction"
+            }
+          ],
+          "residual_definition": "prediction minus target; positive means overprediction, negative means underprediction (log1p scale for RMSLE)",
+          "columns_inspected": 16
+        }
+      }
+    },
+    "retrieved_trial_id": "t009_a40da93f",
+    "new_training_performed": false,
+    "parent": {
+      "trial_id": "t008_71e298d0",
+      "status": "ok",
+      "origin": "builtin",
+      "score": 87.24091762888291,
+      "utility": -87.24091762888291,
+      "elapsed_seconds": 1.5112750560001587,
+      "feature_requested": false,
+      "feature_executed": false,
+      "feature_applied": false,
+      "feature_cached": false,
+      "training_started": true,
+      "training_completed": true,
+      "best_iteration": 232,
+      "semantic_fingerprint": "d11fdc5f15e94ece",
+      "candidate": {
+        "family": "lightgbm",
+        "params": {
+          "n_estimators": 1200,
+          "learning_rate": 0.05,
+          "num_leaves": 31,
+          "min_child_samples": 25,
+          "colsample_bytree": 0.9,
+          "subsample": 0.85,
+          "subsample_freq": 1,
+          "reg_alpha": 0.05,
+          "reg_lambda": 2.0,
+          "max_bin": 127,
+          "max_depth": -1,
+          "min_child_weight": 0.001,
+          "min_split_gain": 0.0,
+          "early_stopping_rounds": 75,
+          "residual_loss": "squared"
+        },
+        "features": {
+          "domain_weighting": "none",
+          "frequency_encoding": false,
+          "row_aggregates": false,
+          "drop_constant": true,
+          "numeric_coercion": true,
+          "parse_datetimes": false,
+          "missing_count": false,
+          "missing_indicators": false,
+          "numeric_coercion_threshold": 0.98,
+          "max_categories": 4096,
+          "min_category_count": 1,
+          "log_skew": false,
+          "category_interactions": false,
+          "pairwise": []
+        },
+        "target_transform": "log1p"
+      },
+      "recipe_complete": true,
+      "recipe_basis": "effective_config",
+      "hypothesis": "Test a log target; select strictly by the original task metric",
+      "top_features": {
+        "RH_8": 0.057614942528735634,
+        "RH_5": 0.05344827586206897,
+        "Press_mm_hg": 0.04956896551724138,
+        "RH_2": 0.04942528735632184,
+        "T4": 0.04741379310344827,
+        "RH_1": 0.04655172413793104,
+        "T3": 0.045402298850574715,
+        "T2": 0.044971264367816094
+      },
+      "diagnostics": {
+        "metric": "rmse",
+        "direction": "minimize",
+        "n_rows": 3129,
+        "score": 87.24091762888291,
+        "rmse": 87.24091762888291,
+        "mae": 43.144120370941344,
+        "r2": 0.1824988236196997,
+        "residual_by_target_decile": [
+          {
+            "bin": 0,
+            "count": 277,
+            "target_min": 20.0,
+            "target_max": 40.0,
+            "mean_target": 36.64259927797834,
+            "mean_prediction": 69.90196837496748,
+            "bias": 33.25936909698915,
+            "mae": 33.25936909698915,
+            "rmse": 37.773279216504264
+          },
+          {
+            "bin": 1,
+            "count": 719,
+            "target_min": 50.0,
+            "target_max": 50.0,
+            "mean_target": 50.0,
+            "mean_prediction": 71.84355781965638,
+            "bias": 21.84355781965639,
+            "mae": 22.196360854170067,
+            "rmse": 28.813374829903214
+          },
+          {
+            "bin": 2,
+            "count": 639,
+            "target_min": 60.0,
+            "target_max": 60.0,
+            "mean_target": 60.0,
+            "mean_prediction": 76.5823309134115,
+            "bias": 16.5823309134115,
+            "mae": 19.753208985131334,
+            "rmse": 28.4662787260537
+          },
+          {
+            "bin": 3,
+            "count": 513,
+            "target_min": 70.0,
+            "target_max": 80.0,
+            "mean_target": 73.89863547758284,
+            "mean_prediction": 88.95926143963469,
+            "bias": 15.060625962051834,
+            "mae": 22.650322457861122,
+            "rmse": 35.431518904374116
+          }
+        ],
+        "feature_error_slices": {
+          "available": true,
+          "loss_name": "squared_residual",
+          "primary_metric": "rmse",
+          "scope": "inner_validation_only",
+          "boundaries_fit_on": "training_features_only",
+          "baseline_loss": 7610.977708729533,
+          "rows": 3129,
+          "minimum_support": 79,
+          "slices": [
+            {
+              "feature": "RH_1",
+              "kind": "numeric",
+              "slice": "[43.2, +inf)",
+              "count": 303,
+              "fraction": 0.09683604985618409,
+              "mean_loss": 21673.858140231845,
+              "loss_ratio": 2.847710106333995,
+              "mean_residual": -39.33368207267366,
+              "bias_direction": "underprediction"
+            },
+            {
+              "feature": "RH_9",
+              "kind": "numeric",
+              "slice": "[44.933, +inf)",
+              "count": 147,
+              "fraction": 0.04697986577181208,
+              "mean_loss": 13559.126586906494,
+              "loss_ratio": 1.781522309723051,
+              "mean_residual": -23.394570385310768,
+              "bias_direction": "underprediction"
+            },
+            {
+              "feature": "T2",
+              "kind": "numeric",
+              "slice": "[20.5, +inf)",
+              "count": 1288,
+              "fraction": 0.4116331096196868,
+              "mean_loss": 13337.470163440714,
+              "loss_ratio": 1.7523990575012574,
+              "mean_residual": -14.357856285438364,
+              "bias_direction": "underprediction"
+            },
+            {
+              "feature": "T6",
+              "kind": "numeric",
+              "slice": "[8.69, +inf)",
+              "count": 1558,
+              "fraction": 0.4979226589964845,
+              "mean_loss": 12455.990472836944,
+              "loss_ratio": 1.63658217768137,
+              "mean_residual": -14.533711754953934,
+              "bias_direction": "underprediction"
+            }
+          ],
+          "residual_definition": "prediction minus target; positive means overprediction, negative means underprediction (log1p scale for RMSLE)",
+          "columns_inspected": 16
+        }
+      }
+    },
+    "elapsed_seconds": 0.0002713470021262765
+  }
+]
