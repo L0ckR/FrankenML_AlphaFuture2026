@@ -1,5 +1,7 @@
 # V19 toolkit comparison: preregistered execution design
 
+**Execution amendment, before outer access:** the original V19 dispatcher was suspended before admitting either fresh case or either reference. A reproduced `np.int64` serialization error in classification diagnostics prevents the toolkit-enabled planner from reaching HTTP. Already running wrappers finish naturally; all original artifacts remain. This incomplete suite will not be evaluated. A separately reviewed corrected archive and new root will repeat all four pairs and both references under the unchanged design below. See [abort decision](../experiments/v19_toolkit_full_budget_20261022/technical_abort_decision.json), [independent amendment review](../experiments/v19_interface_fix/PROTOCOL_AMENDMENT_REVIEW.md) and [status report](LOCAL_V19_TOOLKIT_RESULTS.md). The frozen machine-readable original plan is not edited.
+
 Status: the candidate and execution plan are frozen in `experiments/v19_toolkit_full_budget_20261022`. Archive SHA256: `01fe8383623da0db0f213fcad726e9d93424f7156fa0f60c1251ab61f87fca2f`; plan SHA256: `419c5e44dd0ee2ae4f8f402518c978c82e27c83921eea9081e7be2716406f0cf`. The suite started on 2026-10-22 at 01:19:05 UTC after the completion/resource gate independently verified all twelve V18 rev3 receipts. No V19 holdout scoring has occurred. The candidate passed 689 tests and fresh extraction/import checks; those checks do not establish quality.
 
 ## Fixed comparisons
@@ -39,7 +41,7 @@ No automatic retry, overwrite, resume or source/recipe modification is supported
 
 The API profile stays local/private; do not include its key or contents in arguments, plans or logs. With that profile already present in the process environment:
 
-The existing frozen suite is already running; do not invoke another `suite` for it. The following commands describe reproduction in a new root.
+Do not resume or evaluate the interrupted original suite. The following commands describe reproduction in a new root with a separately verified corrected archive.
 
 ```bash
 .venv/bin/python scripts/run_v19_toolkit_comparison.py freeze \
