@@ -1,0 +1,44 @@
+{
+  "scope": "Candidate-only synthetic real pipeline verification; no API, benchmark data, outer labels or production edits.",
+  "test": {
+    "path": "tests/test_fitted_pipeline_v19.py",
+    "passed": 3,
+    "seconds": 1.767,
+    "log": "/tmp/v19_fitted_pipeline_discovery.log",
+    "precondition": "All candidate test modules imported with unittest discover before the 3 real tests."
+  },
+  "coverage": [
+    "ExtraTrees regression and three-class probability prediction",
+    "LightGBM ranker with query column excluded",
+    "Fitted state receives only training X and is invariant to y/holdout changes",
+    "Saved-model pickle inference and exact row/shard/permutation consistency",
+    "Full refit has 78 training rows instead of primary 60",
+    "Actual isolated worker trusted flag overrides opposite parent environment",
+    "Unknown explicit source: toolkit off success / toolkit on failure before model artifact"
+  ],
+  "limits": [
+    "Small execution-contract tests do not measure predictive quality or speed at benchmark scale",
+    "No exhaustive model-family coverage",
+    "Worker test requires Linux Landlock ABI >= 3"
+  ],
+  "sha256": {
+    "tests/test_fitted_pipeline_v19.py": "b39852bfcf1190f5469460d5039de47b18a949183d1b7b433cb071cb25886053",
+    "src/frankenml_fitted_transforms.py": "0b12a799eba84aa83691e029edd25b63c2d02b8c0971b9d380b68bbd2d99eb3b",
+    "src/frankenml_features.py": "9e7281a7a5c722311f947f045aa090dfd4e971c2224b03f76938110de9bcc33e",
+    "src/frankenml_models.py": "5c4a459ce13a4e4d3c7000b7716fe73e186b48dac2dc60b8630ffa2528ea5e00",
+    "src/frankenml_worker.py": "90e10a35b3412b97011b298de66816ae04ba89fe53dbd15a9c4ecd972bb2614a",
+    "src/frankenml_sandbox.py": "cd0fa44a5fe5604c9a951682256590a24ea7330fe26e6159e36f50e8f8689112"
+  },
+  "serialization_check": {
+    "cross_object_comparison": "Exact recursive type/key/value/dtype/shape comparison; pickle bytes are not a canonical value hash.",
+    "inference_mutation_check": "Each original and restored object retains its own exact pre-inference pickle bytes.",
+    "discovery_issue_reproduction": {
+      "original_bytes": 1911,
+      "freshly_reloaded_bytes": 1923,
+      "after_inference_bytes": 1923,
+      "all_values_equal": true,
+      "reason": "Shared n_quantiles string key changes from pickle BINGET to SHORT_BINUNICODE on reload before any inference.",
+      "opcode_diff": "/tmp/v19_pickle_identity.diff"
+    }
+  }
+}

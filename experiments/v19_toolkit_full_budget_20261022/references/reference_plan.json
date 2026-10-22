@@ -1,0 +1,196 @@
+{
+  "schema_version": 1,
+  "created_utc": "2026-10-22T00:29:10.519154+00:00",
+  "purpose": "Independent fixed V19 references; no parameter/feature/seed search or outer scoring",
+  "script": "/home/lockr/projects/FrankenML_AlphaFuture2026/scripts/run_v19_references.py",
+  "script_sha256": "3f2ab99ed0f1749458d7b387a7d72844c603d33bf2d953f118416fc49ba66992",
+  "requirements_sha256": "9173b0388532fbd2a709e4f4b3029e3b9ccab685fce43a85261ffa1ba95efbe6",
+  "manifest": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v19_holdout/data_manifest.json",
+  "manifest_sha256": "2fb9d01a21a1a0094b25de46bba8ef522b8e1f08a4a45e038f567b4b22f050c6",
+  "seed": 20261025,
+  "seconds": 600,
+  "threads": 8,
+  "memory_mb": 26000,
+  "recipes": {
+    "appliances_energy": {
+      "task_type": "regression",
+      "metric": "rmse",
+      "target": "Appliances",
+      "output_kind": "values",
+      "calendar": [
+        "year",
+        "month",
+        "dayofweek",
+        "hour",
+        "minute",
+        "elapsed_days_from_train_origin"
+      ],
+      "inner": {
+        "kind": "last_20_percent_unique_timestamps",
+        "time_column": "date",
+        "embargo_hours": 24
+      },
+      "lightgbm": {
+        "n_estimators": 3000,
+        "learning_rate": 0.03,
+        "num_leaves": 31,
+        "min_child_samples": 30,
+        "reg_alpha": 0.05,
+        "reg_lambda": 5.0,
+        "colsample_bytree": 0.9,
+        "subsample": 0.8,
+        "subsample_freq": 1,
+        "max_bin": 255,
+        "deterministic": true,
+        "force_col_wise": true,
+        "objective": "regression",
+        "verbosity": -1
+      },
+      "catboost": {
+        "iterations": 3000,
+        "learning_rate": 0.03,
+        "depth": 6,
+        "l2_leaf_reg": 5.0,
+        "random_strength": 0.5,
+        "loss_function": "RMSE",
+        "eval_metric": "RMSE",
+        "bootstrap_type": "Bayesian",
+        "bagging_temperature": 1.0,
+        "verbose": false,
+        "allow_writing_files": false,
+        "task_type": "CPU"
+      },
+      "early_stopping_rounds": 150,
+      "full_refit": "observed best iteration counts",
+      "ensemble_weights": [
+        0.5,
+        0.5
+      ],
+      "target_transform": "none",
+      "prediction_clipping": false
+    },
+    "pricerunner_text": {
+      "task_type": "classification",
+      "metric": "macro_f1",
+      "target": "category",
+      "output_kind": "labels",
+      "text_column": "product_title",
+      "categorical_column": "merchant_id",
+      "excluded_group_column": "product_group",
+      "word_tfidf": {
+        "analyzer": "word",
+        "ngram_range": [
+          1,
+          2
+        ],
+        "max_features": 40000,
+        "min_df": 2,
+        "sublinear_tf": true,
+        "norm": "l2",
+        "lowercase": true
+      },
+      "char_tfidf": {
+        "analyzer": "char_wb",
+        "ngram_range": [
+          3,
+          5
+        ],
+        "max_features": 60000,
+        "min_df": 2,
+        "sublinear_tf": true,
+        "norm": "l2",
+        "lowercase": true
+      },
+      "onehot": {
+        "handle_unknown": "ignore"
+      },
+      "block_weights": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "linear_svc": {
+        "C": 1.0,
+        "class_weight": "balanced",
+        "dual": "auto",
+        "max_iter": 5000,
+        "tol": 0.0001,
+        "penalty": "l2",
+        "loss": "squared_hinge",
+        "multi_class": "ovr"
+      },
+      "hyperparameter_search": false,
+      "fit_scope": "all supplied training rows"
+    }
+  },
+  "cases": {
+    "appliances_energy": {
+      "case_directory": "/home/lockr/projects/FrankenML_AlphaFuture2026/.local_setup/v19_holdout/cases/appliances_energy",
+      "metadata": {
+        "name": "appliances_energy",
+        "task_type": "regression",
+        "metric": "rmse",
+        "target": "Appliances",
+        "output_kind": "values",
+        "output_column": "Appliances",
+        "id_columns": [
+          "row_id"
+        ],
+        "output_columns": [
+          "row_id",
+          "Appliances"
+        ],
+        "task_sha256": "c7696c4b1ba29b040f2a0d8c8a28a4e2ecb45a06355e3e58319c5c73e9b07979",
+        "case_sha256": {
+          "data/data_dictionary.csv": "7c4550c76216ddf81e7144c1e2a46fbf3ccff9d7875df209f02966b7d141ae35",
+          "data/sample_submission.csv": "cd790a3d13380740cbbf74501791f9099a6f9989797307ef2bcecf74b801aca8",
+          "data/test.csv": "fa76d574830402281b956c10fe3cfbcc076536e299dc79449c6df14f8aeb282d",
+          "data/train.csv": "9eb167a333ae27e26269f1ac346b373928a0cbd71ee7352d80ef6809ee22338e"
+        },
+        "train_rows": 15644,
+        "test_rows": 3947
+      }
+    },
+    "pricerunner_text": {
+      "case_directory": "/home/lockr/projects/FrankenML_AlphaFuture2026/.local_setup/v19_holdout/cases/pricerunner_text",
+      "metadata": {
+        "name": "pricerunner_text",
+        "task_type": "classification",
+        "metric": "macro_f1",
+        "target": "category",
+        "output_kind": "labels",
+        "output_column": "category",
+        "id_columns": [
+          "row_id"
+        ],
+        "output_columns": [
+          "row_id",
+          "category"
+        ],
+        "task_sha256": "910530e10d145f3203138e7a6abf5bfbea2ebe2f545a3cc411705194875149bf",
+        "case_sha256": {
+          "data/data_dictionary.csv": "3f054184827f1f5f4acec77ed41824a8f0b0c04c8403c68f4b2ddb4a0d7a9225",
+          "data/sample_submission.csv": "2e63ec064555b9418e9bf10e65970845b531fd6f77797281c8448786f1277680",
+          "data/test.csv": "dad1ee1d7526d195e2e6e93fd893ba76fe5aa6eff789063329e073b3fed2e078",
+          "data/train.csv": "3c5be6b42ebeb0c5c2b1cfa7a41ad2352b1ffdd30e6e04cb2031dc2e1955d7bd"
+        },
+        "train_rows": 8694,
+        "test_rows": 3306,
+        "class_labels": [
+          "CPUs",
+          "Digital Cameras",
+          "Dishwashers",
+          "Freezers",
+          "Fridge Freezers",
+          "Fridges",
+          "Microwaves",
+          "Mobile Phones",
+          "TVs",
+          "Washing Machines"
+        ]
+      }
+    }
+  },
+  "evaluator_access": false,
+  "comparison_scope": "Same input rows as toolkit comparison; independent fixed recipes, not published SOTA reproduction"
+}

@@ -1,0 +1,940 @@
+--- a/src/frankenml_features.py
++++ b/src/frankenml_features.py
+@@ -91,6 +91,8 @@
+         self.fitted_ = False
+ 
+     def fit(self, X: pd.DataFrame) -> "FeatureBuilder":
++        if "fitted_transforms" in self.config or getattr(self, "fitted_transforms_", None) is not None:
++            self.fitted_ = False
+         frame = _canonical_frame(X)
+         self.input_columns_ = list(frame.columns)
+         drops = {str(c) for c in self.config.get("drop_columns", [])}
+@@ -101,6 +103,20 @@
+             selected = set(self.input_columns_)
+         self.source_columns_ = [c for c in self.input_columns_ if c in selected and c not in drops]
+         self.dropped_columns_ = [c for c in self.input_columns_ if c not in self.source_columns_]
++        self.__dict__.pop("fitted_transforms_", None)
++        feature_columns = list(self.source_columns_)
++        if "fitted_transforms" in self.config:
++            from frankenml_candidates import normalize_fitted_feature_config
++            from frankenml_fitted_transforms import FittedTransforms
++            normalized = normalize_fitted_feature_config(self.config, self.family)
++            if "fitted_transforms" in normalized:
++                # Restrict all fit inputs to the explicitly retained sources.
++                # Generated columns are then part of this builder's ordinary
++                # numeric pipeline and are serialized with the fitted state.
++                fitted = FittedTransforms(normalized["fitted_transforms"])
++                frame = fitted.fit_transform(frame[self.source_columns_])
++                self.fitted_transforms_ = fitted
++                feature_columns.extend(fitted.output_columns_)
+         self.numeric_columns_: list[str] = []
+         self.categorical_columns_: list[str] = []
+         self.datetime_columns_: list[str] = []
+@@ -115,7 +131,7 @@
+         self.row_aggregates_enabled_ = _flag(self.config, "row_aggregates", "numeric_row_aggregates")
+         self.impute_ = self.family in {"linear", "extra_trees"}
+ 
+-        for column in self.source_columns_:
++        for column in feature_columns:
+             series = frame[column]
+             if self.config.get("drop_constant", True) and series.nunique(dropna=False) <= 1:
+                 self.dropped_columns_.append(column)
+@@ -414,6 +430,12 @@
+         if not self.fitted_:
+             raise RuntimeError("FeatureBuilder must be fitted before transform")
+         frame = _canonical_frame(X)
++        fitted = getattr(self, "fitted_transforms_", None)
++        if fitted is not None:
++            missing = set(self.source_columns_) - set(frame.columns)
++            if missing:
++                raise ValueError(f"Missing fitted transform source columns: {sorted(missing)}")
++            frame = fitted.transform(frame[self.source_columns_])
+         for column in self.source_columns_:
+             if column not in frame:
+                 frame[column] = np.nan
+@@ -433,7 +455,7 @@
+         return self.fit(X).transform(X)
+ 
+     def metadata(self) -> dict:
+-        return {
++        result = {
+             "n_input_features": len(self.input_columns_),
+             "n_output_features": len(self.output_feature_names_),
+             "n_categorical_features": len(self.categorical_indices_),
+@@ -443,3 +465,12 @@
+             "numeric_interactions": [list(p) for p in self.pairwise_specs_],
+             "category_cardinalities": {c: len(s.vocabulary) for c, s in self.category_states_.items()},
+         }
++        fitted = getattr(self, "fitted_transforms_", None)
++        if fitted is not None:
++            result["fitted_transforms"] = fitted.metadata()
++            result["fitted_transforms"]["retained_output_columns"] = [
++                c for c in fitted.output_columns_ if c in self.display_feature_names_]
++            result["fitted_transforms"]["dropped_output_columns"] = [
++                c for c in fitted.output_columns_ if c not in self.display_feature_names_]
++            result["fitted_transforms"]["pipeline_order"] = "source_selection_then_fitted_transforms_then_standard_builder"
++        return result
+--- a/src/frankenml_candidates.py
++++ b/src/frankenml_candidates.py
+@@ -43,6 +43,41 @@
+     "max_pairwise_features"}
+ 
+ 
++def normalize_fitted_feature_config(features: dict, family: str) -> dict:
++    """Validate the opt-in fitted transform contract before worker admission.
++
++    Other feature controls retain their existing semantics. Empty fitted config
++    has the same execution identity as omission; active transforms cannot be
++    silently ignored by text or distance builders.
++    """
++    if not isinstance(features, dict):
++        raise ValueError("features must be an object")
++    result = copy.deepcopy(features)
++    if "fitted_transforms" not in result:
++        return result
++    from frankenml_fitted_transforms import FittedTransforms
++    fitted = FittedTransforms(result["fitted_transforms"]).config
++    if not fitted["numeric"] and not fitted["groups"]:
++        result.pop("fitted_transforms")
++        return result
++    supported = {"catboost", "lightgbm", "xgboost", "extra_trees", "histgb", "linear",
++                 "lightgbm_ranker", "catboost_ranker"}
++    if family not in supported:
++        raise ValueError(f"fitted_transforms is not supported for family {family!r}")
++    required = {s["column"] for s in fitted["numeric"]}
++    for spec in fitted["groups"]:
++        required.update(spec["by"] + spec["columns"])
++    dropped = {str(c) for c in result.get("drop_columns", [])}
++    selected = result.get("selected_columns")
++    unavailable = required & dropped
++    if selected is not None:
++        unavailable |= required - {str(c) for c in selected}
++    if unavailable:
++        raise ValueError(f"fitted_transforms requires excluded source columns: {sorted(unavailable)}")
++    result["fitted_transforms"] = fitted
++    return result
++
++
+ def _number(value, *, normalize_floats=True):
+     # Numeric equivalence is safe only after executor coercion. The fingerprint
+     # restores count/fraction union types below; display always retains types.
+@@ -61,7 +96,7 @@
+ 
+ def _feature_config(candidate, params):
+     family = candidate["family"]
+-    f = copy.deepcopy(candidate.get("features") or {})
++    f = normalize_fitted_feature_config(candidate.get("features") or {}, family)
+     if family in _DISTANCE:
+         # Unknown settings must survive: the executor rejects them, rather than
+         # silently treating an invalid candidate as a valid existing recipe.
+--- a/src/frankenml_llm_vocabulary.py
++++ b/src/frankenml_llm_vocabulary.py
+@@ -149,7 +149,8 @@
+             "pairwise": "boolean OR generic {top_n,ops} object OR list of {left,right,op}; numeric inputs only, default []",
+             "max_pairwise_features": "int 0..64, default 12",
+             "drop_columns": "list[str], default []; names from current schema",
+-            "selected_columns": "list[str] OR null, default null=all; applied after generated code and temporal history, so a raw-only list drops new columns",
++            "selected_columns": "list[str] OR null, default null=all; applied after generated code and temporal history, so a raw-only list drops those new columns. For fitted_transforms this selects available SOURCE columns; configured transform outputs are then appended deterministically. All requested transform inputs must remain selected and not dropped.",
++            "fitted_transforms": "null/{} (off) OR {numeric:list,groups:list}, opt-in for catboost/lightgbm/xgboost/extra_trees/histgb/linear and the two rankers ONLY; unsupported for text_linear and clustering/anomaly families. numeric: <=8 {column:str,kind:'quantile_normal'|'quantile_uniform',n_quantiles?:int2..256(default128)} OR {column:str,kind:'winsorize',lower?:number0..1(default0.01),upper?:number0..1(default0.99),lower<upper}. groups: <=4 {by:list[str] length1..2,columns:list[str] length1..8,statistics?:subset of ['mean','std','count','deviation'](default all)}. Numeric columns require real numeric dtype, not numeric-looking text or bool. Max24 outputs, 10000 learned keys/group and 10000 deterministic quantile-fit rows; cap violations/unknown fields/duplicates fail. State fits training X only; originals kept; missing keys get a separate bucket, unseen groups count0/momentsNaN; group std ddof0 includes training row X itself. No y/history encoding. Quantiles saturate outside train support and can hurt extrapolation; test one component with matched validation before combining.",
+             "onehot_min_frequency": "int >=1, default 2; linear models only",
+             "onehot_max_categories": "int 8..1024, default 256; linear models only",
+             "temporal_history": "null/false OR {time_column:str,keys:list[list[str]],smoothing:number,residual_baseline?:str}; regression only; 1..3 keys, each 2..5 distinct existing columns excluding time; smoothing 0..10000, default 5. Optional residual_baseline='mean'|'last_mean' trains residuals from the first key and adds the past-only baseline back; requires raw rmse/mae and target_transform='none'. Optional lag_columns=list[str]|'auto' adds previous-period numeric value/change/relative-change/missing; auto ranks only fit-training Spearman, lag_max_columns=1..4. include_time_gap and include_target_trend are separate booleans, default false; trend uses the two strictly earlier entity targets. Relative scales fit training only. Cold histories yield missing new numeric values. Compare these options separately and across earlier windows; combinations can worsen transfer.",
+@@ -177,6 +178,7 @@
+             "Explicit pairwise must be a LIST of objects. A bare {left,right,op} object is interpreted as generic selection and ignores those column names.",
+             "Pairwise ops: ratio, product, difference, sum, min, max. Generic top_n is int 2..16 (default 4), ops defaults to ['ratio','product']; rank is target-free completeness/cardinality, not importance.",
+             "Categorical crosses require categorical inputs. Dictionary-declared categories retain categorical semantics even when their values look numeric. Fitted frequencies, rare levels, scales and categories use train only.",
++            "Fitted transforms are declarative training-state tools, not row-wise feature_code. No train/test concatenation, target encoding or inference-batch fitting. Group aggregates include training-row X values; singleton/cold groups and temporal changes need explicit validation. Start with one transform and a rejection criterion.",
+             "Temporal history is a trusted supervised feature, not feature_request code: every row uses only training labels at strictly earlier times. Keep its time/key columns available.",
+             "Domain weighting is a trusted training option, not generated feature code. It may use source/validation/test features but never validation/test labels; a complete-data refit recomputes weights on its training rows. It does not change output columns or class order.",
+             "Use schema-derived column names, not the placeholder names below. Do not propose target encoding, global normalization, PCA or rolling/group features in row-wise code.",
+@@ -186,6 +188,8 @@
+             "pairwise_generic": {"pairwise": {"top_n": 4, "ops": ["difference", "product"]}},
+             "category_cross": {"category_interactions": [["category_a", "category_b"]]},
+             "named_log": {"log_skew": ["nonnegative_numeric"]},
++            "fitted_quantile": {"fitted_transforms": {"numeric": [{"column": "numeric_a", "kind": "quantile_normal", "n_quantiles": 128}]}},
++            "fitted_group_context": {"fitted_transforms": {"groups": [{"by": ["category_a"], "columns": ["numeric_a"], "statistics": ["mean", "count", "deviation"]}]}},
+             "temporal_history": {"temporal_history": {"time_column": "observation_time", "keys": [["entity_descriptor", "stable_measure"]], "smoothing": 5.0}},
+             "fair_historical_residual": {"family": "lightgbm", "params": {"residual_loss": "fair"}, "features": {"temporal_history": {"time_column": "observation_time", "keys": [["entity_descriptor", "stable_measure"]], "smoothing": 5.0, "residual_baseline": "last_mean"}}, "target_transform": "none", "hypothesis": "Test robust historical residual fitting; only valid for an RMSE regression task"},
+         },
+--- /dev/null
++++ b/src/frankenml_fitted_transforms.py
+@@ -0,0 +1,360 @@
++"""Opt-in, X-only fitted features; staging implementation, not production.
++
++Our implementation uses sklearn's public QuantileTransformer API and general
++group-aggregation ideas discussed in OpenFE. No upstream source was copied.
++Every learned value is fitted on the supplied training frame. Inference never
++updates state or uses other inference rows. Group statistics include the
++training row itself (X only); these are not target encodings or temporal lags.
++"""
++
++from __future__ import annotations
++
++from copy import deepcopy
++from hashlib import sha256
++import json
++from numbers import Integral, Real
++import warnings
++
++import numpy as np
++import pandas as pd
++from pandas.api.types import (
++    is_bool_dtype, is_complex_dtype, is_datetime64_any_dtype,
++    is_numeric_dtype, is_object_dtype, is_string_dtype,
++)
++from sklearn.preprocessing import QuantileTransformer
++
++
++MAX_NUMERIC_SPECS = 8
++MAX_GROUP_SPECS = 4
++MAX_GROUP_KEYS = 10_000
++MAX_QUANTILE_ROWS = 10_000
++MAX_OUTPUT_COLUMNS = 24
++_STATISTICS = ("mean", "std", "count", "deviation")
++_KINDS = ("quantile_normal", "quantile_uniform", "winsorize")
++
++
++def _digest(value: object) -> str:
++    return sha256(json.dumps(value, sort_keys=True, ensure_ascii=True,
++                             separators=(",", ":"), allow_nan=False).encode()).hexdigest()
++
++
++def _strings(value: object, label: str, maximum: int) -> list[str]:
++    if not isinstance(value, list) or not 1 <= len(value) <= maximum:
++        raise ValueError(f"{label} must be a nonempty list with at most {maximum} items")
++    if any(not isinstance(x, str) or not x for x in value) or len(set(value)) != len(value):
++        raise ValueError(f"{label} must contain distinct nonempty column names")
++    return list(value)
++
++
++def _probability(value: object, label: str) -> float:
++    if isinstance(value, (bool, np.bool_)) or not isinstance(value, Real):
++        raise ValueError(f"{label} must be a finite number")
++    result = float(value)
++    if not np.isfinite(result) or not 0 <= result <= 1:
++        raise ValueError(f"{label} must be between 0 and 1")
++    return result
++
++
++def _validate_config(config: dict | None) -> dict:
++    if config is None:
++        config = {}
++    if not isinstance(config, dict) or set(config) - {"numeric", "groups"}:
++        raise ValueError("fitted_transforms accepts only numeric and groups")
++    numeric, groups = config.get("numeric", []), config.get("groups", [])
++    if not isinstance(numeric, list) or len(numeric) > MAX_NUMERIC_SPECS:
++        raise ValueError(f"numeric must be a list with at most {MAX_NUMERIC_SPECS} specifications")
++    if not isinstance(groups, list) or len(groups) > MAX_GROUP_SPECS:
++        raise ValueError(f"groups must be a list with at most {MAX_GROUP_SPECS} specifications")
++    clean_numeric, clean_groups, identities = [], [], set()
++    for spec in numeric:
++        if not isinstance(spec, dict):
++            raise ValueError("Each numeric specification must be an object")
++        kind, column = spec.get("kind"), spec.get("column")
++        if not isinstance(kind, str) or kind not in _KINDS:
++            raise ValueError(f"Unsupported numeric kind: {kind!r}")
++        if not isinstance(column, str) or not column:
++            raise ValueError("Numeric column must be a nonempty name")
++        allowed = {"kind", "column", "lower", "upper"} if kind == "winsorize" else {"kind", "column", "n_quantiles"}
++        if set(spec) - allowed:
++            raise ValueError(f"Unsupported fields for {kind}: {sorted(set(spec) - allowed, key=str)}")
++        identity = (column, kind)
++        if identity in identities:
++            raise ValueError(f"Duplicate numeric transformation: {identity}")
++        identities.add(identity)
++        item = {"column": column, "kind": kind}
++        if kind == "winsorize":
++            lower = _probability(spec.get("lower", .01), "lower")
++            upper = _probability(spec.get("upper", .99), "upper")
++            if lower >= upper:
++                raise ValueError("winsorize requires lower < upper")
++            item.update(lower=lower, upper=upper)
++        else:
++            n = spec.get("n_quantiles", 128)
++            if isinstance(n, (bool, np.bool_)) or not isinstance(n, Integral) or not 2 <= n <= 256:
++                raise ValueError("n_quantiles must be an integer between 2 and 256")
++            item["n_quantiles"] = int(n)
++        clean_numeric.append(item)
++    for spec in groups:
++        if not isinstance(spec, dict) or set(spec) - {"by", "columns", "statistics"}:
++            raise ValueError("Each group specification accepts only by, columns, statistics")
++        by = sorted(_strings(spec.get("by"), "by", 2))
++        columns = _strings(spec.get("columns"), "columns", 8)
++        stats = _strings(spec.get("statistics", list(_STATISTICS)), "statistics", 4)
++        if set(stats) - set(_STATISTICS):
++            raise ValueError("Unsupported group statistic")
++        if set(by) & set(columns):
++            raise ValueError("Grouping keys cannot also be aggregated columns")
++        stats = [s for s in _STATISTICS if s in stats]
++        for column in columns:
++            for statistic in stats:
++                identity = (tuple(by), column, statistic)
++                if identity in identities:
++                    raise ValueError("Duplicate group output specification")
++                identities.add(identity)
++        clean_groups.append({"by": by, "columns": columns, "statistics": stats})
++    count = len(clean_numeric) + sum(len(s["columns"]) * len(s["statistics"]) for s in clean_groups)
++    if count > MAX_OUTPUT_COLUMNS:
++        raise ValueError(f"At most {MAX_OUTPUT_COLUMNS} generated columns are allowed")
++    # Declaration order is not a different executable experiment. Merge groups
++    # with the same keys/statistics, preserving each distinct output exactly.
++    merged = {}
++    for spec in clean_groups:
++        key = (tuple(spec["by"]), tuple(spec["statistics"]))
++        merged.setdefault(key, []).extend(spec["columns"])
++    canonical_groups = [{"by": list(by), "columns": sorted(columns), "statistics": list(stats)}
++                        for (by, stats), columns in sorted(merged.items())]
++    clean_numeric.sort(key=lambda item: (item["column"], item["kind"]))
++    return {"numeric": clean_numeric, "groups": canonical_groups}
++
++
++def _schema_kind(series: pd.Series) -> str:
++    dtype = series.dtype
++    if is_bool_dtype(dtype):
++        return "boolean"
++    if is_complex_dtype(dtype):
++        return "complex"
++    if is_numeric_dtype(dtype):
++        return "numeric"
++    if is_datetime64_any_dtype(dtype):
++        return "datetime:" + str(getattr(dtype, "tz", None))
++    if isinstance(dtype, pd.CategoricalDtype) or is_object_dtype(dtype) or is_string_dtype(dtype):
++        return "categorical"
++    return str(dtype)
++
++
++def _frame_schema(X: pd.DataFrame) -> list[tuple[str, str]]:
++    if not isinstance(X, pd.DataFrame):
++        raise ValueError("Expected a pandas DataFrame")
++    if not X.columns.is_unique or any(not isinstance(c, str) or not c for c in X.columns):
++        raise ValueError("DataFrame columns must be unique nonempty strings")
++    return [(c, _schema_kind(X[c])) for c in X.columns]
++
++
++def _numeric(series: pd.Series) -> np.ndarray:
++    if _schema_kind(series) != "numeric":
++        raise ValueError(f"Column {series.name!r} must have a real numeric dtype (not boolean)")
++    values = series.to_numpy(dtype=np.float64, na_value=np.nan, copy=True)
++    values[~np.isfinite(values)] = np.nan
++    return values
++
++
++def _key(value: object) -> tuple:
++    # Typed tuples distinguish missing from literal strings and bool from 0/1.
++    if value is None or value is pd.NA or value is pd.NaT:
++        return ("missing",)
++    if isinstance(value, str):
++        if len(value) > 4096:
++            raise ValueError("Group key strings must be at most 4096 characters")
++        return ("str", value)
++    if isinstance(value, (bool, np.bool_)):
++        return ("bool", bool(value))
++    if isinstance(value, Integral):
++        return ("number", int(value), 1)
++    if isinstance(value, Real):
++        value = float(value)
++        if not np.isfinite(value):
++            return ("missing",)
++        numerator, denominator = value.as_integer_ratio()
++        return ("number", numerator, denominator)
++    if isinstance(value, (pd.Timestamp, np.datetime64)):
++        if pd.isna(value):
++            return ("missing",)
++        return ("timestamp", pd.Timestamp(value).isoformat())
++    raise ValueError(f"Unsupported group key scalar type: {type(value).__name__}")
++
++
++def _keys(X: pd.DataFrame, by: list[str]) -> list[tuple]:
++    return [tuple(_key(v) for v in row) for row in X[by].itertuples(index=False, name=None)]
++
++
++def _name(kind: str, spec: dict) -> str:
++    return f"__fitted_{kind}_{_digest(spec)[:20]}"
++
++
++class FittedTransforms:
++    """Append explicitly requested train-fitted features without modifying X.
++
++    Schema requires identical columns/order and semantic dtype families. Numeric
++    integer/float and categorical object/string/category changes are accepted;
++    numeric-to-string, bool-to-number and datetime timezone changes are not.
++    Missing and nonfinite numeric values yield NaN. New group keys yield zero
++    count and NaN moments/deviation. fit() can be called again for full refit.
++    """
++
++    def __init__(self, config: dict | None = None):
++        self._config = _validate_config(deepcopy(config))
++        self.fitted_ = False
++
++    @property
++    def config(self) -> dict:
++        return deepcopy(self._config)
++
++    def fit(self, X: pd.DataFrame) -> "FittedTransforms":
++        self.fitted_ = False  # Failed refits must never expose the previous fit.
++        schema = _frame_schema(X)
++        if not len(X):
++            raise ValueError("Cannot fit on an empty frame")
++        required = {s["column"] for s in self._config["numeric"]}
++        for spec in self._config["groups"]:
++            required.update(spec["by"] + spec["columns"])
++        if required - set(X.columns):
++            raise ValueError(f"Missing configured columns: {sorted(required - set(X.columns))}")
++        numeric_states, group_states, output_columns = [], [], []
++
++        def register(name: str) -> str:
++            if name in X.columns or name in output_columns:
++                raise ValueError(f"Generated feature name collision: {name}")
++            output_columns.append(name)
++            return name
++
++        for spec in self._config["numeric"]:
++            values = _numeric(X[spec["column"]])
++            finite = values[np.isfinite(values)]
++            state = {"spec": deepcopy(spec), "name": register(_name(spec["kind"], spec)),
++                     "finite_count": len(finite), "fit_rows": 0, "status": "all_missing",
++                     "minimum": None, "maximum": None}
++            if len(finite):
++                lo, hi = float(finite.min()), float(finite.max())
++                state.update(minimum=lo, maximum=hi, status="constant" if lo == hi else "fitted")
++                if spec["kind"] == "winsorize":
++                    # Scaling avoids overflow when interpolating opposite extremes.
++                    scale = max(abs(lo), abs(hi), 1.)
++                    bounds = np.quantile(finite / scale, [spec["lower"], spec["upper"]]) * scale
++                    state.update(bounds=bounds.tolist(), fit_rows=len(finite))
++                elif lo != hi:
++                    selected = np.arange(len(finite))
++                    if len(selected) > MAX_QUANTILE_ROWS:
++                        selected = np.sort(np.random.default_rng(0).choice(len(finite), MAX_QUANTILE_ROWS, replace=False))
++                    sample = finite[selected]
++                    transformer = QuantileTransformer(
++                        n_quantiles=min(spec["n_quantiles"], len(sample)),
++                        output_distribution=spec["kind"].removeprefix("quantile_"),
++                        subsample=None, random_state=0, copy=True)
++                    # Do not scale by max(abs(X)): sklearn uses an absolute
++                    # endpoint tolerance, so one large outlier would collapse
++                    # otherwise distinct normal-quantile values near zero.
++                    with warnings.catch_warnings(), np.errstate(over="ignore", invalid="ignore"):
++                        warnings.simplefilter("ignore", RuntimeWarning)
++                        transformer.fit(sample.reshape(-1, 1))
++                    if not np.isfinite(transformer.quantiles_).all():
++                        raise ValueError(f"Quantile interpolation overflow in {spec['column']!r}")
++                    state.update(transformer=transformer, fit_rows=len(sample),
++                                 sample_sha256=sha256(sample.tobytes()).hexdigest(),
++                                 effective_n_quantiles=int(transformer.n_quantiles_))
++            numeric_states.append(state)
++
++        for spec in self._config["groups"]:
++            positions = {}
++            for pos, key in enumerate(_keys(X, spec["by"])):
++                if key not in positions:
++                    if len(positions) >= MAX_GROUP_KEYS:
++                        raise ValueError(f"Group key cap exceeded: at most {MAX_GROUP_KEYS} keys for {spec['by']}")
++                    positions[key] = []
++                positions[key].append(pos)
++            names, moments = {}, {key: {} for key in positions}
++            for column in spec["columns"]:
++                values = _numeric(X[column])
++                for statistic in spec["statistics"]:
++                    identity = {"by": spec["by"], "column": column, "statistic": statistic}
++                    names[(column, statistic)] = register(_name("group_" + statistic, identity))
++                for key, rows in positions.items():
++                    finite = values[rows]
++                    finite = finite[np.isfinite(finite)]
++                    if len(finite):
++                        scale = max(float(np.abs(finite).max()), 1.)
++                        scaled = finite / scale
++                        mean, std = float(np.mean(scaled) * scale), float(np.std(scaled, ddof=0) * scale)
++                    else:
++                        mean, std = np.nan, np.nan
++                    moments[key][column] = (mean, std, len(finite))
++            group_states.append({"spec": deepcopy(spec), "names": names, "moments": moments,
++                                 "key_count": len(positions)})
++        self.schema_, self.numeric_states_, self.group_states_ = schema, numeric_states, group_states
++        self.output_columns_, self.training_rows_ = output_columns, len(X)
++        self.fitted_ = True
++        return self
++
++    def _check_fitted(self) -> None:
++        if not self.fitted_:
++            raise ValueError("FittedTransforms is not fitted")
++
++    def transform(self, X: pd.DataFrame) -> pd.DataFrame:
++        self._check_fitted()
++        if _frame_schema(X) != self.schema_:
++            raise ValueError("Input schema differs from fitted column order or semantic dtypes")
++        output = X.copy(deep=True)
++        output.attrs = deepcopy(X.attrs)
++        for state in self.numeric_states_:
++            spec = state["spec"]
++            values = _numeric(X[spec["column"]])
++            result = np.full(len(X), np.nan)
++            mask = np.isfinite(values)
++            if state["status"] != "all_missing" and mask.any():
++                if spec["kind"] == "winsorize":
++                    result[mask] = np.clip(values[mask], *state["bounds"])
++                elif state["status"] == "constant":
++                    result[mask] = .5 if spec["kind"] == "quantile_uniform" else 0.
++                else:
++                    # Bound to fitted support, with no statistics from this batch.
++                    bounded = np.clip(values[mask], state["minimum"], state["maximum"])
++                    result[mask] = state["transformer"].transform(bounded.reshape(-1, 1)).ravel()
++            output[state["name"]] = result
++        for state in self.group_states_:
++            spec = state["spec"]
++            keys = _keys(X, spec["by"])
++            for column in spec["columns"]:
++                values = _numeric(X[column])
++                moments = np.array([state["moments"].get(key, {}).get(column, (np.nan, np.nan, 0))
++                                    for key in keys], dtype=float).reshape(-1, 3)
++                for statistic in spec["statistics"]:
++                    if statistic == "deviation":
++                        with np.errstate(over="ignore", invalid="ignore"):
++                            result = values - moments[:, 0]
++                        result[~np.isfinite(result)] = np.nan
++                    else:
++                        result = moments[:, {"mean": 0, "std": 1, "count": 2}[statistic]]
++                    output[state["names"][(column, statistic)]] = result
++        return output
++
++    def fit_transform(self, X: pd.DataFrame) -> pd.DataFrame:
++        return self.fit(X).transform(X)
++
++    def metadata(self) -> dict:
++        self._check_fitted()
++        numeric = []
++        for state in self.numeric_states_:
++            numeric.append(deepcopy({k: v for k, v in state.items() if k != "transformer"}))
++        groups = [{"spec": deepcopy(s["spec"]), "key_count": s["key_count"],
++                   "outputs": [{"column": c, "statistic": stat, "name": name}
++                               for (c, stat), name in s["names"].items()]}
++                  for s in self.group_states_]
++        return {"schema_version": 1, "config": self.config, "training_rows": self.training_rows_,
++                "input_schema": [list(s) for s in self.schema_], "output_columns": list(self.output_columns_),
++                "numeric": numeric, "groups": groups, "fit_scope": "training_X_only",
++                "group_self_inclusion": True, "group_std_ddof": 0,
++                "unseen_group": {"count": 0, "moments_and_deviation": "NaN"},
++                "nonfinite_numeric": "treated_as_missing; overflowing_deviations_are_NaN",
++                "quantile_out_of_range": "saturate; constant_train_maps_all_finite_to_center",
++                "limits": {"numeric_specs": MAX_NUMERIC_SPECS, "group_specs": MAX_GROUP_SPECS,
++                           "group_keys_per_spec": MAX_GROUP_KEYS, "quantile_fit_rows": MAX_QUANTILE_ROWS,
++                           "output_columns": MAX_OUTPUT_COLUMNS}}
+--- /dev/null
++++ b/tests/test_fitted_transforms.py
+@@ -0,0 +1,267 @@
++"""Synthetic transformer contract tests: no estimators, APIs or real datasets."""
++from copy import deepcopy
++import inspect
++import json
++from pathlib import Path
++import pickle
++import sys
++import unittest
++
++import numpy as np
++import pandas as pd
++from sklearn.preprocessing import QuantileTransformer
++
++_source = Path(__file__).resolve().parents[1] / "staged_source"
++if not _source.is_dir():
++    _source = Path(__file__).resolve().parents[1] / "src"
++sys.path.insert(0, str(_source))
++from frankenml_fitted_transforms import FittedTransforms, MAX_QUANTILE_ROWS
++
++
++class FittedTransformTests(unittest.TestCase):
++    def data(self):
++        X = pd.DataFrame({"x": [1., 3., 10., 14., np.nan, 20.],
++                          "other": [5., 4., 3., 2., 1., 0.],
++                          "group": ["a", "a", "b", "b", None, "__MISSING__"],
++                          "text": pd.Series(["abc"] * 6, dtype="string")})
++        X.index = pd.Index([7, 7, 3, 4, 2, 1], name="row")
++        X.attrs = {"dictionary": {"x": {"unit": "metres"}}}
++        return X
++
++    def config(self):
++        return {"numeric": [{"column": "x", "kind": "quantile_uniform", "n_quantiles": 4},
++                            {"column": "other", "kind": "quantile_normal"},
++                            {"column": "x", "kind": "winsorize", "lower": .25, "upper": .75}],
++                "groups": [{"by": ["group"], "columns": ["x"]}]}
++
++    def group_name(self, fitted, stat):
++        return next(v["name"] for v in fitted.metadata()["groups"][0]["outputs"] if v["statistic"] == stat)
++
++    def test_x_only_interface_and_identity_default(self):
++        X = self.data()
++        self.assertEqual(list(inspect.signature(FittedTransforms.fit).parameters), ["self", "X"])
++        self.assertEqual(list(inspect.signature(FittedTransforms.fit_transform).parameters), ["self", "X"])
++        out = FittedTransforms().fit_transform(X)
++        pd.testing.assert_frame_equal(X, out)
++        self.assertIsNot(out, X)
++
++    def test_original_values_dtypes_index_and_nested_attrs_unchanged(self):
++        X = self.data(); before = deepcopy(X)
++        out = FittedTransforms(self.config()).fit_transform(X)
++        pd.testing.assert_frame_equal(X, before)
++        pd.testing.assert_frame_equal(out[X.columns], X)
++        self.assertEqual(out.attrs, X.attrs)
++        self.assertEqual(out.index.tolist(), X.index.tolist())
++        out.attrs["dictionary"]["x"]["unit"] = "changed"
++        out.iloc[0, 0] = 999
++        self.assertEqual(X.iloc[0, 0], 1.)
++        self.assertEqual(X.attrs["dictionary"]["x"]["unit"], "metres")
++
++    def test_group_population_moments_and_finite_count(self):
++        X = self.data(); fitted = FittedTransforms(self.config()).fit(X); z = fitted.transform(X)
++        np.testing.assert_allclose(z[self.group_name(fitted, "mean")], [2, 2, 12, 12, np.nan, 20], equal_nan=True)
++        np.testing.assert_allclose(z[self.group_name(fitted, "std")], [1, 1, 2, 2, np.nan, 0], equal_nan=True)
++        np.testing.assert_allclose(z[self.group_name(fitted, "count")], [2, 2, 2, 2, 0, 1])
++        np.testing.assert_allclose(z[self.group_name(fitted, "deviation")], [-1, 1, -2, 2, np.nan, 0], equal_nan=True)
++        self.assertTrue(fitted.metadata()["group_self_inclusion"])
++        self.assertEqual(fitted.metadata()["group_std_ddof"], 0)
++
++    def test_known_missing_key_and_unseen_key_are_distinct(self):
++        X = self.data(); X.iloc[4, 0] = 50
++        fitted = FittedTransforms(self.config()).fit(X)
++        query = X.iloc[[4, 5, 0]].copy()
++        query.iloc[2, 2] = "new"
++        z = fitted.transform(query)
++        np.testing.assert_allclose(z[self.group_name(fitted, "mean")], [50, 20, np.nan], equal_nan=True)
++        np.testing.assert_allclose(z[self.group_name(fitted, "count")], [1, 1, 0])
++
++    def test_typed_key_collisions_and_composite_separator(self):
++        X = pd.DataFrame({"g": pd.Series([True, 1, "1", None, "missing", "a|b", "a"], dtype=object),
++                          "h": ["c", "c", "c", "c", "c", "c", "b|c"], "x": np.arange(7, dtype=float)})
++        fitted = FittedTransforms({"groups": [{"by": ["g", "h"], "columns": ["x"], "statistics": ["mean"]}]}).fit(X)
++        self.assertEqual(fitted.metadata()["groups"][0]["key_count"], 7)
++        np.testing.assert_allclose(fitted.transform(X)[self.group_name(fitted, "mean")], X.x)
++
++    def test_numeric_integer_float_keys_match_without_large_integer_collision(self):
++        X = pd.DataFrame({"g": pd.Series([1, 2**53, 2**53 + 1], dtype=object), "x": [10., 20., 30.]})
++        f = FittedTransforms({"groups": [{"by": ["g"], "columns": ["x"], "statistics": ["mean"]}]}).fit(X)
++        q = pd.DataFrame({"g": pd.Series([1., 2**53, 2**53 + 1], dtype=object), "x": [0., 0., 0.]})
++        np.testing.assert_allclose(f.transform(q)[self.group_name(f, "mean")], [10., 20., 30.])
++
++    def test_extreme_inference_and_batch_do_not_update_fit_or_existing_rows(self):
++        X = self.data(); fitted = FittedTransforms(self.config()).fit(X)
++        initial = fitted.transform(X); state = pickle.dumps(fitted); meta = fitted.metadata()
++        q = X.iloc[[0, 1]].copy(); q.x = [1e308, -1e308]; q.other = [-1e308, 1e308]
++        q.group = ["a", "never_seen"]
++        combined = pd.concat([X, q], axis=0)
++        actual = fitted.transform(combined)
++        pd.testing.assert_frame_equal(initial, actual.iloc[:len(X)])
++        pd.testing.assert_frame_equal(fitted.transform(q), actual.iloc[len(X):])
++        self.assertEqual(state, pickle.dumps(fitted))
++        self.assertEqual(meta, fitted.metadata())
++
++    def test_train_support_fits_only_training_not_query_quantiles(self):
++        X = pd.DataFrame({"x": [0., 1., 2., 3., 4.]})
++        cfg = {"numeric": [{"column": "x", "kind": "quantile_uniform", "n_quantiles": 5},
++                           {"column": "x", "kind": "winsorize", "lower": .25, "upper": .75}]}
++        f = FittedTransforms(cfg).fit(X); q = pd.DataFrame({"x": [-1000., 2., 1000.]})
++        z = f.transform(q); names = f.output_columns_
++        np.testing.assert_allclose(z[names[0]], [0., .5, 1.])
++        np.testing.assert_allclose(z[names[1]], [1., 2., 3.])
++
++    def test_constant_all_missing_and_nonfinite_metadata(self):
++        X = pd.DataFrame({"constant": [5., 5., np.nan, np.inf], "empty": [np.nan, np.inf, -np.inf, np.nan]})
++        cfg = {"numeric": [{"column": "constant", "kind": "quantile_uniform"},
++                           {"column": "constant", "kind": "quantile_normal"},
++                           {"column": "constant", "kind": "winsorize"},
++                           {"column": "empty", "kind": "quantile_normal"}]}
++        f = FittedTransforms(cfg).fit(X)
++        q = pd.DataFrame({"constant": [-1e10, 1e10, np.nan, np.inf], "empty": [1., 2., 3., 4.]})
++        z = f.transform(q)
++        for name, val in zip(f.output_columns_, [0., .5, 5., np.nan]):
++            np.testing.assert_allclose(z[name], [val, val, np.nan, np.nan] if not np.isnan(val) else [np.nan] * 4, equal_nan=True)
++        self.assertEqual([s["status"] for s in f.metadata()["numeric"]], ["constant"] * 3 + ["all_missing"])
++        self.assertEqual(next(s for s in f.metadata()["numeric"] if s["spec"]["column"] == "constant")["finite_count"], 2)
++        json.dumps(f.metadata(), allow_nan=False)
++
++    def test_deterministic_bounded_quantile_subsample(self):
++        X = pd.DataFrame({"x": np.random.default_rng(8).normal(size=MAX_QUANTILE_ROWS + 1000)})
++        cfg = {"numeric": [{"column": "x", "kind": "quantile_normal", "n_quantiles": 64}]}
++        a = FittedTransforms(cfg).fit(X); b = FittedTransforms(cfg).fit(X)
++        self.assertEqual(a.metadata(), b.metadata())
++        self.assertEqual(a.metadata()["numeric"][0]["fit_rows"], MAX_QUANTILE_ROWS)
++        self.assertEqual(a.metadata()["numeric"][0]["effective_n_quantiles"], 64)
++        pd.testing.assert_frame_equal(a.transform(X.iloc[::50]), b.transform(X.iloc[::50]))
++
++    def test_outlier_does_not_collapse_distinct_normal_quantiles(self):
++        X = pd.DataFrame({"x": [0., 1., 2., 3., 1e12]})
++        f = FittedTransforms({"numeric": [{"column": "x", "kind": "quantile_normal", "n_quantiles": 5}]}).fit(X)
++        direct = QuantileTransformer(n_quantiles=5, output_distribution="normal", subsample=None, random_state=0).fit_transform(X)
++        actual = f.transform(X)[f.output_columns_[0]].to_numpy()
++        np.testing.assert_allclose(actual, direct.ravel())
++        self.assertEqual(len(np.unique(actual)), 5)
++
++    def test_unrepresentable_quantile_interpolation_fails_explicitly(self):
++        X = pd.DataFrame({"x": [-1e308, 1e308]})
++        with self.assertRaisesRegex(ValueError, "Quantile interpolation overflow"):
++            FittedTransforms({"numeric": [{"column": "x", "kind": "quantile_normal"}]}).fit(X)
++
++    def test_pickle_roundtrip(self):
++        X = self.data(); a = FittedTransforms(self.config()).fit(X)
++        b = pickle.loads(pickle.dumps(a))
++        self.assertEqual(a.metadata(), b.metadata())
++        pd.testing.assert_frame_equal(a.transform(X), b.transform(X))
++
++    def test_full_refit_replaces_old_state(self):
++        X = self.data(); f = FittedTransforms(self.config()).fit(X)
++        changed = X.copy(); changed.x = changed.x * 10
++        f.fit(changed); new = FittedTransforms(self.config()).fit(changed)
++        self.assertEqual(f.metadata(), new.metadata())
++        pd.testing.assert_frame_equal(f.transform(X), new.transform(X))
++
++    def test_failed_refit_cannot_reuse_old_state(self):
++        f = FittedTransforms(self.config()).fit(self.data())
++        with self.assertRaises(ValueError): f.fit(self.data().drop(columns="x"))
++        with self.assertRaisesRegex(ValueError, "not fitted"): f.transform(self.data())
++
++    def test_empty_transform_preserves_schema(self):
++        X = self.data(); f = FittedTransforms(self.config()).fit(X); out = f.transform(X.iloc[:0])
++        self.assertEqual(list(out.columns), list(X.columns) + f.output_columns_)
++        self.assertEqual(out.shape[0], 0)
++
++    def test_strict_schema_missing_extra_reorder_wrong_family(self):
++        X = self.data(); f = FittedTransforms(self.config()).fit(X)
++        wrong = X.copy(); wrong.x = wrong.x.astype("string")
++        for q in [X.drop(columns="other"), X.assign(extra=1), X[list(reversed(X.columns))], wrong]:
++            with self.subTest(columns=list(q.columns)), self.assertRaisesRegex(ValueError, "schema"):
++                f.transform(q)
++
++    def test_nullable_numeric_and_evolving_categorical_schema(self):
++        X = pd.DataFrame({"x": pd.Series([1, 2, 3], dtype="Int64"), "g": pd.Categorical(["a", "a", "b"])})
++        f = FittedTransforms({"groups": [{"by": ["g"], "columns": ["x"], "statistics": ["mean"]}]}).fit(X)
++        q = pd.DataFrame({"x": [1., np.nan], "g": ["a", "unseen"]})
++        np.testing.assert_allclose(f.transform(q)[self.group_name(f, "mean")], [1.5, np.nan], equal_nan=True)
++
++    def test_numeric_boolean_and_complex_rejected(self):
++        for values in [[True, False], [1+2j, 3+4j], ["1", "2"]]:
++            with self.subTest(values=values), self.assertRaisesRegex(ValueError, "numeric"):
++                FittedTransforms({"numeric": [{"column": "x", "kind": "quantile_normal"}]}).fit(pd.DataFrame({"x": values}))
++
++    def test_duplicate_or_nonstring_input_columns_rejected(self):
++        for X in [pd.DataFrame([[1, 2]], columns=["x", "x"]), pd.DataFrame({0: [1]}), pd.DataFrame({"": [1]})]:
++            with self.assertRaises(ValueError): FittedTransforms().fit(X)
++
++    def test_missing_column_and_empty_fit_rejected(self):
++        f = FittedTransforms({"numeric": [{"column": "missing", "kind": "winsorize"}]})
++        with self.assertRaisesRegex(ValueError, "Missing configured"): f.fit(self.data())
++        with self.assertRaisesRegex(ValueError, "empty"): FittedTransforms().fit(self.data().iloc[:0])
++
++    def test_unfitted_rejected(self):
++        with self.assertRaisesRegex(ValueError, "not fitted"): FittedTransforms().transform(self.data())
++        with self.assertRaisesRegex(ValueError, "not fitted"): FittedTransforms().metadata()
++
++    def test_numeric_config_strictness(self):
++        base = {"column": "x", "kind": "quantile_normal"}
++        invalid = [{**base, "n_quantiles": value} for value in [True, False, 2., 1, 257, "64", None]]
++        invalid += [{**base, "lower": .1}, {**base, "random_state": 1}, {**base, "kind": "power"},
++                    {**base, "column": True}, {"column": "x", "kind": "winsorize", "lower": True},
++                    {"column": "x", "kind": "winsorize", "lower": .9, "upper": .1},
++                    {"column": "x", "kind": "winsorize", "lower": np.nan},
++                    {"column": "x", "kind": "winsorize", "n_quantiles": 10}]
++        for spec in invalid:
++            with self.subTest(spec=spec), self.assertRaises(ValueError): FittedTransforms({"numeric": [spec]})
++
++    def test_top_level_group_and_output_caps_strictness(self):
++        invalid = [[], True, {"unknown": True}, {"numeric": {}}, {"groups": {}},
++                   {"numeric": [{"column": str(i), "kind": "winsorize"} for i in range(9)]},
++                   {"groups": [{"by": ["g"], "columns": [str(i)]} for i in range(5)]},
++                   {"groups": [{"by": ["g"], "columns": [str(i) for i in range(7)]}]},
++                   {"groups": [{"by": ["a", "b", "c"], "columns": ["x"]}]},
++                   {"groups": [{"by": ["g"], "columns": ["g"]}]},
++                   {"groups": [{"by": ["g"], "columns": ["x"], "statistics": ["median"]}]},
++                   {"groups": [{"by": ["g"], "columns": ["x"], "statistics": []}]},
++                   {"groups": [{"by": ["g"], "columns": ["x"], "ddof": 1}]}]
++        for cfg in invalid:
++            with self.subTest(cfg=cfg), self.assertRaises(ValueError): FittedTransforms(cfg)
++
++    def test_duplicate_specs_rejected_including_reordered_keys(self):
++        spec = {"column": "x", "kind": "winsorize"}
++        with self.assertRaisesRegex(ValueError, "Duplicate"):
++            FittedTransforms({"numeric": [spec, {**spec, "lower": .1}]})
++        with self.assertRaisesRegex(ValueError, "Duplicate"):
++            FittedTransforms({"groups": [{"by": ["a", "b"], "columns": ["x"]},
++                                         {"by": ["b", "a"], "columns": ["x"], "statistics": ["mean"]}]})
++
++    def test_group_retained_key_cap_rejects_without_silent_dropping(self):
++        X = pd.DataFrame({"g": np.arange(10001), "x": np.ones(10001)})
++        f = FittedTransforms({"groups": [{"by": ["g"], "columns": ["x"], "statistics": ["mean"]}]})
++        with self.assertRaisesRegex(ValueError, "Group key cap exceeded"): f.fit(X)
++        f.fit(X.iloc[:10000])
++        self.assertEqual(f.metadata()["groups"][0]["key_count"], 10000)
++
++    def test_invalid_group_scalar_and_string_bound(self):
++        for value in [["nested"], {"a": 1}, "a" * 4097]:
++            X = pd.DataFrame({"g": [value], "x": [1.]})
++            with self.subTest(kind=type(value).__name__), self.assertRaises(ValueError):
++                FittedTransforms({"groups": [{"by": ["g"], "columns": ["x"]}]}).fit(X)
++
++    def test_stable_names_and_collision_rejection(self):
++        X = self.data(); f = FittedTransforms(self.config()).fit(X)
++        reordered = self.config(); reordered["numeric"].reverse()
++        other = FittedTransforms(reordered).fit(X)
++        self.assertEqual(set(f.output_columns_), set(other.output_columns_))
++        colliding = X.copy(); colliding[f.output_columns_[0]] = 123.
++        before = deepcopy(colliding)
++        with self.assertRaisesRegex(ValueError, "collision"): FittedTransforms(self.config()).fit(colliding)
++        pd.testing.assert_frame_equal(colliding, before)
++
++    def test_config_and_metadata_are_detached(self):
++        cfg = self.config(); f = FittedTransforms(cfg); cfg["numeric"].clear()
++        f.fit(self.data()); self.assertEqual(len(f.metadata()["numeric"]), 3)
++        public = f.config; public["numeric"].clear()
++        meta = f.metadata(); meta["numeric"][0]["spec"]["kind"] = "changed"
++        self.assertEqual(f.metadata()["numeric"][0]["spec"]["kind"], "quantile_normal")
++
++
++if __name__ == "__main__":
++    unittest.main()
+--- /dev/null
++++ b/tests/test_fitted_transforms_integration.py
+@@ -0,0 +1,146 @@
++"""Synthetic feature/candidate integration; no predictor fits or network."""
++from copy import deepcopy
++import hashlib
++import json
++from pathlib import Path
++import pickle
++import sys
++import unittest
++
++import numpy as np
++import pandas as pd
++
++sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
++from frankenml_candidates import effective_config, normalize_fitted_feature_config, semantic_fingerprint
++from frankenml_features import FeatureBuilder
++
++
++class FittedIntegrationTests(unittest.TestCase):
++    def frame(self):
++        return pd.DataFrame({"x": [1., 3., 10., 14., np.nan, 20.], "other": [5., 4., 3., 2., 1., 0.],
++                             "group": ["a", "a", "b", "b", None, "c"], "drop": [1., 2., 3., 4., 5., 6.]})
++
++    def controls(self):
++        return {"drop_columns": ["drop"], "frequency_encoding": True, "missing_count": True,
++                "missing_indicators": True, "row_aggregates": True, "log_skew": ["x"],
++                "pairwise": [{"left": "x", "right": "other", "op": "product"}]}
++
++    def fitted(self):
++        return {"numeric": [{"column": "x", "kind": "quantile_normal"}],
++                "groups": [{"by": ["group"], "columns": ["x"], "statistics": ["mean", "deviation", "count"]}]}
++
++    def candidate(self, features=None, family="lightgbm"):
++        return {"family": family, "params": {}, "features": features or {}, "hypothesis": "synthetic"}
++
++    def test_disabled_output_and_metadata_match_frozen_legacy_golden(self):
++        # Captured from unmodified production FeatureBuilder on this synthetic
++        # frame before integration; JSON frame + metadata + categorical indices.
++        expected = {"catboost": "4ae97f05c2c00fb86843a90413e8e91d106b7bb5bb9ddc573bc9c9e1bd30bec9",
++                    "lightgbm": "4ae97f05c2c00fb86843a90413e8e91d106b7bb5bb9ddc573bc9c9e1bd30bec9",
++                    "xgboost": "4ae97f05c2c00fb86843a90413e8e91d106b7bb5bb9ddc573bc9c9e1bd30bec9",
++                    "extra_trees": "e58d5465569dc236891e492edbbac2042a19226e3c076161b55fde9e858592a5",
++                    "histgb": "258032b4eae3fc5a3b73c10da83a4d5482d81aff5af918a821a4cce83ec9cda5",
++                    "linear": "e530a26337085a75d22b82a95b95254ede2b607b8850f0ea2b02c022d2b88c82"}
++        for family, digest in expected.items():
++            for off in ["absent", None, {}, {"numeric": [], "groups": []}]:
++                with self.subTest(family=family, off=off):
++                    config = self.controls()
++                    if off != "absent": config["fitted_transforms"] = off
++                    builder = FeatureBuilder(config, family=family); z = builder.fit_transform(self.frame())
++                    payload = {"frame": z.to_json(orient="split"), "metadata": builder.metadata(),
++                               "categorical_indices": builder.categorical_indices_}
++                    self.assertEqual(hashlib.sha256(json.dumps(payload, sort_keys=True, allow_nan=False).encode()).hexdigest(), digest)
++
++    def test_derived_features_are_appended_after_explicit_source_selection(self):
++        cfg = {"selected_columns": ["x", "group"], "fitted_transforms": self.fitted()}
++        builder = FeatureBuilder(cfg, "lightgbm").fit(self.frame())
++        self.assertEqual(builder.source_columns_, ["x", "group"])
++        meta = builder.metadata()["fitted_transforms"]
++        self.assertEqual(meta["input_schema"], [["x", "numeric"], ["group", "categorical"]])
++        self.assertEqual(len(meta["output_columns"]), 4)
++        self.assertTrue(set(meta["output_columns"]).issubset(builder.display_feature_names_))
++        self.assertNotIn("other", builder.display_feature_names_)
++        self.assertNotIn("drop", builder.display_feature_names_)
++        self.assertEqual(meta["fit_scope"], "training_X_only")
++
++    def test_requested_excluded_source_rejected_before_fit(self):
++        for controls in [{"drop_columns": ["x"]}, {"selected_columns": ["x"]}]:
++            cfg = {**controls, "fitted_transforms": self.fitted()}
++            with self.assertRaisesRegex(ValueError, "excluded source"):
++                normalize_fitted_feature_config(cfg, "lightgbm")
++            with self.assertRaisesRegex(ValueError, "excluded source"):
++                FeatureBuilder(cfg).fit(self.frame())
++
++    def test_state_reused_before_generate_and_pickle_inference(self):
++        builder = FeatureBuilder({"fitted_transforms": self.fitted()}, "catboost").fit(self.frame())
++        before = pickle.dumps(builder)
++        q = self.frame().iloc[[0, 1]].copy(); q.x = [1000., -1000.]
++        q.group = ["a", "new"]
++        z = builder.transform(q)
++        names = builder.fitted_transforms_.group_states_[0]["names"]
++        display = {v: k for k, v in builder.feature_name_map_.items()}
++        np.testing.assert_allclose(z[display[names[("x", "mean")]]], [2., np.nan], equal_nan=True)
++        np.testing.assert_allclose(z[display[names[("x", "deviation")]]], [998., np.nan], equal_nan=True)
++        self.assertEqual(before, pickle.dumps(builder))
++        pd.testing.assert_frame_equal(z, pickle.loads(before).transform(q))
++
++    def test_missing_source_is_not_silently_imputed_when_fitted_active(self):
++        builder = FeatureBuilder({"fitted_transforms": self.fitted()}).fit(self.frame())
++        with self.assertRaisesRegex(ValueError, "Missing fitted transform source"):
++            builder.transform(self.frame().drop(columns="group"))
++        wrong = self.frame(); wrong.x = wrong.x.astype(str)
++        with self.assertRaisesRegex(ValueError, "schema"): builder.transform(wrong)
++
++    def test_failed_refit_disables_stale_builder_and_reports_constant_outputs(self):
++        cfg = {"fitted_transforms": {"groups": [{"by": ["group"], "columns": ["x"], "statistics": ["count"]}]}}
++        X = pd.DataFrame({"group": ["a", "a", "b", "b"], "x": [1., 2., 3., 4.]})
++        builder = FeatureBuilder(cfg).fit(X)
++        meta = builder.metadata()["fitted_transforms"]
++        self.assertEqual(meta["retained_output_columns"], [])
++        self.assertEqual(meta["dropped_output_columns"], meta["output_columns"])
++        with self.assertRaises(ValueError): builder.fit(X.drop(columns="x"))
++        with self.assertRaisesRegex(RuntimeError, "must be fitted"): builder.transform(X)
++
++    def test_empty_config_identity_and_strict_invalid_configs(self):
++        base = semantic_fingerprint(self.candidate(), task_type="regression")
++        for value in [None, {}, {"numeric": [], "groups": []}]:
++            self.assertEqual(base, semantic_fingerprint(self.candidate({"fitted_transforms": value}), task_type="regression"))
++        for value in [False, True, [], {"numeric": [{"column": "x", "kind": "quantile_normal", "n_quantiles": True}]},
++                      {"numeric": [{"column": "x", "kind": "unknown"}]}]:
++            with self.subTest(value=value), self.assertRaises(ValueError):
++                normalize_fitted_feature_config({"fitted_transforms": value}, "lightgbm")
++
++    def test_equivalent_defaults_order_and_merged_group_specs_share_fingerprint(self):
++        a = {"numeric": [{"column": "x", "kind": "winsorize"}, {"column": "other", "kind": "quantile_uniform"}],
++             "groups": [{"by": ["group"], "columns": ["x", "other"], "statistics": ["deviation", "mean"]}]}
++        b = {"numeric": [{"column": "other", "kind": "quantile_uniform", "n_quantiles": 128},
++                          {"column": "x", "kind": "winsorize", "lower": .01, "upper": .99}],
++             "groups": [{"by": ["group"], "columns": ["other"], "statistics": ["mean", "deviation"]},
++                        {"by": ["group"], "columns": ["x"], "statistics": ["mean", "deviation"]}]}
++        ca, cb = self.candidate({"fitted_transforms": a}), self.candidate({"fitted_transforms": b})
++        self.assertEqual(semantic_fingerprint(ca, task_type="regression"), semantic_fingerprint(cb, task_type="regression"))
++        self.assertEqual(effective_config(ca, task_type="regression"), effective_config(cb, task_type="regression"))
++        fa, fb = FeatureBuilder(ca["features"]), FeatureBuilder(cb["features"])
++        pd.testing.assert_frame_equal(fa.fit_transform(self.frame()), fb.fit_transform(self.frame()))
++        changed = deepcopy(cb); changed["features"]["fitted_transforms"]["numeric"][0]["n_quantiles"] = 64
++        self.assertNotEqual(semantic_fingerprint(ca, task_type="regression"), semantic_fingerprint(changed, task_type="regression"))
++
++    def test_unsupported_builders_reject_active_transform_in_validator(self):
++        for family in ["text_linear", "kmeans", "isolation_forest", "ecod", "lof"]:
++            with self.subTest(family=family), self.assertRaisesRegex(ValueError, "not supported"):
++                normalize_fitted_feature_config({"fitted_transforms": self.fitted()}, family)
++            self.assertEqual(normalize_fitted_feature_config({"fitted_transforms": None}, family), {})
++        for family in ["catboost_ranker", "lightgbm_ranker", "linear"]:
++            self.assertIn("fitted_transforms", normalize_fitted_feature_config({"fitted_transforms": self.fitted()}, family))
++
++    def test_config_is_copied_and_unknown_transform_fields_reject(self):
++        cfg = {"fitted_transforms": self.fitted()}; saved = deepcopy(cfg)
++        normalized = normalize_fitted_feature_config(cfg, "lightgbm")
++        normalized["fitted_transforms"]["numeric"].clear()
++        self.assertEqual(cfg, saved)
++        cfg["fitted_transforms"]["future_option"] = True
++        with self.assertRaises(ValueError): normalize_fitted_feature_config(cfg, "lightgbm")
++
++
++if __name__ == "__main__":
++    unittest.main()

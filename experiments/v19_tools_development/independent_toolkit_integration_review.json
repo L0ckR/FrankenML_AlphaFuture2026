@@ -1,0 +1,45 @@
+{
+  "scope": "Independent candidate-only read-only integration review. No model fitting or API calls; tests use synthetic frames and mocked model functions. Frozen v18 rev3 untouched.",
+  "blocking_findings_remaining": [],
+  "resolved_findings": [
+    {
+      "finding": "Structured acceptance could pass after only one of two planned folds completed because budget-skipped fold was absent from summary.",
+      "resolution": "Engine records unexecuted planned folds as unavailable; acceptance checks plan cardinality and explicit budget-stop marker.",
+      "test": "test_budget_stop_cannot_accept_only_the_completed_planned_fold; test_partial_saved_result_cannot_override_declared_plan"
+    },
+    {
+      "finding": "Whole-action cache replay retained old actual_model_fits count despite new_training_performed=false.",
+      "resolution": "Replay actual_model_fits=0, reused success count recorded, original count and cached-source evaluation marker retained.",
+      "test": "test_cached_action_replay_does_not_claim_new_model_fits"
+    }
+  ],
+  "validation": {
+    "independent_integration_tests": 5,
+    "existing_toolkit_execution_tests": 10,
+    "existing_exploration_tests": 15,
+    "outcome": "PASS"
+  },
+  "reviewed_contracts": [
+    "Inspection uses only feature frames; supervised error inspection uses saved aligned primary-validation predictions and y_valid, never test labels.",
+    "Inspection representation explicitly names raw row-code inputs and optional primary-train-fitted transforms, not full post-encoding model matrix.",
+    "Ablation removes the generated program/request/hash with remaining effective components locked and uses matched secondary folds.",
+    "Secondary fit cache identities include effective typed recipe, split, seed, threads, memory and time cap; failed fits are not cached.",
+    "Worker Boolean request overrides inherited toolkit environment; string flag rejected before inputs are loaded.",
+    "Evidence facts are schema-selected and conflicting duplicated fact IDs are removed."
+  ],
+  "limitations": [
+    "Synthetic tests and source review do not establish live provider behavior or predictive quality.",
+    "An accepted numerical citation does not prove the hypothesis interpretation is correct.",
+    "Saved harness claims are not an independent OS file-access trace."
+  ],
+  "reviewed_sha256": {
+    "src/frankenml_engine.py": "0b6795eb2057f0f1cb07990cc1875059104d972500a06c2ff54225b1acd54cb4",
+    "src/frankenml_skills.py": "a5d017bd576acadfe048735eb8cf949489894b417bcc7aa502d5dbe78778d65f",
+    "src/frankenml_exploration.py": "2369106a0c2e4053dd95a47e3fa8024a61f9547afb949b2a10666f4aab3e3ad2",
+    "src/frankenml_research.py": "8a27d2dd2b3340aa2ab1f633e85fc337f497a9bc39c1800aac73a9eb7fd5e590",
+    "src/frankenml_llm_vocabulary.py": "ce9cdfd94152e2e9fd6b83ef351bd502f6a7927255a4b5788142ea85d9bf09a0",
+    "src/frankenml_worker.py": "90e10a35b3412b97011b298de66816ae04ba89fe53dbd15a9c4ecd972bb2614a",
+    "src/frankenml_evidence_memory.py": "6821fd0ec8ba1e415edbf17e28f4ad5d9d797d7f6a01437843e53ca3ecfa55e1",
+    "tests/test_toolkit_integration_review_v19.py": "a4600a4a3d31c76781bab89e0c3a210f2f5b8c03a2be3419dd43d0f8343d06e5"
+  }
+}

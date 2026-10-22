@@ -1,0 +1,2226 @@
+--- a/src/frankenml_candidates.py
++++ b/src/frankenml_candidates.py
+@@ -43,6 +43,115 @@
+     "max_pairwise_features"}
+ 
+ 
++def validate_feature_column_references(features, available_columns, *, scopes=("selectors", "fitted", "interactions")):
++    """Validate explicit references against the caller's actual representation.
++
++    Call selectors/fitted before selection, then interactions after row-code,
++    temporal and fitted outputs exist, before constant/type pruning. This pure
++    helper never guesses column names, executes code, or interprets dtypes.
++    Automatic interaction selection has no explicit column references.
++    """
++    if not isinstance(features, dict):
++        raise ValueError("features must be an object")
++    scopes = tuple(scopes)
++    if set(scopes) - {"selectors", "fitted", "interactions", "text"}:
++        raise ValueError("Unknown column-validation scope")
++    known = {str(c) for c in available_columns}
++    references = []
++
++    def one(value, path):
++        if not isinstance(value, str):
++            raise ValueError(f"Explicit column at {path} must be a string")
++        references.append((path, value))
++
++    def names(values, path):
++        if not isinstance(values, (list, tuple)):
++            raise ValueError(f"{path} must be a list of column names")
++        for index, value in enumerate(values):
++            one(value, f"{path}[{index}]")
++
++    if "selectors" in scopes:
++        for key in ("selected_columns", "drop_columns"):
++            if key in features and features[key] is not None:
++                names(features[key], key)
++    if "text" in scopes and features.get("text_columns") is not None:
++        names(features["text_columns"], "text_columns")
++    if "fitted" in scopes and features.get("fitted_transforms"):
++        config = features["fitted_transforms"]
++        if not isinstance(config, dict):
++            raise ValueError("fitted_transforms must be an object")
++        for index, spec in enumerate(config.get("numeric", [])):
++            one(spec.get("column"), f"fitted_transforms.numeric[{index}].column")
++        for index, spec in enumerate(config.get("groups", [])):
++            for key in ("by", "columns"):
++                names(spec.get(key, []), f"fitted_transforms.groups[{index}].{key}")
++    if "interactions" in scopes:
++        key = "pairwise" if "pairwise" in features else "numeric_interactions"
++        spec = features.get(key)
++        if isinstance(spec, (list, tuple)):
++            for index, pair in enumerate(spec):
++                path = f"{key}[{index}]"
++                if isinstance(pair, dict):
++                    one(pair.get("left", pair.get("a")), path + ".left")
++                    one(pair.get("right", pair.get("b")), path + ".right")
++                elif isinstance(pair, (list, tuple)) and len(pair) >= 2:
++                    one(pair[0], path + "[0]")
++                    one(pair[1], path + "[1]")
++                else:
++                    raise ValueError(f"Invalid explicit numeric interaction at {path}")
++        crosses = features.get("category_interactions")
++        if isinstance(crosses, (list, tuple)):
++            for index, pair in enumerate(crosses):
++                path = f"category_interactions[{index}]"
++                if isinstance(pair, dict):
++                    pair = pair.get("columns", [pair.get("left"), pair.get("right")])
++                if not isinstance(pair, (list, tuple)) or len(pair) != 2:
++                    raise ValueError(f"Invalid explicit categorical interaction at {path}")
++                one(pair[0], path + "[0]")
++                one(pair[1], path + "[1]")
++    missing = [(path, name) for path, name in references if name not in known]
++    if missing:
++        detail = "; ".join(f"{path}={name!r}" for path, name in missing[:12])
++        raise ValueError("Unknown requested feature column(s) in the supplied representation: " + detail)
++    return {"status": "validated", "scopes": list(scopes), "reference_count": len(references),
++            "available_column_count": len(known), "names_guessed": False}
++
++
++def normalize_fitted_feature_config(features: dict, family: str) -> dict:
++    """Validate the opt-in fitted transform contract before worker admission.
++
++    Other feature controls retain their existing semantics. Empty fitted config
++    has the same execution identity as omission; active transforms cannot be
++    silently ignored by text or distance builders.
++    """
++    if not isinstance(features, dict):
++        raise ValueError("features must be an object")
++    result = copy.deepcopy(features)
++    if "fitted_transforms" not in result:
++        return result
++    from frankenml_fitted_transforms import FittedTransforms
++    fitted = FittedTransforms(result["fitted_transforms"]).config
++    if not fitted["numeric"] and not fitted["groups"]:
++        result.pop("fitted_transforms")
++        return result
++    supported = {"catboost", "lightgbm", "xgboost", "extra_trees", "histgb", "linear",
++                 "lightgbm_ranker", "catboost_ranker"}
++    if family not in supported:
++        raise ValueError(f"fitted_transforms is not supported for family {family!r}")
++    required = {s["column"] for s in fitted["numeric"]}
++    for spec in fitted["groups"]:
++        required.update(spec["by"] + spec["columns"])
++    dropped = {str(c) for c in result.get("drop_columns", [])}
++    selected = result.get("selected_columns")
++    unavailable = required & dropped
++    if selected is not None:
++        unavailable |= required - {str(c) for c in selected}
++    if unavailable:
++        raise ValueError(f"fitted_transforms requires excluded source columns: {sorted(unavailable)}")
++    result["fitted_transforms"] = fitted
++    return result
++
++
+ def _number(value, *, normalize_floats=True):
+     # Numeric equivalence is safe only after executor coercion. The fingerprint
+     # restores count/fraction union types below; display always retains types.
+@@ -61,7 +170,7 @@
+ 
+ def _feature_config(candidate, params):
+     family = candidate["family"]
+-    f = copy.deepcopy(candidate.get("features") or {})
++    f = normalize_fitted_feature_config(candidate.get("features") or {}, family)
+     if family in _DISTANCE:
+         # Unknown settings must survive: the executor rejects them, rather than
+         # silently treating an invalid candidate as a valid existing recipe.
+--- a/src/frankenml_context.py
++++ b/src/frankenml_context.py
+@@ -324,9 +324,25 @@
+ 
+ 
+ def compact_tool_result(result, maximum=3200):
++    from frankenml_evidence_memory import compact_code_inspection
+     value = {k: _small(result[k]) for k in (
+         "trial_id", "tool", "action", "status", "score", "utility", "scope", "error", "reason",
+-        "cached_from", "new_training_performed", "retrieved_trial_id", "per_fit_time_cap_seconds") if k in result}
++        "cached_from", "new_training_performed", "retrieved_trial_id", "per_fit_time_cap_seconds",
++        "acceptance_criterion", "baseline_record_id", "candidate_record_sha256",
++        "baseline_record_sha256", "baseline_source_kind") if k in result}
++    if isinstance(result.get("generated_code"), dict):
++        value["generated_code"] = compact_code_inspection(result["generated_code"], maximum=1500)
++    if isinstance(result.get("inspection"), dict):
++        from frankenml_exploration import compact_inspection
++        value["inspection"] = compact_inspection(result["inspection"], maximum=2400)
++    if isinstance(result.get("representation"), dict):
++        value["representation"] = {k: _small(result["representation"][k]) for k in (
++            "representation", "model_training_performed", "transformer_fitted", "fitted_on")
++            if k in result["representation"]}
++        if result["representation"].get("fitted_transform_metadata"):
++            value["representation"]["fitted_transform_metadata_sha256"] = hashlib.sha256(
++                json.dumps(result["representation"]["fitted_transform_metadata"], sort_keys=True,
++                           ensure_ascii=False, default=str).encode()).hexdigest()
+     for key in ("experiment", "parent"):
+         if isinstance(result.get(key), dict):
+             value[key] = decision_record(result[key])
+@@ -367,13 +383,25 @@
+     if size(value) > maximum:
+         # Keep only the requested record, diagnosis and explicit recipe state.
+         value = {k: v for k, v in value.items() if k in {
+-            "trial_id", "tool", "status", "score", "utility", "retrieved_trial_id", "experiment", "diagnostics"}}
++            "trial_id", "tool", "status", "score", "utility", "retrieved_trial_id", "experiment", "diagnostics",
++            "generated_code", "inspection", "representation", "baseline_record_id", "baseline_source_kind", "acceptance_criterion"}}
+         value["details_truncated"] = True
++    if size(value) > maximum and "generated_code" in value:
++        value["generated_code"] = compact_code_inspection(value["generated_code"], maximum=900)
++    if size(value) > maximum and "inspection" in value:
++        value["inspection"] = compact_inspection(value["inspection"], maximum=1000)
+     return value
+ 
+ 
+-def bound_payload(payload, maximum, make_facts):
++def bound_payload(payload, maximum, make_facts, memory_fallback=None):
+     """Trim context by usefulness; recipes are exact or explicitly unavailable."""
++    # Final review and role-specific callers may supply a smaller evidence
++    # envelope. Missing optional containers do not authorize any new facts.
++    for key in ("task", "profile", "budget", "experiment_ledger"):
++        payload.setdefault(key, {})
++    for key in ("research_skills", "evidence", "research_results", "parent_comparisons",
++                "recent_proposal_rejections", "parent_ids", "recent_ids"):
++        payload.setdefault(key, [])
+     cap = maximum - 1200
+     over = lambda: size(payload) > cap
+     if isinstance(payload.get("latest_execution_failure"), dict):
+@@ -446,6 +474,19 @@
+         for r in payload["research_results"]:
+             if isinstance(r.get("experiment"), dict):
+                 omit_recipe(r["experiment"])
++        payload["research_results"] = [compact_tool_result(r, maximum=2200) for r in payload["research_results"]]
++    if over() and isinstance(memory_fallback, dict):
++        # This view was rebuilt from all original records, so its omitted-result
++        # count and identity hash remain exact after discarding visible rows.
++        existing = payload.get("research_memory") or {}
++        if size(memory_fallback) < size(existing):
++            payload["research_memory"] = {**copy.deepcopy(memory_fallback), **{
++                k: existing[k] for k in ("archive_file", "archive_persisted") if k in existing}}
++    if over() and payload.get("parent_comparisons"):
++        # Protected latest LLM/parent facts live in research_memory. Old recent
++        # comparisons must not crowd out required execution/tool status facts.
++        payload["parent_comparisons_omitted_for_budget"] = len(payload["parent_comparisons"])
++        payload["parent_comparisons"] = []
+     visible = {r.get("trial_id") for r in payload["evidence"]}
+     payload["parent_ids"] = [t for t in payload["parent_ids"] if t in visible]
+     payload["recent_ids"] = [t for t in payload["recent_ids"] if t in visible]
+@@ -454,6 +495,24 @@
+                              ("failures", "failures_total", "failed_trials"), ("family_bests", "family_count", "best_by_family")):
+         ledger["omitted_" + kind] = ledger.get(total, 0) - len(ledger.get(rows, []))
+     payload["observed_facts"] = make_facts(payload)
++    required = payload.get("review_requirements") or {}
++    protected = set()
++    if required:
++        required_ids = set(required.get("reviewed_trial_ids", []) + required.get("reviewed_research_ids", []))
++        protected = {i + ":" + field for i in required_ids for field in ("score", "status", "failure.category")}
++    memory = payload.get("research_memory") or {}
++    latest = memory.get("latest_llm_parent_comparison") or {}
++    if latest.get("comparison_available") and latest.get("trial_id"):
++        protected.update(latest["trial_id"] + ":" + name for name in
++                         ("score", "parent_comparison.parent_id", "parent_comparison.utility_delta"))
++    for row in memory.get("negative_secondary_comparisons", []):
++        if row.get("trial_id"):
++            protected.update(row["trial_id"] + ":" + name for name in (
++                "validation_audit.mean_utility_gain", "validation_audit.min_utility_gain", "acceptance.evaluation"))
+     while size(payload) > maximum and payload["observed_facts"]:
+-        payload["observed_facts"].pop()
++        removable = next((i for i in range(len(payload["observed_facts"]) - 1, -1, -1)
++                          if payload["observed_facts"][i].get("fact_id") not in protected), None)
++        if removable is None:
++            break
++        payload["observed_facts"].pop(removable)
+     return payload
+--- a/src/frankenml_data.py
++++ b/src/frankenml_data.py
+@@ -17,7 +17,7 @@
+ import pandas as pd
+ from sklearn.model_selection import GroupShuffleSplit, StratifiedGroupKFold, train_test_split
+ 
+-from frankenml_metrics import CLASSIFICATION_METRICS, CLUSTERING_METRICS, PROBABILITY_METRICS, normalize_metric
++from frankenml_metrics import CLASSIFICATION_METRICS, CLUSTERING_METRICS, PROBABILITY_METRICS, REGRESSION_METRICS, normalize_metric
+ from frankenml_paths import resolve_input as _resolve_input, resolve_inputs, resolve_output_path, profile_input_path
+ 
+ 
+@@ -273,7 +273,68 @@
+ 
+ 
+ def _task_kind(description: str, metric: str) -> str:
+-    """Explicit non-supervised intent takes precedence over an evaluation metric."""
++    """Validate explicit task declarations before the legacy prose fallback."""
++    aliases = {
++        "classification": "classification", "binary classification": "classification",
++        "multiclass classification": "classification", "multi class classification": "classification",
++        "классификация": "classification", "бинарная классификация": "classification",
++        "многоклассовая классификация": "classification",
++        "regression": "regression", "регрессия": "regression",
++        "clustering": "clustering", "кластеризация": "clustering",
++        "ranking": "ranking", "learning to rank": "ranking", "ранжирование": "ranking",
++        "anomaly detection": "anomaly_detection", "outlier detection": "anomaly_detection",
++        "обнаружение аномалий": "anomaly_detection", "поиск аномалий": "anomaly_detection",
++    }
++    # A declaration starts a line or sentence; arbitrary mentions remain prose.
++    # Strip common Markdown emphasis, preserving underscores within field names.
++    declared_text = description.replace("**", "").replace("__", "").replace("`", "")
++    declared_text = re.sub(r"(?<!\w)([*_])(?=\S)([^\r\n]*?\S)\1(?!\w)", r"\2", declared_text)
++    declarations = re.finditer(
++        r"(?:^|(?<=[.;])\s+)[ \t]*(?:[#>+*-][ \t]*)*"
++        r"(?:task[ _]+type|тип\s+задачи)\s*[:=]\s*((?:\([^()\r\n]*\)|[^.;\r\n])*)",
++        declared_text, re.I | re.M,
++    )
++    kinds = set()
++    for declaration in declarations:
++        value = re.sub(r"[_-]+", " ", declaration.group(1)).strip().lower()
++        value = re.sub(r"\s+", " ", value).strip("\"'")
++        # A bounded annotation may follow an exact alias; it must not declare
++        # a different supported task kind or supervision mode.
++        value, separator, comment = value.partition("#")
++        annotations = [comment] if separator else []
++        parenthetical = re.fullmatch(r"(.*?)\s*\(([^()]*)\)\s*", value)
++        if parenthetical:
++            value = parenthetical.group(1)
++            annotations.append(parenthetical.group(2))
++        value = value.strip()
++        qualifier = re.match(r"^(supervised|unsupervised)\s+", value)
++        kind = aliases.get(value[qualifier.end():] if qualifier else value)
++        if kind is None or (qualifier and
++                ((qualifier.group(1) == "unsupervised") != (kind in {"clustering", "anomaly_detection"}))):
++            raise ValueError(f"Unsupported explicit task type {declaration.group(1)!r}")
++        annotation = " ".join(annotations)
++        annotated_kinds = {route for alias, route in aliases.items()
++                           if re.search(r"(?<!\w)" + re.escape(alias) + r"(?!\w)", annotation)}
++        incompatible_mode = ((re.search(r"\bunsupervised\b", annotation) and kind not in {"clustering", "anomaly_detection"}) or
++                             (re.search(r"\bsupervised\b", annotation) and kind in {"clustering", "anomaly_detection"}))
++        if annotated_kinds - {kind} or incompatible_mode:
++            raise ValueError("Conflicting explicit task type annotation")
++        kinds.add(kind)
++    if len(kinds) > 1:
++        raise ValueError("Conflicting explicit task type declarations")
++    if kinds:
++        kind = next(iter(kinds))
++        compatible = {
++            "classification": metric in CLASSIFICATION_METRICS,
++            "regression": metric in REGRESSION_METRICS,
++            "clustering": metric in CLUSTERING_METRICS,
++            "ranking": metric.startswith("ndcg_at_"),
++            "anomaly_detection": metric in {"roc_auc", "pr_auc"},
++        }
++        if not compatible[kind]:
++            raise ValueError(f"Explicit task type {kind!r} conflicts with primary metric {metric!r}")
++        return kind
++
+     text = description.lower()
+     if metric.startswith("ndcg_at_"):
+         return "ranking"
+--- a/src/frankenml_engine.py
++++ b/src/frankenml_engine.py
+@@ -33,6 +33,8 @@
+ from frankenml_ranking import make_ranking_confirmation_split, paired_query_comparison, ranking_confirmation_decision
+ from frankenml_validation import secondary_splits, summarize_paired_folds
+ from frankenml_skills import experiment_ledger, validate_research_action
++from frankenml_exploration import inspect_distributions
++from frankenml_evidence_memory import inspect_generated_code, sha256 as evidence_sha256
+ 
+ 
+ class Engine:
+@@ -124,6 +126,7 @@
+         self.records = []
+         self.research_results = []
+         self.research_cache = {}
++        self.research_fit_cache = {}
+         if self.task.task_type == "classification":
+             from frankenml_ambiguity import classification_ambiguity
+             self.task.profile["training_label_ambiguity"] = classification_ambiguity(
+@@ -341,6 +344,8 @@
+                   "feature_execution_attempted": False, "feature_executed": False,
+                   "feature_applied": False, "feature_cached": False, "training_started": False,
+                   "training_completed": False, "worker_started": False}
++        record["execution_settings"] = {"seed": self.config.seed, "threads": self.config.threads,
++            "memory_mb": self.config.memory_mb, "time_cap_seconds": allowance}
+         parent = next((r for r in self.records if r["trial_id"] == candidate.get("parent_id")), None)
+         if parent is not None:
+             record["effective_parent_diff"] = effective_diff(candidate, parent["candidate"],
+@@ -393,7 +398,8 @@
+                        "task_type": self.task.task_type, "metric": self.task.metric,
+                        "n_classes": len(self.task.classes), "candidate": trusted_candidate,
+                        "seed": self.config.seed, "threads": self.config.threads,
+-                       "max_seconds": allowance, "save_model": full}
++                       "max_seconds": allowance, "save_model": full,
++                       "toolkit_enabled": os.environ.get("FRANKEN_LLM_TOOLKIT", "1") != "0"}
+             request["task_metadata"] = self.task.task_metadata
+             atomic_json(directory / "request.json", request)
+             # A complete, replayable program records what the agent actually ran.
+@@ -792,6 +798,26 @@
+         finally:
+             self.planner.max_calls = total_limit
+ 
++    def _inspection_frames(self, record=None):
++        """Reproduce input features without fitting a prediction model."""
++        recipe = record["candidate"] if record else {}
++        frames = self._frames(recipe, allowance=min(30., max(0., self._llm_allowance() - 10.)))
++        frames = [frames[0], frames[1], frames[-1]]
++        metadata = {"representation": "raw_features_after_recorded_row_code",
++                    "model_training_performed": False, "transformer_fitted": False}
++        configured = (recipe.get("features") or {}).get("fitted_transforms")
++        if configured:
++            from frankenml_fitted_transforms import FittedTransforms
++            features = recipe.get("features") or {}
++            selected, dropped = features.get("selected_columns"), set(features.get("drop_columns", []))
++            allowed = [c for c in frames[0] if c not in dropped and (selected is None or c in selected)]
++            transformer = FittedTransforms(configured).fit(frames[0].loc[:, allowed])
++            frames = [transformer.transform(frame.loc[:, allowed]) for frame in frames]
++            metadata.update(representation="raw_features_after_row_code_and_explicit_fitted_transforms",
++                transformer_fitted=True, fitted_on="primary_training_features_only",
++                fitted_transform_metadata=transformer.metadata())
++        return frames, metadata
++
+     def _research_action(self, proposed):
+         """Execute a bounded trusted tool; its fits never enter the ensemble."""
+         action = validate_research_action(proposed, self.records)
+@@ -817,6 +843,12 @@
+             replay = copy.deepcopy(cached)
+             replay.update(trial_id=f"research_{len(self.research_results):03d}", cached_from=cached["trial_id"],
+                           elapsed_seconds=0., new_training_performed=False)
++            if "actual_model_fits" in replay:
++                replay["origin_actual_model_fits"] = replay["actual_model_fits"]
++                replay["actual_model_fits"] = 0
++                replay["reused_model_fits"] = sum(row.get("status") == "ok"
++                    for rows in replay.get("evaluations", {}).values() for row in rows)
++                replay["evaluations_describe_cached_source_action"] = True
+             self.research_results.append(replay)
+             atomic_json(self.directory / "research_results.json", self.research_results)
+             return True
+@@ -824,22 +856,65 @@
+                   "tool": action["tool"], "action": identity, "status": "unavailable",
+                   "score": None, "utility": None,
+                   "scope": "adaptive diagnostic on supplied training data; never outer/test labels",
+-                  "evidence_audit": proposed.get("evidence_audit")}
++                  "evidence_audit": proposed.get("evidence_audit"), "reason": action.get("reason"),
++                  "acceptance_criterion": action.get("acceptance_criterion")}
+         started = time.monotonic()
+         indexed = {r["trial_id"]: r for r in self.records}
+         try:
+-            current = indexed[action["trial_id"]]
++            current = indexed.get(action.get("trial_id"))
+             if action["tool"] == "inspect_trial":
+                 result.update(status="ok", experiment=compact_experiment(current),
+                               score=current.get("score"), utility=current.get("utility"),
+                               retrieved_trial_id=current["trial_id"], new_training_performed=False)
++                if os.environ.get("FRANKEN_LLM_TOOLKIT", "1") != "0":
++                    result["generated_code"] = inspect_generated_code(current,
++                        start_line=action.get("code_start_line", 1), start_column=action.get("code_start_column", 0))
+                 parent = indexed.get(current["candidate"].get("parent_id"))
+                 if parent:
+                     result["parent"] = compact_experiment(parent)
++            elif action["tool"] in {"inspect_data", "inspect_errors"}:
++                frames, representation = self._inspection_frames(current)
++                columns = action["columns"]
++                if any(c not in frame for frame in frames for c in columns):
++                    raise ValueError("Requested feature is absent from the chosen representation")
++                if action["tool"] == "inspect_data":
++                    inspection = inspect_distributions(*frames, columns,
++                        text_columns=self.task.task_metadata.get("text_columns", []), seed=self.config.seed)
++                else:
++                    if self.task.task_type not in {"classification", "regression"}:
++                        raise ValueError("Supervised error slices require regression or classification")
++                    matched = next((item for item in self.successes if item[0]["trial_id"] == current["trial_id"]), None)
++                    if matched is None:
++                        raise ValueError("The requested trial's aligned validation predictions are unavailable")
++                    inspection = feature_error_slices(frames[0].loc[:, columns], frames[1].loc[:, columns],
++                        self.y_valid, matched[1], task_type=self.task.task_type, metric=self.task.metric,
++                        text_columns=self.task.task_metadata.get("text_columns", []),
++                        max_columns=len(columns), max_slices=8)
++                    inspection.update(kind="error_inspection", requested_columns=columns,
++                        labels_used="primary_inner_validation_only", independent_confirmation=False)
++                result.update(status="ok", inspection=inspection, representation=representation,
++                    retrieved_trial_id=current["trial_id"] if current else None,
++                    new_training_performed=False, model_training_performed=False)
+             else:
+                 if self.task.task_type not in {"regression", "classification"}:
+                     raise ValueError("Secondary validation is available for supervised tabular tasks only")
+-                baseline = indexed[action["baseline_trial_id"]]
++                if action["tool"] == "ablate_feature_code":
++                    recipe = copy.deepcopy(current["candidate"])
++                    for key in ("feature_code", "feature_code_sha256", "feature_request"):
++                        recipe.pop(key, None)
++                    baseline = {"trial_id": result["trial_id"] + "_without_code", "candidate": recipe,
++                                "elapsed_seconds": current.get("elapsed_seconds", 0)}
++                    result.update(baseline_record_id=baseline["trial_id"],
++                        baseline_source_kind="generated_code_removed_from_locked_candidate",
++                        candidate_record_sha256=evidence_sha256(current), baseline_record_sha256=evidence_sha256(baseline),
++                        baseline_recipe=recipe, candidate_recipe=current["candidate"],
++                        ablation_scope="entire generated feature program; all model and structured-feature settings locked")
++                    before, after = effective_config(current["candidate"]), effective_config(recipe)
++                    without_code = {k: v for k, v in before.items() if k != "feature_code_sha256"}
++                    if without_code != after:
++                        raise ValueError("Generated-code ablation altered another effective recipe component")
++                else:
++                    baseline = indexed[action["baseline_trial_id"]]
+                 folds, metadata = secondary_splits(self.task.X, self.task.y, self.task.task_type,
+                     self.train_idx, self.valid_idx, self.split_info, self.config.seed,
+                     max_folds=2, groups=self.task.groups)
+@@ -865,6 +940,9 @@
+                     per_fit_cap = min(self.config.trial_seconds, budget / (2 * len(folds)))
+                     result["per_fit_time_cap_seconds"] = per_fit_cap
+                     fit_records = []
++                    cache = getattr(self, "research_fit_cache", {})
++                    self.research_fit_cache = cache
++                    actual_fits = 0
+                     for fold_index, fold in enumerate(folds):
+                         if tool_deadline - time.monotonic() < 2 * per_fit_cap - .5:
+                             result["budget_stopped_before_fold"] = fold["fold_id"]
+@@ -874,17 +952,45 @@
+                                             self.remaining() - self._search_reserve()
+                                             - feedback_reserve - followup_fit_reserve - 5.)
+                             fit_id = f"{result['trial_id']}_f{fold_index}_{side}"
+-                            if available < per_fit_cap - .5:
++                            execution_identity = {"recipe": effective_config(record["candidate"],
++                                    task_type=self.task.task_type, metric=self.task.metric,
++                                    task_metadata=self.task.task_metadata),
++                                "split_hash": fold["split_hash"], "seed": self.config.seed,
++                                "threads": self.config.threads, "memory_mb": self.config.memory_mb,
++                                "time_cap_seconds": per_fit_cap}
++                            fit_key = evidence_sha256(execution_identity)
++                            cache_enabled = os.environ.get("FRANKEN_LLM_TOOLKIT", "1") != "0"
++                            cached_fit = cache.get(fit_key) if cache_enabled else None
++                            if cached_fit is not None:
++                                item = copy.deepcopy(cached_fit)
++                                fit_id = item["trial_id"]
++                            elif available < per_fit_cap - .5:
+                                 item = {"status": "unavailable", "score": None}
+                             else:
+                                 item, _, _ = self.run_trial(copy.deepcopy(record["candidate"]),
+                                     fit_id, per_fit_cap, evaluation=fold)
++                                actual_fits += 1
++                                item.setdefault("trial_id", fit_id)
+                                 fit_records.append(item)
++                                if cache_enabled and item.get("status") == "ok":
++                                    cache[fit_key] = copy.deepcopy(item)
+                             evaluations[side].append({"fold_id": fold["fold_id"], "fit_trial_id": fit_id,
+                                 "split_hash": fold["split_hash"], "status": item["status"],
+                                 "metric": self.task.metric, "score": item.get("score"),
+-                                "time_cap_seconds": per_fit_cap})
++                                "time_cap_seconds": per_fit_cap, "cached_fit": cached_fit is not None,
++                                "execution_identity": execution_identity,
++                                "execution_identity_sha256": fit_key})
++                    for fold_index, fold in enumerate(folds):
++                        for side in ("candidate", "baseline"):
++                            if not any(row["fold_id"] == fold["fold_id"] for row in evaluations[side]):
++                                evaluations[side].append({"fold_id": fold["fold_id"],
++                                    "fit_trial_id": f"{result['trial_id']}_f{fold_index}_{side}",
++                                    "split_hash": fold["split_hash"], "status": "unavailable", "score": None,
++                                    "metric": self.task.metric, "time_cap_seconds": per_fit_cap,
++                                    "cached_fit": False, "reason": "planned_fold_not_executed_within_budget"})
+                     result["evaluations"] = evaluations
++                    result.update(new_training_performed=bool(actual_fits), actual_model_fits=actual_fits,
++                        reused_model_fits=sum(row["cached_fit"] for rows in evaluations.values() for row in rows))
+                     summary = summarize_paired_folds(evaluations["candidate"], evaluations["baseline"])
+                     result["diagnostics"] = {"validation_audit": summary}
+                     result["status"] = "ok" if summary.get("paired_folds", 0) else "unavailable"
+@@ -953,7 +1059,7 @@
+                              "trial_slots_remaining": slots, "max_new_candidates": min(slots, 1 if self.config.llm_loop == "adaptive" else 3),
+                              "pending_candidates": self.graph.pending_count,
+                              "recent_proposal_rejections": self.graph.last_enqueue_rejections[-3:],
+-                             "research_results": getattr(self, "research_results", [])[-2:],
++                             "research_results": getattr(self, "research_results", []),
+                              "remaining_builtin_recipes": self.graph.remaining_builtin_recipes()})
+             action_completed = False
+             for action in getattr(self.planner, "pending_research_actions", [])[:1]:
+@@ -1047,7 +1153,7 @@
+             parents.append(last_llm)
+         try:
+             outcome = self.planner.review(self.task.profile, self.records, parents, allowance,
+-                                           research_results=self.research_results[-2:])
++                                           research_results=self.research_results)
+             atomic_json(self.directory / "llm_final_review.json", outcome)
+             self.journal.emit("llm_final_review", status=outcome.get("status"),
+                               time_allowance_seconds=round(allowance, 3))
+--- /dev/null
++++ b/src/frankenml_evidence_memory.py
+@@ -0,0 +1,380 @@
++"""Standalone evidence ledger and exact code inspection. No fits or file/network IO.
++
++Persist research_memory_archive() before delivering research_memory() to an LLM.
++The archive is lossless for comparison evidence; the delivery view is explicitly
++bounded and identifies omitted evidence. Historical prose is never interpreted
++as a machine-checkable acceptance criterion.
++"""
++from __future__ import annotations
++
++import copy
++import hashlib
++import json
++import math
++
++
++def canonical_json(value):
++    return json.dumps(value, sort_keys=True, ensure_ascii=False, separators=(",", ":"), allow_nan=False)
++
++
++def sha256(value):
++    return hashlib.sha256(canonical_json(value).encode("utf-8")).hexdigest()
++
++
++def _number(value):
++    try:
++        return isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(value)
++    except OverflowError:
++        return False
++
++
++def _code(record):
++    candidate = record.get("candidate") or {}
++    source = candidate.get("feature_code")
++    return source if isinstance(source, str) else None
++
++
++def _code_identity(record):
++    source = _code(record)
++    reference = (record.get("candidate") or {}).get("feature_code_sha256")
++    return {"source_available": source is not None,
++            "source_sha256": hashlib.sha256(source.encode("utf-8")).hexdigest() if source is not None else None,
++            "recorded_reference_sha256": reference,
++            "reference_matches_source": (reference == hashlib.sha256(source.encode("utf-8")).hexdigest()
++                                         if source is not None and reference else None)}
++
++
++def _criterion(result, audit):
++    action = result.get("action") or {}
++    explicit = result.get("acceptance_criterion", action.get("acceptance_criterion"))
++    reason = result.get("reason", action.get("reason"))
++    value = {"freeform_reason": reason if isinstance(reason, str) else None,
++             "freeform_reason_sha256": sha256(reason) if isinstance(reason, str) else None,
++             "freeform_machine_interpreted": False,
++             "structured": copy.deepcopy(explicit), "comparison": ">",
++             "evaluation": "not_structured", "machine_evaluated": False}
++    if explicit is None:
++        return value
++    valid = (isinstance(explicit, dict)
++             and set(explicit) == {"minimum_utility_gain", "require_all_folds"}
++             and _number(explicit["minimum_utility_gain"])
++             and isinstance(explicit["require_all_folds"], bool))
++    if not valid:
++        value["evaluation"] = "invalid_structured_criterion"
++        return value
++    folds = audit.get("folds", [])
++    if not isinstance(folds, list):
++        value["evaluation"] = "insufficient_evidence"
++        return value
++    gains = [f.get("utility_gain") for f in folds if isinstance(f, dict)]
++    paired = audit.get("paired_folds", len(folds))
++    plan = result.get("validation_plan", result.get("plan"))
++    planned = plan.get("folds_created") if isinstance(plan, dict) else None
++    def count(value):
++        return _number(value) and value >= 1 and value == int(value)
++    plan_declared = "validation_plan" in result or "plan" in result
++    plan_complete = (not plan_declared or
++                     (isinstance(plan, dict) and count(planned) and planned == paired == len(folds)))
++    complete = (result.get("status") == "ok" and audit.get("available", True) is not False
++                and result.get("budget_stopped_before_fold") is None
++                and count(paired) and plan_complete
++                and bool(gains) and len(gains) == len(folds)
++                and all(_number(g) for g in gains)
++                and not audit.get("missing_or_failed_folds", 0)
++                and all(isinstance(f.get("fold_id"), str) and f["fold_id"] for f in folds)
++                and len({f.get("fold_id") for f in folds}) == len(folds)
++                and all(f.get("candidate_status", "ok") == "ok"
++                        and f.get("parent_status", "ok") == "ok" for f in folds)
++                and paired == len(folds))
++    if not complete:
++        value["evaluation"] = "insufficient_evidence"
++        return value
++    threshold = explicit["minimum_utility_gain"]
++    passed = all(g > threshold for g in gains) if explicit["require_all_folds"] else sum(gains) / len(gains) > threshold
++    value.update(evaluation="passed" if passed else "failed", machine_evaluated=True)
++    return value
++
++
++def _latest_llm(history):
++    child = next((r for r in reversed(history) if r.get("origin", (r.get("candidate") or {}).get("origin")) == "llm"), None)
++    if child is None:
++        return None
++    parent_id = (child.get("candidate") or {}).get("parent_id")
++    parent = next((r for r in reversed(history) if parent_id is not None and r.get("trial_id") == parent_id), None)
++    same_split = bool(parent and child.get("split_hash") and child.get("split_hash") == parent.get("split_hash"))
++    comparable = bool(same_split and child.get("status") == "ok" and parent.get("status") == "ok"
++                      and _number(child.get("utility")) and _number(parent.get("utility")))
++    return {"trial_id": child.get("trial_id"), "parent_id": parent_id,
++            "status": child.get("status"), "parent_status": parent.get("status") if parent else None,
++            "score": child.get("score"), "parent_score": parent.get("score") if parent else None,
++            "utility": child.get("utility"), "parent_utility": parent.get("utility") if parent else None,
++            "same_split_proven": same_split, "comparison_available": comparable,
++            "utility_delta": child["utility"] - parent["utility"] if comparable else None,
++            "child_record_sha256": sha256(child), "parent_record_sha256": sha256(parent) if parent else None,
++            "code_identity": _code_identity(child), "causal_effect_established": False}
++
++
++def research_memory_archive(history, research_results):
++    """Full deterministic ledger; persist this return value for durable retrieval.
++
++    Every input record/result contributes to its canonical source hash. Distinct
++    results and baselines retain distinct entries, including repeated IDs.
++    """
++    rows, others, nodes = [], [], []
++    for index, result in enumerate(research_results):
++        audit = (result.get("diagnostics") or {}).get("validation_audit", result.get("validation_audit"))
++        if not isinstance(audit, dict):
++            others.append({"source_index": index, "trial_id": result.get("trial_id"), "result_sha256": sha256(result)})
++            continue
++        action = result.get("action") or {}
++        folds = copy.deepcopy(audit.get("folds", []))
++        negative = any(_number(f.get("utility_gain")) and f["utility_gain"] < 0 for f in folds if isinstance(f, dict))
++        negative |= any(_number(audit.get(k)) and audit[k] < 0 for k in ("min_utility_gain", "mean_utility_gain"))
++        rows.append({"source_index": index, "trial_id": result.get("trial_id"), "result_sha256": sha256(result),
++                     "candidate_trial_id": action.get("trial_id"),
++                     "baseline_trial_id": result.get("baseline_record_id", result.get("baseline_trial_id", action.get("baseline_trial_id"))),
++                     "candidate_record_sha256": result.get("candidate_record_sha256"),
++                     "baseline_record_sha256": result.get("baseline_record_sha256"),
++                     "baseline_source_kind": result.get("baseline_source_kind", "primary_trial_reference"),
++                     "status": result.get("status"), "scope": audit.get("scope", result.get("scope")),
++                     "contains_negative_gain": negative, "folds": folds,
++                     "paired_folds": audit.get("paired_folds"), "missing_or_failed_folds": audit.get("missing_or_failed_folds"),
++                     "mean_utility_gain": audit.get("mean_utility_gain"), "min_utility_gain": audit.get("min_utility_gain"),
++                     "stability": audit.get("stability"), "statistical_significance_established": audit.get("statistical_significance_established", False),
++                     "acceptance": _criterion(result, audit)})
++    for record in history:
++        candidate = record.get("candidate") or {}
++        nodes.append({"trial_id": record.get("trial_id"), "record_sha256": sha256(record),
++                      "origin": record.get("origin", candidate.get("origin")),
++                      "parent_id": candidate.get("parent_id"), "reference_ids": copy.deepcopy(candidate.get("reference_ids", [])),
++                      "code_identity": _code_identity(record)})
++    return {"schema_version": 1, "history_sha256": sha256(history), "research_results_sha256": sha256(research_results),
++            "primary_records": len(history), "research_records": len(research_results),
++            "secondary_comparisons": rows, "other_result_identities": others,
++            "latest_llm_parent_comparison": _latest_llm(history), "code_ancestry_nodes": nodes,
++            "causal_contribution_established": False,
++            "scope": "Supplied adaptive development evidence; no outer labels or independent significance inferred."}
++
++
++def _compact_comparison(row, narrow=False):
++    value = {k: copy.deepcopy(row[k]) for k in ("source_index", "trial_id", "result_sha256", "candidate_trial_id",
++             "baseline_trial_id", "baseline_source_kind", "status", "contains_negative_gain", "paired_folds", "missing_or_failed_folds",
++             "mean_utility_gain", "min_utility_gain", "stability")}
++    value["folds"] = [{k: f.get(k) for k in ("fold_id", "split_hash", "utility_gain", "candidate_status", "parent_status")}
++                      for f in row["folds"] if isinstance(f, dict)]
++    acceptance = row["acceptance"]
++    value["acceptance"] = {k: copy.deepcopy(acceptance[k]) for k in ("structured", "comparison", "evaluation",
++                           "machine_evaluated", "freeform_reason_sha256", "freeform_machine_interpreted")}
++    if acceptance["freeform_reason"] is not None:
++        value["acceptance"]["freeform_reason_excerpt"] = acceptance["freeform_reason"][:160]
++        value["acceptance"]["freeform_reason_truncated"] = len(acceptance["freeform_reason"]) > 160
++    if narrow:
++        value = {k: value[k] for k in ("source_index", "trial_id", "result_sha256", "candidate_trial_id",
++                 "baseline_trial_id", "baseline_source_kind", "contains_negative_gain", "mean_utility_gain", "min_utility_gain", "paired_folds")}
++        value["folds"] = [{"fold_id": f.get("fold_id"), "utility_gain": f.get("utility_gain")}
++                          for f in row["folds"] if isinstance(f, dict)]
++        value["acceptance"] = {k: copy.deepcopy(acceptance[k]) for k in
++            ("structured", "evaluation", "machine_evaluated", "freeform_reason_sha256", "freeform_machine_interpreted")}
++        value["details_in_archive"] = True
++    return value
++
++
++def research_memory(history, research_results, parent_ids=(), limit=4000):
++    """Bounded JSON delivery (including ordinary json.dumps whitespace).
++
++    All adverse evidence remains in the separately persisted archive. Omitted
++    rows are counted and hashed, never represented as all visible. Latest LLM
++    parent score/delta is protected even if that parent is not currently ranked.
++    A tiny limit is rejected rather than silently dropping protected evidence.
++    """
++    if not isinstance(limit, int) or isinstance(limit, bool) or limit < 1600:
++        raise ValueError("limit must be an integer >=1600 for protected comparison evidence")
++    archive = research_memory_archive(history, research_results)
++    adverse = [r for r in archive["secondary_comparisons"] if r["contains_negative_gain"] or r["acceptance"]["evaluation"] == "failed"]
++    relevant = set(parent_ids)
++    ordered = sorted(adverse, key=lambda r: (not bool({r["candidate_trial_id"], r["baseline_trial_id"]} & relevant), -r["source_index"]))
++    latest = copy.deepcopy(archive["latest_llm_parent_comparison"])
++    view = {"schema_version": 1, "archive_sha256": sha256(archive),
++            "history_sha256": archive["history_sha256"], "research_results_sha256": archive["research_results_sha256"],
++            "scope": "Adaptive development only; ancestry is structural, not causal.",
++            "latest_llm_parent_comparison": latest, "negative_secondary_comparisons": [],
++            "secondary_comparisons_total": len(archive["secondary_comparisons"]), "adverse_comparisons_total": len(adverse),
++            "adverse_comparisons_visible": 0, "all_adverse_comparisons_visible": not adverse,
++            "omitted_adverse": {"count": len(adverse), "identity_sha256": "0" * 64,
++                                "retrieval": "Persisted archive secondary_comparisons; no omitted outcome is assumed positive."}}
++    selected = []
++    if ordered:
++        first = ordered[0]
++        summary = {k: copy.deepcopy(first[k]) for k in ("source_index", "trial_id", "candidate_trial_id",
++            "baseline_trial_id", "baseline_source_kind", "contains_negative_gain", "paired_folds",
++            "mean_utility_gain", "min_utility_gain")}
++        summary["acceptance"] = {k: first["acceptance"][k] for k in ("evaluation", "machine_evaluated")}
++        summary.update(summary_only=True, fold_details_in_archive=True)
++        view["negative_secondary_comparisons"] = [summary]
++        view["adverse_comparisons_visible"] = 1
++        selected = [first["source_index"]]
++    view["visible_comparisons_with_fold_details_omitted"] = len(selected)
++
++    def fits(value):
++        return len(json.dumps(value, ensure_ascii=False, allow_nan=False)) <= limit
++
++    if not fits(view) and latest:
++        latest.pop("code_identity", None)
++        latest["code_identity_in_archive"] = True
++    if not fits(view) and latest:
++        for key in ("child_record_sha256", "parent_record_sha256"):
++            latest.pop(key, None)
++        latest["record_hashes_in_archive"] = True
++    if not fits(view):
++        for key in ("history_sha256", "research_results_sha256"):
++            view.pop(key, None)
++        view["source_hashes_in_archive"] = True
++    if not fits(view):
++        raise ValueError("limit cannot hold the protected exact latest LLM parent comparison")
++    for row in ordered:
++        for narrow in (False, True):
++            trial = copy.deepcopy(view)
++            replacement = _compact_comparison(row, narrow=narrow)
++            if row["source_index"] in selected:
++                index = next(i for i, r in enumerate(trial["negative_secondary_comparisons"])
++                             if r["source_index"] == row["source_index"])
++                trial["negative_secondary_comparisons"][index] = replacement
++            else:
++                trial["negative_secondary_comparisons"].append(replacement)
++            # Reserve the final SHA and count changes before admission.
++            trial["omitted_adverse"]["identity_sha256"] = "0" * 64
++            trial["adverse_comparisons_visible"] = len(selected) + int(row["source_index"] not in selected)
++            trial["visible_comparisons_with_fold_details_omitted"] = sum(
++                r.get("summary_only", False) for r in trial["negative_secondary_comparisons"])
++            if fits(trial):
++                view = trial
++                if row["source_index"] not in selected:
++                    selected.append(row["source_index"])
++                break
++    omitted = [{"source_index": r["source_index"], "trial_id": r["trial_id"], "result_sha256": r["result_sha256"]}
++               for r in adverse if r["source_index"] not in selected]
++    view["adverse_comparisons_visible"] = len(selected)
++    view["all_adverse_comparisons_visible"] = not omitted
++    view["omitted_adverse"].update(count=len(omitted), identity_sha256=sha256(omitted))
++    trial = copy.deepcopy(view)
++    trial["omitted_adverse"]["identities"] = omitted
++    if fits(trial):
++        view = trial
++    if not fits(view):
++        raise ValueError("limit cannot hold mandatory memory hashes and latest comparison")
++    return view
++
++
++def compact_code_inspection(page, maximum=1500):
++    """Bound an exact page without treating a source prefix as the full code.
++
++    Code text is retained verbatim; trimming recalculates page hash, offsets and
++    continuation. Hashes refer to UTF-8 source bytes, never to reconstructed code.
++    """
++    value = copy.deepcopy(page)
++    if not isinstance(maximum, int) or isinstance(maximum, bool) or maximum < 700:
++        raise ValueError("Code inspection budget must be >=700 characters")
++    if len(json.dumps(value, ensure_ascii=False)) <= maximum:
++        return value
++    full = value.get("code")
++    value = {k: value[k] for k in ("available", "trial_id", "reason", "code_identity", "source_sha256",
++        "recorded_reference_sha256", "reference_matches_source", "source_characters", "total_lines",
++        "start_line", "start_column", "start_offset", "source_reconstructed", "feature_delta") if k in value}
++    value["delivery_truncated"] = True
++    if not isinstance(full, str):
++        value["code"] = None
++        return value
++    # Numeric metadata stays useful, but verbose metadata must not displace code.
++    if len(json.dumps(value, ensure_ascii=False)) > maximum - 400:
++        delta = value.pop("feature_delta", {})
++        value["feature_delta_sha256"] = sha256(delta)
++        value["feature_delta_omitted"] = True
++    start = page.get("start_offset", 0)
++    def prefix(count):
++        result = copy.deepcopy(value)
++        text = full[:count]
++        line, column = page.get("start_line", 1), page.get("start_column", 0)
++        for piece in text.splitlines(keepends=True):
++            if piece.endswith(("\n", "\r", "\v", "\f", "\x1c", "\x1d", "\x1e", "\x85", "\u2028", "\u2029")):
++                line, column = line + 1, 0
++            else:
++                column += len(piece)
++        # A cut immediately between CR and LF must continue on the same line.
++        if text.endswith("\r") and len(full) > count and full[count] == "\n":
++            line -= 1
++            column = (page.get("start_column", 0) if line == page.get("start_line", 1) else 0) + len(text.rsplit("\n", 1)[-1])
++        result.update(code=text, page_sha256=hashlib.sha256(text.encode("utf-8")).hexdigest(),
++            end_offset=start + count, truncated=start + count < page.get("source_characters", start + len(full)),
++            continuation={"start_line": line, "start_column": column})
++        if not result["truncated"]:
++            result["continuation"] = None
++        return result
++    low, high = 0, len(full)
++    while low < high:
++        middle = (low + high + 1) // 2
++        if len(json.dumps(prefix(middle), ensure_ascii=False)) <= maximum:
++            low = middle
++        else:
++            high = middle - 1
++    result = prefix(low)
++    if len(json.dumps(result, ensure_ascii=False)) > maximum:
++        result = {"available": False, "code": None, "reason": "source_page_exceeds_delivery_budget",
++                  "source_sha256": page.get("source_sha256"), "page_sha256": page.get("page_sha256"),
++                  "source_reconstructed": False, "truncated": True,
++                  "continuation": {"start_line": page.get("start_line", 1), "start_column": page.get("start_column", 0)}}
++    return result
++
++
++def inspect_generated_code(record, start_line=1, max_lines=40, chars=1600, *, start_column=0):
++    """Exact source page; chars limits code text, not the metadata envelope.
++
++    Line/column offsets count Unicode characters. SHA-256 hashes UTF-8 bytes.
++    start_column supports continuation through a single line longer than chars.
++    No source reconstruction, path lookup, execution or target access occurs.
++    """
++    for name, value, lower in (("start_line", start_line, 1), ("start_column", start_column, 0),
++                               ("max_lines", max_lines, 1), ("chars", chars, 1)):
++        if not isinstance(value, int) or isinstance(value, bool) or value < lower:
++            raise ValueError(f"{name} must be an integer >={lower}")
++    source = _code(record)
++    identity = _code_identity(record)
++    if source is None:
++        return {"available": False, "trial_id": record.get("trial_id"), "reason": "exact_source_not_stored_in_record",
++                "code_identity": identity, "code": None, "source_reconstructed": False}
++    lines = source.splitlines(keepends=True)
++    total_lines = len(lines)
++    if start_line > total_lines + 1 or (start_line == total_lines + 1 and start_column):
++        raise ValueError("start position is outside exact source")
++    if start_line <= total_lines and start_column > len(lines[start_line - 1]):
++        raise ValueError("start_column exceeds line length")
++    max_lines, chars = min(max_lines, 200), min(chars, 16000)
++    offset = sum(map(len, lines[:start_line - 1])) + start_column
++    end_by_lines = sum(map(len, lines[:start_line - 1 + max_lines]))
++    end = min(len(source), end_by_lines, offset + chars)
++    page = source[offset:end]
++    next_line, next_column, consumed = 1, 0, 0
++    for line in lines:
++        if consumed + len(line) > end:
++            next_column = end - consumed
++            break
++        consumed += len(line)
++        next_line += 1
++    metadata = record.get("metadata") or {}
++    feature_delta = record.get("feature_delta", metadata.get("feature_delta"))
++    features = metadata.get("features") or {}
++    summary = {k: features[k] for k in ("n_input_features", "n_output_features", "n_categorical_features") if k in features}
++    summary.update({k: record[k] for k in ("feature_requested", "feature_executed", "feature_applied", "feature_cached") if k in record})
++    if isinstance(feature_delta, dict):
++        summary["recorded_delta"] = {str(k)[:80]: v for k, v in list(feature_delta.items())[:12]
++                                      if v is None or isinstance(v, (bool, int, float))}
++    summary["recorded_delta_available"] = isinstance(feature_delta, dict)
++    summary["scope"] = "Recorded metadata; input/output counts are not causal feature utility."
++    return {"available": True, "trial_id": record.get("trial_id"), "source_sha256": identity["source_sha256"],
++            "recorded_reference_sha256": identity["recorded_reference_sha256"],
++            "reference_matches_source": identity["reference_matches_source"],
++            "page_sha256": hashlib.sha256(page.encode("utf-8")).hexdigest(), "source_characters": len(source),
++            "total_lines": total_lines, "start_line": start_line, "start_column": start_column,
++            "start_offset": offset, "end_offset": end, "code": page, "truncated": end < len(source),
++            "continuation": {"start_line": next_line, "start_column": next_column} if end < len(source) else None,
++            "applied_limits": {"max_lines": max_lines, "chars": chars}, "feature_delta": summary,
++            "source_reconstructed": False}
+--- /dev/null
++++ b/src/frankenml_exploration.py
+@@ -0,0 +1,256 @@
++"""Bounded, feature-only distribution inspection for an ML research agent.
++
++Bins, categorical reference levels and correlations use fit-training rows only.
++Validation and unlabelled test features are compared to that frozen reference.
++No labels, predictions, row identifiers or individual examples are accepted.
++This is descriptive evidence, never an estimate of model quality or causality.
++"""
++from __future__ import annotations
++
++import hashlib
++import copy
++import json
++import math
++import warnings
++
++import numpy as np
++import pandas as pd
++
++
++_QUANTILES = (0., .05, .25, .5, .75, .95, 1.)
++
++
++def _number(value):
++    value = float(value)
++    return float(f"{value:.7g}") if math.isfinite(value) else None
++
++
++def _sample(frame, maximum, seed):
++    if len(frame) <= maximum:
++        return frame
++    chosen = np.random.default_rng(seed).choice(len(frame), maximum, replace=False)
++    return frame.iloc[np.sort(chosen)]
++
++
++def _numeric(series):
++    return pd.to_numeric(series, errors="coerce").to_numpy(dtype=float, na_value=np.nan)
++
++
++def _quantile(values, levels):
++    scale = max(float(np.max(np.abs(values))), 1.)
++    return np.quantile(values / scale, levels) * scale
++
++
++def _numeric_report(series_by_split):
++    arrays = {name: _numeric(series) for name, series in series_by_split.items()}
++    finite = {name: values[np.isfinite(values)] for name, values in arrays.items()}
++    reference = finite["train"]
++    edges = np.unique(_quantile(reference, np.linspace(0., 1., 9)))[1:-1] if len(reference) else np.array([])
++    result = {"kind": "numeric", "quantile_levels": list(_QUANTILES),
++              "bin_edges": [_number(x) for x in edges],
++              "bin_convention": "(-inf,e0),[e0,e1),...,[last,+inf); finite values only",
++              "edges_fit_on": "sampled_fit_training_features", "splits": {}, "shift": {}}
++    counts_by_split = {}
++    for name, values in arrays.items():
++        clean = finite[name]
++        counts = np.bincount(np.searchsorted(edges, clean, side="right"), minlength=len(edges) + 1)
++        counts_by_split[name] = counts
++        with warnings.catch_warnings(), np.errstate(over="ignore", invalid="ignore"):
++            warnings.simplefilter("ignore", RuntimeWarning)
++            scale = max(float(np.max(np.abs(clean))), 1.) if len(clean) else 1.
++            mean = _number(np.mean(clean / scale) * scale) if len(clean) else None
++            std = _number(np.std(clean / scale) * scale) if len(clean) else None
++        result["splits"][name] = {
++            "rows": len(values), "finite": len(clean),
++            "missing": int(pd.isna(series_by_split[name]).sum()),
++            "nonfinite_nonmissing": int((~np.isfinite(values)).sum() - pd.isna(series_by_split[name]).sum()),
++            "quantiles": [_number(x) for x in _quantile(clean, _QUANTILES)] if len(clean) else None,
++            "mean": mean, "std": std, "zero_fraction": _number(np.mean(clean == 0)) if len(clean) else None,
++            "negative_fraction": _number(np.mean(clean < 0)) if len(clean) else None,
++            "bin_counts": counts.tolist(),
++        }
++        if name != "train":
++            shift = {"available": bool(len(reference) and len(clean)), "labels_used": False}
++            if shift["available"]:
++                # No p-value: adaptive inspection and dependent/grouped rows do
++                # not satisfy a universal independent-samples testing claim.
++                points = np.union1d(reference, clean)
++                first = np.searchsorted(np.sort(reference), points, side="right") / len(reference)
++                second = np.searchsorted(np.sort(clean), points, side="right") / len(clean)
++                statistic = np.max(np.abs(first - second))
++                a, b = counts_by_split["train"] / len(reference), counts / len(clean)
++                shift.update(ks_statistic=_number(statistic),
++                    histogram_total_variation=_number(.5 * np.abs(a - b).sum()),
++                    outside_sampled_train_range_fraction=_number(np.mean((clean < reference.min()) | (clean > reference.max()))))
++            result["shift"][name] = shift
++    return result
++
++
++def _category(series):
++    # Distinguish missing from a literal value such as '<missing>'.
++    return ("value:" + series.astype("string")).fillna("missing:")
++
++
++def _display_category(value):
++    if value == "missing:":
++        return {"missing": True}
++    raw = value[len("value:"):]
++    return {"value": raw[:64], "truncated": len(raw) > 64,
++            **({"sha256": hashlib.sha256(raw.encode()).hexdigest()} if len(raw) > 64 else {})}
++
++
++def _categorical_report(series_by_split):
++    values = {name: _category(series) for name, series in series_by_split.items()}
++    reference_counts = values["train"].value_counts()
++    ranked = sorted(reference_counts.items(), key=lambda item: (-item[1], item[0]))
++    levels = [name for name, _ in ranked[:6]]
++    vocabulary = set(reference_counts.index)
++    result = {"kind": "categorical", "reference_levels": [_display_category(x) for x in levels],
++              "level_reference": "sampled_fit_training_features", "splits": {}, "shift": {}}
++    normalized = {}
++    for name, column in values.items():
++        counts = column.value_counts()
++        bins = [int(counts.get(level, 0)) for level in levels]
++        bins.append(len(column) - sum(bins))
++        normalized[name] = np.asarray(bins, dtype=float) / max(1, len(column))
++        result["splits"][name] = {"rows": len(column), "missing": int(series_by_split[name].isna().sum()),
++            "unique_in_sample": int(len(counts)), "level_counts_then_other": bins}
++        if name != "train":
++            result["shift"][name] = {"available": bool(len(values["train"]) and len(column)),
++                "unseen_in_sampled_train_fraction": _number((~column.isin(vocabulary)).mean()) if len(column) else None,
++                "top_levels_total_variation": _number(.5 * np.abs(normalized["train"] - normalized[name]).sum()),
++                "labels_used": False}
++    return result
++
++
++def _text_report(series_by_split):
++    texts = {name: series.astype("string").fillna("") for name, series in series_by_split.items()}
++    # Length uses the entire string; token/pattern work is bounded per row.
++    bounded = {name: text.str.slice(0, 4096) for name, text in texts.items()}
++    characters = {name: text.str.len().astype(float) for name, text in texts.items()}
++    words = {name: text.str.count(r"\S+").astype(float) for name, text in bounded.items()}
++    return {"kind": "text", "raw_text_returned": False, "token_char_cap": 4096,
++        "missing": {name: int(series.isna().sum()) for name, series in series_by_split.items()},
++        "empty_or_whitespace_fraction": {name: _number(text.str.strip().eq("").mean()) if len(text) else None for name, text in texts.items()},
++        "token_work_truncated_rows": {name: int((length > 4096).sum()) for name, length in characters.items()},
++        "characters": _numeric_report(characters), "whitespace_words": _numeric_report(words)}
++
++
++def inspect_distributions(X_train, X_valid, X_test, columns, *, text_columns=(), seed=2026, max_rows=4096):
++    """Return small reproducible histograms for one to three requested features.
++
++Sampling is deterministic per split; novelty/range statements explicitly refer
++to the sample, not the full training population. Column names must already be
++in the model's feature frame, which excludes target, ID and declared groups.
++The caller owns those exclusions; this function has no task or label argument.
++"""
++    if isinstance(max_rows, bool) or not isinstance(max_rows, int) or not 32 <= max_rows <= 10000:
++        raise ValueError("max_rows must be an integer between 32 and 10000")
++    if isinstance(seed, bool) or not isinstance(seed, int) or seed < 0:
++        raise ValueError("seed must be a nonnegative integer")
++    if (not isinstance(columns, list) or not 1 <= len(columns) <= 3
++            or any(not isinstance(c, str) or not 1 <= len(c) <= 240 for c in columns)
++            or len(set(columns)) != len(columns)):
++        raise ValueError("Request one to three distinct feature names")
++    inputs = {"train": X_train, "validation": X_valid, "test": X_test}
++    for name, frame in inputs.items():
++        if not isinstance(frame, pd.DataFrame) or not frame.columns.is_unique:
++            raise ValueError("Each split must be a DataFrame with unique column names")
++        if any(column not in frame for column in columns):
++            raise ValueError("Requested features must exist in all splits")
++    sampled = {name: _sample(frame.loc[:, columns], max_rows, seed + index)
++               for index, (name, frame) in enumerate(inputs.items())}
++    declared_text = set(text_columns) | set(X_train.attrs.get("text_columns", []))
++    result = {"available": True, "scope": "feature_only_fit_train_vs_validation_and_unlabelled_test",
++        "labels_used": False, "quality_estimated": False, "seed": seed, "max_sample_rows": max_rows,
++        "sampling": "independent deterministic uniform row samples; dependent rows are not independent evidence",
++        "rows": {name: {"total": len(inputs[name]), "sampled": len(frame)} for name, frame in sampled.items()},
++        "features": [], "training_correlations": [],
++        "limitations": "Bins/levels use sampled training features only. Sample novelty can exceed full-data novelty. Shift does not establish target shift, leakage, or predictive usefulness; validate transformations with locked recipes."}
++    numeric_columns = []
++    for column in columns:
++        series = {name: frame[column] for name, frame in sampled.items()}
++        if column in declared_text:
++            report = _text_report(series)
++        elif pd.api.types.is_numeric_dtype(X_train[column]) and not pd.api.types.is_bool_dtype(X_train[column]):
++            report = _numeric_report(series)
++            numeric_columns.append(column)
++        else:
++            report = _categorical_report(series)
++        result["features"].append({"feature": column, **report})
++    for i, left in enumerate(numeric_columns):
++        for right in numeric_columns[i + 1:]:
++            a, b = _numeric(sampled["train"][left]), _numeric(sampled["train"][right])
++            valid = np.isfinite(a) & np.isfinite(b)
++            correlation = None
++            if valid.sum() >= 3 and np.unique(a[valid]).size > 1 and np.unique(b[valid]).size > 1:
++                correlation = _number(pd.Series(a[valid]).corr(pd.Series(b[valid]), method="spearman"))
++            result["training_correlations"].append({"left": left, "right": right,
++                "paired_rows": int(valid.sum()), "spearman": correlation, "labels_used": False})
++    return result
++
++
++def compact_inspection(report, maximum=4200):
++    """Deliver exact observed numbers, with explicit omissions when bounded.
++
++    The full report remains saved by the caller. A compact result is not an
++    exact full report and cannot silently imply that omitted features were read.
++    """
++    if not isinstance(maximum, int) or isinstance(maximum, bool) or maximum < 1000:
++        raise ValueError("Inspection delivery budget must be at least 1000 characters")
++    value = copy.deepcopy(report)
++    size = lambda: len(json.dumps(value, ensure_ascii=False, separators=(",", ":")))
++    if size() <= maximum:
++        return value
++    value["details_truncated"] = True
++    value["full_report_sha256"] = hashlib.sha256(json.dumps(report, sort_keys=True, ensure_ascii=False,
++        separators=(",", ":"), allow_nan=False).encode()).hexdigest()
++    value.pop("limitations", None)
++    value.pop("sampling", None)
++    value.pop("training_correlations", None)
++    if value.get("kind") == "error_inspection":
++        total = len(value.get("slices", []))
++        while size() > maximum and value.get("slices"):
++            value["slices"].pop()
++            value["omitted_slices"] = total - len(value["slices"])
++        if size() <= maximum:
++            return value
++    for feature in value.get("features", []):
++        objects = [feature] if feature.get("kind") == "numeric" else [
++            feature[key] for key in ("characters", "whitespace_words") if key in feature]
++        for numeric in objects:
++            numeric.pop("bin_convention", None)
++            for split in numeric.get("splits", {}).values():
++                split.pop("mean", None)
++                split.pop("std", None)
++                split.pop("zero_fraction", None)
++                split.pop("negative_fraction", None)
++        if size() <= maximum:
++            return value
++    omitted = []
++    while size() > maximum and len(value.get("features", [])) > 1:
++        omitted.insert(0, value["features"].pop()["feature"])
++        value["omitted_features"] = omitted
++    if size() > maximum:
++        for feature in value.get("features", []):
++            if "whitespace_words" in feature:
++                feature.pop("whitespace_words")
++                feature["omitted_statistics"] = ["whitespace_words"]
++            objects = [feature] if feature.get("kind") == "numeric" else [
++                feature[key] for key in ("characters",) if key in feature]
++            for numeric in objects:
++                numeric.pop("bin_edges", None)
++                for split in numeric.get("splits", {}).values():
++                    split.pop("bin_counts", None)
++                numeric["histogram_omitted"] = True
++    if size() > maximum:
++        # Do not cut a JSON object or invent a rounded/reconstructed observation.
++        value = {"available": False, "reason": "Exact requested inspection cannot fit this context budget",
++            "details_truncated": True, "labels_used": report.get("labels_used", False), "quality_estimated": False,
++            "full_report_sha256": value["full_report_sha256"],
++            "requested_features": [r["feature"] for r in report.get("features", [])],
++            "instruction": "Request one feature at a time; full numerical report is saved in the run journal."}
++        if size() > maximum:
++            value.pop("requested_features", None)
++            value["requested_feature_count"] = len(report.get("features", []))
++    return value
+--- a/src/frankenml_features.py
++++ b/src/frankenml_features.py
+@@ -10,6 +10,7 @@
+ from dataclasses import dataclass
+ from itertools import combinations
+ from typing import Any
++import os
+ import warnings
+ 
+ import numpy as np
+@@ -91,8 +92,13 @@
+         self.fitted_ = False
+ 
+     def fit(self, X: pd.DataFrame) -> "FeatureBuilder":
++        if "fitted_transforms" in self.config or getattr(self, "fitted_transforms_", None) is not None:
++            self.fitted_ = False
+         frame = _canonical_frame(X)
+         self.input_columns_ = list(frame.columns)
++        if os.environ.get("FRANKEN_LLM_TOOLKIT", "1") != "0":
++            from frankenml_candidates import validate_feature_column_references
++            validate_feature_column_references(self.config, frame.columns, scopes=("selectors", "fitted"))
+         drops = {str(c) for c in self.config.get("drop_columns", [])}
+         selection = self.config.get("selected_columns")
+         if selection is not None:
+@@ -101,6 +107,22 @@
+             selected = set(self.input_columns_)
+         self.source_columns_ = [c for c in self.input_columns_ if c in selected and c not in drops]
+         self.dropped_columns_ = [c for c in self.input_columns_ if c not in self.source_columns_]
++        self.__dict__.pop("fitted_transforms_", None)
++        feature_columns = list(self.source_columns_)
++        if "fitted_transforms" in self.config:
++            from frankenml_candidates import normalize_fitted_feature_config
++            from frankenml_fitted_transforms import FittedTransforms
++            normalized = normalize_fitted_feature_config(self.config, self.family)
++            if "fitted_transforms" in normalized:
++                # Restrict all fit inputs to the explicitly retained sources.
++                # Generated columns are then part of this builder's ordinary
++                # numeric pipeline and are serialized with the fitted state.
++                fitted = FittedTransforms(normalized["fitted_transforms"])
++                frame = fitted.fit_transform(frame[self.source_columns_])
++                self.fitted_transforms_ = fitted
++                feature_columns.extend(fitted.output_columns_)
++        if os.environ.get("FRANKEN_LLM_TOOLKIT", "1") != "0":
++            validate_feature_column_references(self.config, feature_columns, scopes=("interactions",))
+         self.numeric_columns_: list[str] = []
+         self.categorical_columns_: list[str] = []
+         self.datetime_columns_: list[str] = []
+@@ -115,7 +137,7 @@
+         self.row_aggregates_enabled_ = _flag(self.config, "row_aggregates", "numeric_row_aggregates")
+         self.impute_ = self.family in {"linear", "extra_trees"}
+ 
+-        for column in self.source_columns_:
++        for column in feature_columns:
+             series = frame[column]
+             if self.config.get("drop_constant", True) and series.nunique(dropna=False) <= 1:
+                 self.dropped_columns_.append(column)
+@@ -414,6 +436,12 @@
+         if not self.fitted_:
+             raise RuntimeError("FeatureBuilder must be fitted before transform")
+         frame = _canonical_frame(X)
++        fitted = getattr(self, "fitted_transforms_", None)
++        if fitted is not None:
++            missing = set(self.source_columns_) - set(frame.columns)
++            if missing:
++                raise ValueError(f"Missing fitted transform source columns: {sorted(missing)}")
++            frame = fitted.transform(frame[self.source_columns_])
+         for column in self.source_columns_:
+             if column not in frame:
+                 frame[column] = np.nan
+@@ -433,7 +461,7 @@
+         return self.fit(X).transform(X)
+ 
+     def metadata(self) -> dict:
+-        return {
++        result = {
+             "n_input_features": len(self.input_columns_),
+             "n_output_features": len(self.output_feature_names_),
+             "n_categorical_features": len(self.categorical_indices_),
+@@ -443,3 +471,12 @@
+             "numeric_interactions": [list(p) for p in self.pairwise_specs_],
+             "category_cardinalities": {c: len(s.vocabulary) for c, s in self.category_states_.items()},
+         }
++        fitted = getattr(self, "fitted_transforms_", None)
++        if fitted is not None:
++            result["fitted_transforms"] = fitted.metadata()
++            result["fitted_transforms"]["retained_output_columns"] = [
++                c for c in fitted.output_columns_ if c in self.display_feature_names_]
++            result["fitted_transforms"]["dropped_output_columns"] = [
++                c for c in fitted.output_columns_ if c not in self.display_feature_names_]
++            result["fitted_transforms"]["pipeline_order"] = "source_selection_then_fitted_transforms_then_standard_builder"
++        return result
+--- /dev/null
++++ b/src/frankenml_fitted_transforms.py
+@@ -0,0 +1,360 @@
++"""Opt-in, X-only fitted features; staging implementation, not production.
++
++Our implementation uses sklearn's public QuantileTransformer API and general
++group-aggregation ideas discussed in OpenFE. No upstream source was copied.
++Every learned value is fitted on the supplied training frame. Inference never
++updates state or uses other inference rows. Group statistics include the
++training row itself (X only); these are not target encodings or temporal lags.
++"""
++
++from __future__ import annotations
++
++from copy import deepcopy
++from hashlib import sha256
++import json
++from numbers import Integral, Real
++import warnings
++
++import numpy as np
++import pandas as pd
++from pandas.api.types import (
++    is_bool_dtype, is_complex_dtype, is_datetime64_any_dtype,
++    is_numeric_dtype, is_object_dtype, is_string_dtype,
++)
++from sklearn.preprocessing import QuantileTransformer
++
++
++MAX_NUMERIC_SPECS = 8
++MAX_GROUP_SPECS = 4
++MAX_GROUP_KEYS = 10_000
++MAX_QUANTILE_ROWS = 10_000
++MAX_OUTPUT_COLUMNS = 24
++_STATISTICS = ("mean", "std", "count", "deviation")
++_KINDS = ("quantile_normal", "quantile_uniform", "winsorize")
++
++
++def _digest(value: object) -> str:
++    return sha256(json.dumps(value, sort_keys=True, ensure_ascii=True,
++                             separators=(",", ":"), allow_nan=False).encode()).hexdigest()
++
++
++def _strings(value: object, label: str, maximum: int) -> list[str]:
++    if not isinstance(value, list) or not 1 <= len(value) <= maximum:
++        raise ValueError(f"{label} must be a nonempty list with at most {maximum} items")
++    if any(not isinstance(x, str) or not x for x in value) or len(set(value)) != len(value):
++        raise ValueError(f"{label} must contain distinct nonempty column names")
++    return list(value)
++
++
++def _probability(value: object, label: str) -> float:
++    if isinstance(value, (bool, np.bool_)) or not isinstance(value, Real):
++        raise ValueError(f"{label} must be a finite number")
++    result = float(value)
++    if not np.isfinite(result) or not 0 <= result <= 1:
++        raise ValueError(f"{label} must be between 0 and 1")
++    return result
++
++
++def _validate_config(config: dict | None) -> dict:
++    if config is None:
++        config = {}
++    if not isinstance(config, dict) or set(config) - {"numeric", "groups"}:
++        raise ValueError("fitted_transforms accepts only numeric and groups")
++    numeric, groups = config.get("numeric", []), config.get("groups", [])
++    if not isinstance(numeric, list) or len(numeric) > MAX_NUMERIC_SPECS:
++        raise ValueError(f"numeric must be a list with at most {MAX_NUMERIC_SPECS} specifications")
++    if not isinstance(groups, list) or len(groups) > MAX_GROUP_SPECS:
++        raise ValueError(f"groups must be a list with at most {MAX_GROUP_SPECS} specifications")
++    clean_numeric, clean_groups, identities = [], [], set()
++    for spec in numeric:
++        if not isinstance(spec, dict):
++            raise ValueError("Each numeric specification must be an object")
++        kind, column = spec.get("kind"), spec.get("column")
++        if not isinstance(kind, str) or kind not in _KINDS:
++            raise ValueError(f"Unsupported numeric kind: {kind!r}")
++        if not isinstance(column, str) or not column:
++            raise ValueError("Numeric column must be a nonempty name")
++        allowed = {"kind", "column", "lower", "upper"} if kind == "winsorize" else {"kind", "column", "n_quantiles"}
++        if set(spec) - allowed:
++            raise ValueError(f"Unsupported fields for {kind}: {sorted(set(spec) - allowed, key=str)}")
++        identity = (column, kind)
++        if identity in identities:
++            raise ValueError(f"Duplicate numeric transformation: {identity}")
++        identities.add(identity)
++        item = {"column": column, "kind": kind}
++        if kind == "winsorize":
++            lower = _probability(spec.get("lower", .01), "lower")
++            upper = _probability(spec.get("upper", .99), "upper")
++            if lower >= upper:
++                raise ValueError("winsorize requires lower < upper")
++            item.update(lower=lower, upper=upper)
++        else:
++            n = spec.get("n_quantiles", 128)
++            if isinstance(n, (bool, np.bool_)) or not isinstance(n, Integral) or not 2 <= n <= 256:
++                raise ValueError("n_quantiles must be an integer between 2 and 256")
++            item["n_quantiles"] = int(n)
++        clean_numeric.append(item)
++    for spec in groups:
++        if not isinstance(spec, dict) or set(spec) - {"by", "columns", "statistics"}:
++            raise ValueError("Each group specification accepts only by, columns, statistics")
++        by = sorted(_strings(spec.get("by"), "by", 2))
++        columns = _strings(spec.get("columns"), "columns", 8)
++        stats = _strings(spec.get("statistics", list(_STATISTICS)), "statistics", 4)
++        if set(stats) - set(_STATISTICS):
++            raise ValueError("Unsupported group statistic")
++        if set(by) & set(columns):
++            raise ValueError("Grouping keys cannot also be aggregated columns")
++        stats = [s for s in _STATISTICS if s in stats]
++        for column in columns:
++            for statistic in stats:
++                identity = (tuple(by), column, statistic)
++                if identity in identities:
++                    raise ValueError("Duplicate group output specification")
++                identities.add(identity)
++        clean_groups.append({"by": by, "columns": columns, "statistics": stats})
++    count = len(clean_numeric) + sum(len(s["columns"]) * len(s["statistics"]) for s in clean_groups)
++    if count > MAX_OUTPUT_COLUMNS:
++        raise ValueError(f"At most {MAX_OUTPUT_COLUMNS} generated columns are allowed")
++    # Declaration order is not a different executable experiment. Merge groups
++    # with the same keys/statistics, preserving each distinct output exactly.
++    merged = {}
++    for spec in clean_groups:
++        key = (tuple(spec["by"]), tuple(spec["statistics"]))
++        merged.setdefault(key, []).extend(spec["columns"])
++    canonical_groups = [{"by": list(by), "columns": sorted(columns), "statistics": list(stats)}
++                        for (by, stats), columns in sorted(merged.items())]
++    clean_numeric.sort(key=lambda item: (item["column"], item["kind"]))
++    return {"numeric": clean_numeric, "groups": canonical_groups}
++
++
++def _schema_kind(series: pd.Series) -> str:
++    dtype = series.dtype
++    if is_bool_dtype(dtype):
++        return "boolean"
++    if is_complex_dtype(dtype):
++        return "complex"
++    if is_numeric_dtype(dtype):
++        return "numeric"
++    if is_datetime64_any_dtype(dtype):
++        return "datetime:" + str(getattr(dtype, "tz", None))
++    if isinstance(dtype, pd.CategoricalDtype) or is_object_dtype(dtype) or is_string_dtype(dtype):
++        return "categorical"
++    return str(dtype)
++
++
++def _frame_schema(X: pd.DataFrame) -> list[tuple[str, str]]:
++    if not isinstance(X, pd.DataFrame):
++        raise ValueError("Expected a pandas DataFrame")
++    if not X.columns.is_unique or any(not isinstance(c, str) or not c for c in X.columns):
++        raise ValueError("DataFrame columns must be unique nonempty strings")
++    return [(c, _schema_kind(X[c])) for c in X.columns]
++
++
++def _numeric(series: pd.Series) -> np.ndarray:
++    if _schema_kind(series) != "numeric":
++        raise ValueError(f"Column {series.name!r} must have a real numeric dtype (not boolean)")
++    values = series.to_numpy(dtype=np.float64, na_value=np.nan, copy=True)
++    values[~np.isfinite(values)] = np.nan
++    return values
++
++
++def _key(value: object) -> tuple:
++    # Typed tuples distinguish missing from literal strings and bool from 0/1.
++    if value is None or value is pd.NA or value is pd.NaT:
++        return ("missing",)
++    if isinstance(value, str):
++        if len(value) > 4096:
++            raise ValueError("Group key strings must be at most 4096 characters")
++        return ("str", value)
++    if isinstance(value, (bool, np.bool_)):
++        return ("bool", bool(value))
++    if isinstance(value, Integral):
++        return ("number", int(value), 1)
++    if isinstance(value, Real):
++        value = float(value)
++        if not np.isfinite(value):
++            return ("missing",)
++        numerator, denominator = value.as_integer_ratio()
++        return ("number", numerator, denominator)
++    if isinstance(value, (pd.Timestamp, np.datetime64)):
++        if pd.isna(value):
++            return ("missing",)
++        return ("timestamp", pd.Timestamp(value).isoformat())
++    raise ValueError(f"Unsupported group key scalar type: {type(value).__name__}")
++
++
++def _keys(X: pd.DataFrame, by: list[str]) -> list[tuple]:
++    return [tuple(_key(v) for v in row) for row in X[by].itertuples(index=False, name=None)]
++
++
++def _name(kind: str, spec: dict) -> str:
++    return f"__fitted_{kind}_{_digest(spec)[:20]}"
++
++
++class FittedTransforms:
++    """Append explicitly requested train-fitted features without modifying X.
++
++    Schema requires identical columns/order and semantic dtype families. Numeric
++    integer/float and categorical object/string/category changes are accepted;
++    numeric-to-string, bool-to-number and datetime timezone changes are not.
++    Missing and nonfinite numeric values yield NaN. New group keys yield zero
++    count and NaN moments/deviation. fit() can be called again for full refit.
++    """
++
++    def __init__(self, config: dict | None = None):
++        self._config = _validate_config(deepcopy(config))
++        self.fitted_ = False
++
++    @property
++    def config(self) -> dict:
++        return deepcopy(self._config)
++
++    def fit(self, X: pd.DataFrame) -> "FittedTransforms":
++        self.fitted_ = False  # Failed refits must never expose the previous fit.
++        schema = _frame_schema(X)
++        if not len(X):
++            raise ValueError("Cannot fit on an empty frame")
++        required = {s["column"] for s in self._config["numeric"]}
++        for spec in self._config["groups"]:
++            required.update(spec["by"] + spec["columns"])
++        if required - set(X.columns):
++            raise ValueError(f"Missing configured columns: {sorted(required - set(X.columns))}")
++        numeric_states, group_states, output_columns = [], [], []
++
++        def register(name: str) -> str:
++            if name in X.columns or name in output_columns:
++                raise ValueError(f"Generated feature name collision: {name}")
++            output_columns.append(name)
++            return name
++
++        for spec in self._config["numeric"]:
++            values = _numeric(X[spec["column"]])
++            finite = values[np.isfinite(values)]
++            state = {"spec": deepcopy(spec), "name": register(_name(spec["kind"], spec)),
++                     "finite_count": len(finite), "fit_rows": 0, "status": "all_missing",
++                     "minimum": None, "maximum": None}
++            if len(finite):
++                lo, hi = float(finite.min()), float(finite.max())
++                state.update(minimum=lo, maximum=hi, status="constant" if lo == hi else "fitted")
++                if spec["kind"] == "winsorize":
++                    # Scaling avoids overflow when interpolating opposite extremes.
++                    scale = max(abs(lo), abs(hi), 1.)
++                    bounds = np.quantile(finite / scale, [spec["lower"], spec["upper"]]) * scale
++                    state.update(bounds=bounds.tolist(), fit_rows=len(finite))
++                elif lo != hi:
++                    selected = np.arange(len(finite))
++                    if len(selected) > MAX_QUANTILE_ROWS:
++                        selected = np.sort(np.random.default_rng(0).choice(len(finite), MAX_QUANTILE_ROWS, replace=False))
++                    sample = finite[selected]
++                    transformer = QuantileTransformer(
++                        n_quantiles=min(spec["n_quantiles"], len(sample)),
++                        output_distribution=spec["kind"].removeprefix("quantile_"),
++                        subsample=None, random_state=0, copy=True)
++                    # Do not scale by max(abs(X)): sklearn uses an absolute
++                    # endpoint tolerance, so one large outlier would collapse
++                    # otherwise distinct normal-quantile values near zero.
++                    with warnings.catch_warnings(), np.errstate(over="ignore", invalid="ignore"):
++                        warnings.simplefilter("ignore", RuntimeWarning)
++                        transformer.fit(sample.reshape(-1, 1))
++                    if not np.isfinite(transformer.quantiles_).all():
++                        raise ValueError(f"Quantile interpolation overflow in {spec['column']!r}")
++                    state.update(transformer=transformer, fit_rows=len(sample),
++                                 sample_sha256=sha256(sample.tobytes()).hexdigest(),
++                                 effective_n_quantiles=int(transformer.n_quantiles_))
++            numeric_states.append(state)
++
++        for spec in self._config["groups"]:
++            positions = {}
++            for pos, key in enumerate(_keys(X, spec["by"])):
++                if key not in positions:
++                    if len(positions) >= MAX_GROUP_KEYS:
++                        raise ValueError(f"Group key cap exceeded: at most {MAX_GROUP_KEYS} keys for {spec['by']}")
++                    positions[key] = []
++                positions[key].append(pos)
++            names, moments = {}, {key: {} for key in positions}
++            for column in spec["columns"]:
++                values = _numeric(X[column])
++                for statistic in spec["statistics"]:
++                    identity = {"by": spec["by"], "column": column, "statistic": statistic}
++                    names[(column, statistic)] = register(_name("group_" + statistic, identity))
++                for key, rows in positions.items():
++                    finite = values[rows]
++                    finite = finite[np.isfinite(finite)]
++                    if len(finite):
++                        scale = max(float(np.abs(finite).max()), 1.)
++                        scaled = finite / scale
++                        mean, std = float(np.mean(scaled) * scale), float(np.std(scaled, ddof=0) * scale)
++                    else:
++                        mean, std = np.nan, np.nan
++                    moments[key][column] = (mean, std, len(finite))
++            group_states.append({"spec": deepcopy(spec), "names": names, "moments": moments,
++                                 "key_count": len(positions)})
++        self.schema_, self.numeric_states_, self.group_states_ = schema, numeric_states, group_states
++        self.output_columns_, self.training_rows_ = output_columns, len(X)
++        self.fitted_ = True
++        return self
++
++    def _check_fitted(self) -> None:
++        if not self.fitted_:
++            raise ValueError("FittedTransforms is not fitted")
++
++    def transform(self, X: pd.DataFrame) -> pd.DataFrame:
++        self._check_fitted()
++        if _frame_schema(X) != self.schema_:
++            raise ValueError("Input schema differs from fitted column order or semantic dtypes")
++        output = X.copy(deep=True)
++        output.attrs = deepcopy(X.attrs)
++        for state in self.numeric_states_:
++            spec = state["spec"]
++            values = _numeric(X[spec["column"]])
++            result = np.full(len(X), np.nan)
++            mask = np.isfinite(values)
++            if state["status"] != "all_missing" and mask.any():
++                if spec["kind"] == "winsorize":
++                    result[mask] = np.clip(values[mask], *state["bounds"])
++                elif state["status"] == "constant":
++                    result[mask] = .5 if spec["kind"] == "quantile_uniform" else 0.
++                else:
++                    # Bound to fitted support, with no statistics from this batch.
++                    bounded = np.clip(values[mask], state["minimum"], state["maximum"])
++                    result[mask] = state["transformer"].transform(bounded.reshape(-1, 1)).ravel()
++            output[state["name"]] = result
++        for state in self.group_states_:
++            spec = state["spec"]
++            keys = _keys(X, spec["by"])
++            for column in spec["columns"]:
++                values = _numeric(X[column])
++                moments = np.array([state["moments"].get(key, {}).get(column, (np.nan, np.nan, 0))
++                                    for key in keys], dtype=float).reshape(-1, 3)
++                for statistic in spec["statistics"]:
++                    if statistic == "deviation":
++                        with np.errstate(over="ignore", invalid="ignore"):
++                            result = values - moments[:, 0]
++                        result[~np.isfinite(result)] = np.nan
++                    else:
++                        result = moments[:, {"mean": 0, "std": 1, "count": 2}[statistic]]
++                    output[state["names"][(column, statistic)]] = result
++        return output
++
++    def fit_transform(self, X: pd.DataFrame) -> pd.DataFrame:
++        return self.fit(X).transform(X)
++
++    def metadata(self) -> dict:
++        self._check_fitted()
++        numeric = []
++        for state in self.numeric_states_:
++            numeric.append(deepcopy({k: v for k, v in state.items() if k != "transformer"}))
++        groups = [{"spec": deepcopy(s["spec"]), "key_count": s["key_count"],
++                   "outputs": [{"column": c, "statistic": stat, "name": name}
++                               for (c, stat), name in s["names"].items()]}
++                  for s in self.group_states_]
++        return {"schema_version": 1, "config": self.config, "training_rows": self.training_rows_,
++                "input_schema": [list(s) for s in self.schema_], "output_columns": list(self.output_columns_),
++                "numeric": numeric, "groups": groups, "fit_scope": "training_X_only",
++                "group_self_inclusion": True, "group_std_ddof": 0,
++                "unseen_group": {"count": 0, "moments_and_deviation": "NaN"},
++                "nonfinite_numeric": "treated_as_missing; overflowing_deviations_are_NaN",
++                "quantile_out_of_range": "saturate; constant_train_maps_all_finite_to_center",
++                "limits": {"numeric_specs": MAX_NUMERIC_SPECS, "group_specs": MAX_GROUP_SPECS,
++                           "group_keys_per_spec": MAX_GROUP_KEYS, "quantile_fit_rows": MAX_QUANTILE_ROWS,
++                           "output_columns": MAX_OUTPUT_COLUMNS}}
+--- a/src/frankenml_llm.py
++++ b/src/frankenml_llm.py
+@@ -317,7 +317,43 @@
+             item["feature_code_rejected"] = error
+     if raw.get("feature_request"):
+         item["feature_request"] = str(raw["feature_request"])[:1600]
++    try:
++        from frankenml_candidates import normalize_fitted_feature_config
++        item["features"] = normalize_fitted_feature_config(item["features"], item["family"])
++        if os.environ.get("FRANKEN_LLM_TOOLKIT", "1") == "0" and item["features"].get("fitted_transforms"):
++            return None
++    except (ValueError, TypeError, OverflowError, RecursionError):
++        return None
+     return item
++
++
++def preflight_candidate_columns(candidate, profile):
++    """Validate raw references only when the full input representation is known.
++
++    Generated/temporal columns are checked by the actual feature builder after
++    materialization. This planner check never executes code or invents names.
++    """
++    from frankenml_candidates import validate_feature_column_references
++    features = candidate.get("features", {})
++    if candidate.get("feature_code") or candidate.get("feature_request"):
++        return {"status": "deferred", "reason": "requires_actual_generated_representation"}
++    if features.get("temporal_history"):
++        return {"status": "deferred", "reason": "requires_actual_temporal_representation"}
++    columns, count = profile.get("columns"), profile.get("n_features")
++    if (not isinstance(columns, list) or not all(isinstance(c, str) for c in columns)
++            or not isinstance(count, int) or isinstance(count, bool) or count != len(columns)):
++        return {"status": "deferred", "reason": "complete_raw_schema_not_supplied"}
++    scopes = ("selectors", "fitted", "text") if candidate.get("family") == "text_linear" else ("selectors", "fitted")
++    report = validate_feature_column_references(features, columns, scopes=scopes)
++    report["representation"] = "raw_features"
++    if features.get("fitted_transforms"):
++        report["interactions"] = "deferred_until_fitted_outputs_exist"
++    elif candidate.get("family") != "text_linear":
++        selected = features.get("selected_columns")
++        dropped = set(features.get("drop_columns") or [])
++        available = [c for c in columns if c not in dropped and (selected is None or c in selected)]
++        report["interactions"] = validate_feature_column_references(features, available, scopes=("interactions",))
++    return report
+ 
+ 
+ def _extract_json(text: str) -> Any:
+@@ -524,11 +560,13 @@
+                       and (not isinstance(row["value"], float) or math.isfinite(row["value"]))]
+     catalogue_json = json.dumps(observed_facts, ensure_ascii=False, sort_keys=True,
+                                 separators=(",", ":"), allow_nan=False)
+-    research_evidence = [{key: row[key] for key in (
++    research_evidence = [{key: copy.deepcopy(row[key]) for key in (
+         "trial_id", "tool", "action", "status", "retrieved_trial_id", "baseline_trial_id",
+-        "score", "utility", "validation_audit", "cached_from", "new_training_performed") if key in row}
++        "score", "utility", "validation_audit", "diagnostics", "cached_from", "new_training_performed",
++        "inspection", "generated_code", "representation", "acceptance", "acceptance_criterion",
++        "baseline_record_id", "baseline_record_sha256", "candidate_record_sha256", "baseline_source_kind") if key in row}
+         for row in payload.get("research_results", []) if isinstance(row, dict)]
+-    summary = {"schema_version": 3, "trial_evidence": list(indexed.values()),
++    summary = {"schema_version": 4, "trial_evidence": list(indexed.values()),
+                "research_result_evidence": research_evidence,
+                "observed_facts": observed_facts,
+                "observed_facts_sha256": hashlib.sha256(catalogue_json.encode("utf-8")).hexdigest(),
+@@ -537,6 +575,13 @@
+                "has_feature_error_slices": any("feature_error_slices" in item["diagnostic_keys"] for item in indexed.values()),
+                "has_execution_error": bool(error) or any(r.get("error") or r.get("failure") for r in records),
+                "parent_comparisons": payload.get("parent_comparisons", [])}
++    if isinstance(payload.get("research_memory"), dict):
++        memory = payload["research_memory"]
++        summary["research_memory"] = {key: copy.deepcopy(memory[key]) for key in (
++            "archive_sha256", "archive_file", "archive_persisted", "history_sha256", "research_results_sha256",
++            "latest_llm_parent_comparison", "secondary_comparisons_total", "adverse_comparisons_total",
++            "adverse_comparisons_visible", "all_adverse_comparisons_visible", "omitted_adverse",
++            "negative_secondary_comparisons", "visible_comparisons_with_fold_details_omitted") if key in memory}
+     if error:
+         summary["error_sha256"] = hashlib.sha256(str(error).encode()).hexdigest()
+     candidate = payload.get("candidate", {})
+@@ -592,6 +637,16 @@
+             record = row.get(key)
+             if isinstance(record, dict):
+                 add(trials, record.get("trial_id"))
++    memory = payload.get("research_memory") or {}
++    latest = memory.get("latest_llm_parent_comparison") or {}
++    add(trials, latest.get("trial_id"))
++    add(trials, latest.get("parent_id"))
++    for row in rows(memory.get("negative_secondary_comparisons")):
++        add(research, row.get("trial_id"))
++        add(trials, row.get("candidate_trial_id"))
++        # A synthesized ablation baseline is not a primary trial.
++        if row.get("baseline_source_kind") == "primary_trial_reference":
++            add(trials, row.get("baseline_trial_id"))
+     return trials, research
+ 
+ 
+@@ -624,6 +679,22 @@
+ or output contract. Return JSON only, without analysis, markdown or prose.
+ """
+ 
++_TOOLKIT_POLICY = """
++Read research_memory: mixed/negative secondary folds remain evidence even when
++a later comparison against a different baseline is positive. Inspect exact code
++with inspect_trial before inferring its operation from its name or hash. For a
++numeric acceptance rule, supply acceptance_criterion; freeform prose is never
++machine-interpreted. A descendant's gain does not prove its inherited code helps.
++For a follow-up on a measured parent, prefer parent_id plus minimal overrides;
++do not retype its complete feature list. For example, changing only target space
++is {"parent_id":"observed ID","overrides":{"target_transform":"log1p"},
++"hypothesis":"measurable reason","evidence_claims":[...]}. The executor copies
++all untouched parameters, feature names, interactions and code exactly. Lists
++inside overrides replace the entire old list; they do not append implicitly.
++Use a complete candidate only when needed, such as a different model family.
++Unknown explicit source columns are rejected; never abbreviate or guess names.
++"""
++
+ _PLANNING_POLICY = """
+ Propose a small concrete change grounded in observations. Reuse successful ideas
+ across branches when justified; distinguish a tentative lesson from proven cause.
+@@ -670,7 +741,7 @@
+ _FEATURE_CODE_SCHEMA = '{"feature_code":"complete Python module defining transform(X)"}'
+ 
+ 
+-def _output_contract(purpose: str) -> str:
++def _output_contract(purpose: str, toolkit_enabled: bool = True) -> str:
+     if purpose == "review":
+         return ('Return {"summary":"observed successes, failures and unresolved uncertainty",'
+                 '"reviewed_trial_ids":["visible trial ID"],"reviewed_research_ids":["visible research result ID"],'
+@@ -678,17 +749,33 @@
+                 'This is the reserved final analysis. Do not request new training, tools or code. '
+                 'Distinguish a primary validation gain from confirmation and explain negative results.')
+     if purpose == "planner":
+-        return ('Return one JSON object: {"candidates":[' + _CANDIDATE_SCHEMA + ']} '
+-                'OR {"research_actions":[{"tool":"inspect_trial|validate_recipe_pair",'
++        contract = ('Return one JSON object: {"candidates":[' + _CANDIDATE_SCHEMA + ']} '
++                'OR {"research_actions":[{"tool":"inspect_trial|validate_recipe_pair|inspect_data|inspect_errors|ablate_feature_code",'
+                 '"trial_id":"existing trial ID","baseline_trial_id":"distinct trained trial ID for validation only",'
+                 '"reason":"observed uncertainty to resolve","evidence_claims":[{"fact_id":"observed fact_id","value":"exact typed value"}]}]} '
+                 'OR {"candidates":[]}. Request at most one tool and no candidates in the same response. '
+                 'validate_recipe_pair retrains the two fixed recipes on up to two additional splits inside primary training rows; '
+-                'it is a bounded diagnostic tool, not OOF or independent confirmation. inspect_trial retrieves saved evidence without training. '
++                'it is a bounded diagnostic tool, not OOF or independent confirmation. '
++                'inspect_trial retrieves saved recipe, diagnostics and exact generated-code pages without training; '
++                'optional code_start_line (1-based) and code_start_column (0-based) continue the returned source page. '
++                'inspect_data requires columns (1 to 3 names), with optional trial_id to inspect that recipe frame. '
++                'inspect_errors requires trial_id and columns (1 to 3 names). '
++                'ablate_feature_code requires trial_id and compares that locked recipe with/without its generated code on secondary splits; '
++                'its synthetic baseline record is not a primary trial. '
++                'validate_recipe_pair and ablate_feature_code accept optional acceptance_criterion: '
++                '{"minimum_utility_gain":0.0,"require_all_folds":true}. Gain must be strictly greater than the threshold; '
++                'true requires every complete paired fold, false their mean. Missing/failed folds mean insufficient evidence. '
+                 'To copy an exact successful parent, a candidate may instead contain parent_id, overrides, hypothesis and evidence_claims. '
+                 'overrides merges params/features recursively; null is a literal null; {"$delete":true} deletes a field. '
+                 'Do not change family in overrides. Respect llm_budget.can_start_research/can_start_codegen; '
+                 'tools need a later feedback call and generated features need a coding call.')
++        if not toolkit_enabled:
++            contract = contract.replace('inspect_trial|validate_recipe_pair|inspect_data|inspect_errors|ablate_feature_code',
++                                        'inspect_trial|validate_recipe_pair')
++            start = contract.index('inspect_trial retrieves saved recipe, diagnostics and exact generated-code pages')
++            end = contract.index('To copy an exact successful parent', start)
++            contract = contract[:start] + 'inspect_trial retrieves saved evidence without training. ' + contract[end:]
++        return contract
+     if purpose in {"feature_coder", "feature_code_repair"}:
+         return "Return exactly one JSON object with only the feature_code key: " + _FEATURE_CODE_SCHEMA + "."
+     if purpose == "feature_hypothesis":
+@@ -709,6 +796,7 @@
+         self.work_dir = Path(work_dir)
+         self.deadline = float(deadline)
+         self.enabled = bool(enabled)
++        self.toolkit_enabled = os.environ.get("FRANKEN_LLM_TOOLKIT", "1") != "0"
+         self.loop = loop or os.environ.get("FRANKEN_LLM_LOOP", "legacy")
+         self.features_enabled = (os.environ.get("FRANKEN_LLM_FEATURES", "1") != "0"
+                                  if features_enabled is None else bool(features_enabled))
+@@ -769,6 +857,7 @@
+         self.work_dir.mkdir(parents=True, exist_ok=True)
+         self._log("configuration", {
+             "enabled": self.enabled, "configured": self._configured,
++            "toolkit_enabled": self.toolkit_enabled,
+             "model": self._model or None, "max_calls": self.max_calls,
+             "max_output_tokens": self.max_tokens,
+             "api_format": self.api_format, "loop": self.loop, "features_enabled": self.features_enabled,
+@@ -837,6 +926,7 @@
+     def summary(self) -> dict:
+         return {
+             "configured": self._configured, "enabled": self.enabled,
++            "toolkit_enabled": self.toolkit_enabled,
+             "available": self.available, "calls": self.calls,
+             "api_format": self.api_format, "loop": self.loop, "features_enabled": self.features_enabled,
+             "thinking_mode": self.thinking_mode,
+@@ -1037,7 +1127,7 @@
+     def _system(self, purpose: str = "planner") -> str:
+         # A role has one authoritative output schema. In particular, a coder
+         # never receives the planner's candidate schema in its system message.
+-        contract = _output_contract(purpose)
++        contract = _output_contract(purpose, toolkit_enabled=self.toolkit_enabled)
+         system = _SHARED_POLICY + "\nRole: " + purpose + "\n"
+         coding = purpose in {"feature_coder", "feature_code_repair"}
+         if coding:
+@@ -1048,6 +1138,8 @@
+                 system += "\nImplement the supplied feature_request. The candidate is input context; it is not the response schema."
+         elif purpose == "planner":
+             system += _PLANNING_POLICY
++            if self.toolkit_enabled:
++                system += _TOOLKIT_POLICY
+             system += ("\nPropose at most ONE affordable experiment." if self.loop == "adaptive"
+                        else "\nPropose at most 3 diverse, affordable experiments.")
+         elif purpose == "review":
+@@ -1104,6 +1196,31 @@
+         task["description"] = str(task.get("description", ""))[:1200]
+         context = dict(context or {})
+         research_results = context.pop("research_results", [])
++        from frankenml_evidence_memory import research_memory, research_memory_archive, canonical_json, sha256
++        full_cap = max(8000, _env_int("FRANKEN_LLM_CONTEXT_CHARS", 18000, 100000))
++        memory = None
++        if self.toolkit_enabled:
++            archive = research_memory_archive(history, research_results)
++            archive_name = "research_memory_" + sha256(archive) + ".json"
++            persisted = False
++            try:
++                path = self.work_dir / archive_name
++                expected_archive = canonical_json(archive) + "\n"
++                if not path.exists():
++                    temporary = path.with_suffix(".json.tmp")
++                    temporary.write_text(expected_archive, encoding="utf-8")
++                    temporary.replace(path)
++                persisted = path.read_text(encoding="utf-8") == expected_archive
++                if not persisted:
++                    self._log("research_memory_persistence_failed", {"error_type": "archive_content_mismatch"})
++            except (OSError, UnicodeError) as error:
++                self._log("research_memory_persistence_failed", {"error_type": type(error).__name__})
++            memory = research_memory(history, research_results, parent_ids, limit=min(4000, full_cap // 3))
++            memory.update(archive_file=archive_name, archive_persisted=persisted)
++        delivered_results = research_results[-2:]
++        if not self.toolkit_enabled:
++            delivered_results = [{k: v for k, v in r.items() if k not in {"generated_code", "inspection", "representation"}}
++                                 for r in delivered_results]
+         llm_budget = {**self.budget_status(), **context.pop("llm_budget", {})}
+         payload = {"task": task, "profile": compact_profile(profile),
+                    "parent_ids": parent_ids, "recent_ids": [r.get("trial_id") for r in recent],
+@@ -1111,17 +1228,21 @@
+                    "llm_budget": llm_budget,
+                    "research_skills": research_skills(self.task, profile),
+                    "experiment_ledger": experiment_ledger(history),
+-                   "research_results": [compact_research_result(r) for r in research_results[-2:]],
++                   "research_results": [compact_research_result(r) for r in delivered_results],
+                    "parent_comparisons": measured_parent_comparisons(history, maximum=4),
+                    "recent_proposal_rejections": self._recent_proposal_rejections[-3:],
+                    "llm_time_allowance_seconds": round(max(0, remaining_seconds), 1),
+-                   "request": 'Choose ONE affordable model experiment OR ONE research action to resolve a measured uncertainty. Read research_results and the experiment ledger before proceeding. State the observed weakness separately from the mechanism. Copy a complete measured parent and change one component; preserve its feature_code_sha256 explicitly. Do not repeat failed ideas or remaining_builtin_recipes. Use validate_recipe_pair when a primary gain may be split-specific, or inspect_trial to recover a forgotten exact recipe. Prefer supported fitted features; row-wise feature_request cannot learn from targets. Return {"candidates":[one complete candidate]}, {"research_actions":[one action]}, or {"candidates":[]}.'}
++                   "request": 'Choose ONE affordable model experiment OR ONE research action to resolve a measured uncertainty. Read research_memory, research_results and the experiment ledger, including negative/mixed folds and latest LLM parent delta. State the observed weakness separately from the mechanism. For follow-ups use parent_id plus minimal overrides, preserving untouched features and code exactly; do not retype parent lists. Do not repeat failed ideas. Use validate_recipe_pair for split uncertainty, ablate_feature_code for a locked code/no-code comparison, inspect_trial for exact recipe/code pages, inspect_data or inspect_errors for supported column diagnostics. Prefer supported fitted features. Return {"candidates":[one candidate]}, {"research_actions":[one action]}, or {"candidates":[]}.'}
++        if memory is not None:
++            payload["research_memory"] = memory
++        else:
++            payload["request"] = 'Choose ONE affordable model experiment OR ONE research action to resolve a measured uncertainty. Read research_results and the experiment ledger before proceeding. State the observed weakness separately from the mechanism. Copy a complete measured parent and change one component; preserve its feature_code_sha256 explicitly. Do not repeat failed ideas or remaining_builtin_recipes. Use validate_recipe_pair when a primary gain may be split-specific, or inspect_trial to recover a forgotten exact recipe. Prefer supported fitted features; row-wise feature_request cannot learn from targets. Return {"candidates":[one complete candidate]}, {"research_actions":[one action]}, or {"candidates":[]}.'
+         from frankenml_context import bound_payload, latest_execution_failure
+         failure = latest_execution_failure(history)
+         if failure is not None:
+             payload["latest_execution_failure"] = failure
+-        full_cap = max(8000, _env_int("FRANKEN_LLM_CONTEXT_CHARS", 18000, 100000))
+-        return bound_payload(payload, full_cap, make_observed_facts)
++        return bound_payload(payload, full_cap, make_observed_facts,
++            memory_fallback=research_memory(history, research_results, parent_ids, limit=1600) if self.toolkit_enabled else None)
+ 
+     def _compact_role_payload(self, payload: dict, purpose: str) -> dict | None:
+         """Use the same bounded evidence packer for hypothesis, coder and repair.
+@@ -1276,6 +1397,12 @@
+                     continue
+             item = sanitize_candidate(value)
+             if item is not None:
++                if self.toolkit_enabled:
++                    try:
++                        item["column_validation"] = preflight_candidate_columns(item, profile)
++                    except (ValueError, TypeError) as exc:
++                        self._reject_proposal("unknown_feature_column", str(exc))
++                        continue
+                 routes = {"clustering": {"kmeans", "minibatch_kmeans", "gaussian_mixture"},
+                           "anomaly_detection": {"isolation_forest", "lof", "ecod", "anomaly_ensemble"},
+                           "ranking": {"lightgbm_ranker", "catboost_ranker"}}
+@@ -1329,6 +1456,18 @@
+         requirements = {"reviewed_trial_ids": required_trials, "reviewed_research_ids": required_tools,
+                         "instruction": "List these IDs and cite at least one available fact for each; discuss their measured outcome."}
+         payload["review_requirements"] = requirements
++        # Requirements and final-review role are part of the actual wire budget.
++        # Keep the latest LLM comparison protected even outside parent ranking.
++        from frankenml_context import bound_payload
++        payload["role_request"] = payload.pop("request")
++        payload["request"] = "Follow the final review role_request."
++        full_cap = max(8000, _env_int("FRANKEN_LLM_CONTEXT_CHARS", 18000, 100000))
++        from frankenml_evidence_memory import research_memory
++        payload = bound_payload(payload, full_cap - 64, make_observed_facts,
++            memory_fallback=research_memory(history, research_results or [], payload.get("parent_ids", []), limit=1600)
++                if self.toolkit_enabled else None)
++        payload["request"] = payload.pop("role_request")
++        visible_trials, visible_tools = _delivered_review_ids(payload)
+         # Keep the reservation active throughout retries. Review alone may use it.
+         try:
+             result = self._chat("review", payload, remaining_seconds=remaining_seconds)
+@@ -1351,11 +1490,13 @@
+                             and set(required_tools).issubset(result.get("reviewed_research_ids", [])))
+                 for trial_id in required_trials + required_tools:
+                     available = {f for f in fact_ids if f.startswith(trial_id + ":")}
+-                    coverage = coverage and (not available or bool(available & cited_ids))
++                    coverage = coverage and bool(available & cited_ids)
+                 audit.update(self._last_successful_request or {})
+                 outcome = {"status": "accepted" if audit["passed"] and valid_ids and coverage else "rejected_evidence",
+                            "analysis": result, "evidence_audit": audit, "visible_ids_valid": valid_ids,
+                            "required_recent_evidence_covered": coverage, "review_requirements": requirements,
++                           "required_evidence_unavailable": [identity for identity in required_trials + required_tools
++                               if not any(f.startswith(identity + ":") for f in fact_ids)],
+                            "selection_changed": False}
+         finally:
+             self.final_review_attempted = True
+--- a/src/frankenml_llm_vocabulary.py
++++ b/src/frankenml_llm_vocabulary.py
+@@ -5,6 +5,7 @@
+ No model is trained, no data are read and no provider is contacted here.
+ """
+ from __future__ import annotations
++import os
+ 
+ 
+ def experiment_vocabulary() -> dict:
+@@ -17,8 +18,8 @@
+     """
+     from frankenml_search import PARAMS
+ 
+-    return {
+-        "schema_version": 6,
++    vocabulary = {
++        "schema_version": 7,
+         "task_routes": {
+             "classification_regression": "Existing tree/linear families; use text_linear when profile.text_columns is nonempty. Word-only and word+character models can complement trees on structured features.",
+             "clustering": "kmeans|minibatch_kmeans|gaussian_mixture. Respect declared n_clusters; compare assignments in the SAME original train-fitted evaluation geometry. Do not average cluster IDs or use a missing target.",
+@@ -149,7 +150,8 @@
+             "pairwise": "boolean OR generic {top_n,ops} object OR list of {left,right,op}; numeric inputs only, default []",
+             "max_pairwise_features": "int 0..64, default 12",
+             "drop_columns": "list[str], default []; names from current schema",
+-            "selected_columns": "list[str] OR null, default null=all; applied after generated code and temporal history, so a raw-only list drops new columns",
++            "selected_columns": "list[str] OR null, default null=all; applied after generated code and temporal history, so a raw-only list drops those new columns. For fitted_transforms this selects available SOURCE columns; configured transform outputs are then appended deterministically. All requested transform inputs must remain selected and not dropped.",
++            "fitted_transforms": "null/{} (off) OR {numeric:list,groups:list}, opt-in for catboost/lightgbm/xgboost/extra_trees/histgb/linear and the two rankers ONLY; unsupported for text_linear and clustering/anomaly families. numeric: <=8 {column:str,kind:'quantile_normal'|'quantile_uniform',n_quantiles?:int2..256(default128)} OR {column:str,kind:'winsorize',lower?:number0..1(default0.01),upper?:number0..1(default0.99),lower<upper}. groups: <=4 {by:list[str] length1..2,columns:list[str] length1..8,statistics?:subset of ['mean','std','count','deviation'](default all)}. Numeric columns require real numeric dtype, not numeric-looking text or bool. Max24 outputs, 10000 learned keys/group and 10000 deterministic quantile-fit rows; cap violations/unknown fields/duplicates fail. State fits training X only; originals kept; missing keys get a separate bucket, unseen groups count0/momentsNaN; group std ddof0 includes training row X itself. No y/history encoding. Quantiles saturate outside train support and can hurt extrapolation; test one component with matched validation before combining.",
+             "onehot_min_frequency": "int >=1, default 2; linear models only",
+             "onehot_max_categories": "int 8..1024, default 256; linear models only",
+             "temporal_history": "null/false OR {time_column:str,keys:list[list[str]],smoothing:number,residual_baseline?:str}; regression only; 1..3 keys, each 2..5 distinct existing columns excluding time; smoothing 0..10000, default 5. Optional residual_baseline='mean'|'last_mean' trains residuals from the first key and adds the past-only baseline back; requires raw rmse/mae and target_transform='none'. Optional lag_columns=list[str]|'auto' adds previous-period numeric value/change/relative-change/missing; auto ranks only fit-training Spearman, lag_max_columns=1..4. include_time_gap and include_target_trend are separate booleans, default false; trend uses the two strictly earlier entity targets. Relative scales fit training only. Cold histories yield missing new numeric values. Compare these options separately and across earlier windows; combinations can worsen transfer.",
+@@ -177,6 +179,7 @@
+             "Explicit pairwise must be a LIST of objects. A bare {left,right,op} object is interpreted as generic selection and ignores those column names.",
+             "Pairwise ops: ratio, product, difference, sum, min, max. Generic top_n is int 2..16 (default 4), ops defaults to ['ratio','product']; rank is target-free completeness/cardinality, not importance.",
+             "Categorical crosses require categorical inputs. Dictionary-declared categories retain categorical semantics even when their values look numeric. Fitted frequencies, rare levels, scales and categories use train only.",
++            "Fitted transforms are declarative training-state tools, not row-wise feature_code. No train/test concatenation, target encoding or inference-batch fitting. Group aggregates include training-row X values; singleton/cold groups and temporal changes need explicit validation. Start with one transform and a rejection criterion.",
+             "Temporal history is a trusted supervised feature, not feature_request code: every row uses only training labels at strictly earlier times. Keep its time/key columns available.",
+             "Domain weighting is a trusted training option, not generated feature code. It may use source/validation/test features but never validation/test labels; a complete-data refit recomputes weights on its training rows. It does not change output columns or class order.",
+             "Use schema-derived column names, not the placeholder names below. Do not propose target encoding, global normalization, PCA or rolling/group features in row-wise code.",
+@@ -186,6 +189,8 @@
+             "pairwise_generic": {"pairwise": {"top_n": 4, "ops": ["difference", "product"]}},
+             "category_cross": {"category_interactions": [["category_a", "category_b"]]},
+             "named_log": {"log_skew": ["nonnegative_numeric"]},
++            "fitted_quantile": {"fitted_transforms": {"numeric": [{"column": "numeric_a", "kind": "quantile_normal", "n_quantiles": 128}]}},
++            "fitted_group_context": {"fitted_transforms": {"groups": [{"by": ["category_a"], "columns": ["numeric_a"], "statistics": ["mean", "count", "deviation"]}]}},
+             "temporal_history": {"temporal_history": {"time_column": "observation_time", "keys": [["entity_descriptor", "stable_measure"]], "smoothing": 5.0}},
+             "fair_historical_residual": {"family": "lightgbm", "params": {"residual_loss": "fair"}, "features": {"temporal_history": {"time_column": "observation_time", "keys": [["entity_descriptor", "stable_measure"]], "smoothing": 5.0, "residual_baseline": "last_mean"}}, "target_transform": "none", "hypothesis": "Test robust historical residual fitting; only valid for an RMSE regression task"},
+         },
+@@ -200,3 +205,20 @@
+             "confirmation": "Applied to a trained model requires record.feature_applied and record.training_completed. feature_executed means a fresh successful transform; feature_cached means reused transformed frames. These flags concern generated Python only, not built-in feature toggles. A request/hash alone does not prove application or numerical change.",
+         },
+     }
++    if os.environ.get("FRANKEN_LLM_TOOLKIT", "1") != "0":
++        vocabulary["research_tools"].update({
++            "inspect_trial": "Retrieve existing trial_id recipe/outcome and exact generated-code page. Optional code_start_line (1-based), code_start_column (0-based) continue a truncated source page; source/page SHA accompany exact bytes. No model fitting.",
++            "inspect_data": "Inspect 1..3 distinct columns from raw features, or the named trial_id's generated-code + explicit fitted representation. Train/validation/test quantiles, train-defined bins, missingness, KS/TV support differences; text lengths/counts without raw text. Deterministic samples <=4096 per split, feature-only, no test quality. No predictive model is trained; optional transformer fits primary train X only.",
++            "inspect_errors": "Supervised trial_id +1..3 columns. Inspect aligned primary validation loss slices in that recipe's input representation. Training-only slice boundaries, minimum support; classification loss=logloss even if primary F1/AUC. Adaptive descriptive evidence, not confirmation or causality.",
++            "ablate_feature_code": "Existing successful trial_id with generated code. Compare its whole exact feature program with the same locked recipe minus code on matched secondary training-only folds; consumes fit budget, both sides stay out of ensemble. Unsupported if other explicit settings depend on a removed code column; such failure is not a zero score.",
++            "acceptance_criterion": "Optional for validate_recipe_pair/ablate_feature_code: {minimum_utility_gain:finite_number,require_all_folds:boolean}. Strict gain > threshold, every complete fold if true else mean. Missing/failed folds are insufficient_evidence. Freeform reasons are stored, not machine-interpreted.",
++            "response": "Return research_actions:[{tool,trial_id?,baseline_trial_id?,columns?,code_start_line?,code_start_column?,acceptance_criterion?,reason,evidence_claims}] instead of candidates for one tool call. Read its research_results and retained negative research_memory next turn.",
++        })
++        vocabulary["candidate_contract"]["change"] = "Prefer {parent_id:observed_trial,overrides:{only_changed_fields},hypothesis,evidence_claims}; untouched settings and exact code are copied. For a complete candidate supply full params/features, but parent_id alone does not inherit. Verify effective_parent_diff after execution."
++    else:
++        vocabulary["features"].pop("fitted_transforms", None)
++        vocabulary["features"]["selected_columns"] = "list[str] OR null, default null=all; applied after generated code and temporal history, so a raw-only list drops those new columns."
++        vocabulary["structured_examples"].pop("fitted_quantile", None)
++        vocabulary["structured_examples"].pop("fitted_group_context", None)
++        vocabulary["feature_rules"] = [rule for rule in vocabulary["feature_rules"] if not rule.startswith("Fitted transforms are")]
++    return vocabulary
+--- a/src/frankenml_research.py
++++ b/src/frankenml_research.py
+@@ -38,7 +38,8 @@
+ _BOOL_FIELDS = {"effective_parent_diff.semantic_change", "anomaly.nondegenerate", "anomaly.labels_used",
+                 "anomaly.external_quality_observable", "anomaly.perturbation_probe.available",
+                 "anomaly.perturbation_probe.finite"}
+-_STRING_FIELDS = {"status", "failure.category", "parent_comparison.parent_id"}
++_STRING_FIELDS = {"status", "failure.category", "parent_comparison.parent_id", "acceptance.evaluation", "inspection.feature", "inspection.loss_name", "inspection.slice"}
++_BOOL_FIELDS.add("acceptance.machine_evaluated")
+ 
+ 
+ def _scalar(value):
+@@ -117,6 +118,64 @@
+         for name, path in _RECORD_FIELDS:
+             add(trial_id + ":" + name, _get(record, path), name)
+     comparisons = compact_payload.get("parent_comparisons", [])
++    memory = compact_payload.get("research_memory", {})
++    if isinstance(memory, dict):
++        recent = memory.get("latest_llm_parent_comparison")
++        if isinstance(recent, dict) and recent.get("comparison_available") is True:
++            child_id, parent_id = recent.get("trial_id"), recent.get("parent_id")
++            if isinstance(child_id, str) and child_id and isinstance(parent_id, str) and parent_id:
++                add(child_id + ":parent_comparison.parent_id", parent_id, "parent_comparison.parent_id")
++                add(child_id + ":parent_comparison.utility_delta", recent.get("utility_delta"), "parent_comparison.utility_delta")
++                for field in ("score", "utility"):
++                    add(child_id + ":" + field, recent.get(field), field)
++                    add(parent_id + ":" + field, recent.get("parent_" + field), field)
++        adverse = memory.get("negative_secondary_comparisons", [])
++        for row in adverse if isinstance(adverse, list) else []:
++            if not isinstance(row, dict) or not isinstance(row.get("trial_id"), str) or not row["trial_id"]:
++                continue
++            for field in ("mean_utility_gain", "min_utility_gain", "paired_folds"):
++                name = "validation_audit." + field
++                add(row["trial_id"] + ":" + name, row.get(field), name)
++            acceptance = row.get("acceptance")
++            if isinstance(acceptance, dict):
++                for field in ("evaluation", "machine_evaluated"):
++                    name = "acceptance." + field
++                    add(row["trial_id"] + ":" + name, acceptance.get(field), name)
++    for record in records:
++        result_id, inspection = record.get("trial_id"), record.get("inspection")
++        if not isinstance(result_id, str) or not result_id or not isinstance(inspection, dict):
++            continue
++        if inspection.get("kind") == "error_inspection" and inspection.get("available") is True:
++            for field in ("baseline_loss", "rows", "minimum_support", "columns_inspected", "loss_name"):
++                add(result_id + ":inspection." + field, inspection.get(field), "inspection." + field)
++            for index, row in enumerate(inspection.get("slices", [])):
++                if not isinstance(row, dict):
++                    continue
++                for field in ("feature", "slice", "count", "fraction", "mean_loss", "loss_ratio", "mean_residual"):
++                    add(result_id + ":inspection.slice." + str(index) + "." + field, row.get(field), "inspection." + field)
++        features = inspection.get("features", [])
++        for index, feature in enumerate(features if isinstance(features, list) else []):
++            if not isinstance(feature, dict):
++                continue
++            prefix = result_id + ":inspection." + str(index)
++            add(prefix + ".feature", feature.get("feature"), "inspection.feature")
++            numeric = feature.get("characters", {}) if feature.get("kind") == "text" else feature
++            if feature.get("kind") == "text":
++                prefix += ".characters"
++            for split, summary in numeric.get("splits", {}).items():
++                if split not in {"train", "validation", "test"} or not isinstance(summary, dict):
++                    continue
++                for field in ("rows", "finite", "missing", "nonfinite_nonmissing", "unique_in_sample"):
++                    add(prefix + "." + split + "." + field, summary.get(field), "inspection." + field)
++                levels, quantiles = numeric.get("quantile_levels", []), summary.get("quantiles")
++                if isinstance(levels, list) and isinstance(quantiles, list) and len(levels) == len(quantiles) and .5 in levels:
++                    add(prefix + "." + split + ".median", quantiles[levels.index(.5)], "inspection.median")
++            for split, shift in numeric.get("shift", {}).items():
++                if split not in {"validation", "test"} or not isinstance(shift, dict) or shift.get("available") is not True:
++                    continue
++                for field in ("ks_statistic", "histogram_total_variation", "outside_sampled_train_range_fraction",
++                              "unseen_in_sampled_train_fraction", "top_levels_total_variation"):
++                    add(prefix + "." + split + "." + field, shift.get(field), "inspection." + field)
+     if isinstance(comparisons, list):
+         for row in comparisons:
+             if not isinstance(row, dict):
+--- a/src/frankenml_skills.py
++++ b/src/frankenml_skills.py
+@@ -8,6 +8,11 @@
+ import hashlib
+ import json
+ import math
++import os
++
++
++def toolkit_enabled():
++    return os.environ.get("FRANKEN_LLM_TOOLKIT", "1") != "0"
+ 
+ 
+ def research_skills(task: dict, profile: dict) -> list[dict]:
+@@ -71,6 +76,16 @@
+             ],
+             "tools": ["domain_weighting", "validate_recipe_pair"],
+         })
++    if toolkit_enabled():
++        cards.append({"id": "inspect_before_transform", "procedure": [
++            "Use inspect_data for one to three schema-derived columns: train/validation/test distributions, train-defined bins, missingness, tails, new categories, and text length. Test features reveal support, never test accuracy or labels.",
++            "A distribution shift or skew is an observation, not a proof that normalization improves prediction. State the expected model benefit and a numerical rejection criterion.",
++            "Use inspect_errors on an existing supervised trial to locate concentrated validation loss in named features, including generated features. These adaptively chosen slices are descriptive; classification slices use log loss even when the task metric is F1/AUC.",
++            "Use exact parent overrides for one change. Opt-in fitted_transforms learn quantiles, clipping and group covariate statistics on training X only. No target encoding; never fit generated row-wise code across rows.",
++            "Inspect generated code with inspect_trial and its page continuation before attributing a gain to a formula. For a clean entire-program ablation use ablate_feature_code; it locks model and structured settings on identical secondary training splits.",
++            "Read negative and mixed secondary outcomes in research_memory. Declare acceptance_criterion before validation and follow its machine evaluation; accurate citations alone do not validate your interpretation.",
++        ], "tools": ["inspect_data", "inspect_trial"] +
++            (["inspect_errors", "ablate_feature_code", "fitted_transforms"] if supervised else [])})
+     for card in cards:
+         card["sha256"] = hashlib.sha256(json.dumps(card, sort_keys=True).encode()).hexdigest()
+     return cards
+@@ -122,15 +137,46 @@
+     if not isinstance(raw, dict):
+         raise ValueError("A research action must be an object")
+     tool = raw.get("tool")
+-    if tool not in {"inspect_trial", "validate_recipe_pair"}:
++    if tool not in {"inspect_trial", "validate_recipe_pair", "inspect_data", "inspect_errors", "ablate_feature_code"}:
+         raise ValueError("Unsupported research tool")
++    if not toolkit_enabled() and tool not in {"inspect_trial", "validate_recipe_pair"}:
++        raise ValueError("The research toolkit is disabled in this comparison arm")
+     indexed = {r.get("trial_id"): r for r in history}
+     trial_id = raw.get("trial_id")
+-    if not isinstance(trial_id, str) or trial_id not in indexed:
++    if not (tool == "inspect_data" and trial_id is None) and (not isinstance(trial_id, str) or trial_id not in indexed):
+         raise ValueError("trial_id must name an existing experiment")
+     action = {"tool": tool, "trial_id": trial_id,
+               "reason": str(raw.get("reason", ""))[:800],
+               "evidence_claims": raw.get("evidence_claims", [])}
++    if tool in {"inspect_data", "inspect_errors"}:
++        columns = raw.get("columns")
++        if (not isinstance(columns, list) or not 1 <= len(columns) <= 3
++                or any(not isinstance(c, str) or not 1 <= len(c) <= 240 for c in columns)
++                or len(set(columns)) != len(columns)):
++            raise ValueError("Inspect one to three distinct feature columns")
++        action["columns"] = list(columns)
++    if tool == "inspect_trial":
++        for key, default, minimum, maximum in (("code_start_line", 1, 1, 10000), ("code_start_column", 0, 0, 16000)):
++            value = raw.get(key, default)
++            if isinstance(value, bool) or not isinstance(value, int) or not minimum <= value <= maximum:
++                raise ValueError(key + " must be an integer within the supported source page")
++            if key in raw:
++                action[key] = value
++    if tool in {"inspect_errors", "ablate_feature_code"} and indexed[trial_id].get("status") != "ok":
++        raise ValueError("This tool requires a successfully trained recipe")
++    if tool == "ablate_feature_code" and not (indexed[trial_id].get("candidate") or {}).get("feature_code"):
++        raise ValueError("The requested recipe has no generated feature code to ablate")
++    if "acceptance_criterion" in raw:
++        criterion = raw["acceptance_criterion"]
++        if tool not in {"validate_recipe_pair", "ablate_feature_code"}:
++            raise ValueError("An acceptance criterion applies only to paired validation")
++        if (not isinstance(criterion, dict) or set(criterion) != {"minimum_utility_gain", "require_all_folds"}
++                or isinstance(criterion["minimum_utility_gain"], bool)
++                or not isinstance(criterion["minimum_utility_gain"], (int, float))
++                or not math.isfinite(criterion["minimum_utility_gain"])
++                or not isinstance(criterion["require_all_folds"], bool)):
++            raise ValueError("Acceptance requires a finite utility threshold and Boolean require_all_folds")
++        action["acceptance_criterion"] = dict(criterion)
+     if tool == "validate_recipe_pair":
+         baseline = raw.get("baseline_trial_id")
+         if not isinstance(baseline, str) or baseline not in indexed or baseline == trial_id:
+--- a/src/frankenml_text.py
++++ b/src/frankenml_text.py
+@@ -8,6 +8,7 @@
+ 
+ import time
+ import warnings
++import os
+ 
+ import numpy as np
+ import pandas as pd
+@@ -73,6 +74,9 @@
+     def fit(self, X):
+         declared = self.config.get("text_columns", X.attrs.get("text_columns") or None)
+         frame = _canonical_frame(X)
++        if os.environ.get("FRANKEN_LLM_TOOLKIT", "1") != "0":
++            from frankenml_candidates import validate_feature_column_references
++            validate_feature_column_references(self.config, frame.columns, scopes=("selectors", "text"))
+         drops = {str(c) for c in self.config.get("drop_columns", [])}
+         requested = self.config.get("selected_columns")
+         selected = set(str(c) for c in requested) if requested is not None else set(frame.columns)
+--- a/src/frankenml_worker.py
++++ b/src/frankenml_worker.py
+@@ -19,6 +19,10 @@
+ 
+ def main(request_path: Path):
+     request = json.loads(Path(request_path).read_text())
++    toolkit_enabled = request.get("toolkit_enabled", True)
++    if not isinstance(toolkit_enabled, bool):
++        raise ValueError("Trusted toolkit_enabled must be Boolean")
++    os.environ["FRANKEN_LLM_TOOLKIT"] = "1" if toolkit_enabled else "0"
+     directory = Path(request["work_dir"]).resolve()
+     started = time.monotonic()
+     threads = int(request.get("threads", 8))
+@@ -72,6 +76,7 @@
+     report["actual_test_rows"] = len(data["X_test"])
+     report["actual_confirmation_rows"] = len(data["X_confirmation"]) if data.get("X_confirmation") is not None else 0
+     report["worker_elapsed_seconds"] = time.monotonic() - started
++    report["toolkit_enabled"] = toolkit_enabled
+     report["isolation"] = isolation
+     from frankenml_journal import atomic_json
+     atomic_json(directory / "result.json", report)
+--- a/scripts/build_submission.py
++++ b/scripts/build_submission.py
+@@ -35,6 +35,7 @@
+     "frankenml_diagnostics.py", "frankenml_candidates.py", "frankenml_research.py",
+     "frankenml_ranking.py", "frankenml_anomaly.py",
+     "frankenml_validation.py", "frankenml_skills.py", "frankenml_ambiguity.py", "frankenml_context.py",
++    "frankenml_exploration.py", "frankenml_fitted_transforms.py", "frankenml_evidence_memory.py",
+ )
+ 
+ 
+@@ -140,7 +141,7 @@
+                      max_bytes: int = MAX_ZIP_BYTES) -> dict[str, object]:
+     project_root = Path(project_root).resolve()
+     requested_output = Path(output) if output is not None else (
+-        project_root / "dist" / "frankenml_solution_v18_rev3_flat.zip")
++        project_root / "dist" / "frankenml_solution_v19_flat.zip")
+     if requested_output.is_symlink():
+         raise BuildError("Refusing to overwrite a symlink output")
+     output = requested_output.resolve()
