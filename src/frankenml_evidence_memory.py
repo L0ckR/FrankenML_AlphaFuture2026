@@ -15,6 +15,14 @@ import math
 from frankenml_journal import json_default
 
 
+class MemoryCapacityError(ValueError):
+    """Valid protected evidence needs more space, not invalid source JSON."""
+
+    def __init__(self, message, required_characters):
+        super().__init__(message)
+        self.required_characters = required_characters
+
+
 def canonical_json(value):
     # Match the journal's supported in-memory scalar/array types. Stringifying
     # unknown objects would change evidence types and hide producer errors.
@@ -235,7 +243,8 @@ def research_memory(history, research_results, parent_ids=(), limit=4000):
             view.pop(key, None)
         view["source_hashes_in_archive"] = True
     if not fits(view):
-        raise ValueError("limit cannot hold the protected exact latest LLM parent comparison")
+        raise MemoryCapacityError("limit cannot hold the protected exact latest LLM parent comparison",
+                                  len(json.dumps(view, ensure_ascii=False, allow_nan=False)))
     for row in ordered:
         for narrow in (False, True):
             trial = copy.deepcopy(view)
@@ -266,8 +275,31 @@ def research_memory(history, research_results, parent_ids=(), limit=4000):
     if fits(trial):
         view = trial
     if not fits(view):
-        raise ValueError("limit cannot hold mandatory memory hashes and latest comparison")
+        raise MemoryCapacityError("limit cannot hold mandatory memory hashes and latest comparison",
+                                  len(json.dumps(view, ensure_ascii=False, allow_nan=False)))
     return view
+
+
+def compact_research_memory(history, research_results, parent_ids=(), *, current):
+    """Find a feasible smaller view, bounded by an already valid memory view.
+
+    Call lazily under context pressure. Only capacity failures are recoverable;
+    malformed/nonfinite evidence must still fail strict canonical serialization.
+    The current view is a safe endpoint, with its existing exact omission ledger.
+    """
+    maximum = max(1600, len(json.dumps(current, ensure_ascii=False, allow_nan=False)))
+    limit = 1600
+    for attempt in range(8):
+        try:
+            return research_memory(history, research_results, parent_ids, limit=limit)
+        except MemoryCapacityError as error:
+            if limit >= maximum:
+                break
+            # Measure the mandatory view instead of assuming all exact IDs,
+            # float representations and adverse criteria fit a fixed minimum.
+            limit = min(maximum, max(error.required_characters + 8,
+                                     limit + 32 * (2 ** attempt)))
+    return copy.deepcopy(current)
 
 
 def compact_code_inspection(page, maximum=1500):

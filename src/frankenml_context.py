@@ -591,6 +591,10 @@ def bound_payload(payload, maximum, make_facts, memory_fallback=None):
             if isinstance(r.get("experiment"), dict):
                 omit_recipe(r["experiment"])
         payload["research_results"] = [compact_tool_result(r, maximum=2200) for r in payload["research_results"]]
+    if over() and callable(memory_fallback):
+        # A smaller memory view is optional and may have a higher minimum than
+        # a guessed fixed limit. Do not construct it when the payload fits.
+        memory_fallback = memory_fallback()
     if over() and isinstance(memory_fallback, dict):
         # This view was rebuilt from all original records, so its omitted-result
         # count and identity hash remain exact after discarding visible rows.

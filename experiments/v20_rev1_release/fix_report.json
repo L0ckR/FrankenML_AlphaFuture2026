@@ -1,0 +1,35 @@
+{
+  "status": "implemented_pending_parent_freeze",
+  "source_sha256": {
+    "src/frankenml_llm.py": "ec7be5e2a22b6446abf5f7fdf66a9c63ce0a0e12caff761ed384786f91da2858",
+    "src/frankenml_context.py": "2df2b9a6b8a9d015d296ca59185bf3383c55e62e29518f6661bb14b991bc0bf4",
+    "src/frankenml_evidence_memory.py": "d7e62a82b4b233c2159903d15fad9ae363d4f6127f5a209a439651fee7bcba59",
+    "tests/test_v20_memory_fallback.py": "c9e363bde8925c43aa209508e78de0d3030f82f733987a8e3f1aed8e15a4ecaf"
+  },
+  "production_models_trained": 0,
+  "provider_calls": 0,
+  "outer_data_reads": 0,
+  "tests": {
+    "own_focused": 5,
+    "existing_evidence": 31,
+    "existing_context_rejection": 47,
+    "independent_memory_contracts": 6
+  },
+  "exact_record_replay": {
+    "previous": "reproduction.json",
+    "current": "current_reproduction.json",
+    "previous_planner_failures": 2,
+    "current_planner_failures": 0
+  },
+  "changes": [
+    "Construct optional small memory lazily only when context remains over budget.",
+    "Distinguish valid-memory capacity errors from strict serialization/source errors.",
+    "Use measured mandatory capacity with a finite search bounded by the valid current memory view.",
+    "Preserve current view if no smaller feasible representation can be built; no omitted fact is reclassified."
+  ],
+  "limitations": [
+    "No claim of improvement to model quality or successful live provider behavior.",
+    "Main memory minimum remains bounded by its existing4000 orcontext/3 budget; pathological mandatory inputs can still fail closed.",
+    "General packer pathological long-ID8k overshoot is a pre-existing limitation; no cap or validation rule was increased here."
+  ]
+}

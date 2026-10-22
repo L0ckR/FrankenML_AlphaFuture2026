@@ -1215,7 +1215,8 @@ class Planner:
         # fresh response/enqueue boundary, not inside expendable budget data.
         context.pop("recent_proposal_rejections", None)
         research_results = context.pop("research_results", [])
-        from frankenml_evidence_memory import research_memory, research_memory_archive, canonical_json, sha256
+        from frankenml_evidence_memory import (research_memory, research_memory_archive,
+            compact_research_memory, canonical_json, sha256)
         full_cap = max(8000, _env_int("FRANKEN_LLM_CONTEXT_CHARS", 18000, 100000))
         memory = None
         if self.toolkit_enabled:
@@ -1268,7 +1269,8 @@ class Planner:
         if failure is not None:
             payload["latest_execution_failure"] = failure
         packed = bound_payload(payload, full_cap, make_observed_facts,
-            memory_fallback=research_memory(history, research_results, parent_ids, limit=1600) if self.toolkit_enabled else None)
+            memory_fallback=(lambda: compact_research_memory(history, research_results, parent_ids,
+                current=memory)) if self.toolkit_enabled else None)
         if self.toolkit_enabled:
             from frankenml_decisions import build_decision_state, decision_options
             try:
@@ -1559,9 +1561,10 @@ class Planner:
         payload["role_request"] = payload.pop("request")
         payload["request"] = "Follow the final review role_request."
         full_cap = max(8000, _env_int("FRANKEN_LLM_CONTEXT_CHARS", 18000, 100000))
-        from frankenml_evidence_memory import research_memory
+        from frankenml_evidence_memory import compact_research_memory
         payload = bound_payload(payload, full_cap - 64, make_observed_facts,
-            memory_fallback=research_memory(history, research_results or [], payload.get("parent_ids", []), limit=1600)
+            memory_fallback=(lambda: compact_research_memory(history, research_results or [],
+                payload.get("parent_ids", []), current=payload["research_memory"]))
                 if self.toolkit_enabled else None)
         payload["request"] = payload.pop("role_request")
         visible_trials, visible_tools = _delivered_review_ids(payload)

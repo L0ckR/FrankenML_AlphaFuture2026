@@ -1,0 +1,116 @@
+diff --git a/src/frankenml_context.py b/src/frankenml_context.py
+index 46efa1e..6c6677d 100644
+--- a/src/frankenml_context.py
++++ b/src/frankenml_context.py
+@@ -591,6 +591,10 @@ def bound_payload(payload, maximum, make_facts, memory_fallback=None):
+             if isinstance(r.get("experiment"), dict):
+                 omit_recipe(r["experiment"])
+         payload["research_results"] = [compact_tool_result(r, maximum=2200) for r in payload["research_results"]]
++    if over() and callable(memory_fallback):
++        # A smaller memory view is optional and may have a higher minimum than
++        # a guessed fixed limit. Do not construct it when the payload fits.
++        memory_fallback = memory_fallback()
+     if over() and isinstance(memory_fallback, dict):
+         # This view was rebuilt from all original records, so its omitted-result
+         # count and identity hash remain exact after discarding visible rows.
+diff --git a/src/frankenml_evidence_memory.py b/src/frankenml_evidence_memory.py
+index efc3666..ef70f5a 100644
+--- a/src/frankenml_evidence_memory.py
++++ b/src/frankenml_evidence_memory.py
+@@ -15,6 +15,14 @@ import math
+ from frankenml_journal import json_default
+ 
+ 
++class MemoryCapacityError(ValueError):
++    """Valid protected evidence needs more space, not invalid source JSON."""
++
++    def __init__(self, message, required_characters):
++        super().__init__(message)
++        self.required_characters = required_characters
++
++
+ def canonical_json(value):
+     # Match the journal's supported in-memory scalar/array types. Stringifying
+     # unknown objects would change evidence types and hide producer errors.
+@@ -235,7 +243,8 @@ def research_memory(history, research_results, parent_ids=(), limit=4000):
+             view.pop(key, None)
+         view["source_hashes_in_archive"] = True
+     if not fits(view):
+-        raise ValueError("limit cannot hold the protected exact latest LLM parent comparison")
++        raise MemoryCapacityError("limit cannot hold the protected exact latest LLM parent comparison",
++                                  len(json.dumps(view, ensure_ascii=False, allow_nan=False)))
+     for row in ordered:
+         for narrow in (False, True):
+             trial = copy.deepcopy(view)
+@@ -266,10 +275,33 @@ def research_memory(history, research_results, parent_ids=(), limit=4000):
+     if fits(trial):
+         view = trial
+     if not fits(view):
+-        raise ValueError("limit cannot hold mandatory memory hashes and latest comparison")
++        raise MemoryCapacityError("limit cannot hold mandatory memory hashes and latest comparison",
++                                  len(json.dumps(view, ensure_ascii=False, allow_nan=False)))
+     return view
+ 
+ 
++def compact_research_memory(history, research_results, parent_ids=(), *, current):
++    """Find a feasible smaller view, bounded by an already valid memory view.
++
++    Call lazily under context pressure. Only capacity failures are recoverable;
++    malformed/nonfinite evidence must still fail strict canonical serialization.
++    The current view is a safe endpoint, with its existing exact omission ledger.
++    """
++    maximum = max(1600, len(json.dumps(current, ensure_ascii=False, allow_nan=False)))
++    limit = 1600
++    for attempt in range(8):
++        try:
++            return research_memory(history, research_results, parent_ids, limit=limit)
++        except MemoryCapacityError as error:
++            if limit >= maximum:
++                break
++            # Measure the mandatory view instead of assuming all exact IDs,
++            # float representations and adverse criteria fit a fixed minimum.
++            limit = min(maximum, max(error.required_characters + 8,
++                                     limit + 32 * (2 ** attempt)))
++    return copy.deepcopy(current)
++
++
+ def compact_code_inspection(page, maximum=1500):
+     """Bound an exact page without treating a source prefix as the full code.
+ 
+diff --git a/src/frankenml_llm.py b/src/frankenml_llm.py
+index 30db32b..73db410 100644
+--- a/src/frankenml_llm.py
++++ b/src/frankenml_llm.py
+@@ -1215,7 +1215,8 @@ class Planner:
+         # fresh response/enqueue boundary, not inside expendable budget data.
+         context.pop("recent_proposal_rejections", None)
+         research_results = context.pop("research_results", [])
+-        from frankenml_evidence_memory import research_memory, research_memory_archive, canonical_json, sha256
++        from frankenml_evidence_memory import (research_memory, research_memory_archive,
++            compact_research_memory, canonical_json, sha256)
+         full_cap = max(8000, _env_int("FRANKEN_LLM_CONTEXT_CHARS", 18000, 100000))
+         memory = None
+         if self.toolkit_enabled:
+@@ -1268,7 +1269,8 @@ class Planner:
+         if failure is not None:
+             payload["latest_execution_failure"] = failure
+         packed = bound_payload(payload, full_cap, make_observed_facts,
+-            memory_fallback=research_memory(history, research_results, parent_ids, limit=1600) if self.toolkit_enabled else None)
++            memory_fallback=(lambda: compact_research_memory(history, research_results, parent_ids,
++                current=memory)) if self.toolkit_enabled else None)
+         if self.toolkit_enabled:
+             from frankenml_decisions import build_decision_state, decision_options
+             try:
+@@ -1559,9 +1561,10 @@ class Planner:
+         payload["role_request"] = payload.pop("request")
+         payload["request"] = "Follow the final review role_request."
+         full_cap = max(8000, _env_int("FRANKEN_LLM_CONTEXT_CHARS", 18000, 100000))
+-        from frankenml_evidence_memory import research_memory
++        from frankenml_evidence_memory import compact_research_memory
+         payload = bound_payload(payload, full_cap - 64, make_observed_facts,
+-            memory_fallback=research_memory(history, research_results or [], payload.get("parent_ids", []), limit=1600)
++            memory_fallback=(lambda: compact_research_memory(history, research_results or [],
++                payload.get("parent_ids", []), current=payload["research_memory"]))
+                 if self.toolkit_enabled else None)
+         payload["request"] = payload.pop("role_request")
+         visible_trials, visible_tools = _delivered_review_ids(payload)

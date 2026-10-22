@@ -1273,6 +1273,22 @@ class Engine:
         # A short wall budget can justify planning before the whole portfolio.
         return self.remaining() - self.reserve() < 360.
 
+    def _llm_failure_fields(self, exc, stage):
+        """Keep a bounded local failure trace without source text or locals."""
+        fields = {"error": type(exc).__name__, "stage": stage,
+                  "frames": [{"file": Path(frame.filename).name,
+                              "function": frame.name, "line": frame.lineno}
+                             for frame in traceback.extract_tb(exc.__traceback__)[-8:]]}
+        redact = getattr(self.planner, "_redact", None)
+        if callable(redact):
+            try:
+                # Redact before truncation: a cut-off credential must not evade
+                # the planner's exact-key replacement.
+                fields["message"] = redact(str(exc))[:2000]
+            except Exception:
+                pass
+        return fields
+
     def _ask(self, *, idle=False):
         if getattr(self, "_supervised_confirmation_consumed", False) or getattr(self, "_ranking_selection_lock", None):
             raise RuntimeError("Planner is closed after final confirmation")
@@ -1342,7 +1358,7 @@ class Engine:
                 self._ask(idle=True)
             return queued > 0 or action_completed
         except Exception as exc:
-            self.journal.emit("llm_degraded", error=type(exc).__name__)
+            self.journal.emit("llm_degraded", **self._llm_failure_fields(exc, "planning"))
             return False
 
     def _coding_candidate(self):
@@ -1403,7 +1419,7 @@ class Engine:
             return candidate
         except Exception as exc:
             self._coding_phase_outcome = "proposal_failed"
-            self.journal.emit("coding_phase_failed", error=type(exc).__name__)
+            self.journal.emit("coding_phase_failed", **self._llm_failure_fields(exc, "code_hypothesis"))
             return None
 
     def _final_review(self):
@@ -1426,7 +1442,7 @@ class Engine:
             self.journal.emit("llm_final_review", status=outcome.get("status"),
                               time_allowance_seconds=round(allowance, 3))
         except Exception as exc:
-            self.journal.emit("llm_review_failed", error=type(exc).__name__)
+            self.journal.emit("llm_review_failed", **self._llm_failure_fields(exc, "final_review"))
 
     def finalize(self):
         state = self.select(final=True)

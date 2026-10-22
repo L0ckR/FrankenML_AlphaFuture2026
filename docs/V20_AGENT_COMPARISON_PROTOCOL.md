@@ -1,6 +1,18 @@
 # V20 live-agent versus deterministic automation: pre-execution protocol
 
-**Frozen before all model/API attempts.** Plan: `experiments/v20_agent_comparison_20261022/comparison_plan.json`, SHA256 `c58913b9eee1c5300c6de3dd0f573f72996c20b2701c2830d37b6bd2c6a7943a`. Current archive SHA256 `777b292daa00c3bd65fbcf50690828775ec8520d8e3f940ae34f637aa143bb1b`. All 822 tests, fresh flat imports and 28 constructor-only preflight checks passed before dispatch. The completed frozen study, not these checks, must determine quality.
+**Original V20 series aborted for an infrastructure fault before outer evaluation.** Its immutable plan is `experiments/v20_agent_comparison_20261022/comparison_plan.json`, SHA256 `c58913b9eee1c5300c6de3dd0f573f72996c20b2701c2830d37b6bd2c6a7943a`; archive SHA256 `777b292daa00c3bd65fbcf50690828775ec8520d8e3f940ae34f637aa143bb1b`. All 822 tests, fresh flat imports and 28 constructor-only preflight checks had passed before dispatch. These checks did not catch the live context-packing defect described below. No outer score from that series may be used as a quality result.
+
+## Infrastructure amendment before any outer feedback
+
+The first live attempt exposed a generic context-packing failure. The planner eagerly constructed a 1,600-character fallback memory even when its larger main memory fit the request. A protected exact parent comparison required 1,602 characters at minimum, so the fallback raised before HTTP. The first live attempt retained 25 such degraded planning events, then recovered after its protected comparison changed. An exact-archive replay reproduced both states without API calls, model fitting or evaluator access.
+
+The dispatcher was stopped after the first two admitted attempts. Both children finished and sealed receipts: the disabled arm took 111.217 seconds, the live arm 758.541 seconds, each with 72 primary attempts. Technical completion does not make the impaired LLM treatment suitable for this study. All original files, attempt IDs and archive bytes remain unchanged; `infrastructure_abort.json` records the termination. The outer evaluation marker does not exist and the series will not be scored.
+
+A generic packing repair is permitted before a replacement study, including regression tests of the saved request and synthetic protected-fact contracts. It may not use outer answers, change source selection, alter the input partitions, change search settings or introduce dataset-specific behavior. The replacement must have a new immutable archive, new study directory and new admission records. All 32 attempts must run afresh under the fixed design below. Their final scores, including losses and failures, are the evidence for quality.
+
+## Replacement V20 rev1 freeze
+
+Frozen replacement: `experiments/v20_rev1_agent_comparison_20261022/comparison_plan.json`, SHA256 `ca61a6b2082c6c10f0766687012901ab51399d11586265fd1ae97670437e69c6`; archive SHA256 `e5222e80cfc9e3e9c9c07e48b30b46bffee90a4aa7234aa29f251fa9edd0eeda`. All 840 unit tests passed, all 36 flat modules imported in a fresh isolated process, and all 28 constructor checks passed. The initial partition and builtin-recipe hashes match the original V20 preflight for every case/seed/mode. The source delta is limited to lazy capacity-aware memory fallback and bounded redacted failure diagnostics. The same seven inputs, seeds, model, resource ceilings, previous-release controls and 32-attempt barrier remain fixed. The original incomplete series is retained solely as an infrastructure diagnostic.
 
 ## Fixed study design
 
