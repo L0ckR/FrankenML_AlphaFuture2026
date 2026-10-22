@@ -89,7 +89,7 @@ def _times(series: pd.Series) -> tuple[np.ndarray | None, str]:
 
 def secondary_splits(
     X, y, task_type, primary_train_idx, primary_valid_idx, split_info,
-    seed, max_folds=2, groups=None,
+    seed, max_folds=2, groups=None, *, cv=False,
 ):
     """Return ``(folds, metadata)`` with global positional row indices.
 
@@ -100,7 +100,14 @@ def secondary_splits(
     folds use strictly earlier times, purge training groups present in their
     validation, and never substitute a random split when infeasible.
 
-    At most five folds and four bounded stratification attempts are permitted.
+    ``cv=True`` requests a complete 2..4-fold component partition for IID data;
+    an infeasible partition is not replaced by a subset or repeated holdouts.
+    Temporal data retain expanding windows and explicitly report warm-up rows
+    and incomplete requests. The default preserves legacy diagnostic splits:
+    classification selects up to two stratified-group folds, while regression
+    uses repeated 20% group holdouts. Neither default is advertised as full CV.
+
+    At most five legacy folds and four bounded stratification attempts are permitted.
     Malformed inputs raise ValueError; statistically/structurally infeasible
     splits return an empty list and explicit unavailable metadata.
     """
@@ -112,6 +119,10 @@ def secondary_splits(
         raise ValueError("split_info must be a dictionary")
     if isinstance(max_folds, (bool, np.bool_)) or not isinstance(max_folds, (int, np.integer)) or max_folds < 1:
         raise ValueError("max_folds must be a positive integer")
+    if not isinstance(cv, (bool, np.bool_)):
+        raise ValueError("cv must be Boolean")
+    if cv and not 2 <= max_folds <= 4:
+        raise ValueError("Explicit CV requires 2..4 folds")
     if isinstance(seed, (bool, np.bool_)) or not isinstance(seed, (int, np.integer)) or not 0 <= seed < 2 ** 32:
         raise ValueError("seed must be an integer in 0..2**32-1")
     limit = min(int(max_folds), _MAX_FOLDS)
@@ -155,6 +166,9 @@ def secondary_splits(
         "class_coverage_policy": "every_primary_training_class_on_both_sides" if labels is not None else None,
         "n_classes": n_classes if labels is not None else None,
         "rejected_folds": [], "limitations": list(_LIMITATIONS),
+        "cv_requested": bool(cv), "full_cv_coverage": False,
+        "validation_scheme": "temporal_expanding" if str(split_info.get("kind", "")).startswith("temporal")
+            else "component_kfold" if cv else "legacy_additional_holdouts",
     }
     folds = []
     seen = set()
@@ -162,6 +176,8 @@ def secondary_splits(
     def unavailable(reason):
         metadata["reason"] = reason
         metadata["folds_created"] = 0
+        metadata["requested_folds_complete"] = False
+        metadata["full_cv_coverage"] = False
         return [], metadata
 
     if len(train) < 4:
@@ -240,23 +256,70 @@ def secondary_splits(
             if min(counts) < 2:
                 return unavailable("class_present_in_fewer_than_two_independent_components")
             from sklearn.model_selection import StratifiedGroupKFold
-            n_splits = min(5, min(counts), len(np.unique(component)))
+            if cv and min(counts) < limit:
+                return unavailable("class_present_in_fewer_components_than_requested_cv_folds")
+            n_splits = limit if cv else min(5, min(counts), len(np.unique(component)))
             metadata["stratification_n_splits"] = n_splits
+            if cv:
+                metadata.update(kind="stratified_component_kfold", validation_scheme="stratified_component_kfold")
             for attempt in range(4):
+                if cv:
+                    # A complete partition must come from one splitter. Mixing
+                    # feasible folds from different attempts can validate a row
+                    # twice while silently leaving other rows untested.
+                    folds.clear()
+                    seen.clear()
                 splitter = StratifiedGroupKFold(n_splits=n_splits, shuffle=True,
                                                random_state=(int(seed) + attempt) % (2 ** 32))
                 for left, right in splitter.split(np.zeros((len(train), 1)), labels, component):
-                    add(left, right, "stratified_component_holdout")
+                    add(left, right, "stratified_component_kfold" if cv else "stratified_component_holdout")
                     if len(folds) >= limit:
                         break
                 if len(folds) >= limit:
+                    if cv:
+                        metadata["stratification_attempt"] = attempt
                     break
+            if cv and len(folds) != limit:
+                metadata["feasible_folds_in_last_partition"] = len(folds)
+                return unavailable("no_complete_class_covered_cv_partition")
         else:
-            from sklearn.model_selection import GroupShuffleSplit
-            splitter = GroupShuffleSplit(n_splits=limit, test_size=.2, random_state=int(seed))
+            if cv:
+                if len(np.unique(component)) < limit:
+                    return unavailable("fewer_components_than_requested_cv_folds")
+                from sklearn.model_selection import GroupKFold
+                splitter = GroupKFold(n_splits=limit)
+                metadata.update(kind="component_kfold", validation_scheme="component_kfold")
+            else:
+                from sklearn.model_selection import GroupShuffleSplit
+                splitter = GroupShuffleSplit(n_splits=limit, test_size=.2, random_state=int(seed))
             for left, right in splitter.split(np.zeros((len(train), 1)), groups=component):
-                add(left, right, "component_holdout")
+                add(left, right, "component_kfold" if cv else "component_holdout")
+            if cv and len(folds) != limit:
+                metadata["feasible_folds_in_partition"] = len(folds)
+                return unavailable("no_complete_component_cv_partition")
     metadata["folds_created"] = len(folds)
+    coverage = np.zeros(len(train), dtype=np.int64)
+    for fold in folds:
+        coverage[np.searchsorted(train, fold["valid_idx"])] += 1
+    if cv and metadata["kind"] != "temporal_expanding" and not (coverage == 1).all():
+        return unavailable("incomplete_or_overlapping_cv_partition")
+    covered = int(np.count_nonzero(coverage))
+    metadata["validation_coverage"] = {
+        "rows_covered": covered, "primary_training_rows": len(train),
+        "fraction": covered / len(train), "rows_validated_more_than_once": int(np.count_nonzero(coverage > 1)),
+        "validation_sets_disjoint": bool((coverage <= 1).all()),
+        "every_primary_training_row_exactly_once": bool((coverage == 1).all()),
+    }
+    metadata["requested_folds_complete"] = len(folds) == int(max_folds)
+    metadata["full_cv_coverage"] = bool(cv and metadata["kind"] != "temporal_expanding"
+        and metadata["requested_folds_complete"] and (coverage == 1).all())
+    if metadata["kind"] == "temporal_expanding":
+        metadata["warmup_or_unvalidated_rows"] = len(train) - covered
+    metadata["plan_identity_sha256"] = hashlib.sha256(json.dumps({
+        "source_signature": signature, "seed": int(seed), "cv_requested": bool(cv),
+        "requested_folds": int(max_folds), "scheme": metadata["validation_scheme"],
+        "split_hashes": [fold["split_hash"] for fold in folds],
+    }, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
     if not folds:
         metadata["reason"] = "no_feasible_secondary_fold"
     else:
@@ -303,7 +366,7 @@ def _utility(row):
     return utility, score, metric
 
 
-def summarize_paired_folds(candidate, parent):
+def summarize_paired_folds(candidate, parent, *, validation_plan=None):
     """Describe paired development evaluations without a significance claim.
 
     Inputs are lists of {fold_id, split_hash, status, score, metric} dictionaries
@@ -312,6 +375,9 @@ def summarize_paired_folds(candidate, parent):
     agree with the metric direction. Matching fold IDs and hashes are required.
     Failed pairs remain visible and prevent a claim of consistent improvement.
     Means weight each successfully paired fold equally, not by validation size.
+    With validation_plan, missing requested folds remain unavailable evidence
+    even when the splitter or budget produced fewer evaluation rows. Dispersion
+    is descriptive population standard deviation, not a standard error or CI.
     """
     child, baseline = _evaluations(candidate), _evaluations(parent)
     if child.keys() != baseline.keys():
@@ -340,7 +406,23 @@ def summarize_paired_folds(candidate, parent):
         rows.append(row)
     if len(metrics) > 1:
         raise ValueError("Cannot summarize different metrics across folds")
-    failed = len(rows) - len(gains)
+    if validation_plan is not None and not isinstance(validation_plan, dict):
+        raise ValueError("validation_plan must be a dictionary")
+    plan = validation_plan or {}
+    requested = plan.get("requested_folds", plan.get("folds_created", len(rows)))
+    if isinstance(requested, (bool, np.bool_)) or not isinstance(requested, (int, np.integer)) or requested < 0:
+        raise ValueError("Requested fold count must be a nonnegative integer")
+    if requested < len(rows):
+        raise ValueError("Evaluation count exceeds the requested fold count")
+    created = plan.get("folds_created", requested)
+    if (isinstance(created, (bool, np.bool_)) or not isinstance(created, (int, np.integer))
+            or not len(rows) <= created <= requested):
+        raise ValueError("Created fold count must cover evaluations without exceeding the request")
+    for key in ("requested_folds_complete", "full_cv_coverage"):
+        if key in plan and not isinstance(plan[key], (bool, np.bool_)):
+            raise ValueError(key + " must be Boolean")
+    unobserved = int(requested) - len(rows)
+    failed = len(rows) - len(gains) + unobserved
     positive, negative = sum(v > 1e-12 for v in gains), sum(v < -1e-12 for v in gains)
     if len(gains) < 2 or failed:
         stability = "insufficient_evidence"
@@ -352,9 +434,29 @@ def summarize_paired_folds(candidate, parent):
         stability = "unchanged"
     else:
         stability = "mixed"
+    mean_gain = math.fsum(value / len(gains) for value in gains) if gains else None
+    if gains:
+        scale = max(abs(value) for value in gains)
+        scaled_mean = math.fsum(value / scale / len(gains) for value in gains) if scale else 0.
+        # Population SD cannot exceed max(abs(values)); cap round-off at that
+        # mathematical bound so near-float-limit inputs remain serializable.
+        variance_scaled = math.fsum(((value / scale - scaled_mean) ** 2) / len(gains)
+                                   for value in gains) if scale else 0.
+        std_gain = scale * math.sqrt(min(1., variance_scaled))
+    else:
+        std_gain = None
+    complete = bool(requested and len(gains) == requested and not failed
+                    and plan.get("requested_folds_complete", True))
+    if not complete:
+        stability = "insufficient_evidence"
     return {"available": bool(gains), "scope": "paired_secondary_development_folds",
             "folds": rows, "paired_folds": len(gains), "missing_or_failed_folds": failed,
-            "mean_utility_gain": math.fsum(value / len(gains) for value in gains) if gains else None,
+            "requested_folds": int(requested), "unobserved_requested_folds": unobserved,
+            "complete_requested_folds": complete,
+            "validation_scheme": plan.get("validation_scheme"),
+            "full_cv_coverage": bool(complete and plan.get("full_cv_coverage", False)),
+            "mean_utility_gain": mean_gain,
+            "std_utility_gain": std_gain, "std_ddof": 0,
             "min_utility_gain": float(np.min(gains)) if gains else None,
             "max_utility_gain": float(np.max(gains)) if gains else None,
             "improved_folds": positive, "worsened_folds": negative,

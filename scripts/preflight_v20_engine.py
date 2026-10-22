@@ -191,7 +191,9 @@ def main():
         'manifest_sha256': file_sha(args.manifest), 'script_sha256': file_sha(__file__),
         'source_directory': str(source), 'imported_source_sha256': loaded, 'cases': outputs,
         'case_seed_pairs': len(outputs), 'engine_constructors': 2 * len(outputs),
-        'technical_passed': len(outputs) == 7 * len(args.seeds) and all(row['passed'] for row in outputs),
+        'expected_case_seed_pairs': len(manifest['cases']) * len(args.seeds),
+        'technical_passed': bool(outputs) and len(outputs) == len(manifest['cases']) * len(args.seeds)
+            and all(row['passed'] for row in outputs),
         'all_supervised_confirmation_reserves_available': not any(w['kind'] == 'supervised_confirmation_unavailable' for w in warnings),
         'warnings': warnings, 'wall_seconds': round(time.monotonic() - started, 3),
         'worker_or_model_fits': 0, 'api_calls': 0, 'evaluator_arrays_read': False, 'scores_computed': False,

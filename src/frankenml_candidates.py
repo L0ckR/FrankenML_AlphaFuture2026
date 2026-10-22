@@ -13,7 +13,8 @@ import json
 import re
 
 
-_SUPERVISED = {"catboost", "lightgbm", "xgboost", "extra_trees", "histgb", "linear", "text_linear"}
+_CLASSICAL = {"gaussian_nb", "linear_svm", "knn"}
+_SUPERVISED = {"catboost", "lightgbm", "xgboost", "extra_trees", "histgb", "linear", "text_linear"} | _CLASSICAL
 _DISTANCE = {"kmeans", "minibatch_kmeans", "gaussian_mixture", "isolation_forest", "anomaly_ensemble", "ecod", "lof"}
 _COUNT_OR_FRACTION = {"max_features", "max_samples", "min_samples_leaf", "min_samples_split"}
 _TREE_DEFAULTS = {
@@ -135,7 +136,7 @@ def normalize_fitted_feature_config(features: dict, family: str) -> dict:
         result.pop("fitted_transforms")
         return result
     supported = {"catboost", "lightgbm", "xgboost", "extra_trees", "histgb", "linear",
-                 "lightgbm_ranker", "catboost_ranker"}
+                 "lightgbm_ranker", "catboost_ranker"} | _CLASSICAL
     if family not in supported:
         raise ValueError(f"fitted_transforms is not supported for family {family!r}")
     required = {s["column"] for s in fitted["numeric"]}
@@ -218,9 +219,9 @@ def _feature_config(candidate, params):
             f.pop("text_char_max_features", None)
         return f
     for key in set(_TEXT_DEFAULTS) | {"text_columns"}:
-        if family != "linear" or not key.startswith("onehot_"):
+        if family not in {"linear", *_CLASSICAL} or not key.startswith("onehot_"):
             f.pop(key, None)
-    if family == "linear":
+    if family in {"linear", *_CLASSICAL}:
         f["onehot_min_frequency"] = max(1, int(f.get("onehot_min_frequency", 2)))
         f["onehot_max_categories"] = _bounded_int(f.get("onehot_max_categories", 256), 8, 1024)
     for key, alias in (("frequency_encoding", "frequency"), ("row_aggregates", "numeric_row_aggregates")):
@@ -291,6 +292,9 @@ def _feature_config(candidate, params):
 def _model_params(candidate, task_type, task_metadata, metric):
     family = candidate["family"]
     raw = copy.deepcopy(candidate.get("params") or {})
+    if family in _CLASSICAL:
+        from frankenml_classical import normalize_classical_params
+        return normalize_classical_params(family, raw, task_type=task_type or "classification")[0]
     if family in _SUPERVISED:
         # Reuse the executor's bounds/types instead of maintaining another set.
         from frankenml_models import _clean_parameters, _boosting_count
@@ -444,6 +448,11 @@ def effective_config(candidate: dict, *, task_type: str | None = None,
     """
     p = _model_params(candidate, task_type, task_metadata or {}, metric)
     result = {"family": candidate["family"], "params": p, "features": _feature_config(candidate, p)}
+    if candidate.get("cleaning") is not None:
+        from frankenml_cleaning import normalize_cleaning_config
+        cleaning = normalize_cleaning_config(candidate["cleaning"])
+        if cleaning["method"] != "none":
+            result["cleaning"] = cleaning
     transform = candidate.get("target_transform", "none")
     # Supervised classification ignores this setting; special workers reject a
     # non-none transform so it must remain distinguishable for their validation.

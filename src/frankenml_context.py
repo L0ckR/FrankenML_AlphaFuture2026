@@ -9,7 +9,7 @@ import re
 
 
 RECIPE_KEYS = {"family", "params", "features", "target_transform", "class_weight_power",
-               "max_class_weight", "feature_code", "feature_code_sha256", "feature_request"}
+               "max_class_weight", "feature_code", "feature_code_sha256", "feature_request", "cleaning"}
 
 
 def size(value):
@@ -518,7 +518,6 @@ def bound_payload(payload, maximum, make_facts, memory_fallback=None):
     for key in ("research_skills", "evidence", "research_results", "parent_comparisons",
                 "recent_proposal_rejections", "parent_ids", "recent_ids"):
         payload.setdefault(key, [])
-    bound_rejection_feedback(payload, maximum)
     cap = maximum - 1200
     over = lambda: size(payload) > cap
     if isinstance(payload.get("latest_execution_failure"), dict):
@@ -529,6 +528,10 @@ def bound_payload(payload, maximum, make_facts, memory_fallback=None):
             payload["profile"].pop(key, None)
         for card in payload["research_skills"]:
             card["procedure"] = card.get("procedure", [])[:2]
+    # General instructions are reconstructible; fresh admission errors are
+    # run-specific evidence. Adding a skill must not erase the parser/queue
+    # feedback chain before the ordinary instruction compaction is attempted.
+    bound_rejection_feedback(payload, maximum)
     if over():
         payload["evidence"] = [decision_record(r, narrow=True) for r in payload["evidence"]]
         ledger = payload["experiment_ledger"]

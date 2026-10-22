@@ -101,6 +101,9 @@ def _comparison(result, records, context):
             or plan.get("available") is False):
         return fail("planned_comparison_not_complete")
     expected_count = int(plan["folds_created"])
+    if "folds" in action and (plan.get("requested_folds") != action["folds"]
+            or expected_count != action["folds"] or plan.get("requested_folds_complete") is False):
+        return fail("requested_cross_validation_incomplete")
     evaluations = result.get("evaluations") or {}
     pairs = []
     for side in ("candidate", "baseline"):
@@ -154,6 +157,8 @@ def _comparison(result, records, context):
         folds.append({"fold_id":fold_id,"split_hash":a["split_hash"],"utility_gain":gain,
                       "candidate_fit_id":a["fit_trial_id"],"baseline_fit_id":b["fit_trial_id"]})
     audit = (result.get("diagnostics") or {}).get("validation_audit", result.get("validation_audit"))
+    if "folds" in action and (not isinstance(audit, dict) or not audit.get("complete_requested_folds")):
+        return fail("requested_cross_validation_summary_incomplete")
     if (not isinstance(audit, dict) or not _count(audit.get("paired_folds"))
             or audit["paired_folds"] != expected_count or audit.get("missing_or_failed_folds",0)
             or audit.get("available") is False):

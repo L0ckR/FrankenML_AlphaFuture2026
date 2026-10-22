@@ -33,6 +33,12 @@ _RECORD_FIELDS = (
     ("validation_audit.mean_utility_gain", ("diagnostics", "validation_audit", "mean_utility_gain")),
     ("validation_audit.min_utility_gain", ("diagnostics", "validation_audit", "min_utility_gain")),
     ("validation_audit.paired_folds", ("diagnostics", "validation_audit", "paired_folds")),
+    ("validation_audit.std_utility_gain", ("diagnostics", "validation_audit", "std_utility_gain")),
+    ("training_cleaning.input_rows", ("training_cleaning", "input_rows")),
+    ("training_cleaning.kept_rows", ("training_cleaning", "kept_rows")),
+    ("training_cleaning.removed_rows", ("training_cleaning", "removed_rows")),
+    ("training_cleaning.affected_rows", ("training_cleaning", "affected_rows")),
+    ("training_cleaning.actual_detector_fits", ("training_cleaning", "actual_detector_fits")),
 )
 _MISSING = object()
 _BOOL_FIELDS = {"effective_parent_diff.semantic_change", "anomaly.nondegenerate", "anomaly.labels_used",

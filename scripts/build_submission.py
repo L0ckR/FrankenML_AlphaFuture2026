@@ -37,6 +37,8 @@ SOURCE_FILES = (
     "frankenml_validation.py", "frankenml_skills.py", "frankenml_ambiguity.py", "frankenml_context.py",
     "frankenml_exploration.py", "frankenml_fitted_transforms.py", "frankenml_evidence_memory.py",
     "frankenml_decisions.py", "frankenml_confirmation.py",
+    "frankenml_cleaning.py", "frankenml_classical.py",
+    "frankenml_tuning.py",
 )
 
 

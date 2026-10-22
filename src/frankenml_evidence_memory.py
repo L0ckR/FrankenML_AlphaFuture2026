@@ -88,6 +88,9 @@ def _criterion(result, audit):
     plan_declared = "validation_plan" in result or "plan" in result
     plan_complete = (not plan_declared or
                      (isinstance(plan, dict) and count(planned) and planned == paired == len(folds)))
+    if "folds" in action:
+        plan_complete = (plan_complete and planned == action["folds"]
+                         and audit.get("complete_requested_folds") is True)
     complete = (result.get("status") == "ok" and audit.get("available", True) is not False
                 and result.get("budget_stopped_before_fold") is None
                 and count(paired) and plan_complete

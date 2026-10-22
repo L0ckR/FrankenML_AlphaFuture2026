@@ -1171,7 +1171,7 @@ class Engine:
                     baseline = indexed[action["baseline_trial_id"]]
                 folds, metadata = secondary_splits(self.task.X, self.task.y, self.task.task_type,
                     self.train_idx, self.valid_idx, self.split_info, self.config.seed,
-                    max_folds=2, groups=self.task.groups)
+                    max_folds=action.get("folds", 2), groups=self.task.groups, cv="folds" in action)
                 result["validation_plan"] = metadata
                 evaluations = {"candidate": [], "baseline": []}
                 feedback_reserve = min(180., max(20., self.config.seconds * .08)) if feedback_required else 0.
@@ -1249,7 +1249,8 @@ class Engine:
                     result["evaluations"] = evaluations
                     result.update(new_training_performed=bool(actual_fits), actual_model_fits=actual_fits,
                         reused_model_fits=sum(row["cached_fit"] for rows in evaluations.values() for row in rows))
-                    summary = summarize_paired_folds(evaluations["candidate"], evaluations["baseline"])
+                    summary = summarize_paired_folds(evaluations["candidate"], evaluations["baseline"],
+                                                     validation_plan=metadata)
                     result["diagnostics"] = {"validation_audit": summary}
                     result["status"] = "ok" if summary.get("paired_folds", 0) else "unavailable"
                     atomic_json(self.directory / "research_fits" / (result["trial_id"] + ".json"), fit_records)
@@ -1315,7 +1316,7 @@ class Engine:
             new_tool_result = bool(getattr(self, "research_results", [])) and evidence_count > self._last_plan_record_count
             if evidence_count - self._last_plan_record_count < (1 if idle or new_tool_result else 2):
                 return False
-            if (not idle and self.config.policy == "portfolio" and self.graph.external_streak >= 2
+            if (not idle and self.config.policy in {"portfolio", "optuna"} and self.graph.external_streak >= 2
                     and self.graph.has_unseen_drafts):
                 return False
         allowance = self._llm_allowance()
@@ -1718,6 +1719,8 @@ class Engine:
             # so a slow completion cannot spend the previously reserved refit.
             allowance = min(self.config.trial_seconds, max(0., self.remaining() - self._search_reserve() - 3.))
             if allowance <= 1:
+                self.graph.discard(candidate, split_hash=self.split_hash,
+                    reason="search_budget_exhausted_before_fit")
                 break
             trial_id = f"t{index:03d}_{fingerprint(candidate)[:8]}"
             r, valid, test = self.run_trial(candidate, trial_id, allowance)
@@ -1799,6 +1802,9 @@ class Engine:
             "llm_usage": usage,
             "llm_activity": activity,
             "search_expansion": self.graph.expansion_summary(),
+            "parameter_tuning": (self.graph.parameter_tuner.diagnostics()
+                                 if getattr(self.graph, "parameter_tuner", None) is not None else
+                                 {"enabled": False, "optimizer": None}),
             "research_tools": {"actions_completed": len(self.research_results),
                                "results": self.research_results,
                                "secondary_fits_enter_ensemble": False},

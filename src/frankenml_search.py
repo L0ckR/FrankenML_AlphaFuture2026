@@ -12,9 +12,13 @@ from frankenml_journal import fingerprint
 from frankenml_candidates import effective_config, effective_diff, semantic_fingerprint
 
 FAMILIES = {"catboost", "lightgbm", "xgboost", "extra_trees", "linear", "histgb", "text_linear",
+            "gaussian_nb", "linear_svm", "knn",
             "kmeans", "minibatch_kmeans", "gaussian_mixture", "anomaly_ensemble", "isolation_forest",
             "ecod", "lof", "lightgbm_ranker", "catboost_ranker"}
 PARAMS = {
+    "gaussian_nb": {"var_smoothing", "multiclass_strategy"},
+    "linear_svm": {"C", "tol", "max_iter", "loss", "epsilon", "multiclass_strategy"},
+    "knn": {"n_neighbors", "weights", "p"},
     "catboost": {"iterations", "n_estimators", "depth", "learning_rate", "l2_leaf_reg", "random_strength", "bagging_temperature", "border_count", "rsm", "subsample", "bootstrap_type", "grow_policy", "min_data_in_leaf", "max_leaves", "one_hot_max_size", "leaf_estimation_iterations", "model_size_reg", "early_stopping_rounds", "best_iteration"},
     "lightgbm": {"n_estimators", "iterations", "num_leaves", "learning_rate", "max_depth", "min_child_samples", "min_child_weight", "reg_alpha", "reg_lambda", "colsample_bytree", "subsample", "subsample_freq", "max_bin", "extra_trees", "path_smooth", "min_split_gain", "cat_smooth", "cat_l2", "max_cat_threshold", "max_cat_to_onehot", "min_data_in_bin", "linear_tree", "early_stopping_rounds", "best_iteration", "residual_loss"},
     "xgboost": {"n_estimators", "iterations", "max_depth", "learning_rate", "min_child_weight", "reg_alpha", "reg_lambda", "subsample", "colsample_bytree", "colsample_bylevel", "max_bin", "gamma", "max_leaves", "grow_policy", "max_cat_to_onehot", "max_cat_threshold", "early_stopping_rounds", "best_iteration"},
@@ -69,6 +73,16 @@ def sanitize(candidate: dict, *, refit: bool = False) -> dict:
     c["features"] = c.get("features", {})
     if not isinstance(c["features"], dict):
         raise ValueError("features must be an object")
+    if "cleaning" in c:
+        from frankenml_cleaning import normalize_cleaning_config
+        cleaning = normalize_cleaning_config(c["cleaning"])
+        if cleaning["method"] != "none":
+            if family not in {"catboost", "lightgbm", "xgboost", "extra_trees", "linear", "histgb",
+                              "text_linear", "gaussian_nb", "linear_svm", "knn"}:
+                raise ValueError("Training-row cleaning supports supervised classification/regression only")
+            c["cleaning"] = cleaning
+        else:
+            c.pop("cleaning")
     if c["features"].get("domain_weighting", "none") not in ("none", "conditional"):
         raise ValueError("Unsupported domain weighting mode")
     power = float(c.get("class_weight_power", 0.))
@@ -199,6 +213,18 @@ def initial_portfolio(task_type: str, metric: str) -> list[dict]:
                 recipe["target_transform"] = "log1p"
                 recipe["hypothesis"] += "; fit log1p target for RMSLE, evaluate after inversion"
             results.append(raw_control)
+    # Diverse inductive biases are available to both automatic and LLM search.
+    # No data-source names or observed benchmark scores select these recipes.
+    diverse = [("linear", {}, 0.), ("linear_svm", {}, 0.),
+               ("knn", {"n_neighbors": 15, "weights": "distance"}, 0.)]
+    if task_type == "classification":
+        diverse.insert(1, ("gaussian_nb", {}, 0.))
+    for position, (family, params, power) in enumerate(diverse):
+        results.insert(min(3 + position * 2, len(results)), sanitize({
+            "family": family, "params": params, "features": {}, "class_weight_power": power,
+            "target_transform": "log1p" if task_type == "regression" and metric == "rmsle" else "none",
+            "hypothesis": "Compare a distinct model family on unchanged validation rows",
+            "changed_component": "draft", "parent_id": None}))
     return results
 
 
@@ -234,6 +260,10 @@ class ExperimentGraph:
         self._expansion_selected = 0
         self._expansion_family_selections: dict[str, int] = {}
         self._last_expansion_scan: dict | None = None
+        self.parameter_tuner = None
+        if policy == "optuna":
+            from frankenml_tuning import ParameterTuner
+            self.parameter_tuner = ParameterTuner(seed, task_type, metric, self.task_metadata)
 
     def semantic_fingerprint(self, candidate: dict) -> str:
         return semantic_fingerprint(candidate, task_type=self.task_type, metric=self.metric,
@@ -259,6 +289,8 @@ class ExperimentGraph:
                 or self.semantic_fingerprint(candidate) in self._semantic_seen)
 
     def observe(self, record: dict) -> None:
+        if self.parameter_tuner is not None:
+            self.parameter_tuner.observe(record)
         if record.get("candidate"):
             self.mark_seen(record["candidate"])
         self.records.append(record)
@@ -266,6 +298,16 @@ class ExperimentGraph:
         parent = record.get("candidate", {}).get("parent_id")
         if parent:
             self.attempts[parent] = self.attempts.get(parent, 0) + 1
+
+    def discard(self, candidate: dict, *, reason: str, split_hash: str | None = None) -> dict:
+        """Close an unexecuted optimizer ask without inventing a model result."""
+        if self.parameter_tuner is None:
+            return {"status": "ignored", "reason": "parameter_optimizer_disabled"}
+        if split_hash is None:
+            parent = next((r for r in reversed(self.records)
+                           if r.get("trial_id") == candidate.get("parent_id")), {})
+            split_hash = parent.get("split_hash")
+        return self.parameter_tuner.discard(candidate, split_hash=split_hash, reason=reason)
 
     def enqueue(self, candidates: list[dict]) -> int:
         accepted = 0
@@ -331,6 +373,7 @@ class ExperimentGraph:
                  if r.get("candidate", {}).get("family") == c["family"] and r.get("elapsed_seconds", 0) > 0]
         if not times:
             return {"lightgbm": 35., "catboost": 110., "xgboost": 70.,
+                    "gaussian_nb": 5., "linear_svm": 20., "knn": 20.,
                     "extra_trees": 65., "histgb": 60., "linear": 20., "text_linear": 25.,
                     "kmeans": 5., "minibatch_kmeans": 5., "gaussian_mixture": 10., "anomaly_ensemble": 15.,
                     "isolation_forest": 10., "ecod": 5., "lof": 20., "lightgbm_ranker": 25., "catboost_ranker": 50.}[c["family"]]
@@ -380,6 +423,8 @@ class ExperimentGraph:
 
         def add(component, explanation, params=None, **changes):
             c = copy.deepcopy(base)
+            for key in ("parameter_tuning", "proposal_source", "optimizer"):
+                c.pop(key, None)
             c.update(changes)
             if params:
                 c["params"].update(params)
@@ -390,6 +435,26 @@ class ExperimentGraph:
 
         family = base["family"]
         p = base["params"]
+        if self.task_type in {"classification", "regression"}:
+            if not base.get("cleaning"):
+                for method, action in (("iqr", "downweight"), ("isolation_forest", "drop")):
+                    add("training_cleaning", "Test training-only feature anomaly treatment on unchanged validation rows",
+                        cleaning={"method": method, "action": action, "max_fraction": .05})
+            else:
+                add("training_cleaning", "Ablate training-row cleaning while retaining the model and features", cleaning=None)
+        if family == "gaussian_nb":
+            for smoothing in (1e-9, 1e-6, 1e-3):
+                add("regularization", "Compare Gaussian likelihood smoothing", params={"var_smoothing": smoothing})
+        elif family == "linear_svm":
+            for strength in (.1, 1., 10.):
+                add("regularization", "Compare margin regularization", params={"C": strength})
+        elif family == "knn":
+            for count in (5, 15, 35):
+                add("neighborhood", "Compare local neighborhood size", params={"n_neighbors": count})
+        if family in {"gaussian_nb", "linear_svm"} and self.task_type == "classification":
+            for strategy in ("native", "ovr", "ovo"):
+                add("multiclass_strategy", "Compare native, one-vs-rest and pairwise class decomposition",
+                    params={"multiclass_strategy": strategy})
         if self.task_type == "clustering":
             for scaling, log in (("robust", False), ("standard", True), ("robust", True)):
                 add("geometry", "Vary fitted model geometry while keeping the evaluator geometry fixed",
@@ -459,6 +524,8 @@ class ExperimentGraph:
                 if other["trial_id"] == parent["trial_id"]:
                     continue
                 c = copy.deepcopy(base)
+                for key in ("parameter_tuning", "proposal_source", "optimizer"):
+                    c.pop(key, None)
                 c.update(features=copy.deepcopy(oc.get("features", {})),
                          class_weight_power=oc.get("class_weight_power", 0.),
                          target_transform=oc.get("target_transform", "none"),
@@ -547,9 +614,10 @@ class ExperimentGraph:
     def next(self, progress: float, remaining: float) -> dict | None:
         ranked = self.ranked()
         pool = []
+        portfolio_policy = self.policy in {"portfolio", "optuna"}
         if self.llm_loop == "adaptive" and len(self.records) >= 3:
             builtin = list(self.drafts)
-            if self.policy != "portfolio" and ranked:
+            if not portfolio_policy and ranked:
                 builtin = self._mutations(self._parent(ranked, progress), ranked) + builtin
             # Two early LLM experiments may run together; then give a remaining
             # built-in candidate a slot so the reference portfolio also progresses.
@@ -558,19 +626,19 @@ class ExperimentGraph:
             pool.extend(self.drafts)
         # A failed initial model must not prevent a different family being tried.
         else:
-            initial_count = 3 if self.policy != "portfolio" else len(self.drafts)
+            initial_count = 3 if not portfolio_policy else len(self.drafts)
             if len(self.records) < initial_count or not ranked:
                 pool.extend(self.drafts)
             elif self.external:
                 pool.extend(self.external)
-            if self.policy == "portfolio":
+            if portfolio_policy:
                 pool.extend(self.drafts)
             elif ranked:
                 if self.policy == "graph" and (len(self.records) % 4 == 3 or len(ranked) < 3):
                     pool.extend(self.drafts)
                 pool.extend(self._mutations(self._parent(ranked, progress), ranked))
                 pool.extend(self.drafts)
-        if self.policy == "portfolio" and ranked and not any(
+        if portfolio_policy and ranked and not any(
                 not self.is_seen(c) and self.expected_cost(c) <= .8 * remaining
                 for c in self.drafts):
             # Exhausted or currently unaffordable drafts must not strand cheap
@@ -580,18 +648,36 @@ class ExperimentGraph:
             preferred = self._parent(ranked, progress)
             parents = [preferred] + [r for r in ranked[:5]
                                      if r["trial_id"] != preferred["trial_id"]]
+            if self.parameter_tuner is not None and not any(
+                    not self.is_seen(c) and self.expected_cost(c) <= .8 * remaining for c in pool):
+                for parent in parents:
+                    if self.expected_cost(parent["candidate"]) > .8 * remaining:
+                        continue
+                    proposal = self.parameter_tuner.propose(parent, self.records, self.is_seen)
+                    if proposal is not None:
+                        try:
+                            clean = sanitize(proposal)
+                            if self.semantic_fingerprint(clean) != self.semantic_fingerprint(proposal):
+                                raise ValueError("sanitization_changed_optimizer_recipe")
+                        except (ValueError, TypeError, OverflowError):
+                            self.discard(proposal, reason="optimizer_proposal_sanitization_rejected")
+                        else:
+                            pool.append(clean)
+                            break
             for parent in parents:
                 pool.extend(self._mutations(parent, ranked))
         for c in pool:
             key = self.semantic_fingerprint(c)
             if self.is_seen(c):
+                self.discard(c, reason="optimizer_proposal_already_seen")
                 continue
             if ranked and self.expected_cost(c) > .8 * remaining:
+                self.discard(c, reason="optimizer_proposal_unaffordable")
                 continue
             self.mark_seen(c)
             self.external = [queued for queued in self.external if self.semantic_fingerprint(queued) != key]
             return c
-        if self.policy == "portfolio" and ranked:
+        if portfolio_policy and ranked:
             return self._expand(ranked, remaining)
         return None
 

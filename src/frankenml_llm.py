@@ -320,6 +320,14 @@ def sanitize_candidate(raw: Any) -> dict | None:
     try:
         from frankenml_candidates import normalize_fitted_feature_config
         item["features"] = normalize_fitted_feature_config(item["features"], item["family"])
+        if "cleaning" in raw:
+            from frankenml_cleaning import normalize_cleaning_config
+            cleaning = normalize_cleaning_config(raw["cleaning"])
+            if cleaning["method"] != "none":
+                if item["family"] not in {"catboost", "lightgbm", "xgboost", "extra_trees", "linear", "histgb",
+                                          "text_linear", "gaussian_nb", "linear_svm", "knn"}:
+                    return None
+                item["cleaning"] = cleaning
         if os.environ.get("FRANKEN_LLM_TOOLKIT", "1") == "0" and item["features"].get("fitted_transforms"):
             return None
     except (ValueError, TypeError, OverflowError, RecursionError):
@@ -345,6 +353,9 @@ def preflight_candidate_columns(candidate, profile):
         return {"status": "deferred", "reason": "complete_raw_schema_not_supplied"}
     scopes = ("selectors", "fitted", "text") if candidate.get("family") == "text_linear" else ("selectors", "fitted")
     report = validate_feature_column_references(features, columns, scopes=scopes)
+    cleaning_columns = (candidate.get("cleaning") or {}).get("columns")
+    if cleaning_columns is not None and cleaning_columns != "auto":
+        validate_feature_column_references({"selected_columns": cleaning_columns}, columns, scopes=("selectors",))
     report["representation"] = "raw_features"
     if features.get("fitted_transforms"):
         report["interactions"] = "deferred_until_fitted_outputs_exist"
@@ -469,6 +480,14 @@ def compact_experiment(record: dict) -> dict:
     if aggregation:
         result["feature_importance_scope"] = _bounded_json(aggregation)
     result["diagnostics"] = compact_diagnostics(record.get("diagnostics", {}))
+    cleaning = (record.get("metadata") or {}).get("training_cleaning")
+    if isinstance(cleaning, dict):
+        result["training_cleaning"] = {key: copy.deepcopy(cleaning[key]) for key in (
+            "status", "reason", "method", "input_rows", "kept_rows", "removed_rows", "affected_rows",
+            "flagged_rows", "actual_detector_fits", "fit_rows", "scored_rows", "score_threshold",
+            "score_quantiles", "class_guard", "elapsed_seconds") if key in cleaning}
+        result["training_cleaning"]["full_metadata_sha256"] = hashlib.sha256(
+            json.dumps(cleaning, sort_keys=True, allow_nan=False).encode()).hexdigest()
     return result
 
 
@@ -484,6 +503,7 @@ def measured_parent_comparisons(history: list, maximum: int = 6) -> list[dict]:
     comparisons = []
     components = {"family": "model_family", "params": "model_parameters",
                   "features": "structured_features", "target_transform": "target_transform",
+                  "cleaning": "training_cleaning",
                   "class_weight_power": "class_weight_power", "max_class_weight": "class_weight_power",
                   "feature_code_sha256": "generated_features", "feature_request": "generated_features"}
     for child in history:
@@ -740,7 +760,7 @@ Implement only the requested transformation, preferably under 4000 characters.
 """
 
 _CANDIDATE_SCHEMA = ('{"family":"' + "|".join(sorted(FAMILIES)) + '",'
-                     '"params":{},"features":{},"target_transform":"none|log1p|signed_log1p",'
+                     '"params":{},"features":{},"cleaning":null,"target_transform":"none|log1p|signed_log1p",'
                      '"class_weight_power":0.0,"hypothesis":"specific measurable rationale",'
                      '"parent_id":null,"reference_ids":[],"feature_request":null,'
                      '"evidence_claims":[{"fact_id":"copy an observed fact_id","value":"copy its exact typed value"}]}')
@@ -761,6 +781,8 @@ def _output_contract(purpose: str, toolkit_enabled: bool = True) -> str:
                 '"reason":"observed uncertainty to resolve","evidence_claims":[{"fact_id":"observed fact_id","value":"exact typed value"}]}]} '
                 'OR {"candidates":[]}. Request at most one tool and no candidates in the same response. '
                 'validate_recipe_pair retrains the two fixed recipes on up to two additional splits inside primary training rows; '
+                'optional folds=2..4 requests explicit full grouped/stratified CV or forward-time windows instead; '
+                'each fold costs two physical fits under the shared secondary-fit cap, and incomplete execution is inconclusive. '
                 'it is a bounded diagnostic tool, not OOF or independent confirmation. '
                 'inspect_trial retrieves saved recipe, diagnostics and exact generated-code pages without training; '
                 'optional code_start_line (1-based) and code_start_column (0-based) continue the returned source page. '
@@ -1455,6 +1477,8 @@ class Planner:
                           "ranking": {"lightgbm_ranker", "catboost_ranker"}}
                 route = self.task.get("task_type")
                 allowed = routes.get(route, FAMILIES - set().union(*routes.values()))
+                if route == "regression":
+                    allowed = allowed - {"gaussian_nb"}
                 if item["family"] not in allowed:
                     self._reject_proposal("unsupported_task_family", f"{item['family']} is not supported for {route}", item, proposal_index)
                     continue
@@ -1470,8 +1494,12 @@ class Planner:
                         continue
                     audit.update(self._last_successful_request or {})
                     item["evidence_audit"] = audit
-                item["effective_config"] = effective_config(item, task_type=self.task.get("task_type"),
-                    metric=self.task.get("metric"), task_metadata=self.task.get("task_metadata"))
+                try:
+                    item["effective_config"] = effective_config(item, task_type=self.task.get("task_type"),
+                        metric=self.task.get("metric"), task_metadata=self.task.get("task_metadata"))
+                except (ValueError, TypeError, OverflowError) as exc:
+                    self._reject_proposal("invalid_execution_parameters", str(exc), item, proposal_index)
+                    continue
                 candidates.append(item)
             else:
                 self._reject_proposal("candidate_schema", "Unsupported or incomplete candidate", value, proposal_index)

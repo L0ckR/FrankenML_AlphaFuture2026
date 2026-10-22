@@ -50,8 +50,8 @@ class Config:
     @classmethod
     def from_env(cls) -> "Config":
         policy = os.environ.get("FRANKEN_POLICY", "portfolio")
-        if policy not in {"portfolio", "greedy", "graph"}:
-            raise ValueError("FRANKEN_POLICY must be portfolio, greedy or graph")
+        if policy not in {"portfolio", "greedy", "graph", "optuna"}:
+            raise ValueError("FRANKEN_POLICY must be portfolio, greedy, graph or optuna")
         loop = os.environ.get("FRANKEN_LLM_LOOP", "adaptive")
         api_format = os.environ.get("FRANKEN_LLM_API_FORMAT", "chat_completions")
         if loop not in {"legacy", "adaptive"}:
