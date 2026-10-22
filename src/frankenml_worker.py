@@ -35,9 +35,14 @@ def main(request_path: Path):
     with (directory / "input.pkl").open("rb") as inp:
         data = pickle.load(inp)
     from threadpoolctl import threadpool_limits
-    from frankenml_models import fit_predict
+    from frankenml_models import fit_predict, predict_bundle
     import numpy as np
 
+    if data.get("X_confirmation") is not None:
+        if request["task_type"] not in {"regression", "classification", "ranking"}:
+            raise ValueError("Confirmation transport requires a supervised or ranking task")
+        if "y_confirmation" in data:
+            raise ValueError("Confirmation transport must not contain labels")
     with threadpool_limits(limits=threads):
         result = fit_predict(
             data["X_train"], data["y_train"], data.get("X_valid"), data["X_test"],
@@ -53,9 +58,10 @@ def main(request_path: Path):
         outputs["valid_pred"] = result["valid_pred"]
     if data.get("X_confirmation") is not None:
         # Prediction-only rows: no confirmation labels or metric enter fitting.
-        if request["task_type"] != "ranking":
-            raise ValueError("Confirmation transport is restricted to query ranking")
-        outputs["confirmation_pred"] = result["model"].predict(data["X_confirmation"])
+        # Supervised bundles also restore target transforms/history offsets and
+        # global probability columns; text_linear uses the same bundle contract.
+        with threadpool_limits(limits=threads):
+            outputs["confirmation_pred"] = predict_bundle(result["model"], data["X_confirmation"])
     if request["task_type"] == "anomaly_detection" and data.get("X_valid") is not None:
         from frankenml_anomaly import perturbation_probe
         try:

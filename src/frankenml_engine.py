@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import copy
 from contextlib import contextmanager
+from dataclasses import replace
 import hashlib
 import json
 import math
@@ -35,6 +36,8 @@ from frankenml_validation import secondary_splits, summarize_paired_folds
 from frankenml_skills import experiment_ledger, validate_research_action
 from frankenml_exploration import inspect_distributions
 from frankenml_evidence_memory import inspect_generated_code, sha256 as evidence_sha256
+from frankenml_confirmation import reserve_supervised_confirmation, supervised_confirmation_decision
+from frankenml_decisions import build_decision_state, candidate_decision
 
 
 class Engine:
@@ -52,6 +55,48 @@ class Engine:
         self.train_idx, self.valid_idx, self.split_info = make_split(self.task, seed=self.config.seed)
         self.confirmation_idx = np.empty(0, dtype=np.int64)
         self.confirmation_predictions = {}
+        self.confirmation_units = np.empty(0, dtype=np.int64)
+        self._supervised_guard_enabled = self.task.task_type in {"classification", "regression"}
+        if self._supervised_guard_enabled:
+            development, reserved, units, confirmation = reserve_supervised_confirmation(
+                self.task.X, self.split_info, groups=self.task.groups, seed=self.config.seed)
+            if len(reserved):
+                # The initial boundary supplies X-only time semantics. Rebuild
+                # every adaptive split without the prospectively reserved y.
+                view = replace(self.task, X=self.task.X.iloc[development].reset_index(drop=True),
+                    y=self.task.y[development],
+                    groups=None if self.task.groups is None else self.task.groups[development])
+                try:
+                    fit, validation, info = make_split(view, seed=self.config.seed)
+                    if str(self.split_info.get("kind", "")).startswith("temporal"):
+                        from frankenml_validation import _times
+                        column = self.split_info["details"]["column"]
+                        times, _ = _times(self.task.X[column])
+                        if (not str(info.get("kind", "")).startswith("temporal")
+                                or info["details"].get("column") != column
+                                or not times[development[fit]].max() < times[development[validation]].min()
+                                or not times[development[validation]].max() < times[reserved].min()):
+                            raise ValueError("Prospective temporal order unavailable")
+                except ValueError:
+                    # Abandon the proposed guard before any model score. Use
+                    # the original automatic split, never a rerolled reserve;
+                    # no adaptive LLM challenger is permitted on this fallback.
+                    self.effective_llm_disabled_reason = "infeasible_prospective_development_split"
+                    self.requested_llm = self.config.llm
+                    self.config = replace(self.config, llm=False, llm_features=False)
+                    confirmation = {**confirmation, "enabled": False,
+                        "reason": "assignment_abandoned_before_model_scores_builtin_only",
+                        "abandoned_assignment_sha256": confirmation.get("split_hash"),
+                        "confirmation_rows": 0, "confirmation_units": 0,
+                        "development_rows": len(self.task.X), "label_access": "no_sealed_comparison"}
+                else:
+                    self.train_idx, self.valid_idx = development[fit], development[validation]
+                    self.confirmation_idx, self.confirmation_units = reserved, units
+                    self.split_info = info
+            self.split_info["confirmation"] = confirmation
+            self.split_info["n_confirmation"] = int(len(self.confirmation_idx))
+            self.split_info["excluded_rows"] = int(len(self.task.X) - len(self.train_idx)
+                - len(self.valid_idx) - len(self.confirmation_idx))
         if self.task.task_type == "ranking":
             self.train_idx, self.confirmation_idx, confirmation = make_ranking_confirmation_split(
                 self.train_idx, self.valid_idx, self.task.groups, seed=self.config.seed)
@@ -78,6 +123,26 @@ class Engine:
                                                        - len(self.valid_idx) - len(self.confirmation_idx))
                 self.split_info["details"]["original_train_queries"] = confirmation["original_train_queries"]
                 self.split_info["details"]["train_queries"] = confirmation["fit_queries"]
+        if self.task.y is not None:
+            # Profiles and class priors must not reveal any reserved labels.
+            fit_target = self.task.y[self.train_idx]
+            if self.task.task_type == "classification":
+                counts = np.bincount(fit_target.astype(int), minlength=len(self.task.classes))
+                self.task.profile["target_summary"] = {
+                    "type": "classification", "scope": "search_training_only",
+                    "n_classes": len(self.task.classes),
+                    "class_counts": [{"class_index": i, "class_label": k, "count": int(v)}
+                                     for i, (k, v) in enumerate(zip(self.task.classes, counts))]}
+            else:
+                self.task.profile["target_summary"] = {
+                    "type": self.task.task_type, "scope": "search_training_only",
+                    "mean": float(fit_target.mean()), "std": float(fit_target.std()),
+                    "quantiles": {str(q): float(np.quantile(fit_target, q))
+                                  for q in (0, .01, .1, .5, .9, .99, 1)}}
+            hashes = pd.util.hash_pandas_object(self.task.X.iloc[self.train_idx], index=False).to_numpy()
+            conflicts = pd.DataFrame({"group": hashes, "target": fit_target}).groupby("group")["target"].nunique()
+            self.task.profile.setdefault("duplicates", {}).update(
+                conflicting_target_groups=int((conflicts > 1).sum()), target_conflict_scope="search_training_only")
         self.split_hash = hashlib.sha256(np.asarray(self.train_idx, dtype=np.int64).tobytes() +
                                          np.asarray(self.valid_idx, dtype=np.int64).tobytes() +
                                          np.asarray(self.confirmation_idx, dtype=np.int64).tobytes()).hexdigest()
@@ -127,6 +192,8 @@ class Engine:
         self.research_results = []
         self.research_cache = {}
         self.research_fit_cache = {}
+        self.secondary_fits_attempted = 0
+        self.max_secondary_fits = self.config.max_secondary_fits
         if self.task.task_type == "classification":
             from frankenml_ambiguity import classification_ambiguity
             self.task.profile["training_label_ambiguity"] = classification_ambiguity(
@@ -246,10 +313,10 @@ class Engine:
         if self.task.task_type in {"clustering", "anomaly_detection", "ranking"}:
             return
         if self.task.task_type == "classification":
-            counts = np.bincount(self.task.y.astype(int), minlength=len(self.task.classes)).astype(float)
+            counts = np.bincount(self.task.y[self.train_idx].astype(int), minlength=len(self.task.classes)).astype(float)
             prediction = np.tile(counts / counts.sum(), (len(self.task.X_test), 1))
         else:
-            point = np.median(self.task.y) if self.task.metric == "mae" else np.mean(self.task.y)
+            point = np.median(self.task.y[self.train_idx]) if self.task.metric == "mae" else np.mean(self.task.y[self.train_idx])
             prediction = np.full(len(self.task.X_test), point, dtype=float)
         self._write(prediction, "emergency_prior")
 
@@ -321,6 +388,9 @@ class Engine:
         return result
 
     def run_trial(self, candidate: dict, trial_id: str, allowance: float, full=False, evaluation=None):
+        if not full and (getattr(self, "_supervised_confirmation_consumed", False)
+                         or getattr(self, "_ranking_selection_lock", None)):
+            raise RuntimeError("Adaptive fits are closed after final confirmation")
         if full and evaluation is not None:
             raise ValueError("A secondary diagnostic fit cannot be a full refit")
         train_idx = self.train_idx if evaluation is None else evaluation["train_idx"]
@@ -426,8 +496,9 @@ class Engine:
                 if not full and len(confirmation_idx):
                     confirmation_pred = validate_predictions(outputs["confirmation_pred"], len(confirmation_idx),
                                                              self.task.task_type, len(self.task.classes))
-                    self.confirmation_predictions[trial_id] = query_rank_normalize(
+                    self.confirmation_predictions[trial_id] = (query_rank_normalize(
                         confirmation_pred, self.task.groups[confirmation_idx])
+                        if self.task.task_type == "ranking" else confirmation_pred)
             if self.task.task_type == "ranking":
                 test_pred = query_rank_normalize(test_pred, self.task.test_groups)
                 if valid_pred is not None:
@@ -574,9 +645,152 @@ class Engine:
                 families.add(family)
         return result
 
+    def _decision_state(self):
+        try:
+            state = build_decision_state(self.records, self.research_results,
+                task_type=self.task.task_type, metric=self.task.metric,
+                task_metadata=self.task.task_metadata)
+            atomic_json(self.directory / "decision_state.json", state)
+            return state
+        except (ValueError, TypeError, KeyError, OverflowError) as error:
+            self.journal.emit("decision_state_unavailable", error_type=type(error).__name__)
+            return None
+
+    def _automatic_recipe_checks(self, *, final=True):
+        """Spend bounded development fits before review, never sealed labels."""
+        if not getattr(self, "_supervised_guard_enabled", False):
+            return
+        builtin = self._builtin_finalists()
+        if not builtin:
+            return False
+        if not final and len(self.records) >= self.config.max_trials:
+            return False
+        if not final and (not self.planner.available or self.graph.pending_count
+                or not self.planner._can_call("planner") or self._llm_allowance() < 20.):
+            return False
+        all_records = self.records
+        contenders = sorted((r for r, _, _ in self.successes
+            if not recipe_lineage(r, all_records)["pure_builtin"]), key=lambda r: -r["utility"])
+        completed = False
+        for record in contenders[:2 if final else 1]:
+            if not final and record["utility"] <= self.successes[builtin[0]][0]["utility"]:
+                continue
+            state = self._decision_state()
+            if state is None:
+                break
+            receipt = candidate_decision(record["candidate"], state)
+            if receipt["state"] in {"rejected", "secondary_confirmed"}:
+                continue
+            if self.secondary_fits_attempted >= self.max_secondary_fits:
+                break
+            baseline = self.successes[builtin[0]][0]
+            completed = self._research_action({"tool": "validate_recipe_pair", "trial_id": record["trial_id"],
+                "baseline_trial_id": baseline["trial_id"],
+                "reason": "Bounded automatic eligibility check against the strongest pure-builtin single recipe"},
+                automatic=True, followup=not final) or completed
+        return completed
+
+    def _supervised_final_selection(self):
+        """Lock one eligible challenger and one automatic pool, then open y once."""
+        if getattr(self, "_supervised_confirmation_consumed", False):
+            raise RuntimeError("Supervised confirmation already consumed")
+        builtin = self._builtin_finalists()
+        if not builtin:
+            raise RuntimeError("No pure builtin anchor is available for supervised publication")
+        counts = (np.bincount(self.task.y[self.train_idx].astype(int), minlength=len(self.task.classes))
+                  if self.task.task_type == "classification" else None)
+        groups = None
+        if counts is not None:
+            from frankenml_validation import _components
+            groups, _ = _components(self.task.X.iloc[self.valid_idx],
+                None if self.task.groups is None else self.task.groups[self.valid_idx])
+        def pool(indices):
+            if self.config.ensemble:
+                return self._ensemble_selection(indices, counts, groups)
+            best = max(indices, key=lambda i: self.successes[i][0]["utility"])
+            weights = np.zeros(len(self.successes)); weights[best] = 1.
+            record, prediction, _ = self.successes[best]
+            return {"weights": weights, "prediction": prediction, "score": record["score"],
+                    "single_best_score": record["score"], "single_best_index": best,
+                    "postprocess": {"kind": "identity"}}
+        sign = -1. if direction(self.task.metric) == "minimize" else 1.
+        def best_pool(allowed):
+            ordered = sorted(allowed, key=lambda i: -self.successes[i][0]["utility"])
+            narrow = ordered[:8]
+            diverse = list(narrow)
+            families = {self.successes[i][0]["candidate"]["family"] for i in diverse}
+            for i in ordered:
+                family = self.successes[i][0]["candidate"]["family"]
+                if family not in families:
+                    diverse.append(i); families.add(family)
+            chosen = pool(narrow)
+            if diverse != narrow:
+                alternative = pool(diverse)
+                if sign * alternative["score"] > sign * chosen["score"]:
+                    chosen = alternative
+            incumbent = self._incumbent_selection()
+            if incumbent is not None and all(i in allowed for i, w in enumerate(incumbent["weights"]) if w > 1e-8):
+                if sign * incumbent["score"] > sign * chosen["score"]:
+                    chosen = {**chosen, **incumbent}
+            return chosen
+        # Preserve the automatic selector's diverse-family and materialized
+        # incumbent alternatives. The guard must not weaken its own baseline.
+        pure = {i for i, (r, _, _) in enumerate(self.successes)
+                if recipe_lineage(r, self.records)["pure_builtin"]}
+        baseline = best_pool(pure)
+        state = self._decision_state()
+        eligible = set(pure)
+        if state is not None:
+            for i, (record, _, _) in enumerate(self.successes):
+                if candidate_decision(record["candidate"], state)["eligible_for_final_comparison"]:
+                    eligible.add(i)
+        proposal = best_pool(eligible)
+        if sign * proposal["score"] <= sign * baseline["score"]:
+            proposal = baseline
+        def members(option):
+            return [{"trial_id": r["trial_id"], "weight": float(w)}
+                    for w, (r, _, _) in zip(option["weights"], self.successes) if w > 1e-8]
+        locked = {"kind": "single_reserved_supervised_confirmation",
+            "baseline_members": members(baseline), "proposal_members": members(proposal),
+            "baseline_postprocess": copy.deepcopy(baseline.get("postprocess", {"kind": "identity"})),
+            "proposal_postprocess": copy.deepcopy(proposal.get("postprocess", {"kind": "identity"})),
+            "baseline_search_score": baseline["score"], "proposal_search_score": proposal["score"],
+            "eligible_trial_ids": [self.successes[i][0]["trial_id"] for i in sorted(eligible)],
+            "confirmation_used_for_search": False,
+            "baseline_scope": "pure builtin ancestry within this run, not an independent offline run"}
+        # Persist compositions before reading the reserve. Selection/refit cannot
+        # ask the planner, change weights or retry this comparison afterwards.
+        atomic_json(self.directory / "locked_supervised_comparison.json", locked)
+        self._supervised_confirmation_consumed = True
+        if proposal is baseline:
+            decision = {"accepted": False, "reason": "no_eligible_primary_improvement"}
+        elif (not len(self.confirmation_idx) or any(m["trial_id"] not in self.confirmation_predictions
+                for m in locked["baseline_members"] + locked["proposal_members"])):
+            decision = {"accepted": False, "reason": "independent_confirmation_unavailable"}
+        else:
+            def predict(option):
+                values = sum(w * self.confirmation_predictions[r["trial_id"]]
+                    for w, (r, _, _) in zip(option["weights"], self.successes) if w > 1e-8)
+                return apply_postprocess(values, option.get("postprocess", {"kind": "identity"}))
+            decision = supervised_confirmation_decision(self.task.y[self.confirmation_idx],
+                predict(proposal), predict(baseline), self.task.metric,
+                task_type=self.task.task_type, n_classes=len(self.task.classes),
+                units=self.confirmation_units,
+                unit_kind=self.split_info["confirmation"]["unit_kind"], seed=self.config.seed)
+        locked["decision"] = decision
+        return (proposal if decision["accepted"] else baseline), locked
+
     def select(self, final=False):
         if not self.successes:
             return None
+        supervised_guard = getattr(self, "_supervised_guard_enabled", False)
+        if getattr(self, "_supervised_selection_lock", None):
+            previous_count, locked_state = self._supervised_selection_lock
+            if previous_count != len(self.successes) or not final:
+                raise RuntimeError("Supervised confirmation consumed; further adaptive selection is forbidden")
+            return copy.deepcopy(locked_state)
+        if getattr(self, "_supervised_confirmation_consumed", False):
+            raise RuntimeError("Supervised confirmation consumed before a publication failure")
         if final and self.task.task_type == "ranking" and getattr(self, "_ranking_selection_lock", None):
             previous_count, locked_state = self._ranking_selection_lock
             if previous_count != len(self.successes):
@@ -584,7 +798,9 @@ class Engine:
             return copy.deepcopy(locked_state)
         predictions = [r[1] for r in self.successes]
         selection_guard = None
-        if final and self.task.task_type == "anomaly_detection":
+        if final and supervised_guard:
+            selected, selection_guard = self._supervised_final_selection()
+        elif final and self.task.task_type == "anomaly_detection":
             baseline = next((i for i, (record, _, _) in enumerate(self.successes)
                              if record.get("origin") == "builtin"
                              and not record["candidate"].get("parent_id")
@@ -597,7 +813,7 @@ class Engine:
             # Keep the original bounded selector, with the available builtin
             # pool as a feasible alternative when LLM trials displace its members.
             indices = sorted(range(len(self.successes)), key=lambda i: -self.successes[i][0]["utility"])[:8]
-            counts = np.bincount(self.task.y.astype(int), minlength=len(self.task.classes)) if self.task.task_type == "classification" else None
+            counts = np.bincount(self.task.y[self.train_idx].astype(int), minlength=len(self.task.classes)) if self.task.task_type == "classification" else None
             groups = pd.util.hash_pandas_object(self.task.X.iloc[self.valid_idx], index=False).to_numpy() if counts is not None else None
             if self.task.task_type == "ranking":
                 groups = self.task.groups[self.valid_idx]
@@ -633,7 +849,10 @@ class Engine:
                 "scope": "builtin_and_family_diverse_pools_and_materialized_incumbent_at_finalization",
             }
         else:
-            best = max(range(len(self.successes)), key=lambda i: self.successes[i][0]["utility"])
+            permitted = self._builtin_finalists() if supervised_guard else list(range(len(self.successes)))
+            if not permitted:
+                return None
+            best = max(permitted, key=lambda i: self.successes[i][0]["utility"])
             weights = np.zeros(len(predictions)); weights[best] = 1.
             score = self.successes[best][0]["score"]
             selected = {"weights": weights, "prediction": predictions[best], "score": score,
@@ -685,6 +904,8 @@ class Engine:
                                       "candidate": r["candidate"], "best_iteration": r.get("best_iteration"),
                                       "trial_seconds": r["elapsed_seconds"]})
         test = apply_postprocess(test, state["postprocess"])
+        if final and supervised_guard:
+            self._supervised_selection_lock = (len(self.successes), copy.deepcopy(state))
         self._write(test, "selected_validation_models", state["score"], members=state["members"])
         np.savez_compressed(self.directory / "selected_predictions.npz", valid_pred=valid, test_pred=test,
                             valid_idx=self.valid_idx)
@@ -693,6 +914,8 @@ class Engine:
         self.best_state = state
         if final and self.task.task_type == "ranking":
             self._ranking_selection_lock = (len(self.successes), copy.deepcopy(state))
+        if final and supervised_guard:
+            self._supervised_selection_lock = (len(self.successes), copy.deepcopy(state))
         return state
 
     def reserve(self):
@@ -723,6 +946,29 @@ class Engine:
                     if family not in families:
                         eligible.add(i)
                         families.add(family)
+            if getattr(self, "_supervised_guard_enabled", False):
+                # A better unconfirmed LLM trial must not hide the pure
+                # or independently confirmed member of the same family.
+                pure = [i for i in ranking if recipe_lineage(self.successes[i][0], self.records)["pure_builtin"]]
+                permitted = list(pure)
+                if getattr(self, "research_results", []):
+                    try:
+                        decisions = build_decision_state(self.records, self.research_results,
+                            task_type=self.task.task_type, metric=self.task.metric,
+                            task_metadata=self.task.task_metadata)
+                        permitted += [i for i in ranking if i not in permitted and
+                            candidate_decision(self.successes[i][0]["candidate"], decisions)["eligible_for_final_comparison"]]
+                    except (KeyError, ValueError, TypeError, OverflowError):
+                        pass
+                for pool in (pure, sorted(permitted, key=lambda i: -self.successes[i][0]["utility"])):
+                    eligible.update(pool[:8 if self.config.ensemble else 1])
+                    if not self.config.ensemble:
+                        continue
+                    families = set()
+                    for i in pool:
+                        family = self.successes[i][0]["candidate"]["family"]
+                        if family not in families:
+                            eligible.add(i); families.add(family)
             by_id = {r.get("trial_id"): i for i, (r, _, _) in enumerate(self.successes)}
             eligible.update(by_id[m["trial_id"]] for m in self.best_state["members"]
                             if m.get("trial_id") is not None and m["trial_id"] in by_id)
@@ -749,7 +995,11 @@ class Engine:
         return min(180., self.config.seconds * .08)
 
     def _search_reserve(self):
-        return self.reserve() + self._review_wall_reserve()
+        secondary = (min(600., self.config.seconds * .1)
+            if getattr(self, "_supervised_guard_enabled", False) and self.config.llm
+            and getattr(self, "secondary_fits_attempted", 0) < getattr(self, "max_secondary_fits", 8)
+            else 0.)
+        return self.reserve() + self._review_wall_reserve() + secondary
 
     def _followup_fit_reserve(self, candidate=None):
         estimator = getattr(self.graph, "expected_cost", None)
@@ -818,11 +1068,14 @@ class Engine:
                 fitted_transform_metadata=transformer.metadata())
         return frames, metadata
 
-    def _research_action(self, proposed):
+    def _research_action(self, proposed, *, automatic=False, followup=False):
         """Execute a bounded trusted tool; its fits never enter the ensemble."""
+        if getattr(self, "_supervised_confirmation_consumed", False) or getattr(self, "_ranking_selection_lock", None):
+            raise RuntimeError("Research is closed after final confirmation")
         action = validate_research_action(proposed, self.records)
-        feedback_allowance = self._llm_allowance()
-        if feedback_allowance < 20.:
+        feedback_required = not automatic or followup
+        feedback_allowance = self._llm_allowance() if feedback_required else 0.
+        if feedback_required and feedback_allowance < 20.:
             # The requesting completion may have spent its whole allowance.
             # This applies to cheap inspections and cached results as well as
             # secondary fits: do not claim a usable tool iteration without a
@@ -858,6 +1111,7 @@ class Engine:
                   "scope": "adaptive diagnostic on supplied training data; never outer/test labels",
                   "evidence_audit": proposed.get("evidence_audit"), "reason": action.get("reason"),
                   "acceptance_criterion": action.get("acceptance_criterion")}
+        result["initiator"] = ("automatic_midsearch_check" if followup else "automatic_finalist_check") if automatic else "llm"
         started = time.monotonic()
         indexed = {r["trial_id"]: r for r in self.records}
         try:
@@ -920,14 +1174,16 @@ class Engine:
                     max_folds=2, groups=self.task.groups)
                 result["validation_plan"] = metadata
                 evaluations = {"candidate": [], "baseline": []}
-                feedback_reserve = min(180., max(20., self.config.seconds * .08))
-                followup_fit_reserve = self._followup_fit_reserve()
-                protected = self._search_reserve() + feedback_reserve + followup_fit_reserve
+                feedback_reserve = min(180., max(20., self.config.seconds * .08)) if feedback_required else 0.
+                followup_fit_reserve = self._followup_fit_reserve() if feedback_required else 0.
+                protected_final = (self.reserve() + self._review_wall_reserve()
+                                   if automatic and not followup else self._search_reserve())
+                protected = protected_final + feedback_reserve + followup_fit_reserve
                 budget = min(600., self.config.seconds * .20, self.remaining() - protected - 10.)
                 result["wall_reservations"] = {
                     "feedback_seconds": feedback_reserve,
                     "followup_fit_seconds": followup_fit_reserve,
-                    "refit_and_review_seconds": self._search_reserve(),
+                    "refit_and_review_seconds": protected_final,
                     "tool_budget_seconds": max(0., budget)}
                 estimated_pair = max(10., float(current.get("elapsed_seconds", 0))
                                      + float(baseline.get("elapsed_seconds", 0)))
@@ -949,7 +1205,7 @@ class Engine:
                             break
                         for side, record in (("baseline", baseline), ("candidate", current)):
                             available = min(tool_deadline - time.monotonic(),
-                                            self.remaining() - self._search_reserve()
+                                            self.remaining() - protected_final
                                             - feedback_reserve - followup_fit_reserve - 5.)
                             fit_id = f"{result['trial_id']}_f{fold_index}_{side}"
                             execution_identity = {"recipe": effective_config(record["candidate"],
@@ -964,9 +1220,11 @@ class Engine:
                             if cached_fit is not None:
                                 item = copy.deepcopy(cached_fit)
                                 fit_id = item["trial_id"]
-                            elif available < per_fit_cap - .5:
+                            elif (available < per_fit_cap - .5 or
+                                  getattr(self, "secondary_fits_attempted", 0) >= getattr(self, "max_secondary_fits", 8)):
                                 item = {"status": "unavailable", "score": None}
                             else:
+                                self.secondary_fits_attempted = getattr(self, "secondary_fits_attempted", 0) + 1
                                 item, _, _ = self.run_trial(copy.deepcopy(record["candidate"]),
                                     fit_id, per_fit_cap, evaluation=fold)
                                 actual_fits += 1
@@ -1016,6 +1274,8 @@ class Engine:
         return self.remaining() - self.reserve() < 360.
 
     def _ask(self, *, idle=False):
+        if getattr(self, "_supervised_confirmation_consumed", False) or getattr(self, "_ranking_selection_lock", None):
+            raise RuntimeError("Planner is closed after final confirmation")
         if not self.planner.available:
             return False
         # Do not hold ordinary planning hostage to a coding phase that can no
@@ -1059,6 +1319,7 @@ class Engine:
                              "trial_slots_remaining": slots, "max_new_candidates": min(slots, 1 if self.config.llm_loop == "adaptive" else 3),
                              "pending_candidates": self.graph.pending_count,
                              "research_results": getattr(self, "research_results", []),
+                             "secondary_fit_slots_remaining": max(0, getattr(self, "max_secondary_fits", 8) - getattr(self, "secondary_fits_attempted", 0)),
                              "remaining_builtin_recipes": self.graph.remaining_builtin_recipes()})
             proposal_request = copy.deepcopy(getattr(self.planner, "_last_successful_request", None))
             action_completed = False
@@ -1085,6 +1346,8 @@ class Engine:
             return False
 
     def _coding_candidate(self):
+        if getattr(self, "_supervised_confirmation_consumed", False) or getattr(self, "_ranking_selection_lock", None):
+            raise RuntimeError("Coding is closed after final confirmation")
         """Ask the LLM for a new transformation grounded in a real model result.
 
         This phase has its own scheduling slot. A ready-made feature formula is
@@ -1144,6 +1407,8 @@ class Engine:
             return None
 
     def _final_review(self):
+        if getattr(self, "_supervised_confirmation_consumed", False) or getattr(self, "_ranking_selection_lock", None):
+            raise RuntimeError("Review must precede final confirmation")
         if not getattr(self.config, "llm", False) or self.config.llm_loop != "adaptive" or not self.records:
             return
         allowance = max(0., min(180., self.remaining() - self.reserve() - 8.))
@@ -1175,6 +1440,7 @@ class Engine:
         available = max(0., self.remaining() - 10.)
         ordered = sorted(state["members"], key=lambda m: (-m["weight"], costs[m["trial_id"]]))
         ranking = self.task.task_type == "ranking"
+        sealed_supervised = getattr(self, "_supervised_guard_enabled", False)
         plan = {"scope": "full_training_refit_without_outer_labels", "available_seconds": available,
                 "requested_trial_ids": [m["trial_id"] for m in ordered],
                 "estimated_seconds": {m["trial_id"]: costs[m["trial_id"]] for m in ordered},
@@ -1186,7 +1452,14 @@ class Engine:
                     "best_iteration": record.get("best_iteration"), "trial_seconds": record["elapsed_seconds"]}
 
         members = []
-        if ranking:
+        if sealed_supervised:
+            # Refit exactly the sealed composition or keep its existing trained
+            # predictions. Partial completion cannot create an untested blend.
+            if sum(costs[m["trial_id"]] for m in ordered) <= available:
+                members = ordered
+            else:
+                plan["budget_selection"] = "retain_locked_validation_models"
+        elif ranking:
             # Never create a new unconfirmed ranking blend by dropping members.
             if sum(costs[m["trial_id"]] for m in ordered) <= available:
                 members = ordered
@@ -1236,6 +1509,8 @@ class Engine:
             # participant cannot remain disguised as a fully refitted ensemble.
             total = sum(m["weight"] for m in completed)
             selected = [{**m, "weight": m["weight"] / total} for m in completed]
+            if sealed_supervised and len(completed) != len(original["members"]):
+                return
             changed = {m["trial_id"] for m in selected} != {m["trial_id"] for m in original["members"]}
             postprocess = ({"kind": "identity", "reason": "refit_members_changed"} if changed
                            else copy.deepcopy(original.get("postprocess", {"kind": "identity"})))
@@ -1351,7 +1626,7 @@ class Engine:
             self.refitted_models[member["trial_id"]] = r
             completed.append(member)
             plan["completed_trial_ids"].append(member["trial_id"])
-            if not ranking or len(completed) == len(members):
+            if (not ranking and not sealed_supervised) or len(completed) == len(members):
                 publish()
             atomic_json(self.directory / "refit_plan.json", plan)
         plan["status"] = ("complete_selection_published" if plan["published_trial_ids"]
@@ -1449,8 +1724,17 @@ class Engine:
                     self.journal.emit("repair_degraded", error=type(exc).__name__)
             atomic_json(self.directory / "trials.json", self.records)
             atomic_json(self.directory / "experiment_ledger.json", experiment_ledger(self.records))
+            if (index + 1 >= max(3, self.config.max_trials // 2)
+                    and index + 1 < self.config.max_trials
+                    and not getattr(self, "_midsearch_check_attempted", False)
+                    and self._automatic_recipe_checks(final=False)):
+                self._midsearch_check_attempted = True
+                # Give measured negative/positive evidence back while primary
+                # trial slots and a normal planning call still remain.
+                self._ask(idle=True)
             if self.config.llm_loop == "legacy" and self.planner.available and (index + 1) % 3 == 0:
                 self._ask()
+        self._automatic_recipe_checks()
         self._final_review()
         self.finalize()
         usage = self.planner.summary()
@@ -1480,6 +1764,8 @@ class Engine:
             limitations.append("Ranking uses one reserved-query confirmation comparison after search. Small samples and full-data refitting still prevent any guarantee of outer improvement.")
         if self.task.task_type == "clustering":
             limitations.append("Cluster selection uses a bounded sample in one fixed train-fitted geometry; cluster identifiers are not averaged. It does not establish semantic ground-truth clusters.")
+        if getattr(self, "_supervised_guard_enabled", False):
+            limitations.append("Supervised LLM ancestry requires exact-recipe secondary evidence and one sealed comparison with the within-run builtin pool. The bootstrap is a conditional diagnostic, not a guarantee of improvement over an independently budgeted offline run. Full refits use more rows and are not directly scored by this check.")
         if not usage.get("successful_calls", 0):
             limitations.append("No schema-valid configured LLM response was obtained; measured model results describe the built-in search.")
         elif not activity["llm_trials_trained"]:
@@ -1492,12 +1778,17 @@ class Engine:
             "task_type": self.task.task_type,
             "target": self.task.target, "metric": self.task.metric, "policy": self.config.policy,
             "llm_available": self.llm_initially_available, "llm_enabled": self.config.llm,
+            "requested_llm": getattr(self, "requested_llm", self.config.llm),
+            "effective_llm_disabled_reason": getattr(self, "effective_llm_disabled_reason", None),
             "llm_usage": usage,
             "llm_activity": activity,
             "search_expansion": self.graph.expansion_summary(),
             "research_tools": {"actions_completed": len(self.research_results),
                                "results": self.research_results,
                                "secondary_fits_enter_ensemble": False},
+            "secondary_fit_budget": {"limit": self.max_secondary_fits,
+                "actual": self.secondary_fits_attempted,
+                "cache_hits": sum(r.get("reused_model_fits", 0) for r in self.research_results)},
             "llm_response_observed": usage.get("successful_calls", 0) > 0,
             "evaluation_kind": "internal_validation_only", "split": self.split_info,
             "selection_metric": self.selection_metric,

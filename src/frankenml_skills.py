@@ -21,6 +21,7 @@ def research_skills(task: dict, profile: dict) -> list[dict]:
         "id": "hypothesis_validation",
         "procedure": [
             "State an observed weakness, a proposed mechanism and an observable refutation separately.",
+            "Read decision_options and selection_policy. Primary gains alone cannot promote supervised LLM recipes: validate exact promising changes, revise rejected ones, or retain the automatic anchor. Changed descendants do not inherit confirmation; spend the finite secondary-fit budget on a few falsifiable hypotheses.",
             "Feature importance measures model usage, not missing causal signal: a low value does not establish that a feature is underused. One-dimensional error slices do not establish an interaction. Test those explanations as hypotheses.",
             "After a fit, compare the stated refutation criterion with the actual score and affected slices. Report partial support when overall quality improves but a predicted slice correction does not occur; one split does not prove the mechanism.",
             "Change one component; preserve generated code explicitly with its exact parent SHA unless testing its removal.",

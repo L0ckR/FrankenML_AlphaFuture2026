@@ -45,6 +45,7 @@ class Config:
     refit: bool = True
     trial_seconds: int = 720
     max_models: int = 3
+    max_secondary_fits: int = 8
 
     @classmethod
     def from_env(cls) -> "Config":
@@ -72,5 +73,6 @@ class Config:
             refit=os.environ.get("FRANKEN_REFIT", "1") != "0",
             trial_seconds=env_int("FRANKEN_TRIAL_SECONDS", 720, 5, 1800),
             max_models=env_int("FRANKEN_MAX_MODELS", 3, 1, 5),
+            max_secondary_fits=env_int("FRANKEN_MAX_SECONDARY_FITS", 8, 0, 8),
         )
 

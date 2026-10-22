@@ -645,10 +645,39 @@ def bound_payload(payload, maximum, make_facts, memory_fallback=None):
         if row.get("trial_id"):
             protected.update(row["trial_id"] + ":" + name for name in (
                 "validation_audit.mean_utility_gain", "validation_audit.min_utility_gain", "acceptance.evaluation"))
+    if size(payload) > maximum:
+        # Repeated navigation prose must give way before measured evidence.
+        # Keep source/recipe hashes, exact-parent bindings and all required IDs.
+        targets = list(payload["evidence"]) + [r.get("experiment", {}) for r in payload["research_results"]]
+        targets.append(payload.get("latest_execution_failure") or {})
+        for target in targets:
+            missing = target.get("recipe_missing") or {}
+            if missing.get("use_exact_parent_override"):
+                missing["instruction"] = "Copy parent_id with overrides; never reconstruct defaults."
+            elif str(missing.get("reason", "")).startswith("failed_"):
+                missing["instruction"] = "Failed trial omitted; cannot serve as an override parent."
+        if required:
+            key = "role_request" if "role_request" in payload else "request"
+            payload[key] = "Review required IDs with exact facts; explain negatives and uncertainty. No new experiments or tools."
+            required["instruction"] = "List each required ID, cite a delivered fact, explain its outcome."
+        else:
+            payload["request"] = "Choose one affordable experiment or tool. Cite delivered facts, copy exact parents, respect budgets."
     while size(payload) > maximum and payload["observed_facts"]:
         removable = next((i for i in range(len(payload["observed_facts"]) - 1, -1, -1)
                           if payload["observed_facts"][i].get("fact_id") not in protected), None)
         if removable is None:
             break
         payload["observed_facts"].pop(removable)
+    options = payload.get("decision_options")
+    if isinstance(options, dict):
+        # Review packs a planning envelope again. Reconcile references after
+        # every packing pass, not just when its initial hints were constructed.
+        delivered = {fact["fact_id"] for fact in payload["observed_facts"]}
+        for item in options.get("items", []):
+            prior = item.get("delivered_fact_ids", [])
+            item["delivered_fact_ids"] = [fact for fact in prior if fact in delivered]
+            item["omitted_fact_ids"] = item.get("omitted_fact_ids", 0) + len(prior) - len(item["delivered_fact_ids"])
+            item["evidence_available"] = bool(item["delivered_fact_ids"])
+            if not item["evidence_available"]:
+                item["options"] = ["inspect", "retain_baseline"]
     return payload

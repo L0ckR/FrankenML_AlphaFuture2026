@@ -1,0 +1,1102 @@
+{
+  "schema_version": 2,
+  "purpose": "v16_frozen_three_mode_comparison",
+  "created_utc": "2026-10-22T05:51:35.560174+00:00",
+  "manifest": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v20_holdout/data_manifest.json",
+  "manifest_sha256": "96f776beae0957069c4766921d51fa06c266fef03f32f704a5eeb573c0f4345e",
+  "archive": "/home/lockr/projects/FrankenML_AlphaFuture2026/submissions/frankenml_solution_v20_flat.zip",
+  "archive_sha256": "777b292daa00c3bd65fbcf50690828775ec8520d8e3f940ae34f637aa143bb1b",
+  "previous_archive": "/home/lockr/projects/FrankenML_AlphaFuture2026/submissions/frankenml_solution_v19_rev2_flat.zip",
+  "previous_archive_sha256": "44f3d23c5b0d95e005f0d4728255eee9843b8dd26d1fba547dd0fc88be73eb38",
+  "dependency_sha256": {
+    "scripts/run_v16_transfer.py": "54acc386a36144e12abca3d2952f482c7ade24b59245a9e8da7b1a3a65124758",
+    "scripts/run_v15_llm_benchmark.py": "a0ee80fb4fe224e03f169968901ba8e2f06f3cb45bd4533fd2d9f50902b9a529",
+    "scripts/run_external_benchmark.py": "31652a086fba1cbf978e2a353b0941771327a336176935e9c007e833d4d2944d"
+  },
+  "python_executable": "/usr/bin/python3.12",
+  "python_binary_sha256": "e50d468e8b0adfb05733f5b87b3cff34829c4a8c1aea50c865aa8bdfe4bb150f",
+  "official_requirements_sha256": "9173b0388532fbd2a709e4f4b3029e3b9ccab685fce43a85261ffa1ba95efbe6",
+  "package_versions": {
+    "numpy": "1.26.4",
+    "pandas": "2.2.3",
+    "scipy": "1.12.0",
+    "scikit-learn": "1.5.2",
+    "catboost": "1.2.8",
+    "lightgbm": "4.6.0",
+    "xgboost": "2.1.4",
+    "openai": "1.68.2"
+  },
+  "settings": {
+    "seconds": 10620,
+    "trials": 72,
+    "threads": 8,
+    "memory_mb": 26000,
+    "seed": 20261027,
+    "llm_max_calls": 12,
+    "llm_max_tokens": 64000,
+    "llm_context_chars": 18000,
+    "policy": "portfolio",
+    "llm_loop": "adaptive",
+    "llm_features": true
+  },
+  "provider": {
+    "model": "minimax-m3.1-flash-free",
+    "base_url_sha256": "1d0c8dae4013f0dd0883ac7692d61535aa7cdbad5eab0302c57fa1d0f07fe77a",
+    "api_format": "chat_completions",
+    "provider_headers": "opencode_go"
+  },
+  "cases": {
+    "iranian_churn": {
+      "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/.local_setup/v20_holdout/cases/iranian_churn",
+      "metadata": {
+        "title": "Customer churn from prior telecom usage",
+        "task_type": "classification",
+        "metric": "macro_f1",
+        "target": "Churn",
+        "output_column": "Churn",
+        "output_kind": "labels",
+        "split": {
+          "kind": "fixed_target_free_group_holdout",
+          "seed": 20261026,
+          "labels_used_for_split": false,
+          "seed_retries": 0,
+          "engine_seed_changes_outer": false,
+          "requested_test_group_fraction": 0.2,
+          "group_definition": "Exact original predictor values",
+          "source_rows": 3150,
+          "unique_split_groups": 2836,
+          "largest_component_rows": 11,
+          "train_groups": 2268,
+          "test_groups": 568,
+          "split_group_overlap": 0,
+          "exact_feature_group_overlap": 0,
+          "train_indices_sha256": "b38cd0141cd2af538c3e82e1c8d0a4947a35b3ba585eaa0e837c399fa019e291",
+          "test_indices_sha256": "3ba3fd9ceaaaa51bbe7adfcff323b4f11c8770a7e78f6318cd2b45a42d7be56f",
+          "train_rows": 2530,
+          "test_rows": 620
+        },
+        "selection_based_on_agent_performance": false,
+        "transforms": [
+          "Preserve all13 original predictors and original0/1 target",
+          "Add only a non-predictive exact-feature group key"
+        ],
+        "limitations": [
+          "Public source may have appeared in LLM pretraining; local freshness does not establish pretraining novelty",
+          "One fixed outer partition with two engine seeds; source publication scores use different protocols and are not claimed comparable",
+          "Source predictors summarize first9months and churn is observed atmonth12; random customer holdout is not a chronological deployment trial",
+          "Anonymous source provides no additional customer identity or collection-time groups"
+        ],
+        "class_labels": [
+          "0",
+          "1"
+        ],
+        "group_column": "validation_group",
+        "source_urls": [
+          "https://archive.ics.uci.edu/dataset/563/iranian+churn+dataset",
+          "https://doi.org/10.24432/C5JW3Z",
+          "https://archive.ics.uci.edu/static/public/563/iranian+churn+dataset.zip"
+        ],
+        "source_sha256": {
+          "iranian_churn.zip": "696c3a1812267980751f30d19193a1b430ac4ad76172bb089e664c96813ead66"
+        },
+        "source_files": [
+          {
+            "url": "https://archive.ics.uci.edu/static/public/563/iranian+churn+dataset.zip",
+            "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/.local_setup/v20_holdout/raw/iranian_churn.zip",
+            "sha256": "696c3a1812267980751f30d19193a1b430ac4ad76172bb089e664c96813ead66",
+            "bytes": 41943
+          }
+        ],
+        "license": {
+          "name": "CC BY 4.0",
+          "url": "https://creativecommons.org/licenses/by/4.0/",
+          "evidence_url": "https://archive.ics.uci.edu/dataset/563/iranian+churn+dataset",
+          "attribution": "Iranian Churn (2020), UCI Machine Learning Repository"
+        },
+        "provider": "UCI Machine Learning Repository",
+        "uci_id": 563,
+        "doi": "10.24432/C5JW3Z",
+        "is_synthetic": false,
+        "name": "iranian_churn",
+        "id_columns": [
+          "row_id"
+        ],
+        "data_dir": "data",
+        "output_columns": [
+          "row_id",
+          "Churn"
+        ],
+        "train_rows": 2530,
+        "test_rows": 620,
+        "n_rows": 3150,
+        "n_features": 13,
+        "text_columns": [],
+        "source_accessed": "2026-10-22",
+        "preparation_script_sha256": "fd09fc3b7f955142de6e1c95bc768696c60804d57d7833c2582b5ebb224d93d6",
+        "outer_labels_visible_to_agent": false,
+        "evaluator_labels_outside_task": true,
+        "frozen_before_any_model_run": true,
+        "split_fixed_before_agent_run": true,
+        "no_seed_or_parameter_selection": true,
+        "models_run_during_preparation": false,
+        "external_data_in_submission": false,
+        "comparable_published_score": null,
+        "evaluator_path": "/home/lockr/projects/FrankenML_AlphaFuture2026/.local_setup/v20_holdout/evaluator/iranian_churn.npz",
+        "evaluator_sha256": "9445f75c966cf88ba4a02d063bf3b9d02f718e2b8d8dd0b33815b28b2a255b0d",
+        "task_sha256": "5cc7e98c677e62900d4e75b036d7b4064b4972e6cd59690b08bca3279e8aa323",
+        "case_sha256": {
+          "data/data_dictionary.csv": "da74d4023d4ebeed3acc9e8123667ab2f487f55260cc2e24011b57415460a149",
+          "data/sample_submission.csv": "865b2bbb109143ae294ee2575f7c6398536e5af1daa720b68e95d0813c5c31c3",
+          "data/test.csv": "cf10a722dc78f045ebfdf363522e0d03d9805a53dc44f95083c31d3f96336e61",
+          "data/train.csv": "dd7e0a02d8e63fe5d310dad0c74846abe5108c1b60beada1a6345e940d5a8fd9"
+        },
+        "generic_helper_sha256": "f8c20337d7996b8af78f7b21715acdcf0182a521f42c3b8eece2e24a45ce5e76",
+        "component_helper_sha256": "076549dd61d275a6104f79de2c3018949a036939c0b94f3d7c784059eab03d06",
+        "outer_labels_reopened_during_preparation": false,
+        "audit_labels_previously_revealed": false,
+        "outer_split_seed": 20261026,
+        "planned_engine_seeds": [
+          20261026,
+          20261027
+        ]
+      },
+      "input_sha256": {
+        "task.md": "5cc7e98c677e62900d4e75b036d7b4064b4972e6cd59690b08bca3279e8aa323",
+        "data/train.csv": "dd7e0a02d8e63fe5d310dad0c74846abe5108c1b60beada1a6345e940d5a8fd9",
+        "data/test.csv": "cf10a722dc78f045ebfdf363522e0d03d9805a53dc44f95083c31d3f96336e61",
+        "data/data_dictionary.csv": "da74d4023d4ebeed3acc9e8123667ab2f487f55260cc2e24011b57415460a149",
+        "data/sample_submission.csv": "865b2bbb109143ae294ee2575f7c6398536e5af1daa720b68e95d0813c5c31c3",
+        "metadata.json": "5fc466dd0fdd3202ed32570b33c6e10c3dffc325cf3226a9ec7e0ced11808fee"
+      },
+      "evaluator_path": "/home/lockr/projects/FrankenML_AlphaFuture2026/.local_setup/v20_holdout/evaluator/iranian_churn.npz",
+      "evaluator_sha256": "9445f75c966cf88ba4a02d063bf3b9d02f718e2b8d8dd0b33815b28b2a255b0d",
+      "llm_eligible": true
+    },
+    "parkinsons_motor": {
+      "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/.local_setup/v20_holdout/cases/parkinsons_motor",
+      "metadata": {
+        "title": "Motor symptom score for unseen study participants",
+        "task_type": "regression",
+        "metric": "rmse",
+        "target": "motor_UPDRS",
+        "output_column": "motor_UPDRS",
+        "output_kind": "values",
+        "split": {
+          "kind": "fixed_target_free_group_holdout",
+          "seed": 20261026,
+          "labels_used_for_split": false,
+          "seed_retries": 0,
+          "engine_seed_changes_outer": false,
+          "requested_test_group_fraction": 0.2,
+          "group_definition": "Transitive equality of original subject identity OR exact predictor values",
+          "source_rows": 5875,
+          "unique_split_groups": 42,
+          "largest_component_rows": 168,
+          "train_groups": 33,
+          "test_groups": 9,
+          "split_group_overlap": 0,
+          "exact_feature_group_overlap": 0,
+          "train_indices_sha256": "58282a3ca25a74ab3b7db15e4690e5e8bf7372c2fc019fb329d043242e933c6a",
+          "test_indices_sha256": "d84152fdf66a7beeb39ed5174715f9fe03b0bfc7dd71819a7c3c609146999a30",
+          "source_subjects": 42,
+          "train_subjects": 33,
+          "test_subjects": 9,
+          "subject_overlap": 0,
+          "train_rows": 4601,
+          "test_rows": 1274
+        },
+        "selection_based_on_agent_performance": false,
+        "transforms": [
+          "Preserve age,sex,subject-relative elapsed days and16 original voice descriptors",
+          "Remove subject identity and cotarget total_UPDRS from predictors",
+          "Add non-predictive subject/duplicate component"
+        ],
+        "limitations": [
+          "Public source may have appeared in LLM pretraining; local freshness does not establish pretraining novelty",
+          "One fixed outer partition with two engine seeds; source publication scores use different protocols and are not claimed comparable",
+          "Only42 source subjects; outer tests new subjects, not future recordings of known subjects",
+          "Source motor assessments are linearly interpolated clinical scores; this is not clinical validation"
+        ],
+        "group_column": "subject_group",
+        "source_urls": [
+          "https://archive.ics.uci.edu/dataset/189/parkinsons+telemonitoring",
+          "https://doi.org/10.24432/C5ZS3N",
+          "https://archive.ics.uci.edu/static/public/189/parkinsons+telemonitoring.zip"
+        ],
+        "source_sha256": {
+          "parkinsons_motor.zip": "2f82bb0ef96fa7d8d7edf4d97b89173e07c2cca7723440a64bc38918a83345df"
+        },
+        "source_files": [
+          {
+            "url": "https://archive.ics.uci.edu/static/public/189/parkinsons+telemonitoring.zip",
+            "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/.local_setup/v20_holdout/raw/parkinsons_motor.zip",
+            "sha256": "2f82bb0ef96fa7d8d7edf4d97b89173e07c2cca7723440a64bc38918a83345df",
+            "bytes": 292221
+          }
+        ],
+        "license": {
+          "name": "CC BY 4.0",
+          "url": "https://creativecommons.org/licenses/by/4.0/",
+          "evidence_url": "https://archive.ics.uci.edu/dataset/189/parkinsons+telemonitoring",
+          "attribution": "Athanasios Tsanas and Max Little (2009)"
+        },
+        "provider": "UCI Machine Learning Repository",
+        "uci_id": 189,
+        "doi": "10.24432/C5ZS3N",
+        "is_synthetic": false,
+        "name": "parkinsons_motor",
+        "id_columns": [
+          "row_id"
+        ],
+        "data_dir": "data",
+        "output_columns": [
+          "row_id",
+          "motor_UPDRS"
+        ],
+        "train_rows": 4601,
+        "test_rows": 1274,
+        "n_rows": 5875,
+        "n_features": 19,
+        "text_columns": [],
+        "source_accessed": "2026-10-22",
+        "preparation_script_sha256": "fd09fc3b7f955142de6e1c95bc768696c60804d57d7833c2582b5ebb224d93d6",
+        "outer_labels_visible_to_agent": false,
+        "evaluator_labels_outside_task": true,
+        "frozen_before_any_model_run": true,
+        "split_fixed_before_agent_run": true,
+        "no_seed_or_parameter_selection": true,
+        "models_run_during_preparation": false,
+        "external_data_in_submission": false,
+        "comparable_published_score": null,
+        "evaluator_path": "/home/lockr/projects/FrankenML_AlphaFuture2026/.local_setup/v20_holdout/evaluator/parkinsons_motor.npz",
+        "evaluator_sha256": "c0b751d6aa1c6afce67d898a332865a8487b4ad76f03d5eeef1bc7829bea53ba",
+        "task_sha256": "848bc56254fbf3b12efddfabdd567891be49fabbabd8d258d151df364f100e43",
+        "case_sha256": {
+          "data/data_dictionary.csv": "37d8c02b8a70ec5704b13ccde5822dd6b8b6ef0cd7a570f4aa70df83c6005f32",
+          "data/sample_submission.csv": "27b611a1ebe1e3742e48beb368c0f57b562d26b221fe8e594a066062ab4a257d",
+          "data/test.csv": "848cce670bb948bc863abdd4deb43070168ff9e4c2910e14b8e1c036205a9649",
+          "data/train.csv": "410ee452c3b779f212480212ecf75ccf7a77914cd9e4830bdb87092d90dd0546"
+        },
+        "generic_helper_sha256": "f8c20337d7996b8af78f7b21715acdcf0182a521f42c3b8eece2e24a45ce5e76",
+        "component_helper_sha256": "076549dd61d275a6104f79de2c3018949a036939c0b94f3d7c784059eab03d06",
+        "outer_labels_reopened_during_preparation": false,
+        "audit_labels_previously_revealed": false,
+        "outer_split_seed": 20261026,
+        "planned_engine_seeds": [
+          20261026,
+          20261027
+        ]
+      },
+      "input_sha256": {
+        "task.md": "848bc56254fbf3b12efddfabdd567891be49fabbabd8d258d151df364f100e43",
+        "data/train.csv": "410ee452c3b779f212480212ecf75ccf7a77914cd9e4830bdb87092d90dd0546",
+        "data/test.csv": "848cce670bb948bc863abdd4deb43070168ff9e4c2910e14b8e1c036205a9649",
+        "data/data_dictionary.csv": "37d8c02b8a70ec5704b13ccde5822dd6b8b6ef0cd7a570f4aa70df83c6005f32",
+        "data/sample_submission.csv": "27b611a1ebe1e3742e48beb368c0f57b562d26b221fe8e594a066062ab4a257d",
+        "metadata.json": "2078af6d0018838d6cea10524bfb423d46333fea7dc93b5c0587387af36c7f06"
+      },
+      "evaluator_path": "/home/lockr/projects/FrankenML_AlphaFuture2026/.local_setup/v20_holdout/evaluator/parkinsons_motor.npz",
+      "evaluator_sha256": "c0b751d6aa1c6afce67d898a332865a8487b4ad76f03d5eeef1bc7829bea53ba",
+      "llm_eligible": true
+    },
+    "farm_ads_text": {
+      "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/.local_setup/v20_holdout/cases/farm_ads_text",
+      "metadata": {
+        "title": "Farm ad owner acceptance from supplied text",
+        "task_type": "classification",
+        "metric": "macro_f1",
+        "target": "accepted",
+        "output_column": "accepted",
+        "output_kind": "labels",
+        "split": {
+          "kind": "fixed_target_free_group_holdout",
+          "seed": 20261026,
+          "labels_used_for_split": false,
+          "seed_retries": 0,
+          "engine_seed_changes_outer": false,
+          "requested_test_group_fraction": 0.2,
+          "group_definition": "Exact original supplied ad text; no outcomes",
+          "source_rows": 4143,
+          "unique_split_groups": 3269,
+          "largest_component_rows": 34,
+          "train_groups": 2615,
+          "test_groups": 654,
+          "split_group_overlap": 0,
+          "exact_feature_group_overlap": 0,
+          "train_indices_sha256": "bef20005c96895c9000a95ed35cee0b8ae44c2f0d5c2da4c6f08166e66f97225",
+          "test_indices_sha256": "e68ded49b3acf9eaae3419c96c8a665fa1d0c01aff7b70475e43e6de679ddbad",
+          "train_rows": 3322,
+          "test_rows": 821
+        },
+        "selection_based_on_agent_performance": false,
+        "transforms": [
+          "Parse only first token as original target; preserve the remaining source text",
+          "Do not supply globally vectorized farm-ads-vect or its vocabulary",
+          "Add only a non-predictive exact-text group"
+        ],
+        "limitations": [
+          "Public source may have appeared in LLM pretraining; local freshness does not establish pretraining novelty",
+          "One fixed outer partition with two engine seeds; source publication scores use different protocols and are not claimed comparable",
+          "Authors already stemmed text and removed stop words",
+          "Source website identities are unavailable; exact-text groups do not prove site or near-duplicate independence"
+        ],
+        "class_labels": [
+          "-1",
+          "1"
+        ],
+        "group_column": "text_group",
+        "source_urls": [
+          "https://archive.ics.uci.edu/dataset/218/farm+ads",
+          "https://doi.org/10.24432/C5ZC8D",
+          "https://archive.ics.uci.edu/static/public/218/farm+ads.zip"
+        ],
+        "source_sha256": {
+          "farm_ads_text.zip": "be279ec71b033b40e49e6b87873f1a94acdb023badca478cc186a113570080d8"
+        },
+        "source_files": [
+          {
+            "url": "https://archive.ics.uci.edu/static/public/218/farm+ads.zip",
+            "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/.local_setup/v20_holdout/raw/farm_ads_text.zip",
+            "sha256": "be279ec71b033b40e49e6b87873f1a94acdb023badca478cc186a113570080d8",
+            "bytes": 5369696
+          }
+        ],
+        "license": {
+          "name": "CC BY 4.0",
+          "url": "https://creativecommons.org/licenses/by/4.0/",
+          "evidence_url": "https://archive.ics.uci.edu/dataset/218/farm+ads",
+          "attribution": "Chris Mesterharm and Michael Pazzani (2011)"
+        },
+        "provider": "UCI Machine Learning Repository",
+        "uci_id": 218,
+        "doi": "10.24432/C5ZC8D",
+        "is_synthetic": false,
+        "name": "farm_ads_text",
+        "id_columns": [
+          "row_id"
+        ],
+        "data_dir": "data",
+        "output_columns": [
+          "row_id",
+          "accepted"
+        ],
+        "train_rows": 3322,
+        "test_rows": 821,
+        "n_rows": 4143,
+        "n_features": 1,
+        "text_columns": [
+          "ad_text"
+        ],
+        "source_accessed": "2026-10-22",
+        "preparation_script_sha256": "fd09fc3b7f955142de6e1c95bc768696c60804d57d7833c2582b5ebb224d93d6",
+        "outer_labels_visible_to_agent": false,
+        "evaluator_labels_outside_task": true,
+        "frozen_before_any_model_run": true,
+        "split_fixed_before_agent_run": true,
+        "no_seed_or_parameter_selection": true,
+        "models_run_during_preparation": false,
+        "external_data_in_submission": false,
+        "comparable_published_score": null,
+        "evaluator_path": "/home/lockr/projects/FrankenML_AlphaFuture2026/.local_setup/v20_holdout/evaluator/farm_ads_text.npz",
+        "evaluator_sha256": "f5c7bf1c967207777542d1c5be3c472ffec78d7eb740c2780a02b84f1b7b89ab",
+        "task_sha256": "94f8fb014d698d6b31d570abb6306ef92851073fc821129d537e069b6943f739",
+        "case_sha256": {
+          "data/data_dictionary.csv": "c91e218343676caaada7c1cdb217446b61c1be23a4b383a48427abf60edb6a7f",
+          "data/sample_submission.csv": "20bc2ced25e0a45741076f873ec14e43018cefabe22e45fcbc2afee9f2f0173f",
+          "data/test.csv": "650cd1e6d5588a46858ac012939d7da4c63ec54a168f96ae96551962cc607a05",
+          "data/train.csv": "854fa6587bc43f38770f12c530e447948f4e506bc19d1cff978b1b74d915428b"
+        },
+        "generic_helper_sha256": "f8c20337d7996b8af78f7b21715acdcf0182a521f42c3b8eece2e24a45ce5e76",
+        "component_helper_sha256": "076549dd61d275a6104f79de2c3018949a036939c0b94f3d7c784059eab03d06",
+        "outer_labels_reopened_during_preparation": false,
+        "audit_labels_previously_revealed": false,
+        "outer_split_seed": 20261026,
+        "planned_engine_seeds": [
+          20261026,
+          20261027
+        ]
+      },
+      "input_sha256": {
+        "task.md": "94f8fb014d698d6b31d570abb6306ef92851073fc821129d537e069b6943f739",
+        "data/train.csv": "854fa6587bc43f38770f12c530e447948f4e506bc19d1cff978b1b74d915428b",
+        "data/test.csv": "650cd1e6d5588a46858ac012939d7da4c63ec54a168f96ae96551962cc607a05",
+        "data/data_dictionary.csv": "c91e218343676caaada7c1cdb217446b61c1be23a4b383a48427abf60edb6a7f",
+        "data/sample_submission.csv": "20bc2ced25e0a45741076f873ec14e43018cefabe22e45fcbc2afee9f2f0173f",
+        "metadata.json": "c435d877466928836bf127889c186cdb2268df00fead3cf2f0c0a35ba5a9ed01"
+      },
+      "evaluator_path": "/home/lockr/projects/FrankenML_AlphaFuture2026/.local_setup/v20_holdout/evaluator/farm_ads_text.npz",
+      "evaluator_sha256": "f5c7bf1c967207777542d1c5be3c472ffec78d7eb740c2780a02b84f1b7b89ab",
+      "llm_eligible": true
+    },
+    "yeast_cluster": {
+      "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/.local_setup/v20_holdout/cases/yeast_cluster",
+      "metadata": {
+        "title": "Protein descriptor clustering without localization labels",
+        "task_type": "clustering",
+        "metric": "silhouette",
+        "target": null,
+        "output_column": "cluster",
+        "output_kind": "cluster_labels",
+        "split": {
+          "kind": "fixed_target_free_group_holdout",
+          "seed": 20261026,
+          "labels_used_for_split": false,
+          "seed_retries": 0,
+          "engine_seed_changes_outer": false,
+          "requested_test_group_fraction": 0.2,
+          "group_definition": "Exact original predictor values",
+          "source_rows": 1484,
+          "unique_split_groups": 1453,
+          "largest_component_rows": 2,
+          "train_groups": 1162,
+          "test_groups": 291,
+          "split_group_overlap": 0,
+          "exact_feature_group_overlap": 0,
+          "train_indices_sha256": "3a0b02770894de117730656ebd98ab5a700d8caca09bcdc5d0c1e2857b0ac2aa",
+          "test_indices_sha256": "467dc817fa257e998c5858e2fdc5d630949572d5e25b9fcbc020c2aa9bfc4863",
+          "train_rows": 1184,
+          "test_rows": 300
+        },
+        "selection_based_on_agent_performance": false,
+        "transforms": [
+          "Keep original8 numeric descriptors",
+          "Remove protein accession ID and every source localization label from both input tables"
+        ],
+        "limitations": [
+          "Public source may have appeared in LLM pretraining; local freshness does not establish pretraining novelty",
+          "One fixed outer partition with two engine seeds; source publication scores use different protocols and are not claimed comparable",
+          "Geometric clusters need not match protein localization; auxiliary ARI cannot replace silhouette after outcomes",
+          "Some source descriptors were constructed by biological prediction methods; no new descriptor is learned during preparation"
+        ],
+        "n_clusters": 10,
+        "evaluation_transform": "standardize_train",
+        "secondary_metrics": [
+          "adjusted_rand_index"
+        ],
+        "metric_contract": {
+          "primary": "Euclidean silhouette of all outer assignments in original training-standardized8-dimensional geometry",
+          "required_fitted_clusters": 10,
+          "label_range": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9
+          ],
+          "auxiliary": "External ARI against sealed localization labels; never supplied for tuning",
+          "undefined_if": "Fewer than2 or at least n_test predicted clusters"
+        },
+        "source_urls": [
+          "https://archive.ics.uci.edu/dataset/110/yeast",
+          "https://doi.org/10.24432/C5KG68",
+          "https://archive.ics.uci.edu/static/public/110/yeast.zip"
+        ],
+        "source_sha256": {
+          "yeast_cluster.zip": "8fe9a4490edfa67532f1dee7ec11f1804437ad43f9f8b7536e32d5be8bce0bb5"
+        },
+        "source_files": [
+          {
+            "url": "https://archive.ics.uci.edu/static/public/110/yeast.zip",
+            "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/.local_setup/v20_holdout/raw/yeast_cluster.zip",
+            "sha256": "8fe9a4490edfa67532f1dee7ec11f1804437ad43f9f8b7536e32d5be8bce0bb5",
+            "bytes": 18938
+          }
+        ],
+        "license": {
+          "name": "CC BY 4.0",
+          "url": "https://creativecommons.org/licenses/by/4.0/",
+          "evidence_url": "https://archive.ics.uci.edu/dataset/110/yeast",
+          "attribution": "Kenta Nakai (1991)"
+        },
+        "provider": "UCI Machine Learning Repository",
+        "uci_id": 110,
+        "doi": "10.24432/C5KG68",
+        "is_synthetic": false,
+        "name": "yeast_cluster",
+        "id_columns": [
+          "row_id"
+        ],
+        "data_dir": "data",
+        "output_columns": [
+          "row_id",
+          "cluster"
+        ],
+        "train_rows": 1184,
+        "test_rows": 300,
+        "n_rows": 1484,
+        "n_features": 8,
+        "text_columns": [],
+        "source_accessed": "2026-10-22",
+        "preparation_script_sha256": "fd09fc3b7f955142de6e1c95bc768696c60804d57d7833c2582b5ebb224d93d6",
+        "outer_labels_visible_to_agent": false,
+        "evaluator_labels_outside_task": true,
+        "frozen_before_any_model_run": true,
+        "split_fixed_before_agent_run": true,
+        "no_seed_or_parameter_selection": true,
+        "models_run_during_preparation": false,
+        "external_data_in_submission": false,
+        "comparable_published_score": null,
+        "evaluator_path": "/home/lockr/projects/FrankenML_AlphaFuture2026/.local_setup/v20_holdout/evaluator/yeast_cluster.npz",
+        "evaluator_sha256": "a83184af430211b3a02b93ca37e05ea134aeb700b6cd55666138e0441efe373b",
+        "task_sha256": "57193b783d3c79ffc7c6c1b9bcf67577e557e37773d7dbc3993df9cb230a8ec9",
+        "case_sha256": {
+          "data/data_dictionary.csv": "74b0df91c447e544646e58dcf31e57b355e93e7d5be774d3444e9649f2316b6b",
+          "data/sample_submission.csv": "b655e75bb71dbefd9598f1421cf8e19170fb43501d0d15d36da158346985195f",
+          "data/test.csv": "8a462f968337e8559378e8ed4f051088a6202c0df21a8693b7dd506d68c72d67",
+          "data/train.csv": "a9731f923ea80d867a35d17200b46b2617ba6044e0320496d3b2646a6476d5fd"
+        },
+        "generic_helper_sha256": "f8c20337d7996b8af78f7b21715acdcf0182a521f42c3b8eece2e24a45ce5e76",
+        "component_helper_sha256": "076549dd61d275a6104f79de2c3018949a036939c0b94f3d7c784059eab03d06",
+        "outer_labels_reopened_during_preparation": false,
+        "audit_labels_previously_revealed": false,
+        "outer_split_seed": 20261026,
+        "planned_engine_seeds": [
+          20261026,
+          20261027
+        ]
+      },
+      "input_sha256": {
+        "task.md": "57193b783d3c79ffc7c6c1b9bcf67577e557e37773d7dbc3993df9cb230a8ec9",
+        "data/train.csv": "a9731f923ea80d867a35d17200b46b2617ba6044e0320496d3b2646a6476d5fd",
+        "data/test.csv": "8a462f968337e8559378e8ed4f051088a6202c0df21a8693b7dd506d68c72d67",
+        "data/data_dictionary.csv": "74b0df91c447e544646e58dcf31e57b355e93e7d5be774d3444e9649f2316b6b",
+        "data/sample_submission.csv": "b655e75bb71dbefd9598f1421cf8e19170fb43501d0d15d36da158346985195f",
+        "metadata.json": "0fe9f1c1c88f03a913f4b27b30e48923f40c47f9383f9efa4277a3eafaaf989b"
+      },
+      "evaluator_path": "/home/lockr/projects/FrankenML_AlphaFuture2026/.local_setup/v20_holdout/evaluator/yeast_cluster.npz",
+      "evaluator_sha256": "a83184af430211b3a02b93ca37e05ea134aeb700b6cd55666138e0441efe373b",
+      "llm_eligible": true
+    },
+    "shill_bidding_anomaly": {
+      "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/.local_setup/v20_holdout/cases/shill_bidding_anomaly",
+      "metadata": {
+        "title": "Unsupervised unusual bidding detection on held-out auctions",
+        "task_type": "anomaly_detection",
+        "metric": "roc_auc",
+        "target": null,
+        "output_column": "anomaly_score",
+        "output_kind": "anomaly_scores",
+        "split": {
+          "kind": "fixed_target_free_group_holdout",
+          "seed": 20261026,
+          "labels_used_for_split": false,
+          "seed_retries": 0,
+          "engine_seed_changes_outer": false,
+          "requested_test_group_fraction": 0.2,
+          "group_definition": "Transitive equality of original Auction_ID OR exact9-dimensional predictor values; bidder identity not grouped",
+          "source_rows": 6321,
+          "unique_split_groups": 804,
+          "largest_component_rows": 26,
+          "train_groups": 643,
+          "test_groups": 161,
+          "split_group_overlap": 0,
+          "exact_feature_group_overlap": 0,
+          "train_indices_sha256": "4caf67fa9c5c8bf1c9a3fa0c55f304a8290f4c91a7d5b3f1c4b0884e9e909d13",
+          "test_indices_sha256": "eb2be9188d51449fe86cf3d64ab47204521fb9bc8090a957fc244e4465023b0a",
+          "auction_overlap": 0,
+          "bidder_overlap": 516,
+          "source_auctions": 807,
+          "source_bidders": 1054,
+          "auction_bidder_predictor_union_components": 1,
+          "train_rows": 5070,
+          "test_rows": 1251
+        },
+        "selection_based_on_agent_performance": false,
+        "transforms": [
+          "Keep original9 predictor measurements",
+          "Remove all record,auction,bidder identifiers and Class from both task tables",
+          "No balancing or source-contamination estimate supplied"
+        ],
+        "limitations": [
+          "Public source may have appeared in LLM pretraining; local freshness does not establish pretraining novelty",
+          "One fixed outer partition with two engine seeds; source publication scores use different protocols and are not claimed comparable",
+          "Source class labels are clustering/semi-automatic proxies, not independently adjudicated fraud; score measures agreement with this reference",
+          "Outer is auction-disjoint but permits bidder recurrence; auction-plus-bidder components connect the entire source",
+          "Identifiers are preparation-only; label-free inner selection cannot claim auction-disjoint validation",
+          "Supplied behavior measurements may describe completed auctions; not early fraud forecasting"
+        ],
+        "positive_class": 1,
+        "secondary_metrics": [
+          "average_precision"
+        ],
+        "metric_contract": {
+          "score_orientation": "Higher is more anomalous",
+          "probability_required": false,
+          "label_use": "Evaluator only after the all-attempts barrier",
+          "reference_kind": "Clustering and semi-automatically assigned source labels"
+        },
+        "source_urls": [
+          "https://archive.ics.uci.edu/dataset/562/shill+bidding+dataset",
+          "https://doi.org/10.24432/C5Z611",
+          "https://archive.ics.uci.edu/static/public/562/shill+bidding+dataset.zip"
+        ],
+        "source_sha256": {
+          "shill_bidding_anomaly.zip": "7502def8fd2293835db6adff516e7eed4636fa18cb29df3b8a44b02f42d9087c"
+        },
+        "source_files": [
+          {
+            "url": "https://archive.ics.uci.edu/static/public/562/shill+bidding+dataset.zip",
+            "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/.local_setup/v20_holdout/raw/shill_bidding_anomaly.zip",
+            "sha256": "7502def8fd2293835db6adff516e7eed4636fa18cb29df3b8a44b02f42d9087c",
+            "bytes": 550418
+          }
+        ],
+        "license": {
+          "name": "CC BY 4.0",
+          "url": "https://creativecommons.org/licenses/by/4.0/",
+          "evidence_url": "https://archive.ics.uci.edu/dataset/562/shill+bidding+dataset",
+          "attribution": "Shill Bidding Dataset (2020), UCI Machine Learning Repository"
+        },
+        "provider": "UCI Machine Learning Repository",
+        "uci_id": 562,
+        "doi": "10.24432/C5Z611",
+        "is_synthetic": false,
+        "name": "shill_bidding_anomaly",
+        "id_columns": [
+          "row_id"
+        ],
+        "data_dir": "data",
+        "output_columns": [
+          "row_id",
+          "anomaly_score"
+        ],
+        "train_rows": 5070,
+        "test_rows": 1251,
+        "n_rows": 6321,
+        "n_features": 9,
+        "text_columns": [],
+        "source_accessed": "2026-10-22",
+        "preparation_script_sha256": "fd09fc3b7f955142de6e1c95bc768696c60804d57d7833c2582b5ebb224d93d6",
+        "outer_labels_visible_to_agent": false,
+        "evaluator_labels_outside_task": true,
+        "frozen_before_any_model_run": true,
+        "split_fixed_before_agent_run": true,
+        "no_seed_or_parameter_selection": true,
+        "models_run_during_preparation": false,
+        "external_data_in_submission": false,
+        "comparable_published_score": null,
+        "evaluator_path": "/home/lockr/projects/FrankenML_AlphaFuture2026/.local_setup/v20_holdout/evaluator/shill_bidding_anomaly.npz",
+        "evaluator_sha256": "fd63005f5bda99e20f592a518f820efc4897310cc91e0f573cb37c8df38a0f8d",
+        "task_sha256": "b5b32142838b0811e592602bf8356cb5d3ebe1b86b61a631997fc19800bfc4ac",
+        "case_sha256": {
+          "data/data_dictionary.csv": "3dd86d31c48312335cff5274aff82de5fb9202828915295a5f8137939a124921",
+          "data/sample_submission.csv": "9f8a7d8a32b8f99296af98ef012aa04dad273e06478a6274e0d753c40193112e",
+          "data/test.csv": "6613ff76034bd6a8d39ef8f3b426410fd6dfbf14b5638fe3863bcc6cbf01da2d",
+          "data/train.csv": "acd0577002eecb1dde981a6d8361747def69db90d4b18ebf0d6354b23191a79f"
+        },
+        "generic_helper_sha256": "f8c20337d7996b8af78f7b21715acdcf0182a521f42c3b8eece2e24a45ce5e76",
+        "component_helper_sha256": "076549dd61d275a6104f79de2c3018949a036939c0b94f3d7c784059eab03d06",
+        "outer_labels_reopened_during_preparation": false,
+        "audit_labels_previously_revealed": false,
+        "outer_split_seed": 20261026,
+        "planned_engine_seeds": [
+          20261026,
+          20261027
+        ]
+      },
+      "input_sha256": {
+        "task.md": "b5b32142838b0811e592602bf8356cb5d3ebe1b86b61a631997fc19800bfc4ac",
+        "data/train.csv": "acd0577002eecb1dde981a6d8361747def69db90d4b18ebf0d6354b23191a79f",
+        "data/test.csv": "6613ff76034bd6a8d39ef8f3b426410fd6dfbf14b5638fe3863bcc6cbf01da2d",
+        "data/data_dictionary.csv": "3dd86d31c48312335cff5274aff82de5fb9202828915295a5f8137939a124921",
+        "data/sample_submission.csv": "9f8a7d8a32b8f99296af98ef012aa04dad273e06478a6274e0d753c40193112e",
+        "metadata.json": "894acecf80dd91885bcd94e1076003d0ccc87380b7ff21efceb6d763aace2506"
+      },
+      "evaluator_path": "/home/lockr/projects/FrankenML_AlphaFuture2026/.local_setup/v20_holdout/evaluator/shill_bidding_anomaly.npz",
+      "evaluator_sha256": "fd63005f5bda99e20f592a518f820efc4897310cc91e0f573cb37c8df38a0f8d",
+      "llm_eligible": true
+    },
+    "sushi_preferences_rank": {
+      "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/.local_setup/v20_holdout/cases/sushi_preferences_rank",
+      "metadata": {
+        "title": "Sushi preference ranking for unseen respondents",
+        "task_type": "ranking",
+        "metric": "ndcg_at_10",
+        "target": "relevance",
+        "output_column": "score",
+        "output_kind": "ranking_scores",
+        "split": {
+          "kind": "fixed_target_free_group_holdout",
+          "seed": 20261026,
+          "labels_used_for_split": false,
+          "seed_retries": 0,
+          "engine_seed_changes_outer": false,
+          "requested_test_group_fraction": 0.2,
+          "group_definition": "Complete respondents; exact observed demographic-profile duplicates kept together; original orders never used for grouping",
+          "source_rows": 12000,
+          "unique_split_groups": 596,
+          "largest_component_rows": 310,
+          "train_groups": 476,
+          "test_groups": 120,
+          "split_group_overlap": 0,
+          "exact_feature_group_overlap": 0,
+          "train_indices_sha256": "ab509f6301aaaf766033ec9c3281a6b866dcfa26f2e6d52af38f6780b928b989",
+          "test_indices_sha256": "9d822f51b66468c81a16960fe996e80806454255f6205cabb02f19bf86acd8f3",
+          "source_queries": 5000,
+          "selected_queries": 1200,
+          "query_overlap": 0,
+          "train_queries": 966,
+          "test_queries": 234,
+          "selected_user_ids_sha256": "e3c3777bb57e9ed80b88e7dde1f43681656e8f1a9f084840b2efc40be30d3d9f",
+          "selection_rule": "First1200 complete respondent IDs in ascending SHA256(20261026:user_id)",
+          "row_order": "Source respondent ID, then catalog item ID, independent of preference position",
+          "rows_per_query": 10,
+          "train_rows": 9660,
+          "test_rows": 2340
+        },
+        "selection_based_on_agent_performance": false,
+        "transforms": [
+          "Select1200 complete respondents from5000 using IDs only",
+          "Join original demographic and item-catalog descriptors; categorical codes retain categories",
+          "Convert original B-list position to relevance9..0, with first item most preferred",
+          "Sort input rows by respondent then catalog item, never preference order",
+          "Remove questionnaire completion duration, raw respondent/item numeric IDs and redundant item name; retain non-predictive query_id and categorical item_catalog",
+          "No popularity, preference aggregate or learned feature is computed during preparation"
+        ],
+        "limitations": [
+          "Public source may have appeared in LLM pretraining; local freshness does not establish pretraining novelty",
+          "One fixed outer partition with two engine seeds; source publication scores use different protocols and are not claimed comparable",
+          "Cold-respondent ranking over supplied ten-item candidate sets, not full catalog retrieval",
+          "Catalog items recur across respondents; source item attributes include author-supplied survey aggregates assumed available as fixed catalog information",
+          "Internal ranking split holds query IDs, but cannot guarantee demographic-profile-disjointness beyond query IDs; outer split does hold identical profiles together",
+          "Custom research-use license forbids redistribution; all raw/prepared data stay local"
+        ],
+        "group_column": "query_id",
+        "metric_contract": {
+          "cutoff": 10,
+          "gain": "2**relevance - 1",
+          "discount": "1/log2(rank+1),rank starts at1",
+          "aggregation": "Unweighted mean across test respondents",
+          "score_ties": "Average DCG across tied permutations",
+          "zero_ideal_dcg": "1.0",
+          "singleton_query": "1.0"
+        },
+        "source_urls": [
+          "https://www.kamishima.net/sushi/",
+          "https://doi.org/10.1145/956750.956823",
+          "https://www.kamishima.net/asset/sushi3-2016.zip"
+        ],
+        "source_sha256": {
+          "sushi_preferences_rank.zip": "4f8bbf3acd6f796cb3d0add6c73c394664982c57d3b48e75e92014e5278558a8"
+        },
+        "source_files": [
+          {
+            "url": "https://www.kamishima.net/asset/sushi3-2016.zip",
+            "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/.local_setup/v20_holdout/raw/sushi_preferences_rank.zip",
+            "sha256": "4f8bbf3acd6f796cb3d0add6c73c394664982c57d3b48e75e92014e5278558a8",
+            "bytes": 222176
+          }
+        ],
+        "license": {
+          "name": "Author research-use terms; redistribution forbidden",
+          "evidence_url": "https://www.kamishima.net/sushi/",
+          "conditions": [
+            "Research purposes only under supplied terms",
+            "Do not redistribute without permission",
+            "Acknowledge the author publication"
+          ],
+          "handling": "Raw and prepared data remain local and ignored; never included in commits or release ZIPs"
+        },
+        "provider": "Toshihiro Kamishima",
+        "is_synthetic": false,
+        "source_citation": "T. Kamishima. Nantonac Collaborative Filtering: Recommendation Based on Order Responses. KDD2003.",
+        "name": "sushi_preferences_rank",
+        "id_columns": [
+          "row_id"
+        ],
+        "data_dir": "data",
+        "output_columns": [
+          "row_id",
+          "score"
+        ],
+        "train_rows": 9660,
+        "test_rows": 2340,
+        "n_rows": 12000,
+        "n_features": 17,
+        "text_columns": [],
+        "source_accessed": "2026-10-22",
+        "preparation_script_sha256": "fd09fc3b7f955142de6e1c95bc768696c60804d57d7833c2582b5ebb224d93d6",
+        "outer_labels_visible_to_agent": false,
+        "evaluator_labels_outside_task": true,
+        "frozen_before_any_model_run": true,
+        "split_fixed_before_agent_run": true,
+        "no_seed_or_parameter_selection": true,
+        "models_run_during_preparation": false,
+        "external_data_in_submission": false,
+        "comparable_published_score": null,
+        "evaluator_path": "/home/lockr/projects/FrankenML_AlphaFuture2026/.local_setup/v20_holdout/evaluator/sushi_preferences_rank.npz",
+        "evaluator_sha256": "e36f6bb922778457470d223db455d4d6f268891814d1086d871e9d3518dfe010",
+        "task_sha256": "cad9aa0a39bf08cb27cd638b299bc646e0bab04e94a2490d84fe0fcbad61bc26",
+        "case_sha256": {
+          "data/data_dictionary.csv": "5001b30cf4f6453177837996cdf4b83db142eb42e8c61075f4d4935ca5d31f4d",
+          "data/sample_submission.csv": "5d775ee7ae47ac503028d2120bb97e766f4ebc76c2751978d66c26a8388542a7",
+          "data/test.csv": "4f00b92362773caca8b57790eaa70dfd1bdb4320185de5ddfc57058925cea8c9",
+          "data/train.csv": "22c65500af7da553da0bd5ae810f997bb7ecfe5fb0227d0eefd276ebd67b0682"
+        },
+        "generic_helper_sha256": "f8c20337d7996b8af78f7b21715acdcf0182a521f42c3b8eece2e24a45ce5e76",
+        "component_helper_sha256": "076549dd61d275a6104f79de2c3018949a036939c0b94f3d7c784059eab03d06",
+        "outer_labels_reopened_during_preparation": false,
+        "audit_labels_previously_revealed": false,
+        "outer_split_seed": 20261026,
+        "planned_engine_seeds": [
+          20261026,
+          20261027
+        ]
+      },
+      "input_sha256": {
+        "task.md": "cad9aa0a39bf08cb27cd638b299bc646e0bab04e94a2490d84fe0fcbad61bc26",
+        "data/train.csv": "22c65500af7da553da0bd5ae810f997bb7ecfe5fb0227d0eefd276ebd67b0682",
+        "data/test.csv": "4f00b92362773caca8b57790eaa70dfd1bdb4320185de5ddfc57058925cea8c9",
+        "data/data_dictionary.csv": "5001b30cf4f6453177837996cdf4b83db142eb42e8c61075f4d4935ca5d31f4d",
+        "data/sample_submission.csv": "5d775ee7ae47ac503028d2120bb97e766f4ebc76c2751978d66c26a8388542a7",
+        "metadata.json": "26e33cb6247aaaa11ab9abce8a9add4811321d89252cbd7472dd83ca4804b535"
+      },
+      "evaluator_path": "/home/lockr/projects/FrankenML_AlphaFuture2026/.local_setup/v20_holdout/evaluator/sushi_preferences_rank.npz",
+      "evaluator_sha256": "e36f6bb922778457470d223db455d4d6f268891814d1086d871e9d3518dfe010",
+      "llm_eligible": true
+    },
+    "power_plant": {
+      "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/.local_setup/v20_holdout/cases/power_plant",
+      "metadata": {
+        "title": "Electrical power from ambient operating conditions",
+        "task_type": "regression",
+        "metric": "rmse",
+        "target": "PE",
+        "output_column": "PE",
+        "output_kind": "values",
+        "split": {
+          "kind": "fixed_target_free_group_holdout",
+          "seed": 20261026,
+          "labels_used_for_split": false,
+          "seed_retries": 0,
+          "engine_seed_changes_outer": false,
+          "requested_test_group_fraction": 0.2,
+          "group_definition": "Exact original predictor values",
+          "source_rows": 9568,
+          "unique_split_groups": 9527,
+          "largest_component_rows": 2,
+          "train_groups": 7621,
+          "test_groups": 1906,
+          "split_group_overlap": 0,
+          "exact_feature_group_overlap": 0,
+          "train_indices_sha256": "a39f4ce186189a553b51b70ce7edb176d78bfc56a2048648600133acc4978d67",
+          "test_indices_sha256": "1782146a1ec0b4f22908ea3ae00784716252efc0ac64debf8b42b6a69597667c",
+          "workbook_sheets_read": 1,
+          "source_reshufflings_concatenated": false,
+          "train_rows": 7648,
+          "test_rows": 1920
+        },
+        "selection_based_on_agent_performance": false,
+        "transforms": [
+          "Read only sheet1 of the original five-reshuffling workbook",
+          "Keep four original predictors and unmodified net power output",
+          "Add only non-predictive exact-feature groups"
+        ],
+        "limitations": [
+          "Public source may have appeared in LLM pretraining; local freshness does not establish pretraining novelty",
+          "One fixed outer partition with two engine seeds; source publication scores use different protocols and are not claimed comparable",
+          "Full-load observations from one plant; no chronology/operating-episode identifiers supplied",
+          "Random feature-group holdout is not temporal, new-plant or low-load transfer"
+        ],
+        "group_column": "validation_group",
+        "source_urls": [
+          "https://archive.ics.uci.edu/dataset/294/combined+cycle+power+plant",
+          "https://doi.org/10.24432/C5002N",
+          "https://archive.ics.uci.edu/static/public/294/combined+cycle+power+plant.zip"
+        ],
+        "source_sha256": {
+          "power_plant.zip": "cc7b2a4977c0a44e8221c91d9a7e5746b3c68186cff7e5c61c70af6432b98c7a"
+        },
+        "source_files": [
+          {
+            "url": "https://archive.ics.uci.edu/static/public/294/combined+cycle+power+plant.zip",
+            "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/.local_setup/v20_holdout/raw/power_plant.zip",
+            "sha256": "cc7b2a4977c0a44e8221c91d9a7e5746b3c68186cff7e5c61c70af6432b98c7a",
+            "bytes": 3674852
+          }
+        ],
+        "license": {
+          "name": "CC BY 4.0",
+          "url": "https://creativecommons.org/licenses/by/4.0/",
+          "evidence_url": "https://archive.ics.uci.edu/dataset/294/combined+cycle+power+plant",
+          "attribution": "Pinar Tufekci and Heysem Kaya (2014)"
+        },
+        "provider": "UCI Machine Learning Repository",
+        "uci_id": 294,
+        "doi": "10.24432/C5002N",
+        "is_synthetic": false,
+        "name": "power_plant",
+        "id_columns": [
+          "row_id"
+        ],
+        "data_dir": "data",
+        "output_columns": [
+          "row_id",
+          "PE"
+        ],
+        "train_rows": 7648,
+        "test_rows": 1920,
+        "n_rows": 9568,
+        "n_features": 4,
+        "text_columns": [],
+        "source_accessed": "2026-10-22",
+        "preparation_script_sha256": "fd09fc3b7f955142de6e1c95bc768696c60804d57d7833c2582b5ebb224d93d6",
+        "outer_labels_visible_to_agent": false,
+        "evaluator_labels_outside_task": true,
+        "frozen_before_any_model_run": true,
+        "split_fixed_before_agent_run": true,
+        "no_seed_or_parameter_selection": true,
+        "models_run_during_preparation": false,
+        "external_data_in_submission": false,
+        "comparable_published_score": null,
+        "evaluator_path": "/home/lockr/projects/FrankenML_AlphaFuture2026/.local_setup/v20_holdout/evaluator/power_plant.npz",
+        "evaluator_sha256": "be27684d51509d8cb1ee57056da51bc60df8a9862b823594ed04500fedc78e03",
+        "task_sha256": "c05bb52ddda4c864e7dc735a64eeb4b1098215ad461512b21da906fc26dcdf27",
+        "case_sha256": {
+          "data/data_dictionary.csv": "043d945778071183ed60d9d586db1b5e75005dd1908295b788f3ba4f00e7a9cf",
+          "data/sample_submission.csv": "583d264ebf48d49c720324fd4644252a12c59732cae1266abe304e51b97dba86",
+          "data/test.csv": "0d945df835823dcb457dde85926c0c57c213a83fceafa54446f42ec1281e47ab",
+          "data/train.csv": "518212edc3e38038f447c87b6b609c182b2850bbf4950e414b31755ab90bb1db"
+        },
+        "generic_helper_sha256": "f8c20337d7996b8af78f7b21715acdcf0182a521f42c3b8eece2e24a45ce5e76",
+        "component_helper_sha256": "076549dd61d275a6104f79de2c3018949a036939c0b94f3d7c784059eab03d06",
+        "outer_labels_reopened_during_preparation": false,
+        "audit_labels_previously_revealed": false,
+        "outer_split_seed": 20261026,
+        "planned_engine_seeds": [
+          20261026,
+          20261027
+        ]
+      },
+      "input_sha256": {
+        "task.md": "c05bb52ddda4c864e7dc735a64eeb4b1098215ad461512b21da906fc26dcdf27",
+        "data/train.csv": "518212edc3e38038f447c87b6b609c182b2850bbf4950e414b31755ab90bb1db",
+        "data/test.csv": "0d945df835823dcb457dde85926c0c57c213a83fceafa54446f42ec1281e47ab",
+        "data/data_dictionary.csv": "043d945778071183ed60d9d586db1b5e75005dd1908295b788f3ba4f00e7a9cf",
+        "data/sample_submission.csv": "583d264ebf48d49c720324fd4644252a12c59732cae1266abe304e51b97dba86",
+        "metadata.json": "1fbcfce17095afcd35b9b9b20b3080637929aa6a28a988d61a2030b1cdf1d68a"
+      },
+      "evaluator_path": "/home/lockr/projects/FrankenML_AlphaFuture2026/.local_setup/v20_holdout/evaluator/power_plant.npz",
+      "evaluator_sha256": "be27684d51509d8cb1ee57056da51bc60df8a9862b823594ed04500fedc78e03",
+      "llm_eligible": true
+    }
+  },
+  "modes": [
+    "previous_offline",
+    "offline",
+    "adaptive"
+  ],
+  "independent_references": false,
+  "outer_label_policy": "Run never opens evaluator labels; evaluate requires every sealed case and all three modes to complete and hash-check first.",
+  "llm_audit_policy": "Reuse the frozen v15 activity/citation audit and separately report v16 research actions. Quality gain and selected LLM weight are not success requirements.",
+  "token_policy": "Observed aggregate output-token budget gates future calls; it does not interrupt a response or account for unknown timeout usage.",
+  "test_labels_supplied_to_agent": false,
+  "credentials_saved": false,
+  "evaluation_scope": "frozen_transfer_comparison",
+  "case_evaluation_scope": {
+    "iranian_churn": {
+      "scope": "frozen_transfer_case",
+      "diagnostic": false,
+      "audit_labels_previously_revealed": false,
+      "fresh_holdout_claimed": false,
+      "independent_holdout_claimed": false,
+      "source_split": {
+        "kind": "fixed_target_free_group_holdout",
+        "seed": 20261026
+      },
+      "declared_split_fixed_before_agent_run": true,
+      "declared_frozen_before_any_model_run": true
+    },
+    "parkinsons_motor": {
+      "scope": "frozen_transfer_case",
+      "diagnostic": false,
+      "audit_labels_previously_revealed": false,
+      "fresh_holdout_claimed": false,
+      "independent_holdout_claimed": false,
+      "source_split": {
+        "kind": "fixed_target_free_group_holdout",
+        "seed": 20261026
+      },
+      "declared_split_fixed_before_agent_run": true,
+      "declared_frozen_before_any_model_run": true
+    },
+    "farm_ads_text": {
+      "scope": "frozen_transfer_case",
+      "diagnostic": false,
+      "audit_labels_previously_revealed": false,
+      "fresh_holdout_claimed": false,
+      "independent_holdout_claimed": false,
+      "source_split": {
+        "kind": "fixed_target_free_group_holdout",
+        "seed": 20261026
+      },
+      "declared_split_fixed_before_agent_run": true,
+      "declared_frozen_before_any_model_run": true
+    },
+    "yeast_cluster": {
+      "scope": "frozen_transfer_case",
+      "diagnostic": false,
+      "audit_labels_previously_revealed": false,
+      "fresh_holdout_claimed": false,
+      "independent_holdout_claimed": false,
+      "source_split": {
+        "kind": "fixed_target_free_group_holdout",
+        "seed": 20261026
+      },
+      "declared_split_fixed_before_agent_run": true,
+      "declared_frozen_before_any_model_run": true
+    },
+    "shill_bidding_anomaly": {
+      "scope": "frozen_transfer_case",
+      "diagnostic": false,
+      "audit_labels_previously_revealed": false,
+      "fresh_holdout_claimed": false,
+      "independent_holdout_claimed": false,
+      "source_split": {
+        "kind": "fixed_target_free_group_holdout",
+        "seed": 20261026
+      },
+      "declared_split_fixed_before_agent_run": true,
+      "declared_frozen_before_any_model_run": true
+    },
+    "sushi_preferences_rank": {
+      "scope": "frozen_transfer_case",
+      "diagnostic": false,
+      "audit_labels_previously_revealed": false,
+      "fresh_holdout_claimed": false,
+      "independent_holdout_claimed": false,
+      "source_split": {
+        "kind": "fixed_target_free_group_holdout",
+        "seed": 20261026
+      },
+      "declared_split_fixed_before_agent_run": true,
+      "declared_frozen_before_any_model_run": true
+    },
+    "power_plant": {
+      "scope": "frozen_transfer_case",
+      "diagnostic": false,
+      "audit_labels_previously_revealed": false,
+      "fresh_holdout_claimed": false,
+      "independent_holdout_claimed": false,
+      "source_split": {
+        "kind": "fixed_target_free_group_holdout",
+        "seed": 20261026
+      },
+      "declared_split_fixed_before_agent_run": true,
+      "declared_frozen_before_any_model_run": true
+    }
+  },
+  "selection_rule": "Source archives, supplied case partitions, mode settings and seeds are fixed before the current comparison runs. Source split provenance is recorded per case; no new split is selected by this runner. Current comparison scores do not select further release, case, mode, seed, recipe or source changes.",
+  "limitations": [
+    "7 frozen comparison cases; this evaluation does not establish Kaggle Grandmaster capability or SOTA.",
+    "No independent strong reference is trained by this comparison. Controls are v15 offline and v16 offline; original-task strong-reference research is separate development evidence.",
+    "One outer split per case; no statistical significance or causal attribution to individual features or LLM decisions is established.",
+    "The LLM provider may be nondeterministic; API timeouts and retries consume the shared wall budget.",
+    "Structured citation checks verify observed scalar claims, not free-form reasoning. LLM selection weight is not causal contribution."
+  ]
+}

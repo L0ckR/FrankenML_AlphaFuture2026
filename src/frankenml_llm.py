@@ -1138,6 +1138,13 @@ class Planner:
         # never receives the planner's candidate schema in its system message.
         contract = _output_contract(purpose, toolkit_enabled=self.toolkit_enabled)
         system = _SHARED_POLICY + "\nRole: " + purpose + "\n"
+        if self.toolkit_enabled:
+            system += ("Primary gains are exploratory. Supervised LLM recipes and their builtin descendants need "
+                "complete positive paired-fold evidence before final comparison. Changed recipes need their own "
+                "check; another baseline cannot erase negative evidence. Read decision_options when present: "
+                "inspect failures, revise one component, validate promising ideas, or retain the automatic anchor. "
+                "A single final sealed comparison can keep that anchor; its labels are never adaptive feedback. "
+                "Ranking uses reserved queries; unsupervised proxies are not labeled quality.\n")
         coding = purpose in {"feature_coder", "feature_code_repair"}
         if coding:
             system += _FEATURE_CODE_POLICY
@@ -1260,8 +1267,27 @@ class Planner:
         failure = latest_execution_failure(history)
         if failure is not None:
             payload["latest_execution_failure"] = failure
-        return bound_payload(payload, full_cap, make_observed_facts,
+        packed = bound_payload(payload, full_cap, make_observed_facts,
             memory_fallback=research_memory(history, research_results, parent_ids, limit=1600) if self.toolkit_enabled else None)
+        if self.toolkit_enabled:
+            from frankenml_decisions import build_decision_state, decision_options
+            try:
+                decisions = build_decision_state(history, research_results,
+                    task_type=self.task["task_type"], metric=self.task["metric"],
+                    task_metadata=self.task.get("task_metadata"))
+                options = decision_options(decisions, packed.get("observed_facts", []), maximum=2)
+                # Decision hints may use spare room; they cannot evict exact
+                # retrieved code, negative evidence or mandatory review facts.
+                while options["items"]:
+                    trial = {**packed, "decision_options": options}
+                    if len(json.dumps(trial, ensure_ascii=False)) <= full_cap:
+                        packed = trial
+                        break
+                    options["items"].pop()
+                    options["omitted_count"] += 1
+            except (KeyError, ValueError, TypeError, OverflowError):
+                pass
+        return packed
 
     def _compact_role_payload(self, payload: dict, purpose: str) -> dict | None:
         """Use the same bounded evidence packer for hypothesis, coder and repair.
