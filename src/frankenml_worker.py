@@ -26,15 +26,14 @@ def main(request_path: Path):
     directory = Path(request["work_dir"]).resolve()
     started = time.monotonic()
     threads = int(request.get("threads", 8))
-    for name in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "NUMEXPR_NUM_THREADS"):
-        os.environ[name] = str(threads)
+    from frankenml_threads import configure_thread_environment, safe_threadpool_limits, thread_control_diagnostics
+    configure_thread_environment(threads)
     os.environ["MPLCONFIGDIR"] = str(directory / "mpl_config")
     from frankenml_sandbox import install_worker_isolation
     isolation = install_worker_isolation(directory, Path(request["package_root"]), generated_code=False)
     # Inputs come from the engine, not from generated code or a remote source.
     with (directory / "input.pkl").open("rb") as inp:
         data = pickle.load(inp)
-    from threadpoolctl import threadpool_limits
     from frankenml_models import fit_predict, predict_bundle
     import numpy as np
 
@@ -43,7 +42,7 @@ def main(request_path: Path):
             raise ValueError("Confirmation transport requires a supervised or ranking task")
         if "y_confirmation" in data:
             raise ValueError("Confirmation transport must not contain labels")
-    with threadpool_limits(limits=threads):
+    with safe_threadpool_limits(limits=threads):
         result = fit_predict(
             data["X_train"], data["y_train"], data.get("X_valid"), data["X_test"],
             y_valid=data.get("y_valid"), task_type=request["task_type"],
@@ -60,7 +59,7 @@ def main(request_path: Path):
         # Prediction-only rows: no confirmation labels or metric enter fitting.
         # Supervised bundles also restore target transforms/history offsets and
         # global probability columns; text_linear uses the same bundle contract.
-        with threadpool_limits(limits=threads):
+        with safe_threadpool_limits(limits=threads):
             outputs["confirmation_pred"] = predict_bundle(result["model"], data["X_confirmation"])
     if request["task_type"] == "anomaly_detection" and data.get("X_valid") is not None:
         from frankenml_anomaly import perturbation_probe
@@ -84,6 +83,7 @@ def main(request_path: Path):
     report["worker_elapsed_seconds"] = time.monotonic() - started
     report["toolkit_enabled"] = toolkit_enabled
     report["isolation"] = isolation
+    report["thread_control"] = thread_control_diagnostics()
     from frankenml_journal import atomic_json
     atomic_json(directory / "result.json", report)
     print(json.dumps({"status": "ok", "seconds": report["worker_elapsed_seconds"],

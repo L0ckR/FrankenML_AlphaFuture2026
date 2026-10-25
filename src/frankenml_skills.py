@@ -28,6 +28,8 @@ def research_skills(task: dict, profile: dict) -> list[dict]:
             ("Use inspect_trial to retrieve forgotten outcomes. Use validate_recipe_pair for promising or contradictory supervised changes before spending the remaining budget on refinement."
              if supervised else "Use inspect_trial to retrieve forgotten outcomes. Additional-fold research validation is unavailable for this task route; use its supplied diagnostics and selection metric."),
             "Supported additional folds use primary training rows only. They are adaptive development diagnostics, not an untouched test or proof of causality. Compare the same metrics and slices.",
+            ("For validate_recipe_pair or ablate_feature_code, optional folds=2..4 requests a complete group-aware CV partition, or strictly earlier expanding windows for temporal data. Omitting folds preserves the legacy two additional holdouts; do not describe those as full CV. Four paired folds can consume all eight allowed secondary fits. Check requested versus completed folds, coverage, per-fold gains and descriptive standard deviation; missing folds invalidate full-request confirmation, even when the available mean is positive."
+             if supervised else "Do not request supervised CV for this task route."),
         ],
         "tools": ["inspect_trial"] + (["validate_recipe_pair"] if supervised else []),
     }]
@@ -40,8 +42,9 @@ def research_skills(task: dict, profile: dict) -> list[dict]:
                 "A numeric code may also deserve a prefixed nominal copy only if the dictionary supports that interpretation. Never encode row IDs or infer meaning solely from cardinality.",
                 "Implement at most 24 new row-local X-only columns using feature_request. Do not fit aggregates, use labels or depend on row order in generated code. A new feature_request replaces generated code; compare against a parent without generated code for a clean additive ablation. When changing model settings, retain the exact parent's feature_code_sha256.",
                 "Ablate one representation with the same parent model, seed, split and weights. Check its own metric and marginal ensemble value; an adaptive blend gain or an uncertainty interval covering zero is a promising hypothesis, not proof of improvement.",
+                "Generated code requires a complete positive ablate_feature_code result for the exact recipe before final eligibility. A stronger model versus another baseline does not prove the code helps. After changing model settings, repeat this matched ablation; negative or incomplete evidence cannot authorize publication.",
             ],
-            "tools": ["feature_request", "inspect_trial", "validate_recipe_pair"],
+            "tools": ["feature_request", "inspect_trial", "ablate_feature_code", "validate_recipe_pair"],
         })
     if task.get("task_type") == "classification":
         cards.append({
@@ -87,6 +90,31 @@ def research_skills(task: dict, profile: dict) -> list[dict]:
             "Read negative and mixed secondary outcomes in research_memory. Declare acceptance_criterion before validation and follow its machine evaluation; accurate citations alone do not validate your interpretation.",
         ], "tools": ["inspect_data", "inspect_trial"] +
             (["inspect_errors", "ablate_feature_code", "fitted_transforms"] if supervised else [])})
+        if supervised:
+            cards.append({"id": "explicit_ensemble_hypothesis", "procedure": [
+                "Choose two to five successful ordinary primary models with complementary measured errors. inspect_ensemble compares their aligned cached validation predictions under your fixed positive weights (equal if omitted), with residual/probability correlations and utility gain. This is adaptive primary evidence, not OOF training data or independent confirmation; it never optimizes weights or trains a model.",
+                "propose_blend uses fixed positive weights by default, or weight_mode=oof with those weights as seeds and folds=2..4(default3). propose_stack uses folds=2..4 and ridge/logistic meta. Learned blend weights and the meta learner must train on complete train-only OOF predictions, never training or validation predictions. Use only observed member_ids, never arbitrary recipes, recursive ensembles or downloads. These tools queue an atomic hypothesis for normal primary/secondary/confirmation/refit guards.",
+                "A learned blend fits convex weights for the declared metric; a stack fits its meta learner. Both use inner out-of-fold predictions from training rows only, never training predictions or primary validation predictions. Seed weights are not the learned weights; read actual OOF optimization metadata and do not claim the OOF training score as independent confirmation. All requested folds, row/class axes and group/time safeguards must pass; incomplete OOF is failure, not a partial stack. Each fold fits preprocessing, cleaning and supervised history only on its own training rows. Generated-code and conditional-domain-weight members are currently unsupported for OOF blending and stacking; fixed blends can reuse their verified representations.",
+                "Account for roughly members*(folds+1) base fits per OOF blend or stack, plus weight/meta fitting, and repeat nested OOF inside every secondary validation, confirmation and full refit. A fixed blend retrains each member once. Reserve sufficient wall time; do not treat a stack as one cheap estimator or assume outer validation is an OOF fold.",
+                "A proposal returns candidate_queued, not a gain. Read its later real primary-fit result, then validate the whole atomic ensemble against the observed parent on matched secondary folds; confirmation and publication guards still apply. A fixed-weight or OOF hypothesis is not a guaranteed improvement. Preserve negative evidence and never tune against outer targets.",
+            ], "tools": ["inspect_ensemble", "propose_blend", "propose_stack", "validate_recipe_pair"]})
+            cards.append({"id": "training_row_cleaning", "procedure": [
+                "Start with inspect_data and inspect_errors on an existing parent. A long feature tail, rare category or large residual is not evidence of a bad row; legitimate extremes may dominate the task loss. State a falsifiable reason before changing training rows.",
+                "Use the optional candidate cleaning object only on training X: method=iqr, mad or isolation_forest; action=downweight or drop. Never remove validation/test rows or fit the detector on them. Keep max_fraction at most0.10 and inspect actual affected rows, retained support and min_per_class safeguards; labels may veto unsafe removal, never choose the detector's outliers.",
+                "Prefer a small downweighting hypothesis when corruption is uncertain; compare it against cleaning=none with the exact parent model, features, seed, split and untouched validation rows. Dropping rows, loss changes and model-family changes are separate experiments.",
+                "Inspect training_cleaning metadata: selected columns, thresholds, affected counts, fallback reason and retained rows. A request that hit a safeguard or changed zero rows did not test the intended intervention. Numeric tails and category-frequency rarity are training-only signals, not verified errors.",
+                "If primary gain survives tail/rare-class diagnostics, compare the exact cleaned and uncleaned recipes with validate_recipe_pair on matched group/time folds. Require all requested folds, retain negative results and account for detector time and final-refit cleaning; do not tune against outer labels.",
+            ], "tools": ["inspect_data", "inspect_errors", "inspect_trial", "validate_recipe_pair", "cleaning"]})
+            classification = task.get("task_type") == "classification"
+            cards.append({"id": "model_family_comparison", "procedure": [
+                "Inspect distributions and the existing parent's errors before choosing a family. Compare a measured tree/linear anchor with one different inductive assumption on the same validation rows; preserve its features, cleaning, target transform and weighting unless a documented family constraint requires a separate stated change.",
+                ("Candidate family=gaussian_nb models class-conditional Gaussian features with conditional independence; correlated features and skewed tails can violate it. family=knn assumes useful local distances; irrelevant dimensions can destroy neighborhoods. family=linear_svm tests a regularized linear margin. Its normalized sigmoid/softmax margins are not calibrated probabilities, so inspect probability loss separately from Macro-F1."
+                 if classification else "For regression, family=knn tests local smoothness and family=linear_svm uses LinearSVR for a regularized linear relationship. Tail extrapolation and irrelevant distance dimensions can break kNN. GaussianNB and multiclass decomposition are unavailable for regression; retain original-scale RMSE and any parent target transform."),
+                "These classical backends fit numeric median imputation and standard scaling, plus categorical one-hot encoding, on training X only. Inspect classical_preprocessing and actual encoded dimension; never claim the backend uses unscaled distances or silently change the validation representation. Scaling is essential for interpreting distance and regularization choices.",
+                ("For gaussian_nb or linear_svm classification, params.multiclass_strategy accepts native, ovr or ovo. Explicit OvR requests K binary problems and OvO K*(K-1)/2; count base_model_fits and binary_problems separately, including native LinearSVC's internal OvR. The current caps are32 classes and45 OvO models; do not assume one outer trial costs one binary fit. Normalized binary probability votes remain uncalibrated and a timed-out partial decomposition cannot be published."
+                 if classification else "Only native regression is supported; do not request ovr/ovo or a classification probability output. Inspect the actual fitted model, convergence warnings and resource-cap failures, not only the requested family name."),
+                "Keep family comparisons separate from parameter tuning. Validate a promising exact recipe against its measured parent with paired CV, inspect per-fold mean/minimum/standard deviation and total elapsed cost, and preserve failures and negative outcomes. A different family is an experiment, not a guaranteed ensemble improvement.",
+            ], "tools": ["inspect_data", "inspect_errors", "inspect_trial", "validate_recipe_pair", "family", "params"]})
     for card in cards:
         card["sha256"] = hashlib.sha256(json.dumps(card, sort_keys=True).encode()).hexdigest()
     return cards
@@ -133,11 +161,14 @@ def experiment_ledger(history: list[dict]) -> dict:
             "retrieval": "inspect_trial returns the exact saved recipe/outcome for an observed trial_id"}
 
 
-def validate_research_action(raw: dict, history: list[dict]) -> dict:
+def validate_research_action(raw: dict, history: list[dict], *, task_type: str | None = None) -> dict:
     """Only read existing records or compare two already trained recipes."""
     if not isinstance(raw, dict):
         raise ValueError("A research action must be an object")
     tool = raw.get("tool")
+    from frankenml_ensemble_tools import ENSEMBLE_TOOLS, validate_ensemble_action
+    if tool in ENSEMBLE_TOOLS:
+        return validate_ensemble_action(raw, history, task_type)
     if tool not in {"inspect_trial", "validate_recipe_pair", "inspect_data", "inspect_errors", "ablate_feature_code"}:
         raise ValueError("Unsupported research tool")
     if not toolkit_enabled() and tool not in {"inspect_trial", "validate_recipe_pair"}:
@@ -149,6 +180,15 @@ def validate_research_action(raw: dict, history: list[dict]) -> dict:
     action = {"tool": tool, "trial_id": trial_id,
               "reason": str(raw.get("reason", ""))[:800],
               "evidence_claims": raw.get("evidence_claims", [])}
+    if "folds" in raw:
+        count = raw["folds"]
+        if tool not in {"validate_recipe_pair", "ablate_feature_code"}:
+            raise ValueError("folds applies only to paired validation or code ablation")
+        if isinstance(count, bool) or not isinstance(count, int) or not 2 <= count <= 4:
+            raise ValueError("folds must be an integer in 2..4")
+        # Absence remains distinct from an explicit two-fold CV request. The
+        # engine's canonical action identity includes this field for caching.
+        action["folds"] = count
     if tool in {"inspect_data", "inspect_errors"}:
         columns = raw.get("columns")
         if (not isinstance(columns, list) or not 1 <= len(columns) <= 3

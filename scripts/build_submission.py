@@ -37,6 +37,13 @@ SOURCE_FILES = (
     "frankenml_validation.py", "frankenml_skills.py", "frankenml_ambiguity.py", "frankenml_context.py",
     "frankenml_exploration.py", "frankenml_fitted_transforms.py", "frankenml_evidence_memory.py",
     "frankenml_decisions.py", "frankenml_confirmation.py",
+    "frankenml_cleaning.py", "frankenml_classical.py",
+    "frankenml_tuning.py",
+    "frankenml_threads.py",
+    "frankenml_harness.py", "frankenml_async.py",
+    "frankenml_screening.py", "frankenml_screening_runtime.py",
+    "frankenml_context_budget.py", "frankenml_qwen_tokens.py", "frankenml_qwen_vocab.py",
+    "frankenml_ensemble_tools.py", "frankenml_oof.py", "frankenml_stacking.py",
 )
 
 
@@ -139,7 +146,7 @@ def verify_archive(path: Path, files: dict[str, bytes], max_bytes: int) -> None:
 
 
 def build_submission(project_root: Path = PROJECT_ROOT, output: Path | None = None,
-                     max_bytes: int = MAX_ZIP_BYTES) -> dict[str, object]:
+                     max_bytes: int = MAX_ZIP_BYTES, *, python_only: bool = False) -> dict[str, object]:
     project_root = Path(project_root).resolve()
     requested_output = Path(output) if output is not None else (
         project_root / "dist" / "frankenml_solution_v20_flat.zip")
@@ -150,6 +157,12 @@ def build_submission(project_root: Path = PROJECT_ROOT, output: Path | None = No
     if output in protected or output.is_relative_to(project_root / "src"):
         raise BuildError("Output must not overwrite or pollute the source tree")
     files = collect_sources(project_root)
+    if python_only:
+        # Dependencies are provisioned by the organizer. Still verify their
+        # exact repository contract above, but submit Python sources only.
+        files.pop("requirements.txt")
+        if any(not name.endswith(".py") for name in files):
+            raise BuildError("Python-only submission contains a non-Python member")
     output.parent.mkdir(parents=True, exist_ok=True)
     temporary: Path | None = None
     try:
@@ -180,9 +193,11 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path,
                         help="Output ZIP; relative paths use the current working directory")
+    parser.add_argument("--python-only", action="store_true",
+                        help="Include only flat .py files; verify but do not include requirements.txt")
     args = parser.parse_args(argv)
     try:
-        result = build_submission(output=args.output)
+        result = build_submission(output=args.output, python_only=args.python_only)
     except (BuildError, OSError, zipfile.BadZipFile) as exc:
         print(f"Build failed: {exc}", file=sys.stderr)
         return 1

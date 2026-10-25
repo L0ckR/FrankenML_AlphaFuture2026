@@ -14,7 +14,7 @@ from typing import Any
 import numpy as np
 import pandas as pd
 from pandas.api.types import is_numeric_dtype
-from threadpoolctl import threadpool_limits
+from frankenml_threads import safe_threadpool_limits
 
 from frankenml_features import FeatureBuilder
 
@@ -441,7 +441,7 @@ def fit_predict_special(
             "train_rows": len(X_train), "test_features_used_for_fit": False,
             "training_labels_used": task_type == "ranking"}
     best, importance, geometry, extra = None, {}, None, {}
-    with threadpool_limits(limits=threads):
+    with safe_threadpool_limits(limits=threads):
         if task_type == "ranking":
             estimator, builder, best, importance, rank_info = _fit_ranker(
                 X_train, y_train, X_valid, y_valid, groups_train, groups_valid,

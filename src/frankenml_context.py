@@ -9,7 +9,7 @@ import re
 
 
 RECIPE_KEYS = {"family", "params", "features", "target_transform", "class_weight_power",
-               "max_class_weight", "feature_code", "feature_code_sha256", "feature_request"}
+               "max_class_weight", "feature_code", "feature_code_sha256", "feature_request", "cleaning"}
 
 
 def size(value):
@@ -182,6 +182,16 @@ def resolve_recipe_override(proposal: dict, records: list[dict]) -> dict:
 def measured_recipe(record):
     """Prefer the worker-normalized configuration, retaining code by exact hash."""
     candidate = record.get("candidate") or {}
+    if candidate.get("family") == "llm_ensemble":
+        # Execution fingerprints deliberately omit trial IDs, while the planner
+        # needs those observed references to propose a revised composition.
+        recipe = {"family": "llm_ensemble", "ensemble": copy.deepcopy(candidate["ensemble"])}
+        for member in recipe["ensemble"].get("members", []):
+            base = member.get("recipe", {})
+            code = base.pop("feature_code", None)
+            if isinstance(code, str) and code:
+                base["feature_code_sha256"] = hashlib.sha256(code.encode()).hexdigest()
+        return recipe
     effective = record.get("effective_config")
     source = effective if isinstance(effective, dict) and effective.get("family") else candidate
     recipe = {k: copy.deepcopy(v) for k, v in source.items() if k in RECIPE_KEYS and k != "feature_code"}
@@ -372,6 +382,8 @@ def decision_record(record, narrow=False):
         result["recipe_complete"] = False
     if record.get("failure"):
         result["failure"] = _small(record["failure"])
+    if isinstance(record.get("ensemble_training"), dict):
+        result["ensemble_training"] = copy.deepcopy(record["ensemble_training"])
     if record.get("error"):
         result["error"] = str(record["error"])[-240:]
     diagnostics = compact_diagnostics(record.get("diagnostics"), narrow=narrow)
@@ -396,6 +408,12 @@ def omit_recipe(record, reason="recipe_exceeds_context_budget"):
     record["recipe_missing"] = {"reason": reason, "trial_id": record.get("trial_id"),
         "sha256": hashlib.sha256(json.dumps(recipe, sort_keys=True, ensure_ascii=False, default=str).encode()).hexdigest(),
         "instruction": "Use parent_id plus overrides; the executor copies the complete observed recipe. Do not reconstruct defaults."}
+    if recipe.get("family") == "llm_ensemble":
+        spec = recipe.get("ensemble", {})
+        record["recipe_missing"]["instruction"] = "Use inspect_trial for the full composition; revise it with propose_blend/propose_stack and observed base member IDs. Direct overrides are unsupported."
+        record["recipe_missing"]["method"] = spec.get("method")
+        record["recipe_missing"]["member_ids"] = [m["trial_id"] for m in spec.get("members", []) if m.get("trial_id")]
+        return
     if record.get("status") == "ok":
         record["recipe_missing"]["use_exact_parent_override"] = {"parent_id": record.get("trial_id"), "overrides": {}}
     else:
@@ -445,7 +463,14 @@ def compact_tool_result(result, maximum=3200):
         "trial_id", "tool", "action", "status", "score", "utility", "scope", "error", "reason",
         "cached_from", "new_training_performed", "retrieved_trial_id", "per_fit_time_cap_seconds",
         "acceptance_criterion", "baseline_record_id", "candidate_record_sha256",
-        "baseline_record_sha256", "baseline_source_kind") if k in result}
+        "baseline_record_sha256", "baseline_source_kind", "baseline_trial_id") if k in result}
+    if isinstance(result.get("screening"), dict):
+        # This is deliberately not validation_audit: a reduced-training-data
+        # curve cannot become paired secondary confirmation by renaming fields.
+        value["screening"] = _small(result["screening"])
+    for key in ("ensemble_inspection", "ensemble_proposal"):
+        if isinstance(result.get(key), dict):
+            value[key] = _small(result[key])
     if isinstance(result.get("generated_code"), dict):
         value["generated_code"] = compact_code_inspection(result["generated_code"], maximum=1500)
     if isinstance(result.get("inspection"), dict):
@@ -500,12 +525,18 @@ def compact_tool_result(result, maximum=3200):
         # Keep only the requested record, diagnosis and explicit recipe state.
         value = {k: v for k, v in value.items() if k in {
             "trial_id", "tool", "status", "score", "utility", "retrieved_trial_id", "experiment", "diagnostics",
-            "generated_code", "inspection", "representation", "baseline_record_id", "baseline_source_kind", "acceptance_criterion"}}
+            "generated_code", "inspection", "representation", "baseline_record_id", "baseline_source_kind", "acceptance_criterion", "screening",
+            "ensemble_inspection", "ensemble_proposal"}}
         value["details_truncated"] = True
     if size(value) > maximum and "generated_code" in value:
         value["generated_code"] = compact_code_inspection(value["generated_code"], maximum=900)
     if size(value) > maximum and "inspection" in value:
         value["inspection"] = compact_inspection(value["inspection"], maximum=1000)
+    if size(value) > maximum and "ensemble_inspection" in value:
+        value["ensemble_inspection"] = {k: v for k, v in value["ensemble_inspection"].items()
+            if k in {"scope", "adaptive_diagnostic", "independent_confirmation", "oof", "new_training",
+                     "blend_score", "best_member_score", "utility_delta_vs_best", "validation_rows"}}
+        value["details_truncated"] = True
     return value
 
 
@@ -518,7 +549,6 @@ def bound_payload(payload, maximum, make_facts, memory_fallback=None):
     for key in ("research_skills", "evidence", "research_results", "parent_comparisons",
                 "recent_proposal_rejections", "parent_ids", "recent_ids"):
         payload.setdefault(key, [])
-    bound_rejection_feedback(payload, maximum)
     cap = maximum - 1200
     over = lambda: size(payload) > cap
     if isinstance(payload.get("latest_execution_failure"), dict):
@@ -529,6 +559,10 @@ def bound_payload(payload, maximum, make_facts, memory_fallback=None):
             payload["profile"].pop(key, None)
         for card in payload["research_skills"]:
             card["procedure"] = card.get("procedure", [])[:2]
+    # General instructions are reconstructible; fresh admission errors are
+    # run-specific evidence. Adding a skill must not erase the parser/queue
+    # feedback chain before the ordinary instruction compaction is attempted.
+    bound_rejection_feedback(payload, maximum)
     if over():
         payload["evidence"] = [decision_record(r, narrow=True) for r in payload["evidence"]]
         ledger = payload["experiment_ledger"]

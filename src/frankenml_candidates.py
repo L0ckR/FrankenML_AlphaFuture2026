@@ -10,10 +10,12 @@ from __future__ import annotations
 import copy
 import hashlib
 import json
+import math
 import re
 
 
-_SUPERVISED = {"catboost", "lightgbm", "xgboost", "extra_trees", "histgb", "linear", "text_linear"}
+_CLASSICAL = {"gaussian_nb", "linear_svm", "knn"}
+_SUPERVISED = {"catboost", "lightgbm", "xgboost", "extra_trees", "histgb", "linear", "text_linear"} | _CLASSICAL
 _DISTANCE = {"kmeans", "minibatch_kmeans", "gaussian_mixture", "isolation_forest", "anomaly_ensemble", "ecod", "lof"}
 _COUNT_OR_FRACTION = {"max_features", "max_samples", "min_samples_leaf", "min_samples_split"}
 _TREE_DEFAULTS = {
@@ -41,6 +43,142 @@ _TABULAR_KEYS = {"drop_constant", "numeric_coercion", "numeric_coercion_threshol
     "max_categories", "min_category_count", "rare_min_count", "category_interactions",
     "max_category_interactions", "interaction_max_cardinality", "pairwise", "numeric_interactions",
     "max_pairwise_features"}
+
+
+# Ensemble members are immutable execution recipes; provenance belongs to the
+# enclosing trial and its explicit ancestry, not to nested estimator arguments.
+ENSEMBLE_BASE_FAMILIES = frozenset(_SUPERVISED)
+ENSEMBLE_RECIPE_KEYS = frozenset({"family", "params", "features", "target_transform",
+    "class_weight_power", "max_class_weight", "cleaning", "feature_code", "feature_code_sha256"})
+
+
+def normalize_ensemble_weights(values, count):
+    if (not isinstance(values, list) or len(values) != count
+            or any(isinstance(v, bool) or not isinstance(v, (int, float))
+                   or not math.isfinite(v) or v <= 0 for v in values)):
+        raise ValueError("Ensemble weights must be aligned, positive finite numbers")
+    # Scaling avoids overflow for individually finite weights. Fifteen significant
+    # digits give stable proportional identities and idempotent JSON round trips.
+    largest = max(values)
+    scaled = [v / largest for v in values]
+    total = math.fsum(scaled)
+    result = [float(format(v / total, ".15g")) for v in scaled]
+    if any(v <= 0 for v in result):
+        raise ValueError("Ensemble weight ratio is too small to represent")
+    if largest <= 1. and math.isclose(math.fsum(values), 1., abs_tol=1e-14, rel_tol=0.):
+        result = [float(format(v, ".15g")) for v in values]
+    return result
+
+
+def normalize_ensemble_spec(spec: dict, *, task_type: str | None = None,
+                            allow_materialized_code: bool = False) -> dict:
+    """Strict, idempotent atomic recipe with canonical member/weight order.
+
+    This validates execution structure only. The owner must separately resolve
+    every member against successful run history; arbitrary nested recipes from
+    an LLM are never an admission path.
+    """
+    if task_type not in {None, "classification", "regression"}:
+        raise ValueError("LLM ensembles support classification/regression only")
+    if not isinstance(spec, dict) or spec.get("method") not in {"blend", "stack"}:
+        raise ValueError("Ensemble method must be blend or stack")
+    method = spec["method"]
+    weight_mode = spec.get("weight_mode", "fixed") if method == "blend" else None
+    if method == "blend" and weight_mode not in {"fixed", "oof"}:
+        raise ValueError("Blend weight_mode must be fixed or oof")
+    learned = method == "stack" or weight_mode == "oof"
+    allowed = ({"method", "members", "weights", "weight_mode"} | ({"folds"} if learned else set())
+               if method == "blend" else {"method", "members", "folds", "meta"})
+    if set(spec) - allowed:
+        raise ValueError("Unknown or inactive ensemble controls")
+    if learned:
+        folds = spec.get("folds", 3)
+        if isinstance(folds, bool) or not isinstance(folds, int) or not 2 <= folds <= 4:
+            raise ValueError("OOF folds must be an integer in 2..4")
+    members = spec.get("members")
+    if not isinstance(members, list) or not 2 <= len(members) <= 5:
+        raise ValueError("An ensemble needs two to five members")
+    from frankenml_search import PARAMS, sanitize
+    normalized, identities, identifiers = [], set(), set()
+    for member in members:
+        if not isinstance(member, dict) or set(member) != {"trial_id", "recipe"}:
+            raise ValueError("An ensemble member requires only trial_id and recipe")
+        identifier, recipe = member["trial_id"], member["recipe"]
+        if not isinstance(identifier, str) or not identifier or len(identifier) > 200 or identifier in identifiers:
+            raise ValueError("Ensemble member IDs must be distinct observed identifiers")
+        identifiers.add(identifier)
+        if (not isinstance(recipe, dict) or recipe.get("family") not in ENSEMBLE_BASE_FAMILIES
+                or set(recipe) - ENSEMBLE_RECIPE_KEYS):
+            raise ValueError("Members require ordinary supervised execution recipes; recursion is forbidden")
+        if task_type == "regression" and recipe["family"] == "gaussian_nb":
+            raise ValueError("GaussianNB is classification only")
+        params = recipe.get("params", {})
+        if not isinstance(params, dict) or set(params) - PARAMS[recipe["family"]]:
+            raise ValueError("Unknown base-model parameters in ensemble recipe")
+        clean = sanitize(recipe, refit=True)
+        clean = {k: v for k, v in clean.items() if k in ENSEMBLE_RECIPE_KEYS}
+        code = clean.get("feature_code")
+        if code:
+            digest = hashlib.sha256(code.encode()).hexdigest()
+            if clean.get("feature_code_sha256") != digest:
+                raise ValueError("Generated ensemble member code requires its verified SHA256")
+        elif "feature_code_sha256" in clean:
+            if not allow_materialized_code or not isinstance(clean["feature_code_sha256"], str) or not re.fullmatch(r"[0-9a-f]{64}", clean["feature_code_sha256"]):
+                raise ValueError("A code digest without verified materialized views cannot execute")
+        if learned and (code or clean.get("feature_code_sha256") or clean["features"].get("domain_weighting", "none") != "none"):
+            raise ValueError("OOF ensembles require fold-local inputs; generated code and domain weighting are unsupported")
+        def member_identity(task):
+            execution = effective_config(clean, task_type=task)
+            if clean.get("feature_code_sha256"):
+                execution["feature_code_sha256"] = clean["feature_code_sha256"]
+            text = json.dumps(_identity_payload(execution), sort_keys=True, separators=(",", ":"), allow_nan=False)
+            return hashlib.sha256(text.encode()).hexdigest()
+        identity = member_identity(task_type)
+        if identity in identities:
+            raise ValueError("Duplicate effective ensemble members are forbidden")
+        identities.add(identity)
+        # Task-specific inactive settings may change identity but never change
+        # the packed frame order between generic sanitizer and typed worker.
+        normalized.append((member_identity(None), {"trial_id": identifier, "recipe": clean}))
+    if method == "blend":
+        weights = normalize_ensemble_weights(spec.get("weights"), len(members))
+        ordered = sorted(zip(normalized, weights), key=lambda item: item[0][0])
+        result = {"method": method, "members": [item[0][1] for item in ordered],
+                  "weights": normalize_ensemble_weights([item[1] for item in ordered], len(members))}
+        if learned:
+            result.update(weight_mode="oof", folds=folds)
+    else:
+        meta = spec.get("meta")
+        if not isinstance(meta, dict) or meta.get("kind") not in {"ridge", "logistic"}:
+            raise ValueError("Stack meta must declare ridge or logistic")
+        kind = meta["kind"]
+        key = "alpha" if kind == "ridge" else "C"
+        if set(meta) != {"kind", key}:
+            raise ValueError("Stack meta requires exactly its kind and regularization parameter")
+        value = meta[key]
+        if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value) or value <= 0:
+            raise ValueError("Stack regularization must be positive and finite")
+        if task_type is not None and kind != ("ridge" if task_type == "regression" else "logistic"):
+            raise ValueError("Stack meta learner does not match the task")
+        result = {"method": method, "members": [member for _, member in sorted(normalized)],
+                  "folds": folds, "meta": {"kind": kind, key: float(value)}}
+    return result
+
+
+def _identity_payload(execution):
+    payload = _number(execution)
+    def preserve(source, target):
+        if isinstance(source, dict):
+            if source.get("family") == "extra_trees":
+                for key in _COUNT_OR_FRACTION & source.get("params", {}).keys():
+                    target["params"][key] = source["params"][key]
+            for key, value in source.items():
+                preserve(value, target[key])
+        elif isinstance(source, list):
+            for before, after in zip(source, target):
+                preserve(before, after)
+    preserve(execution, payload)
+    return payload
 
 
 def validate_feature_column_references(features, available_columns, *, scopes=("selectors", "fitted", "interactions")):
@@ -135,7 +273,7 @@ def normalize_fitted_feature_config(features: dict, family: str) -> dict:
         result.pop("fitted_transforms")
         return result
     supported = {"catboost", "lightgbm", "xgboost", "extra_trees", "histgb", "linear",
-                 "lightgbm_ranker", "catboost_ranker"}
+                 "lightgbm_ranker", "catboost_ranker"} | _CLASSICAL
     if family not in supported:
         raise ValueError(f"fitted_transforms is not supported for family {family!r}")
     required = {s["column"] for s in fitted["numeric"]}
@@ -218,9 +356,9 @@ def _feature_config(candidate, params):
             f.pop("text_char_max_features", None)
         return f
     for key in set(_TEXT_DEFAULTS) | {"text_columns"}:
-        if family != "linear" or not key.startswith("onehot_"):
+        if family not in {"linear", *_CLASSICAL} or not key.startswith("onehot_"):
             f.pop(key, None)
-    if family == "linear":
+    if family in {"linear", *_CLASSICAL}:
         f["onehot_min_frequency"] = max(1, int(f.get("onehot_min_frequency", 2)))
         f["onehot_max_categories"] = _bounded_int(f.get("onehot_max_categories", 256), 8, 1024)
     for key, alias in (("frequency_encoding", "frequency"), ("row_aggregates", "numeric_row_aggregates")):
@@ -291,6 +429,9 @@ def _feature_config(candidate, params):
 def _model_params(candidate, task_type, task_metadata, metric):
     family = candidate["family"]
     raw = copy.deepcopy(candidate.get("params") or {})
+    if family in _CLASSICAL:
+        from frankenml_classical import normalize_classical_params
+        return normalize_classical_params(family, raw, task_type=task_type or "classification")[0]
     if family in _SUPERVISED:
         # Reuse the executor's bounds/types instead of maintaining another set.
         from frankenml_models import _clean_parameters, _boosting_count
@@ -442,8 +583,26 @@ def effective_config(candidate: dict, *, task_type: str | None = None,
     inactive settings. ``metric`` supplies the declared ranking cutoff when
     resolving its default truncation level.
     """
+    if candidate.get("family") == "llm_ensemble":
+        spec = normalize_ensemble_spec(candidate.get("ensemble"), task_type=task_type)
+        members = [{"recipe": effective_config(member["recipe"], task_type=task_type,
+            metric=metric, task_metadata=task_metadata)} for member in spec["members"]]
+        # Runtime packing has one task-independent canonical order. Execution
+        # identity additionally sorts by task-resolved semantics, so changing
+        # an inactive base parameter cannot change the ensemble fingerprint.
+        order = sorted(range(len(members)), key=lambda i: json.dumps(
+            _identity_payload(members[i]), sort_keys=True, separators=(",", ":"), allow_nan=False))
+        spec["members"] = [members[i] for i in order]
+        if spec["method"] == "blend":
+            spec["weights"] = [spec["weights"][i] for i in order]
+        return {"family": "llm_ensemble", "ensemble": spec}
     p = _model_params(candidate, task_type, task_metadata or {}, metric)
     result = {"family": candidate["family"], "params": p, "features": _feature_config(candidate, p)}
+    if candidate.get("cleaning") is not None:
+        from frankenml_cleaning import normalize_cleaning_config
+        cleaning = normalize_cleaning_config(candidate["cleaning"])
+        if cleaning["method"] != "none":
+            result["cleaning"] = cleaning
     transform = candidate.get("target_transform", "none")
     # Supervised classification ignores this setting; special workers reject a
     # non-none transform so it must remain distinguishable for their validation.
@@ -464,12 +623,7 @@ def effective_config(candidate: dict, *, task_type: str | None = None,
 
 def semantic_fingerprint(candidate: dict, **context) -> str:
     execution = effective_config(candidate, **context)
-    payload = _number(execution)
-    if execution["family"] == "extra_trees":
-        # The executor preserves these types: integer 1 is one item, whereas
-        # float 1.0 is all items. Numeric canonicalization must not merge them.
-        for key in _COUNT_OR_FRACTION & execution["params"].keys():
-            payload["params"][key] = execution["params"][key]
+    payload = _identity_payload(execution)
     text = json.dumps(payload, sort_keys=True, ensure_ascii=False, separators=(",", ":"), allow_nan=False)
     return hashlib.sha256(text.encode()).hexdigest()[:16]
 
@@ -501,6 +655,12 @@ def effective_diff(candidate: dict, parent: dict | None, **context) -> dict:
                                   after_kind="count" if isinstance(after, int) else "fraction")
                 changes.append(change)
     visit(previous, current, "")
+    # Lists contain atomic ensemble member recipes. Python numeric equality
+    # alone would hide nested count-versus-fraction executor differences.
+    if not changes and _identity_payload(previous) != _identity_payload(current):
+        changes.append({"path": "ensemble", "before": previous.get("ensemble"), "after": current.get("ensemble")})
+    if not changes and parent is not None and semantic_fingerprint(candidate, **context) != semantic_fingerprint(parent, **context):
+        changes.append({"path": "ensemble", "before": previous.get("ensemble"), "after": current.get("ensemble")})
     return {"semantic_change": bool(changes), "changes": changes,
             "candidate_fingerprint": semantic_fingerprint(candidate, **context),
             "parent_fingerprint": semantic_fingerprint(parent, **context) if parent is not None else None}

@@ -21,8 +21,9 @@ import socket
 import subprocess
 import sys
 import tempfile
+import threading
 import time
-from typing import Any
+from typing import Any, Callable
 
 try:
     import psutil as _psutil
@@ -350,122 +351,271 @@ def _stop_processes(proc: subprocess.Popen, ids: set[int], grace_seconds: float 
         pass
 
 
-def _run_process(command: list[str], work_dir: Path, package_root: Path,
-                 timeout_seconds: float, threads: int, memory_mb: int,
-                 pass_fds: tuple[int, ...] = (), extra_env: dict | None = None,
-                 output_path: Path | None = None, max_output_bytes: int = 268435456) -> dict:
-    started = time.monotonic()
-    base = {"status": "error", "returncode": None, "elapsed_seconds": 0.0,
-            "peak_rss_mb": 0.0, "stdout_tail": "", "stderr_tail": "", "sandboxed": False}
-    if timeout_seconds <= 0:
-        return {**base, "status": "timeout"}
+def _process_result(status="error", **values) -> dict:
+    return {"status": status, "returncode": None, "elapsed_seconds": 0.0,
+            "peak_rss_mb": 0.0, "stdout_tail": "", "stderr_tail": "",
+            "sandboxed": False, **values}
+
+
+class ProcessHandle:
+    """One owned process, supervised independently of its caller's polling.
+
+    poll/cancel never wait for process termination. collect returns None until
+    supervision and bounded pipe draining finish, then transfers the result
+    exactly once. Handles are local Python objects, not serializable job IDs.
+    """
+
+    def __init__(self, deadline: float):
+        self.deadline = deadline
+        self.started = time.monotonic()
+        self.pid = None
+        self._lock = threading.Lock()
+        self._finished = threading.Event()
+        self._cancel = threading.Event()
+        self._collected = False
+        self._result = None
+        self._snapshot = _process_result("running")
+        self._thread = None
+
+    def poll(self) -> dict:
+        with self._lock:
+            value = dict(self._snapshot)
+            if not self._finished.is_set():
+                value["elapsed_seconds"] = time.monotonic() - self.started
+            return {**value, "done": self._finished.is_set(), "pid": self.pid,
+                    "deadline_monotonic": self.deadline, "collected": self._collected}
+
+    def collect(self) -> dict | None:
+        with self._lock:
+            if not self._finished.is_set():
+                return None
+            if self._collected:
+                raise RuntimeError("Process result was already collected")
+            self._collected = True
+            return dict(self._result)
+
+    def cancel(self) -> bool:
+        with self._lock:
+            if self._finished.is_set() or self._cancel.is_set():
+                return False
+            self._cancel.set()
+            return True
+
+    def wait(self, timeout: float | None = None) -> bool:
+        """Wait for terminal supervision; does not collect the result."""
+        return self._finished.wait(timeout)
+
+    def _finish(self, result: dict) -> None:
+        with self._lock:
+            self._snapshot = dict(result)
+            self._result = dict(result)
+            self._finished.set()
+
+    def _supervise(self, proc, monitor_pid, memory_mb, output_path, max_output_bytes):
+        selector = None
+        tails = {"stdout": b"", "stderr": b""}
+        output_bytes = {"stdout": 0, "stderr": 0}
+        peak, last_ids, status = 0, {proc.pid}, None
+        exited_at, stopped = None, False
+        try:
+            selector = selectors.DefaultSelector()
+            for label, stream in (("stdout", proc.stdout), ("stderr", proc.stderr)):
+                os.set_blocking(stream.fileno(), False)
+                selector.register(stream, selectors.EVENT_READ, label)
+            while selector.get_map() or proc.poll() is None:
+                now = time.monotonic()
+                rss, ids = _process_tree(monitor_pid)
+                peak = max(peak, rss)
+                last_ids = ids or last_ids
+                if status is None and now >= self.deadline:
+                    status = "timeout"
+                if status is None and self._cancel.is_set():
+                    status = "cancelled"
+                if status is None and memory_mb > 0 and rss > memory_mb * 1024 * 1024:
+                    status = "memory_limit"
+                if status is None and output_path is not None:
+                    try:
+                        if output_path.stat().st_size > max_output_bytes:
+                            status = "output_limit"
+                    except OSError:
+                        pass
+                if status is not None and not stopped:
+                    _stop_processes(proc, last_ids)
+                    stopped = True
+                if proc.poll() is not None:
+                    exited_at = exited_at or now
+                    if now - exited_at > 0.3 and selector.get_map() and not stopped:
+                        _stop_processes(proc, last_ids)
+                        stopped = True
+                    if now - exited_at > 1.0:
+                        break
+                delay = 0.1 if status is not None else min(0.1, max(0.0, self.deadline - now))
+                for key, _ in selector.select(timeout=delay):
+                    try:
+                        chunk = os.read(key.fileobj.fileno(), 65536)
+                    except BlockingIOError:
+                        continue
+                    except OSError:
+                        chunk = b""
+                    if chunk:
+                        output_bytes[key.data] += len(chunk)
+                        tails[key.data] = (tails[key.data] + chunk)[-16384:]
+                    else:
+                        selector.unregister(key.fileobj)
+                        key.fileobj.close()
+                with self._lock:
+                    self._snapshot = _process_result(
+                        status or "running", returncode=proc.returncode,
+                        elapsed_seconds=time.monotonic() - self.started,
+                        peak_rss_mb=peak / (1024 * 1024),
+                        stdout_tail=tails["stdout"].decode("utf-8", "replace"),
+                        stderr_tail=tails["stderr"].decode("utf-8", "replace"),
+                        stdout_bytes=output_bytes["stdout"], stderr_bytes=output_bytes["stderr"])
+        except BaseException as exc:
+            status = status or "error"
+            tails["stderr"] = (tails["stderr"] + str(exc).encode("utf-8", "replace"))[-16384:]
+        finally:
+            # Reap the leader and stop remaining owned children, even if the
+            # leader exited normally and a child closed its inherited pipes.
+            if not stopped:
+                _stop_processes(proc, last_ids)
+            if selector is not None:
+                selector.close()
+            for stream in (proc.stdout, proc.stderr):
+                if stream and not stream.closed:
+                    stream.close()
+        # A short-lived child can write its output and close both pipes between
+        # two samples. Recheck the file cap even when no more pipe events exist.
+        if status is None and output_path is not None:
+            try:
+                if output_path.stat().st_size > max_output_bytes:
+                    status = "output_limit"
+            except OSError:
+                pass
+        stderr = tails["stderr"].decode("utf-8", "replace")
+        isolated = False
+        for line in stderr.splitlines():
+            if line.startswith("FRANKEN_ISOLATION="):
+                try:
+                    isolated = bool(json.loads(line.split("=", 1)[1]).get("sandboxed"))
+                except (ValueError, TypeError, AttributeError):
+                    pass
+        self._finish(_process_result(
+            status or ("ok" if proc.returncode == 0 else "error"),
+            returncode=proc.returncode, elapsed_seconds=time.monotonic() - self.started,
+            peak_rss_mb=peak / (1024 * 1024), stdout_tail=tails["stdout"].decode("utf-8", "replace"),
+            stderr_tail=stderr, sandboxed=isolated))
+
+
+def start_process(command: list[str], work_dir: Path, package_root: Path, *,
+                  deadline: float, threads: int, memory_mb: int,
+                  pass_fds: tuple[int, ...] = (), extra_env: dict | None = None,
+                  output_path: Path | None = None, max_output_bytes: int = 268435456) -> ProcessHandle:
+    """Launch with an absolute monotonic deadline and sampled aggregate RSS.
+
+    Output pipes retain at most 16 KiB each. A background supervisor enforces
+    limits even while the owner is busy; poll itself never reads process files.
+    """
+    if isinstance(deadline, bool) or not isinstance(deadline, (int, float)) or not math.isfinite(deadline):
+        raise ValueError("deadline must be a finite absolute monotonic time")
+    handle = ProcessHandle(float(deadline))
+    if time.monotonic() >= deadline:
+        handle._finish(_process_result("timeout"))
+        return handle
     env = _clean_env(work_dir, package_root, threads)
     env.update(extra_env or {})
-    proc_children_before = _direct_proc_children()
+    before = _direct_proc_children()
     try:
         proc = subprocess.Popen(command, cwd=work_dir, env=env,
                                 stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
                                 stderr=subprocess.PIPE, start_new_session=True,
                                 close_fds=True, pass_fds=pass_fds, bufsize=0)
     except Exception as exc:
-        return {**base, "stderr_tail": str(exc), "elapsed_seconds": time.monotonic() - started}
+        handle._finish(_process_result(stderr_tail=str(exc), elapsed_seconds=time.monotonic() - handle.started))
+        return handle
+    handle.pid = proc.pid
     monitor_pid = proc.pid
     if _proc_self_pid() != os.getpid():
-        new_children = _direct_proc_children() - proc_children_before
-        if len(new_children) == 1:
-            monitor_pid = new_children.pop()
+        children = _direct_proc_children() - before
+        if len(children) == 1:
+            monitor_pid = children.pop()
     try:
         if hasattr(os, "sched_getaffinity"):
             cpus = sorted(os.sched_getaffinity(0))[:max(1, int(threads))]
             os.sched_setaffinity(proc.pid, set(cpus))
     except (OSError, ValueError):
         pass
-    selector = selectors.DefaultSelector()
-    tails = {"stdout": b"", "stderr": b""}
-    for label, stream in (("stdout", proc.stdout), ("stderr", proc.stderr)):
-        os.set_blocking(stream.fileno(), False)
-        selector.register(stream, selectors.EVENT_READ, label)
-    peak, last_ids, status = 0, {proc.pid}, None
-    deadline = started + timeout_seconds
-    exited_at = None
+    handle._thread = threading.Thread(
+        target=handle._supervise, args=(proc, monitor_pid, memory_mb, output_path, max_output_bytes),
+        name="frankenml-process-supervisor", daemon=True)
     try:
-        while selector.get_map() or proc.poll() is None:
-            now = time.monotonic()
-            rss, ids = _process_tree(monitor_pid)
-            peak = max(peak, rss)
-            last_ids = ids or last_ids
-            if status is None and now >= deadline:
-                status = "timeout"
-            if status is None and memory_mb > 0 and rss > memory_mb * 1024 * 1024:
-                status = "memory_limit"
-            if status is None and output_path is not None:
-                try:
-                    if output_path.stat().st_size > max_output_bytes:
-                        status = "output_limit"
-                except OSError:
-                    pass
-            if status is not None and proc.poll() is None:
-                _stop_processes(proc, last_ids)
-            if proc.poll() is not None:
-                exited_at = exited_at or now
-                if now - exited_at > 0.3 and selector.get_map():
-                    _stop_processes(proc, last_ids)
-                if now - exited_at > 1.0:
-                    break
-            for key, _ in selector.select(timeout=0.1):
-                try:
-                    chunk = os.read(key.fileobj.fileno(), 65536)
-                except (BlockingIOError, OSError):
-                    chunk = b""
-                if chunk:
-                    tails[key.data] = (tails[key.data] + chunk)[-16384:]
-                else:
-                    selector.unregister(key.fileobj)
-                    key.fileobj.close()
-        if proc.poll() is None:
-            _stop_processes(proc, last_ids)
+        handle._thread.start()
     except BaseException:
-        _stop_processes(proc, last_ids)
-        raise
-    finally:
-        selector.close()
+        _stop_processes(proc, {proc.pid})
         for stream in (proc.stdout, proc.stderr):
-            if stream and not stream.closed:
+            if stream:
                 stream.close()
-    if proc.returncode is None:
-        proc.poll()
-    stderr = tails["stderr"].decode("utf-8", "replace")
-    isolated = False
-    for line in stderr.splitlines():
-        if line.startswith("FRANKEN_ISOLATION="):
-            try:
-                isolated = bool(json.loads(line.split("=", 1)[1]).get("sandboxed"))
-            except (ValueError, TypeError):
-                pass
-    return {"status": status or ("ok" if proc.returncode == 0 else "error"),
-            "returncode": proc.returncode, "elapsed_seconds": time.monotonic() - started,
-            "peak_rss_mb": peak / (1024 * 1024), "stdout_tail": tails["stdout"].decode("utf-8", "replace"),
-            "stderr_tail": stderr, "sandboxed": isolated}
+        raise
+    return handle
+
+
+def _wait_process(handle: ProcessHandle, on_poll: Callable[[dict], None] | None = None) -> dict:
+    """Compatibility wait; callbacks run on the owner, never the supervisor."""
+    try:
+        while not handle.wait(0.1):
+            if on_poll is not None:
+                on_poll(handle.poll())
+        return handle.collect()
+    except BaseException:
+        handle.cancel()
+        handle.wait(2.0)
+        raise
+
+
+def _run_process(command: list[str], work_dir: Path, package_root: Path,
+                 timeout_seconds: float, threads: int, memory_mb: int,
+                 pass_fds: tuple[int, ...] = (), extra_env: dict | None = None,
+                 output_path: Path | None = None, max_output_bytes: int = 268435456,
+                 on_poll: Callable[[dict], None] | None = None) -> dict:
+    handle = start_process(command, work_dir, package_root,
+                           deadline=time.monotonic() + timeout_seconds,
+                           threads=threads, memory_mb=memory_mb, pass_fds=pass_fds,
+                           extra_env=extra_env, output_path=output_path, max_output_bytes=max_output_bytes)
+    return _wait_process(handle, on_poll)
 
 
 def run_worker(request_path: Path, work_dir: Path, package_root: Path,
                timeout_seconds: float, threads: int = 8, memory_mb: int = 6500,
-               generated_code: bool = False) -> dict:
+               generated_code: bool = False,
+               on_poll: Callable[[dict], None] | None = None) -> dict:
     """Run frankenml_worker with clean environment and process-tree supervision."""
+    return _wait_process(start_worker(request_path, work_dir, package_root, timeout_seconds,
+                                     threads, memory_mb, generated_code), on_poll)
+
+
+def start_worker(request_path: Path, work_dir: Path, package_root: Path,
+                 timeout_seconds: float, threads: int = 8, memory_mb: int = 6500,
+                 generated_code: bool = False, *, deadline: float | None = None) -> ProcessHandle:
+    """Nonblocking run_worker; optional absolute deadline may only shorten time."""
     started = time.monotonic()
+    limit = started + timeout_seconds
+    if deadline is not None:
+        if isinstance(deadline, bool) or not isinstance(deadline, (int, float)) or not math.isfinite(deadline):
+            raise ValueError("deadline must be a finite absolute monotonic time")
+        limit = min(limit, deadline)
     work_dir, package_root = Path(work_dir).resolve(), Path(package_root).resolve()
     request_path = Path(request_path).resolve()
     work_dir.mkdir(parents=True, exist_ok=True)
     if generated_code:
         abi, error = _landlock_abi()
         if abi < 3:
-            return {"status": "sandbox_unavailable", "returncode": None,
-                    "elapsed_seconds": time.monotonic() - started, "peak_rss_mb": 0.0,
-                    "stdout_tail": "", "stderr_tail": f"Generated whole-worker code requires Landlock ABI >=3: {error}",
-                    "sandboxed": False}
-    return _run_process([sys.executable, "-B", "-m", "frankenml_worker", str(request_path)],
-                        work_dir, package_root, timeout_seconds - (time.monotonic() - started),
-                        threads, memory_mb, extra_env={"FRANKEN_REQUIRE_SANDBOX": "1" if generated_code else "0"})
+            handle = ProcessHandle(limit)
+            handle._finish(_process_result("sandbox_unavailable", elapsed_seconds=time.monotonic() - started,
+                stderr_tail=f"Generated whole-worker code requires Landlock ABI >=3: {error}"))
+            return handle
+    return start_process([sys.executable, "-B", "-m", "frankenml_worker", str(request_path)],
+                         work_dir, package_root, deadline=limit, threads=threads, memory_mb=memory_mb,
+                         extra_env={"FRANKEN_REQUIRE_SANDBOX": "1" if generated_code else "0"})
 
 
 def transform_features_isolated(code: str, frames: list,

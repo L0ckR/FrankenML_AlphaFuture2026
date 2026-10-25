@@ -20,7 +20,8 @@ import pandas as pd
 
 from frankenml_config import Config
 from frankenml_data import load_task, make_split
-from frankenml_ensemble import convex_ensemble, guarded_postprocess, apply_postprocess, query_rank_normalize
+from frankenml_ensemble import (convex_ensemble, incremental_ensemble, guarded_postprocess,
+                               apply_postprocess, query_rank_normalize)
 from frankenml_journal import Journal, atomic_json, fingerprint
 from frankenml_llm import Planner, compact_experiment
 from frankenml_metrics import score_predictions, validate_predictions, write_submission, metric_summary, direction
@@ -38,6 +39,8 @@ from frankenml_exploration import inspect_distributions
 from frankenml_evidence_memory import inspect_generated_code, sha256 as evidence_sha256
 from frankenml_confirmation import reserve_supervised_confirmation, supervised_confirmation_decision
 from frankenml_decisions import build_decision_state, candidate_decision
+from frankenml_async import AsyncSearch
+from frankenml_screening_runtime import HypothesisScreening
 
 
 class Engine:
@@ -56,10 +59,13 @@ class Engine:
         self.confirmation_idx = np.empty(0, dtype=np.int64)
         self.confirmation_predictions = {}
         self.confirmation_units = np.empty(0, dtype=np.int64)
+        self._incremental_selection_enabled = True
+        self._ensemble_champions = {}
         self._supervised_guard_enabled = self.task.task_type in {"classification", "regression"}
         if self._supervised_guard_enabled:
             development, reserved, units, confirmation = reserve_supervised_confirmation(
-                self.task.X, self.split_info, groups=self.task.groups, seed=self.config.seed)
+                self.task.X, self.split_info, groups=self.task.groups, seed=self.config.seed,
+                temporal_policy="conditional_future_period")
             if len(reserved):
                 # The initial boundary supplies X-only time semantics. Rebuild
                 # every adaptive split without the prospectively reserved y.
@@ -223,7 +229,7 @@ class Engine:
                   "classes": self.task.classes, "validation": self.split_info},
             work_dir=self.directory, deadline=self.deadline, enabled=self.config.llm,
             loop=self.config.llm_loop, features_enabled=self.config.llm_features,
-            api_format=self.config.llm_api_format)
+            api_format=self.config.llm_api_format, budget_mode=self.config.budget_mode)
         self.llm_initially_available = self.planner.available
         self.journal.emit("task_loaded", target=self.task.target, metric=self.task.metric,
                           task_type=self.task.task_type, train_rows=len(self.task.X),
@@ -232,6 +238,7 @@ class Engine:
         atomic_json(self.directory / "profile.json", self.task.profile)
         atomic_json(self.directory / "config.json", self.config.__dict__)
         self._fallback()
+        self.screening = HypothesisScreening(self)
 
     @staticmethod
     def _known_category_support(profile):
@@ -321,6 +328,23 @@ class Engine:
         self._write(prediction, "emergency_prior")
 
     def _frames(self, candidate, full=False, evaluation=None, allowance=None):
+        if candidate.get("family") == "llm_ensemble":
+            # Generated programs remain in the existing isolated transformer.
+            # The trusted model worker receives only materialized data views.
+            from frankenml_candidates import normalize_ensemble_spec
+            from frankenml_stacking import pack_ensemble_views
+            spec = normalize_ensemble_spec(candidate["ensemble"], task_type=self.task.task_type)
+            started = time.monotonic()
+            raw = self._frames({}, full, evaluation=evaluation, allowance=allowance)
+            member_views = []
+            for member in spec["members"]:
+                remaining = None if allowance is None else allowance - (time.monotonic() - started)
+                if remaining is not None and remaining <= .5:
+                    raise TimeoutError("Ensemble feature preparation exhausted its allocated time")
+                member_views.append(self._frames(member["recipe"], full,
+                    evaluation=evaluation, allowance=remaining))
+            return [pack_ensemble_views(frame, [views[i] for views in member_views])
+                    for i, frame in enumerate(raw)]
         split_hash = self.split_hash if evaluation is None else evaluation["split_hash"]
         code = candidate.get("feature_code")
         code_key = hashlib.sha256(code.encode()).hexdigest() + ("full" if full else split_hash) if code else None
@@ -400,7 +424,8 @@ class Engine:
         confirmation_idx = self.confirmation_idx if evaluation is None else []
         test_rows = len(self.task.X_test) if evaluation is None else len(valid_idx)
         started = time.monotonic()
-        directory = self.directory / ("research_fits" if evaluation is not None else "refits" if full else "trials") / trial_id
+        screening = evaluation is not None and evaluation.get("purpose") == "hypothesis_screening"
+        directory = self.directory / ("screen_fits" if screening else "research_fits" if evaluation is not None else "refits" if full else "trials") / trial_id
         directory.mkdir(parents=True, exist_ok=True)
         record = {"trial_id": trial_id, "candidate": candidate, "fingerprint": fingerprint(candidate),
                   "effective_config": self.graph.effective_config(candidate),
@@ -408,7 +433,7 @@ class Engine:
                   "split_hash": "full_training" if full else split_hash,
                   "status": "failed", "score": None, "utility": None, "path": str(directory),
                   "origin": "llm" if candidate.get("origin") == "llm" else "builtin",
-                  "purpose": "secondary_validation" if evaluation is not None else "full_refit" if full else "primary_search",
+                  "purpose": "hypothesis_screening" if screening else "secondary_validation" if evaluation is not None else "full_refit" if full else "primary_search",
                   "feature_requested": bool(candidate.get("feature_request") or candidate.get("feature_code")
                                              or candidate.get("feature_code_rejected")),
                   "feature_execution_attempted": False, "feature_executed": False,
@@ -416,6 +441,19 @@ class Engine:
                   "training_completed": False, "worker_started": False}
         record["execution_settings"] = {"seed": self.config.seed, "threads": self.config.threads,
             "memory_mb": self.config.memory_mb, "time_cap_seconds": allowance}
+        if screening:
+            if (not np.array_equal(np.asarray(valid_idx), np.asarray(self.valid_idx))
+                    or not set(map(int, train_idx)).issubset(set(map(int, self.train_idx)))
+                    or len(train_idx) >= len(self.train_idx)):
+                raise ValueError("Screening requires a strict primary-training subset and the unchanged primary validation")
+            record["fidelity"] = {key: evaluation.get(key) for key in (
+                "plan_sha256", "rung_id", "train_indices_sha256", "valid_indices_sha256",
+                "actual_fraction", "train_rows", "full_fidelity")}
+            record["publication_authorized"] = False
+            split_path = directory / "screen_split.npz"
+            np.savez_compressed(split_path, train_idx=np.asarray(train_idx, dtype=np.int64),
+                                valid_idx=np.asarray(valid_idx, dtype=np.int64))
+            record["fidelity"]["split_file_sha256"] = file_sha256(split_path)
         parent = next((r for r in self.records if r["trial_id"] == candidate.get("parent_id")), None)
         if parent is not None:
             record["effective_parent_diff"] = effective_diff(candidate, parent["candidate"],
@@ -428,6 +466,8 @@ class Engine:
         if candidate.get("feature_code"):
             (directory / "features.py").write_text(candidate["feature_code"], encoding="utf-8")
         try:
+            if candidate.get("family") == "llm_ensemble":
+                self._validate_ensemble_candidate(candidate)
             code = candidate.get("feature_code")
             if record["feature_requested"] and not self.config.llm_features:
                 raise ValueError("Generated features are disabled; this candidate was not trained")
@@ -463,14 +503,21 @@ class Engine:
             with input_path.open("wb") as out:
                 pickle.dump(payload, out, protocol=pickle.HIGHEST_PROTOCOL)
             # Only vetted settings go to the trusted ML process; no generated code.
-            trusted_candidate = {k: v for k, v in candidate.items() if k != "feature_code"}
+            trusted_candidate = copy.deepcopy({k: v for k, v in candidate.items() if k != "feature_code"})
+            if candidate.get("family") == "llm_ensemble":
+                # Never send a generated program into the trusted ML process,
+                # including a nested member's program. Its SHA stays auditable.
+                for member in trusted_candidate["ensemble"]["members"]:
+                    member["recipe"].pop("feature_code", None)
             request = {"work_dir": str(directory), "package_root": str(self.package_root),
                        "task_type": self.task.task_type, "metric": self.task.metric,
                        "n_classes": len(self.task.classes), "candidate": trusted_candidate,
                        "seed": self.config.seed, "threads": self.config.threads,
                        "max_seconds": allowance, "save_model": full,
                        "toolkit_enabled": os.environ.get("FRANKEN_LLM_TOOLKIT", "1") != "0"}
-            request["task_metadata"] = self.task.task_metadata
+            request["task_metadata"] = dict(self.task.task_metadata)
+            if candidate.get("family") == "llm_ensemble" and str(self.split_info.get("kind", "")).startswith("temporal"):
+                request["task_metadata"]["_ensemble_time_column"] = self.split_info["details"]["column"]
             atomic_json(directory / "request.json", request)
             # A complete, replayable program records what the agent actually ran.
             program = "from pathlib import Path\nfrom frankenml_worker import main\nmain(Path(__file__).with_name('request.json'))\n"
@@ -480,7 +527,9 @@ class Engine:
                 raise TimeoutError("Insufficient remaining time to start the worker")
             execution = run_worker(directory / "request.json", directory, self.package_root,
                                    timeout_seconds=available, threads=self.config.threads,
-                                   memory_mb=max(512, self.config.memory_mb - 768), generated_code=False)
+                                   memory_mb=max(512, self.config.memory_mb - 768), generated_code=False,
+                                   **({"on_poll": self.async_search.worker_tick}
+                                      if getattr(self, "async_search", None) is not None else {}))
             record["execution"] = execution
             record["worker_started"] = execution.get("returncode") is not None
             self.peak_worker_mb = max(self.peak_worker_mb, execution.get("peak_rss_mb", 0.))
@@ -505,6 +554,10 @@ class Engine:
                     valid_pred = query_rank_normalize(valid_pred, self.task.groups[valid_idx])
                 record["prediction_transform"] = "per_query_average_percentile_rank"
             result = json.loads((directory / "result.json").read_text())
+            if candidate.get("family") == "llm_ensemble":
+                metadata = result.get("metadata") or {}
+                if metadata.get("fit_capacity_complete") is not True or metadata.get("partial_publication_allowed") is not False:
+                    raise ValueError("An incomplete ensemble worker result cannot enter selection")
             # A successful worker result confirms training occurred. Failed
             # worker startup/feature validation is not counted as model training.
             record["training_started"] = True
@@ -554,7 +607,7 @@ class Engine:
                     record["diagnostics"]["feedback_unavailable"] = type(exc).__name__
             record["elapsed_seconds"] = time.monotonic() - started
             atomic_json(directory / "evidence.json", record)
-            self.journal.emit("refit_complete" if full else "trial_complete", trial_id=trial_id,
+            self.journal.emit("screen_fit_complete" if screening else "refit_complete" if full else "trial_complete", trial_id=trial_id,
                               family=candidate["family"], score=record["score"], status="ok",
                               origin=record["origin"], feature_requested=record["feature_requested"],
                               feature_executed=record["feature_executed"], feature_applied=record["feature_applied"],
@@ -577,7 +630,7 @@ class Engine:
                                      "stage": "fit" if record["worker_started"] else "pre_fit",
                                      "quality_measured": False, "message": record["error"][-1500:]}
             atomic_json(directory / "evidence.json", record)
-            self.journal.emit("trial_failed", trial_id=trial_id, family=candidate["family"],
+            self.journal.emit("screen_fit_failed" if screening else "trial_failed", trial_id=trial_id, family=candidate["family"],
                               status=record["status"], origin=record["origin"],
                               feature_requested=record["feature_requested"], feature_executed=record["feature_executed"],
                               training_started=record["training_started"], error=record["error"][-1500:])
@@ -587,6 +640,131 @@ class Engine:
             # are not needlessly duplicated into every experiment artifact.
             if (directory / "input.pkl").exists():
                 (directory / "input.pkl").unlink()
+
+    def _champion_selection(self, indices, key):
+        """Retain complementary predictions across expanding admissible pools.
+
+        Only primary validation labels are used. A changed eligibility decision
+        rebuilds the pool; previously rejected LLM ancestry cannot survive in
+        an old set of weights. No confirmation labels enter this cache.
+        """
+        indices = sorted(set(indices))
+        if not indices:
+            return None
+        cache = getattr(self, "_ensemble_champions", None)
+        if cache is None:
+            self._ensemble_champions = cache = {}
+        ids = tuple(self.successes[i][0]["trial_id"] for i in indices)
+        previous = cache.get(key)
+        append = previous is not None and ids[:len(previous["ids"])] == previous["ids"]
+        pending = indices[len(previous["ids"]):] if append else indices
+        if append:
+            partial = previous["selection"]
+            weights = np.zeros(len(self.successes))
+            weights[indices[:len(previous["ids"])]] = partial["weights"]
+        else:
+            weights = np.zeros(len(self.successes))
+        for index in pending:
+            # Validate/blend only active members and the new contender, not
+            # every historical prediction array on every completed fit.
+            active = np.flatnonzero(weights).tolist()
+            compact = active + [index]
+            seed = weights[active] if active else None
+            local = incremental_ensemble(self.y_valid, [self.successes[i][1] for i in compact],
+                self.task.metric, self.config.max_models, initial_weights=seed,
+                new_indices=[len(active)],
+                groups=self.task.groups[self.valid_idx] if self.task.task_type == "ranking" else None)
+            weights[:] = 0.
+            weights[compact] = local["weights"]
+            partial = {**local, "weights": weights[indices].copy()}
+        if pending:
+            best = max(indices, key=lambda i: self.successes[i][0]["utility"])
+            partial.update(single_best_index=indices.index(best),
+                           single_best_score=self.successes[best][0]["score"])
+            cache[key] = {"ids": ids, "selection": partial}
+            atomic_json(self.directory / ("ensemble_champion_" + key + ".json"), {
+                "scope": "adaptive_primary_validation_only", "score": partial["score"],
+                "members": [{"trial_id": ids[i], "weight": float(w)}
+                            for i, w in enumerate(partial["weights"]) if w > 1e-8],
+                "eligible_trial_ids": list(ids), "confirmation_labels_used": False})
+        weights = np.zeros(len(self.successes))
+        weights[indices] = partial["weights"]
+        return {**partial, "weights": weights,
+                "single_best_index": indices[partial["single_best_index"]],
+                "postprocess": {"kind": "identity"}}
+
+    def _cached_decision_state(self):
+        key = (len(self.records), len(self.research_results))
+        previous = getattr(self, "_selection_decisions_cache", None)
+        if previous is None or previous[0] != key:
+            self._selection_decisions_cache = (key, self._decision_state())
+        return self._selection_decisions_cache[1]
+
+    def _selection_pools(self):
+        pure = {i for i, (r, _, _) in enumerate(self.successes)
+                if recipe_lineage(r, self.records)["pure_builtin"]}
+        eligible = set(pure)
+        state = self._cached_decision_state() if self.research_results else None
+        if state is not None:
+            eligible.update(i for i, (r, _, _) in enumerate(self.successes) if i not in pure
+                and candidate_decision(r["candidate"], state)["eligible_for_final_comparison"]
+                and self._ensemble_members_eligible(r["candidate"], state))
+        return pure, eligible
+
+    def _selection_affordable(self, option):
+        """A newly selected composition must fit the remaining full-refit budget."""
+        if (not getattr(self, "_incremental_selection_enabled", False)
+                or not self.config.refit or not hasattr(self, "_refit_cost_estimates")
+                or not hasattr(self, "deadline")):
+            return True
+        cost = sum(self._refit_cost_estimates.get(r["trial_id"], float("inf"))
+                   for weight, (r, _, _) in zip(option["weights"], self.successes) if weight > 1e-8)
+        return cost <= max(0., self.remaining() - 10.)
+
+    def _temporal_proposal_evidence(self, option, state):
+        """Verify earlier rolling folds for each proposed LLM recipe, not claims."""
+        if self.split_info.get("confirmation", {}).get("unit_kind") != "future_periods":
+            return False
+        if state is None:
+            return False
+        evidence = {r.get("trial_id"): r for r in self.research_results}
+        for weight, (record, _, _) in zip(option["weights"], self.successes):
+            if weight <= 1e-8 or recipe_lineage(record, self.records)["pure_builtin"]:
+                continue
+            receipt = candidate_decision(record["candidate"], state)
+            if not receipt["eligible_for_final_comparison"]:
+                return False
+            verified = False
+            for item in receipt.get("comparisons", []):
+                result = evidence.get(item.get("research_id"))
+                if item.get("state") != "secondary_confirmed" or result is None:
+                    continue
+                action = result.get("action", {})
+                if (record["candidate"].get("feature_code")
+                        and action.get("tool") != "ablate_feature_code"):
+                    continue
+                folds, metadata = self._secondary_plan(action)
+                expected = {fold["split_hash"] for fold in folds}
+                if (folds and metadata.get("kind") == "temporal_expanding"
+                        and {fold.get("split_hash") for fold in item.get("folds", [])} == expected):
+                    verified = True
+                    break
+            if not verified:
+                return False
+        return True
+
+    def _secondary_plan(self, action=None):
+        """Cache immutable development-only fold assignments, never outcomes."""
+        action = action or {}
+        key = (action.get("folds", 2), "folds" in action)
+        cache = getattr(self, "_secondary_plan_cache", None)
+        if cache is None:
+            self._secondary_plan_cache = cache = {}
+        if key not in cache:
+            cache[key] = secondary_splits(self.task.X, self.task.y, self.task.task_type,
+                self.train_idx, self.valid_idx, self.split_info, self.config.seed,
+                max_folds=key[0], groups=self.task.groups, cv=key[1])
+        return cache[key]
 
     def _ensemble_selection(self, indices, class_counts, groups):
         """Evaluate one final pool without changing search state or writing files."""
@@ -671,6 +849,8 @@ class Engine:
         all_records = self.records
         contenders = sorted((r for r, _, _ in self.successes
             if not recipe_lineage(r, all_records)["pure_builtin"]), key=lambda r: -r["utility"])
+        if final and getattr(self, "_incremental_selection_enabled", False):
+            contenders = self._pending_final_recipe_checks()
         completed = False
         for record in contenders[:2 if final else 1]:
             if not final and record["utility"] <= self.successes[builtin[0]][0]["utility"]:
@@ -679,15 +859,28 @@ class Engine:
             if state is None:
                 break
             receipt = candidate_decision(record["candidate"], state)
-            if receipt["state"] in {"rejected", "secondary_confirmed"}:
+            if receipt["state"] == "rejected" or receipt["eligible_for_final_comparison"]:
                 continue
             if self.secondary_fits_attempted >= self.max_secondary_fits:
                 break
-            baseline = self.successes[builtin[0]][0]
-            completed = self._research_action({"tool": "validate_recipe_pair", "trial_id": record["trial_id"],
-                "baseline_trial_id": baseline["trial_id"],
-                "reason": "Bounded automatic eligibility check against the strongest pure-builtin single recipe"},
-                automatic=True, followup=not final) or completed
+            if final and getattr(self, "_incremental_selection_enabled", False):
+                planned, _ = self._secondary_plan()
+                if not planned or 2 * len(planned) > self.max_secondary_fits - self.secondary_fits_attempted:
+                    break
+            if record["candidate"].get("feature_code"):
+                # A strong model can beat the automatic baseline while its
+                # generated features make that same model worse. Test the
+                # code with all other settings fixed, including descendants.
+                # The sealed final comparison still checks the entire blend
+                # against the automatic pool on separate training rows.
+                action = {"tool": "ablate_feature_code", "trial_id": record["trial_id"],
+                    "reason": "Mandatory matched generated-code ablation for this exact recipe"}
+            else:
+                baseline = self.successes[builtin[0]][0]
+                action = {"tool": "validate_recipe_pair", "trial_id": record["trial_id"],
+                    "baseline_trial_id": baseline["trial_id"],
+                    "reason": "Bounded automatic eligibility check against the strongest pure-builtin single recipe"}
+            completed = self._research_action(action, automatic=True, followup=not final) or completed
         return completed
 
     def _supervised_final_selection(self):
@@ -714,7 +907,7 @@ class Engine:
                     "single_best_score": record["score"], "single_best_index": best,
                     "postprocess": {"kind": "identity"}}
         sign = -1. if direction(self.task.metric) == "minimize" else 1.
-        def best_pool(allowed):
+        def best_pool(allowed, key):
             ordered = sorted(allowed, key=lambda i: -self.successes[i][0]["utility"])
             narrow = ordered[:8]
             diverse = list(narrow)
@@ -724,28 +917,66 @@ class Engine:
                 if family not in families:
                     diverse.append(i); families.add(family)
             chosen = pool(narrow)
+            alternatives = []
             if diverse != narrow:
-                alternative = pool(diverse)
-                if sign * alternative["score"] > sign * chosen["score"]:
-                    chosen = alternative
+                alternatives.append(pool(diverse))
+            if getattr(self, "_incremental_selection_enabled", False) and self.config.ensemble:
+                champion = self._champion_selection(allowed, key)
+                if champion is not None:
+                    alternatives.append(champion)
             incumbent = self._incumbent_selection()
             if incumbent is not None and all(i in allowed for i, w in enumerate(incumbent["weights"]) if w > 1e-8):
-                if sign * incumbent["score"] > sign * chosen["score"]:
-                    chosen = {**chosen, **incumbent}
+                alternatives.append({**chosen, **incumbent})
+            options = [chosen] + alternatives
+            if key == "builtin":
+                # These prediction artifacts already exist. Lack of refit time
+                # cannot justify replacing a measured better baseline with a
+                # weaker cheap recipe: finalize can retain the trained champion.
+                return max(options, key=lambda option: sign * option["score"])
+            affordable = [option for option in options if self._selection_affordable(option)]
+            if not affordable and getattr(self, "_incremental_selection_enabled", False):
+                # Keep an affordable trained anchor when the strongest blended
+                # composition became too expensive near the hard deadline.
+                for index in ordered:
+                    weights = np.zeros(len(self.successes)); weights[index] = 1.
+                    record, prediction, _ = self.successes[index]
+                    anchor = {"weights": weights, "prediction": prediction,
+                        "score": record["score"], "single_best_score": record["score"],
+                        "single_best_index": index, "postprocess": {"kind": "identity"}}
+                    if self._selection_affordable(anchor):
+                        affordable.append(anchor)
+                        break
+            # If no refit is affordable, preserve the trained selection; finalize
+            # will retain it explicitly instead of publishing partial refits.
+            chosen = max(affordable or options, key=lambda option: sign * option["score"])
             return chosen
         # Preserve the automatic selector's diverse-family and materialized
         # incumbent alternatives. The guard must not weaken its own baseline.
         pure = {i for i, (r, _, _) in enumerate(self.successes)
                 if recipe_lineage(r, self.records)["pure_builtin"]}
-        baseline = best_pool(pure)
-        state = self._decision_state()
+        baseline = best_pool(pure, "builtin")
+        state = self._cached_decision_state()
         eligible = set(pure)
+        excluded = []
         if state is not None:
             for i, (record, _, _) in enumerate(self.successes):
-                if candidate_decision(record["candidate"], state)["eligible_for_final_comparison"]:
+                if i in pure:
+                    continue
+                receipt = candidate_decision(record["candidate"], state)
+                if receipt["eligible_for_final_comparison"] and self._ensemble_members_eligible(record["candidate"], state):
                     eligible.add(i)
-        proposal = best_pool(eligible)
-        if sign * proposal["score"] <= sign * baseline["score"]:
+                else:
+                    excluded.append({"trial_id": record["trial_id"],
+                        **{key: receipt.get(key) for key in (
+                            "recipe_fingerprint", "state", "reason_codes",
+                            "code_ablation_state", "missing_evidence", "negative_ancestor_refs")}})
+        else:
+            excluded = [{"trial_id": record["trial_id"], "state": "inconclusive",
+                         "reason_codes": ["decision_state_unavailable"]}
+                        for i, (record, _, _) in enumerate(self.successes) if i not in pure]
+        proposal = best_pool(eligible, "eligible")
+        if (not self._selection_affordable(proposal)
+                or sign * proposal["score"] <= sign * baseline["score"]):
             proposal = baseline
         def members(option):
             return [{"trial_id": r["trial_id"], "weight": float(w)}
@@ -756,6 +987,8 @@ class Engine:
             "proposal_postprocess": copy.deepcopy(proposal.get("postprocess", {"kind": "identity"})),
             "baseline_search_score": baseline["score"], "proposal_search_score": proposal["score"],
             "eligible_trial_ids": [self.successes[i][0]["trial_id"] for i in sorted(eligible)],
+            "excluded_llm_candidates": excluded,
+            "generated_code_policy": "positive_exact_recipe_matched_ablation_then_sealed_pool_comparison",
             "confirmation_used_for_search": False,
             "baseline_scope": "pure builtin ancestry within this run, not an independent offline run"}
         # Persist compositions before reading the reserve. Selection/refit cannot
@@ -776,7 +1009,8 @@ class Engine:
                 predict(proposal), predict(baseline), self.task.metric,
                 task_type=self.task.task_type, n_classes=len(self.task.classes),
                 units=self.confirmation_units,
-                unit_kind=self.split_info["confirmation"]["unit_kind"], seed=self.config.seed)
+                unit_kind=self.split_info["confirmation"]["unit_kind"], seed=self.config.seed,
+                temporal_evidence_confirmed=self._temporal_proposal_evidence(proposal, state))
         locked["decision"] = decision
         return (proposal if decision["accepted"] else baseline), locked
 
@@ -848,6 +1082,13 @@ class Engine:
                 "builtin_pool_provenance": "all resolved recipe ancestors are builtin; not an independent offline run",
                 "scope": "builtin_and_family_diverse_pools_and_materialized_incumbent_at_finalization",
             }
+        elif (supervised_guard and self.config.ensemble
+                and getattr(self, "_incremental_selection_enabled", False)):
+            pure = [i for i, (r, _, _) in enumerate(self.successes)
+                    if recipe_lineage(r, self.records)["pure_builtin"]]
+            selected = self._champion_selection(pure, "builtin")
+            if selected is None:
+                return None
         else:
             permitted = self._builtin_finalists() if supervised_guard else list(range(len(self.successes)))
             if not permitted:
@@ -932,6 +1173,30 @@ class Engine:
             factor = max(1.8, len(self.task.X) / max(1, rows) * 1.25)
             costs[record.get("trial_id", str(index))] = max(5., record.get("elapsed_seconds", 0.)) * factor
         self._refit_cost_estimates = costs
+        if (getattr(self, "_incremental_selection_enabled", False)
+                and getattr(self, "_supervised_guard_enabled", False) and self.successes):
+            pure, eligible = self._selection_pools()
+            compositions = []
+            for key, indices in (("builtin", pure), ("eligible", eligible)):
+                if not indices:
+                    continue
+                if self.config.ensemble:
+                    option = self._champion_selection(indices, key)
+                    members = [r["trial_id"] for w, (r, _, _) in
+                               zip(option["weights"], self.successes) if w > 1e-8]
+                else:
+                    best = max(indices, key=lambda i: self.successes[i][0]["utility"])
+                    members = [self.successes[best][0]["trial_id"]]
+                compositions.append(members)
+            if self.best_state:
+                compositions.append([m["trial_id"] for m in self.best_state["members"]])
+            self._refit_reservation_pool = sorted({trial for members in compositions for trial in members})
+            measured = max((sum(costs[trial] for trial in members) for members in compositions), default=0.)
+            self._refit_reservation_compositions = compositions
+            # Reserve for real attainable compositions, rather than the three
+            # most expensive members from unrelated pools. Final alternatives
+            # must pass _selection_affordable before the sealed comparison.
+            return max(20., measured + 15.)
         if self.best_state:
             ranking = sorted(range(len(self.successes)), key=lambda i: -self.successes[i][0]["utility"])
             eligible = set(ranking[:1])
@@ -957,7 +1222,8 @@ class Engine:
                             task_type=self.task.task_type, metric=self.task.metric,
                             task_metadata=self.task.task_metadata)
                         permitted += [i for i in ranking if i not in permitted and
-                            candidate_decision(self.successes[i][0]["candidate"], decisions)["eligible_for_final_comparison"]]
+                            candidate_decision(self.successes[i][0]["candidate"], decisions)["eligible_for_final_comparison"]
+                            and self._ensemble_members_eligible(self.successes[i][0]["candidate"], decisions)]
                     except (KeyError, ValueError, TypeError, OverflowError):
                         pass
                 for pool in (pure, sorted(permitted, key=lambda i: -self.successes[i][0]["utility"])):
@@ -987,6 +1253,30 @@ class Engine:
             baseline = max(baseline, measured + 15.)
         return baseline
 
+    def _pending_final_recipe_checks(self):
+        """Match the actual bounded final verification queue, not worst-cost tails."""
+        if (not getattr(self, "_supervised_guard_enabled", False)
+                or not self.successes or not getattr(self, "records", [])):
+            return []
+        builtin = self._builtin_finalists()
+        if not builtin:
+            return []
+        state = self._cached_decision_state()
+        if state is None:
+            return []
+        utility = self.successes[builtin[0]][0]["utility"]
+        queue = []
+        for record in sorted((r for r, _, _ in self.successes), key=lambda r: -r["utility"]):
+            if record["utility"] <= utility or recipe_lineage(record, self.records)["pure_builtin"]:
+                continue
+            receipt = candidate_decision(record["candidate"], state)
+            if receipt["state"] == "rejected" or receipt["eligible_for_final_comparison"]:
+                continue
+            queue.append(record)
+            if len(queue) == 2:
+                break
+        return queue
+
     def _review_wall_reserve(self):
         planner = getattr(self, "planner", None)
         if (planner is None or not hasattr(planner, "_can_call")
@@ -995,6 +1285,37 @@ class Engine:
         return min(180., self.config.seconds * .08)
 
     def _search_reserve(self):
+        if (getattr(self.config, "budget_mode", "count") == "time"
+                and self.config.llm_loop == "adaptive"):
+            if getattr(self, "_incremental_selection_enabled", False):
+                pending = self._pending_final_recipe_checks()
+                secondary = 0.
+                if (pending and getattr(self, "secondary_fits_attempted", 0)
+                        < self.config.max_secondary_fits):
+                    folds, _ = self._secondary_plan()
+                    available_fits = self.config.max_secondary_fits - self.secondary_fits_attempted
+                    for record in pending:
+                        required = 2 * len(folds)
+                        if not required or required > available_fits:
+                            break
+                        available_fits -= required
+                        secondary += required * min(self.config.trial_seconds,
+                            max(10., 1.5 * float(record.get("elapsed_seconds", 0.)) + 3.))
+                return self.reserve() + self._review_wall_reserve() + min(600., secondary)
+            # Complete LLM cycles hold their own checks. Outside a cycle only
+            # retain time for actual unchecked descendants, not a permanent
+            # percentage of the run after all checks have already completed.
+            checked = {r.get("action", {}).get("trial_id") for r in getattr(self, "research_results", [])
+                       if r.get("tool") in {"ablate_feature_code", "validate_recipe_pair"}}
+            pending = [r for r, _, _ in self.successes if r.get("trial_id") not in checked
+                       and not recipe_lineage(r, self.records)["pure_builtin"]]
+            secondary = 0.
+            if (getattr(self, "_supervised_guard_enabled", False)
+                    and getattr(self, "secondary_fits_attempted", 0) < self.config.max_secondary_fits):
+                costs = sorted((4 * min(self.config.trial_seconds,
+                    max(10., 1.5 * float(r.get("elapsed_seconds", 0.)) + 3.)) for r in pending), reverse=True)
+                secondary = min(600., sum(costs[:2]))
+            return self.reserve() + self._review_wall_reserve() + secondary
         secondary = (min(600., self.config.seconds * .1)
             if getattr(self, "_supervised_guard_enabled", False) and self.config.llm
             and getattr(self, "secondary_fits_attempted", 0) < getattr(self, "max_secondary_fits", 8)
@@ -1011,6 +1332,58 @@ class Engine:
                                 else float(row.get("elapsed_seconds", 35.))
                                 for row in parents), default=35.)
         return max(10., min(180., 1.15 * expected_fit))
+
+    def _cycle_timing(self, candidate=None):
+        """Conservative measured allowances, charged against the run deadline.
+
+        Estimates admit an experiment, not a claim that it will finish. Every
+        worker still gets a hard timeout and unused reservation is released.
+        The candidate's family is used when known; otherwise cover the slower
+        measured parent rather than assuming that every future fit is cheap.
+        """
+        planner = self.planner
+        calls = getattr(planner, "calls", 0)
+        mean_api = getattr(planner, "wall_seconds", 0.) / max(1, calls)
+        api_cap = min(180., max(30., self.config.seconds * .2))
+        # Feedback can be much slower than the initial hypothesis/coder. A
+        # cheap first response must not collapse its later analysis allowance.
+        api_seconds = min(api_cap, max(120., 1.5 * mean_api)) if calls else api_cap
+        records = getattr(self, "records", [])
+        successful = [r for r in records if r.get("status") == "ok"]
+        family = (candidate or {}).get("family")
+        if family:
+            measured = [r for r in successful if r.get("candidate", {}).get("family") == family][-8:]
+        else:
+            measured = list(self.graph.ranked()[:3]) + successful[-5:]
+        costs = [float(r.get("elapsed_seconds", 0.)) for r in measured]
+        costs = [v for v in costs if math.isfinite(v) and v > 0]
+        expected = max(costs, default=35.)
+        if candidate is not None and hasattr(self.graph, "expected_cost"):
+            predicted = float(self.graph.expected_cost(candidate))
+            if math.isfinite(predicted) and predicted > 0:
+                expected = max(expected, predicted)
+        fit = min(self.config.trial_seconds, max(10., 1.5 * expected + 3.))
+        return {"api_seconds": api_seconds, "primary_seconds": fit,
+                "secondary_fit_seconds": fit}
+
+    def _search_storage_available(self):
+        """Bound retained prediction arrays when the count guard is large.
+
+        This is an admission estimate for parent-process storage, independent
+        of the existing per-worker RSS enforcement. It is not an OS-wide cap.
+        """
+        if getattr(self.config, "budget_mode", "count") != "time":
+            return True
+        arrays = [a for _, valid, test in self.successes for a in (valid, test)]
+        arrays += list(getattr(self, "confirmation_predictions", {}).values())
+        sizes = [int(getattr(a, "nbytes", 0)) for a in arrays]
+        used = sum(sizes)
+        next_estimate = 3 * max(sizes, default=0)
+        limit = self.config.memory_mb * 1024 ** 2 * .20
+        self._search_storage_budget = {"retained_prediction_bytes": used,
+            "next_prediction_bytes_estimate": next_estimate,
+            "limit_bytes": int(limit), "scope": "parent_retained_prediction_arrays_not_total_process_RSS"}
+        return used + next_estimate < limit
 
     def _llm_allowance(self, candidate=None, maximum=180.):
         # The completion call, including all retries, must leave the current
@@ -1068,13 +1441,82 @@ class Engine:
                 fitted_transform_metadata=transformer.metadata())
         return frames, metadata
 
+    def _ensemble_members_eligible(self, candidate, state=None):
+        """A new composite cannot launder a rejected or unconfirmed member."""
+        if candidate.get("family") != "llm_ensemble":
+            return True
+        indexed = {r["trial_id"]: r for r in self.records}
+        state = self._cached_decision_state() if state is None else state
+        for member in candidate.get("ensemble", {}).get("members", []):
+            row = indexed.get(member.get("trial_id"))
+            if row is None or row.get("status") != "ok":
+                return False
+            if recipe_lineage(row, self.records)["pure_builtin"]:
+                continue
+            if not candidate_decision(row["candidate"], state)["eligible_for_final_comparison"]:
+                return False
+        return bool(candidate.get("ensemble", {}).get("members"))
+
+    def _validate_ensemble_candidate(self, candidate):
+        from frankenml_ensemble_tools import verify_ensemble_candidate
+        checked = verify_ensemble_candidate(candidate, self.records, self.task.task_type)
+        if not self._ensemble_members_eligible(checked):
+            raise ValueError("An ensemble member is unconfirmed or rejected; validate that exact member first")
+        if not self.config.llm_features and any(m["recipe"].get("feature_code")
+                for m in checked["ensemble"]["members"]):
+            raise ValueError("Generated ensemble member features are disabled")
+        return checked
+
+    def _ensemble_refit_reserve(self, candidate):
+        if candidate.get("family") != "llm_ensemble" or not self.config.refit:
+            return 0.
+        cost = float(self.graph.expected_cost(candidate))
+        ratio = len(self.task.X) / max(1, len(self.train_idx))
+        return 1.5 * cost * max(1., ratio) + 10.
+
+    def _compile_ensemble_action(self, proposed):
+        """Resolve an LLM proposal into a locked recipe, never a quality claim."""
+        from frankenml_ensemble_tools import resolve_ensemble_candidate
+        result = {"trial_id": f"research_{len(self.research_results):03d}",
+            "tool": proposed.get("tool"), "status": "unavailable", "score": None,
+            "utility": None, "new_training_performed": False,
+            "scope": "proposal compilation only; no measured ensemble improvement",
+            "evidence_audit": proposed.get("evidence_audit"), "initiator": "llm"}
+        try:
+            action = validate_research_action(proposed, self.records, task_type=self.task.task_type)
+            result["action"] = {k: v for k, v in action.items() if k != "evidence_audit"}
+            candidate = resolve_ensemble_candidate(action, self.records, self.task.task_type,
+                evidence_audit=proposed.get("evidence_audit"))
+            self._validate_ensemble_candidate(candidate)
+            expected = float(self.graph.expected_cost(candidate))
+            if not math.isfinite(expected) or expected <= 0 or expected > self.config.trial_seconds:
+                raise ValueError("Estimated complete ensemble exceeds the per-trial wall-time allowance")
+            if self.remaining() <= self._ensemble_refit_reserve(candidate) + expected + self._review_wall_reserve() + 8.:
+                raise ValueError("Insufficient time for the complete ensemble and its full refit reserve")
+            result.update(status="compiled", ensemble_proposal={"method": candidate["ensemble"]["method"],
+                "member_ids": [m["trial_id"] for m in candidate["ensemble"]["members"]],
+                "expected_primary_seconds": expected, "requires_primary_and_secondary_validation": True,
+                "publication_authorized": False})
+            return candidate
+        except (ValueError, TypeError, KeyError, OverflowError) as exc:
+            result["error"] = str(exc)[:600]
+            return None
+        finally:
+            self.research_results.append(result)
+            atomic_json(self.directory / "research_results.json", self.research_results)
+            self.journal.emit("ensemble_action_compiled", result=result)
+
     def _research_action(self, proposed, *, automatic=False, followup=False):
         """Execute a bounded trusted tool; its fits never enter the ensemble."""
         if getattr(self, "_supervised_confirmation_consumed", False) or getattr(self, "_ranking_selection_lock", None):
             raise RuntimeError("Research is closed after final confirmation")
-        action = validate_research_action(proposed, self.records)
+        action = validate_research_action(proposed, self.records, task_type=self.task.task_type)
         feedback_required = not automatic or followup
         feedback_allowance = self._llm_allowance() if feedback_required else 0.
+        cycle_budget = getattr(self, "_async_tool_budget", None)
+        if cycle_budget is not None and feedback_required:
+            feedback_allowance = min(cycle_budget["feedback_seconds"],
+                self.remaining()-self.reserve()-self._review_wall_reserve()-8.)
         if feedback_required and feedback_allowance < 20.:
             # The requesting completion may have spent its whole allowance.
             # This applies to cheap inspections and cached results as well as
@@ -1112,11 +1554,19 @@ class Engine:
                   "evidence_audit": proposed.get("evidence_audit"), "reason": action.get("reason"),
                   "acceptance_criterion": action.get("acceptance_criterion")}
         result["initiator"] = ("automatic_midsearch_check" if followup else "automatic_finalist_check") if automatic else "llm"
+        if cycle_budget is not None:
+            result["initiator"] = cycle_budget["initiator"]
         started = time.monotonic()
         indexed = {r["trial_id"]: r for r in self.records}
         try:
             current = indexed.get(action.get("trial_id"))
-            if action["tool"] == "inspect_trial":
+            if action["tool"] == "inspect_ensemble":
+                from frankenml_ensemble_tools import inspect_ensemble_predictions
+                inspection = inspect_ensemble_predictions(action, self.successes, self.y_valid,
+                    self.task.task_type, self.task.metric)
+                result.update(status="ok", ensemble_inspection=inspection,
+                    new_training_performed=False, model_training_performed=False)
+            elif action["tool"] == "inspect_trial":
                 result.update(status="ok", experiment=compact_experiment(current),
                               score=current.get("score"), utility=current.get("utility"),
                               retrieved_trial_id=current["trial_id"], new_training_performed=False)
@@ -1171,7 +1621,7 @@ class Engine:
                     baseline = indexed[action["baseline_trial_id"]]
                 folds, metadata = secondary_splits(self.task.X, self.task.y, self.task.task_type,
                     self.train_idx, self.valid_idx, self.split_info, self.config.seed,
-                    max_folds=2, groups=self.task.groups)
+                    max_folds=action.get("folds", 2), groups=self.task.groups, cv="folds" in action)
                 result["validation_plan"] = metadata
                 evaluations = {"candidate": [], "baseline": []}
                 feedback_reserve = min(180., max(20., self.config.seconds * .08)) if feedback_required else 0.
@@ -1180,6 +1630,17 @@ class Engine:
                                    if automatic and not followup else self._search_reserve())
                 protected = protected_final + feedback_reserve + followup_fit_reserve
                 budget = min(600., self.config.seconds * .20, self.remaining() - protected - 10.)
+                cycle = getattr(self, "_async_tool_budget", None)
+                if cycle is not None:
+                    # The coordinator already reserved this paired comparison
+                    # and its ordinary feedback. Do not reserve it twice.
+                    protected_final = self.reserve() + self._review_wall_reserve()
+                    protected_final += cycle.get("continuation_seconds", 0.)
+                    feedback_reserve = cycle["feedback_seconds"]
+                    followup_fit_reserve = 0.
+                    protected = protected_final + feedback_reserve
+                    budget = min(cycle["tool_seconds"], self.remaining()-protected-10.)
+                    folds = folds[:2]
                 result["wall_reservations"] = {
                     "feedback_seconds": feedback_reserve,
                     "followup_fit_seconds": followup_fit_reserve,
@@ -1249,7 +1710,8 @@ class Engine:
                     result["evaluations"] = evaluations
                     result.update(new_training_performed=bool(actual_fits), actual_model_fits=actual_fits,
                         reused_model_fits=sum(row["cached_fit"] for rows in evaluations.values() for row in rows))
-                    summary = summarize_paired_folds(evaluations["candidate"], evaluations["baseline"])
+                    summary = summarize_paired_folds(evaluations["candidate"], evaluations["baseline"],
+                                                     validation_plan=metadata)
                     result["diagnostics"] = {"validation_audit": summary}
                     result["status"] = "ok" if summary.get("paired_folds", 0) else "unavailable"
                     atomic_json(self.directory / "research_fits" / (result["trial_id"] + ".json"), fit_records)
@@ -1265,7 +1727,8 @@ class Engine:
     def _baseline_ready(self):
         """Give planning measured portfolio coverage before spending API calls."""
         initial = getattr(self, "initial_recipe_keys", set())
-        needed = min(len(initial), max(3, self.config.max_trials // 3)) if initial else 3
+        needed = (3 if getattr(self.config, "budget_mode", "count") == "time" else
+                  min(len(initial), max(3, self.config.max_trials // 3)) if initial else 3)
         if len(self.records) < 3:
             return False
         if len(self.records) >= needed or not self.graph.has_unseen_drafts:
@@ -1315,7 +1778,7 @@ class Engine:
             new_tool_result = bool(getattr(self, "research_results", [])) and evidence_count > self._last_plan_record_count
             if evidence_count - self._last_plan_record_count < (1 if idle or new_tool_result else 2):
                 return False
-            if (not idle and self.config.policy == "portfolio" and self.graph.external_streak >= 2
+            if (not idle and self.config.policy in {"portfolio", "optuna"} and self.graph.external_streak >= 2
                     and self.graph.has_unseen_drafts):
                 return False
         allowance = self._llm_allowance()
@@ -1340,7 +1803,13 @@ class Engine:
             proposal_request = copy.deepcopy(getattr(self.planner, "_last_successful_request", None))
             action_completed = False
             for action in getattr(self.planner, "pending_research_actions", [])[:1]:
-                action_completed = self._research_action(action) or action_completed
+                if action.get("tool") in {"propose_blend", "propose_stack"}:
+                    compiled = self._compile_ensemble_action(action)
+                    if compiled is not None:
+                        proposed.append(compiled)
+                    action_completed = True
+                else:
+                    action_completed = self._research_action(action) or action_completed
             queued = self.graph.enqueue(proposed[:slots])
             self._proposals_enqueued += queued
             self.journal.emit("llm_proposals", count=len(proposed), accepted_count=len(proposed),
@@ -1426,6 +1895,9 @@ class Engine:
         if getattr(self, "_supervised_confirmation_consumed", False) or getattr(self, "_ranking_selection_lock", None):
             raise RuntimeError("Review must precede final confirmation")
         if not getattr(self.config, "llm", False) or self.config.llm_loop != "adaptive" or not self.records:
+            return
+        if getattr(self, "async_search", None) is not None and self.planner.async_pending:
+            self.journal.emit("llm_review_skipped", reason="asynchronous_transport_still_draining")
             return
         allowance = max(0., min(180., self.remaining() - self.reserve() - 8.))
         if allowance < 20:
@@ -1654,7 +2126,7 @@ class Engine:
         atomic_json(self.directory / "refit_plan.json", plan)
         atomic_json(self.directory / "refits.json", refits)
 
-    def run(self):
+    def _run_sync_search(self):
         if self.config.llm_loop == "legacy":
             self._ask()
         for index in range(self.config.max_trials):
@@ -1718,6 +2190,8 @@ class Engine:
             # so a slow completion cannot spend the previously reserved refit.
             allowance = min(self.config.trial_seconds, max(0., self.remaining() - self._search_reserve() - 3.))
             if allowance <= 1:
+                self.graph.discard(candidate, split_hash=self.split_hash,
+                    reason="search_budget_exhausted_before_fit")
                 break
             trial_id = f"t{index:03d}_{fingerprint(candidate)[:8]}"
             r, valid, test = self.run_trial(candidate, trial_id, allowance)
@@ -1750,6 +2224,15 @@ class Engine:
                 self._ask(idle=True)
             if self.config.llm_loop == "legacy" and self.planner.available and (index + 1) % 3 == 0:
                 self._ask()
+
+    def run(self):
+        if (getattr(self.config, "llm_execution", "sync") == "async" or
+                getattr(self.config, "budget_mode", "count") == "time"
+                and self.config.llm_loop == "adaptive"):
+            self.async_search = AsyncSearch(self)
+            self.async_search.run()
+        else:
+            self._run_sync_search()
         self._automatic_recipe_checks()
         self._final_review()
         self.finalize()
@@ -1798,13 +2281,29 @@ class Engine:
             "effective_llm_disabled_reason": getattr(self, "effective_llm_disabled_reason", None),
             "llm_usage": usage,
             "llm_activity": activity,
+            "harness": (self.async_search.summary() if getattr(self, "async_search", None)
+                        else {"execution": "sync", "enabled": False}),
+            "time_budget": {"mode": self.config.budget_mode,
+                "primary_limit": self.config.max_trials,
+                "primary_limit_source": self.config.primary_limit_source,
+                "secondary_limit": self.max_secondary_fits,
+                "secondary_limit_source": self.config.secondary_limit_source,
+                "deadline_seconds": self.config.seconds,
+                "refit_reserve_seconds": self.reserve(),
+                "remaining_seconds_at_report": self.remaining(),
+                "prediction_storage": getattr(self, "_search_storage_budget", None),
+                "estimates_are_hard_timeouts_not_completion_guarantees": True},
             "search_expansion": self.graph.expansion_summary(),
+            "parameter_tuning": (self.graph.parameter_tuner.diagnostics()
+                                 if getattr(self.graph, "parameter_tuner", None) is not None else
+                                 {"enabled": False, "optimizer": None}),
             "research_tools": {"actions_completed": len(self.research_results),
                                "results": self.research_results,
                                "secondary_fits_enter_ensemble": False},
             "secondary_fit_budget": {"limit": self.max_secondary_fits,
                 "actual": self.secondary_fits_attempted,
                 "cache_hits": sum(r.get("reused_model_fits", 0) for r in self.research_results)},
+            "screening": self.screening.summary(),
             "llm_response_observed": usage.get("successful_calls", 0) > 0,
             "evaluation_kind": "internal_validation_only", "split": self.split_info,
             "selection_metric": self.selection_metric,

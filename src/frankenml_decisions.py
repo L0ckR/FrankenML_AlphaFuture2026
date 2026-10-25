@@ -41,11 +41,16 @@ def _identity(candidate, context):
     return semantic_fingerprint(candidate, **context), effective_config(candidate, **context)
 
 
-def _new_recipe(key):
+def _new_recipe(key, recipe=None, task_type=None):
+    code_sha = (recipe or {}).get("feature_code_sha256")
+    requires_ablation = bool(code_sha) and task_type in _SUPERVISED
     return {"recipe_fingerprint": key, "state": "untested", "primary_trial_ids": [],
         "primary_success_ids": [], "primary_failure_ids": [], "primary_split_hashes": [],
         "comparisons": [], "reason_codes": [], "eligible_for_final_comparison": False,
-        "publication_authorized": False}
+        "publication_authorized": False, "generated_code_sha256": code_sha,
+        "requires_code_ablation": requires_ablation,
+        "code_ablation_state": "untested" if requires_ablation else "not_required",
+        "missing_evidence": ["positive_exact_recipe_code_ablation"] if requires_ablation else []}
 
 
 def _comparison(result, records, context):
@@ -64,6 +69,7 @@ def _comparison(result, records, context):
     if context["task_type"] not in _SUPERVISED:
         return fail("supervised_secondary_quality_not_available_for_task")
     tool = action.get("tool", result.get("tool"))
+    value["tool"] = tool
     if (tool not in {"validate_recipe_pair", "ablate_feature_code"}
             or result.get("tool", tool) != tool
             or not isinstance(result.get("trial_id"), str) or not result["trial_id"]):
@@ -101,6 +107,9 @@ def _comparison(result, records, context):
             or plan.get("available") is False):
         return fail("planned_comparison_not_complete")
     expected_count = int(plan["folds_created"])
+    if "folds" in action and (plan.get("requested_folds") != action["folds"]
+            or expected_count != action["folds"] or plan.get("requested_folds_complete") is False):
+        return fail("requested_cross_validation_incomplete")
     evaluations = result.get("evaluations") or {}
     pairs = []
     for side in ("candidate", "baseline"):
@@ -154,8 +163,23 @@ def _comparison(result, records, context):
         folds.append({"fold_id":fold_id,"split_hash":a["split_hash"],"utility_gain":gain,
                       "candidate_fit_id":a["fit_trial_id"],"baseline_fit_id":b["fit_trial_id"]})
     audit = (result.get("diagnostics") or {}).get("validation_audit", result.get("validation_audit"))
+    if "folds" in action and (not isinstance(audit, dict) or not audit.get("complete_requested_folds")):
+        return fail("requested_cross_validation_summary_incomplete")
+    # An implicit upper bound of two rolling diagnostics is not a demand for
+    # two feasible historical windows. Keep the shortfall visible, and require
+    # every actually planned pair. Explicit CV requests still fail closed above.
+    permitted_uncreated = 0
+    if ("folds" not in action and plan.get("kind") == "temporal_expanding"
+            and plan.get("cv_requested") is False and isinstance(audit, dict)
+            and _count(plan.get("requested_folds"))
+            and plan["requested_folds"] >= expected_count):
+        uncreated = plan["requested_folds"] - expected_count
+        if (audit.get("requested_folds") == plan["requested_folds"]
+                and audit.get("unobserved_requested_folds") == uncreated):
+            permitted_uncreated = uncreated
     if (not isinstance(audit, dict) or not _count(audit.get("paired_folds"))
-            or audit["paired_folds"] != expected_count or audit.get("missing_or_failed_folds",0)
+            or audit["paired_folds"] != expected_count
+            or audit.get("missing_or_failed_folds", 0) != permitted_uncreated
             or audit.get("available") is False):
         return fail("summary_completeness_mismatch")
     reported = audit.get("folds")
@@ -208,12 +232,12 @@ def build_decision_state(records, research_results, *, task_type, metric, task_m
         if trial_id in indexed:
             raise ValueError("Primary trial IDs must be unique")
         try:
-            key,_ = _identity(record["candidate"],context)
+            key,recipe = _identity(record["candidate"],context)
         except (KeyError,TypeError,ValueError,OverflowError):
             state["evidence_issues"].append({"trial_id":trial_id,"reason":"invalid_effective_recipe"});continue
         indexed[trial_id]=record; state["trials"][trial_id]=key
         state["trial_parents"][trial_id]=(record.get("candidate") or {}).get("parent_id")
-        row=state["recipes"].setdefault(key,_new_recipe(key))
+        row=state["recipes"].setdefault(key,_new_recipe(key,recipe,task_type))
         row["primary_trial_ids"].append(trial_id)
         split=record.get("split_hash")
         if isinstance(split,str) and split and split not in row["primary_split_hashes"]:
@@ -246,6 +270,25 @@ def build_decision_state(records, research_results, *, task_type, metric, task_m
         elif "inconclusive" in outcomes:
             row["state"]="inconclusive"
         row["reason_codes"].extend(dict.fromkeys(c["reason"] for c in row["comparisons"]))
+        if row["requires_code_ablation"]:
+            # A stronger model can beat another recipe despite harmful added
+            # code. Only the same recipe with that code removed isolates the
+            # component. This pass still requires the engine's sealed final
+            # comparison against its builtin ensemble before publication.
+            ablations = [comparison["state"] for comparison in row["comparisons"]
+                         if comparison.get("tool") == "ablate_feature_code"]
+            if "rejected" in ablations:
+                row["code_ablation_state"] = "rejected"
+            elif "secondary_confirmed" in ablations:
+                row["code_ablation_state"] = "secondary_confirmed"
+            elif "inconclusive" in ablations:
+                row["code_ablation_state"] = "inconclusive"
+            if row["code_ablation_state"] == "secondary_confirmed":
+                row["missing_evidence"] = []
+            else:
+                row["reason_codes"].append("positive_exact_recipe_code_ablation_required")
+                if row["state"] == "secondary_confirmed":
+                    row["state"] = "inconclusive"
         row["eligible_for_final_comparison"]=row["state"]=="secondary_confirmed"
     state["source_sha256"]=_sha({"records":records,"research_results":research_results,"context":context})
     return state
@@ -253,8 +296,8 @@ def build_decision_state(records, research_results, *, task_type, metric, task_m
 
 def candidate_decision(candidate, state):
     """A changed descendant reopens its own recipe, never a whole family ban."""
-    key,_=_identity(candidate,state["task_context"])
-    row=copy.deepcopy(state["recipes"].get(key,_new_recipe(key)))
+    key,recipe=_identity(candidate,state["task_context"])
+    row=copy.deepcopy(state["recipes"].get(key,_new_recipe(key,recipe,state["task_context"]["task_type"])))
     negative=[];unresolved=[];seen=set();parent=candidate.get("parent_id")
     while parent:
         if not isinstance(parent,str) or parent in seen or parent not in state["trials"]:
@@ -284,11 +327,19 @@ def decision_options(state, delivered_facts, *, maximum=4):
         visible=sorted(f for f in facts if any(isinstance(i,str) and f.startswith(i+":") for i in identities))
         options=["inspect","retain_baseline"]
         if visible:
-            options.insert(1,"revise" if row["state"] in {"rejected","inconclusive"} else "validate")
+            if row["state"] != "rejected" and row["missing_evidence"]:
+                options.insert(1,"ablate_feature_code")
+            else:
+                options.insert(1,"revise" if row["state"] in {"rejected","inconclusive"} else "validate")
         output.append({"recipe_fingerprint":row["recipe_fingerprint"],"state":row["state"],
+            "requires_code_ablation":row["requires_code_ablation"],
+            "code_ablation_state":row["code_ablation_state"],
+            "missing_evidence":list(row["missing_evidence"]),
             "trial_ids":row["primary_trial_ids"][-2:],"omitted_trial_ids":max(0,len(row["primary_trial_ids"])-2),
             "research_ids":[i for i in identities if i not in row["primary_trial_ids"]][-2:],
-            "options":options,"delivered_fact_ids":visible[:4],"omitted_fact_ids":max(0,len(visible)-4),
+            # One pointer grounds the hint without duplicating the fact catalog;
+            # omitted_fact_ids is explicit and delivered facts remain intact.
+            "options":options,"delivered_fact_ids":visible[:1],"omitted_fact_ids":max(0,len(visible)-1),
             "evidence_available":bool(visible),"eligible_for_final_comparison":row["eligible_for_final_comparison"],
             "publication_authorized":False})
     return {"items":output,"omitted_count":max(0,len(rows)-len(output)),

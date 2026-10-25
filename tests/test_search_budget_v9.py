@@ -15,7 +15,8 @@ class PortfolioBudgetTests(unittest.TestCase):
         pending = [c for c in graph.drafts if c["family"] == "catboost"][-1]
         pending_key = fingerprint(pending)
         costs = {"lightgbm": 10., "catboost": 300., "extra_trees": 25.,
-                 "xgboost": 20., "histgb": 20.}
+                 "xgboost": 20., "histgb": 20., "linear": 10.,
+                 "gaussian_nb": 5., "linear_svm": 15., "knn": 15.}
         for index, candidate in enumerate(graph.drafts):
             if fingerprint(candidate) == pending_key:
                 continue

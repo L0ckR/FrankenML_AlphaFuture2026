@@ -8,7 +8,10 @@ from __future__ import annotations
 import ast
 import asyncio
 import copy
+from concurrent.futures import Future
+from dataclasses import dataclass, field, replace
 import hashlib
+import inspect
 import json
 import math
 import os
@@ -16,6 +19,7 @@ from pathlib import Path
 import random
 import re
 import time
+import threading
 from typing import Any
 import urllib.parse
 
@@ -24,6 +28,154 @@ from frankenml_search import FAMILIES, PARAMS
 from frankenml_candidates import effective_config, effective_diff
 from frankenml_skills import research_skills, experiment_ledger, validate_research_action
 from frankenml_research import make_observed_facts, validate_evidence_claims
+from frankenml_context_budget import ContextBudget
+
+
+@dataclass(frozen=True)
+class _ChatSpec:
+    """A role continuation's immutable request to its owner-side chat driver."""
+    purpose: str
+    payload_json: str
+    system: str | None = None
+    output_tokens: int | None = None
+    remaining_seconds: float | None = None
+
+    @classmethod
+    def build(cls, purpose, payload, system=None, output_tokens=None, remaining_seconds=None):
+        return cls(purpose, json.dumps(payload, ensure_ascii=False, default=str),
+                   system, output_tokens, remaining_seconds)
+
+    def arguments(self):
+        return (self.purpose, json.loads(self.payload_json)), {
+            "system": self.system, "output_tokens": self.output_tokens,
+            "remaining_seconds": self.remaining_seconds}
+
+
+@dataclass(frozen=True)
+class _HTTPRequest:
+    """Only this snapshot crosses the transport thread boundary."""
+    body_json: str = field(repr=False)
+    api_key: str = field(repr=False)
+    base_url: str = field(repr=False)
+    headers_json: str = field(repr=False)
+    deadline: float
+    request_sha256: str
+
+
+@dataclass(frozen=True)
+class _TransportOutcome:
+    response_json: str | None = field(default=None, repr=False)
+    error_type: str | None = None
+    error_message: str = field(default="", repr=False)
+    status_code: int | None = None
+    cancelled: bool = False
+    elapsed_seconds: float = 0.
+
+
+@dataclass(frozen=True)
+class _HTTPReply:
+    response_json: str = field(repr=False)
+    elapsed_seconds: float
+
+
+@dataclass(frozen=True)
+class _RetryPause:
+    seconds: float
+
+
+class _AsyncCancelled(BaseException):
+    """Owner cancellation bypasses retry/repair handlers."""
+    def __init__(self, elapsed_seconds=None):
+        self.elapsed_seconds = elapsed_seconds
+
+
+class _TransportError(Exception):
+    def __init__(self, outcome):
+        super().__init__(outcome.error_message or outcome.error_type or "Transport failed")
+        self.status_code = outcome.status_code
+        self.transport_exception_type = outcome.error_type or "TransportError"
+        self.elapsed_seconds = outcome.elapsed_seconds
+
+
+async def _http_request(request: _HTTPRequest) -> dict:
+    """Transport only: no Planner reference, accounting, logs or validation."""
+    from openai import AsyncOpenAI
+    remaining = request.deadline - time.monotonic()
+    if remaining <= 0:
+        raise TimeoutError("LLM time allowance expired while importing the SDK")
+
+    async def exchange():
+        async with AsyncOpenAI(api_key=request.api_key, base_url=request.base_url,
+                               max_retries=0, timeout=remaining,
+                               default_headers=json.loads(request.headers_json)) as client:
+            response = await client.chat.completions.create(**json.loads(request.body_json))
+            return response.model_dump(exclude_none=True)
+
+    return await asyncio.wait_for(exchange(), timeout=max(.01, remaining))
+
+
+class _TransportFlight:
+    """One cancellable daemon transport; it never reads or mutates Planner."""
+    def __init__(self, request: _HTTPRequest):
+        self.future = Future()
+        self._cancelled = threading.Event()
+        self._lock = threading.Lock()
+        self._loop = self._task = None
+
+        async def exchange():
+            with self._lock:
+                self._loop, self._task = asyncio.get_running_loop(), asyncio.current_task()
+            if self._cancelled.is_set():
+                raise asyncio.CancelledError()
+            pending = asyncio.create_task(_http_request(request))
+            try:
+                while True:
+                    if self._cancelled.is_set():
+                        raise asyncio.CancelledError()
+                    remaining = request.deadline - time.monotonic()
+                    if remaining <= 0:
+                        raise TimeoutError("LLM total transport deadline expired")
+                    # A periodic timer also observes cancellation where the
+                    # sandbox blocks the event loop's cross-thread socket wakeup.
+                    done, _ = await asyncio.wait({pending}, timeout=min(.05, remaining))
+                    if done:
+                        return pending.result()
+            finally:
+                if not pending.done():
+                    pending.cancel()
+                try:
+                    await pending
+                except (asyncio.CancelledError, Exception):
+                    pass
+
+        def worker():
+            started = time.monotonic()
+            try:
+                result = asyncio.run(exchange())
+                outcome = _TransportOutcome(response_json=json.dumps(result, ensure_ascii=False),
+                                            elapsed_seconds=time.monotonic() - started)
+            except asyncio.CancelledError:
+                outcome = _TransportOutcome(cancelled=True, elapsed_seconds=time.monotonic() - started)
+            except Exception as exc:
+                outcome = _TransportOutcome(error_type=type(exc).__name__, error_message=str(exc),
+                    status_code=getattr(exc, "status_code", None), elapsed_seconds=time.monotonic() - started)
+            finally:
+                with self._lock:
+                    self._loop = self._task = None
+            self.future.set_result(outcome)
+
+        self.thread = threading.Thread(target=worker, name="frankenml-http", daemon=True)
+        self.thread.start()
+
+    def cancel(self):
+        self._cancelled.set()
+        with self._lock:
+            loop, task = self._loop, self._task
+            if loop is not None and task is not None:
+                try:
+                    loop.call_soon_threadsafe(task.cancel)
+                except RuntimeError:
+                    pass  # The owner will collect the already completed outcome.
 
 
 _BAD_NAMES = {
@@ -320,6 +472,14 @@ def sanitize_candidate(raw: Any) -> dict | None:
     try:
         from frankenml_candidates import normalize_fitted_feature_config
         item["features"] = normalize_fitted_feature_config(item["features"], item["family"])
+        if "cleaning" in raw:
+            from frankenml_cleaning import normalize_cleaning_config
+            cleaning = normalize_cleaning_config(raw["cleaning"])
+            if cleaning["method"] != "none":
+                if item["family"] not in {"catboost", "lightgbm", "xgboost", "extra_trees", "linear", "histgb",
+                                          "text_linear", "gaussian_nb", "linear_svm", "knn"}:
+                    return None
+                item["cleaning"] = cleaning
         if os.environ.get("FRANKEN_LLM_TOOLKIT", "1") == "0" and item["features"].get("fitted_transforms"):
             return None
     except (ValueError, TypeError, OverflowError, RecursionError):
@@ -345,6 +505,9 @@ def preflight_candidate_columns(candidate, profile):
         return {"status": "deferred", "reason": "complete_raw_schema_not_supplied"}
     scopes = ("selectors", "fitted", "text") if candidate.get("family") == "text_linear" else ("selectors", "fitted")
     report = validate_feature_column_references(features, columns, scopes=scopes)
+    cleaning_columns = (candidate.get("cleaning") or {}).get("columns")
+    if cleaning_columns is not None and cleaning_columns != "auto":
+        validate_feature_column_references({"selected_columns": cleaning_columns}, columns, scopes=("selectors",))
     report["representation"] = "raw_features"
     if features.get("fitted_transforms"):
         report["interactions"] = "deferred_until_fitted_outputs_exist"
@@ -469,6 +632,23 @@ def compact_experiment(record: dict) -> dict:
     if aggregation:
         result["feature_importance_scope"] = _bounded_json(aggregation)
     result["diagnostics"] = compact_diagnostics(record.get("diagnostics", {}))
+    cleaning = (record.get("metadata") or {}).get("training_cleaning")
+    if candidate.get("family") == "llm_ensemble":
+        metadata = record.get("metadata") or {}
+        result["ensemble_training"] = {key: copy.deepcopy(metadata[key]) for key in (
+            "method", "member_count", "actual_base_fits", "actual_oof_base_fits", "actual_full_base_fits",
+            "actual_meta_fits", "oof_fold_count", "oof_coverage_fraction", "oof_complete",
+            "oof_temporal_conditional", "oof_rows", "meta_training_rows", "meta_kind", "meta_iterations",
+            "meta_preprocessing", "oof_validation_labels_used_for_base_fit", "primary_validation_labels_used_for_fit",
+            "fit_capacity_complete", "partial_publication_allowed", "weight_mode", "actual_weight_optimizations",
+            "weight_training_rows", "learned_weights", "oof_fit_score", "oof_fit_score_scope") if key in metadata}
+    if isinstance(cleaning, dict):
+        result["training_cleaning"] = {key: copy.deepcopy(cleaning[key]) for key in (
+            "status", "reason", "method", "input_rows", "kept_rows", "removed_rows", "affected_rows",
+            "flagged_rows", "actual_detector_fits", "fit_rows", "scored_rows", "score_threshold",
+            "score_quantiles", "class_guard", "elapsed_seconds") if key in cleaning}
+        result["training_cleaning"]["full_metadata_sha256"] = hashlib.sha256(
+            json.dumps(cleaning, sort_keys=True, allow_nan=False).encode()).hexdigest()
     return result
 
 
@@ -484,6 +664,7 @@ def measured_parent_comparisons(history: list, maximum: int = 6) -> list[dict]:
     comparisons = []
     components = {"family": "model_family", "params": "model_parameters",
                   "features": "structured_features", "target_transform": "target_transform",
+                  "cleaning": "training_cleaning",
                   "class_weight_power": "class_weight_power", "max_class_weight": "class_weight_power",
                   "feature_code_sha256": "generated_features", "feature_request": "generated_features"}
     for child in history:
@@ -564,7 +745,8 @@ def request_evidence_summary(payload: dict) -> dict:
         "trial_id", "tool", "action", "status", "retrieved_trial_id", "baseline_trial_id",
         "score", "utility", "validation_audit", "diagnostics", "cached_from", "new_training_performed",
         "inspection", "generated_code", "representation", "acceptance", "acceptance_criterion",
-        "baseline_record_id", "baseline_record_sha256", "candidate_record_sha256", "baseline_source_kind") if key in row}
+        "baseline_record_id", "baseline_record_sha256", "candidate_record_sha256", "baseline_source_kind", "screening",
+        "ensemble_inspection", "ensemble_proposal") if key in row}
         for row in payload.get("research_results", []) if isinstance(row, dict)]
     summary = {"schema_version": 4, "trial_evidence": list(indexed.values()),
                "research_result_evidence": research_evidence,
@@ -657,6 +839,25 @@ def _env_int(name: str, default: int, maximum: int) -> int:
         return default
 
 
+def _budget_cap(name: str, default: int, default_source: str) -> tuple[int, str, bool]:
+    """Honor explicit nonnegative caps; malformed settings use the mode default.
+
+    These are accounting guards, not provider output limits. The large parser
+    ceiling accommodates explicit overrides above the time-mode emergency cap
+    while rejecting pathological integer inputs without logging their contents.
+    """
+    raw = os.environ.get(name)
+    if raw is None:
+        return default, default_source, False
+    try:
+        value = int(raw)
+        if not 0 <= value <= 1_000_000_000:
+            raise ValueError("Budget cap outside supported range")
+        return value, "explicit", False
+    except (TypeError, ValueError):
+        return default, default_source, True
+
+
 _SHARED_POLICY = """You are a component of an independently implemented AutoML agent.
 Only the supplied task data may be used. The execution container has 8 CPU cores,
 32 GB RAM, no GPU and no Internet. No pretrained models, downloads, additional
@@ -685,6 +886,12 @@ a later comparison against a different baseline is positive. Inspect exact code
 with inspect_trial before inferring its operation from its name or hash. For a
 numeric acceptance rule, supply acceptance_criterion; freeform prose is never
 machine-interpreted. A descendant's gain does not prove its inherited code helps.
+For supervised classification and regression, generated code can enter the
+final comparison only after a complete positive
+ablate_feature_code check for that exact model recipe. Beating a different
+baseline is insufficient. Changing parameters does not inherit a previous
+ablation pass. If the ablation fails, remove or revise the code and measure the
+new recipe; do not keep propagating it on the strength of its primary score.
 For a follow-up on a measured parent, prefer parent_id plus minimal overrides;
 do not retype its complete feature list. For example, changing only target space
 is {"parent_id":"observed ID","overrides":{"target_transform":"log1p"},
@@ -740,7 +947,7 @@ Implement only the requested transformation, preferably under 4000 characters.
 """
 
 _CANDIDATE_SCHEMA = ('{"family":"' + "|".join(sorted(FAMILIES)) + '",'
-                     '"params":{},"features":{},"target_transform":"none|log1p|signed_log1p",'
+                     '"params":{},"features":{},"cleaning":null,"target_transform":"none|log1p|signed_log1p",'
                      '"class_weight_power":0.0,"hypothesis":"specific measurable rationale",'
                      '"parent_id":null,"reference_ids":[],"feature_request":null,'
                      '"evidence_claims":[{"fact_id":"copy an observed fact_id","value":"copy its exact typed value"}]}')
@@ -761,6 +968,8 @@ def _output_contract(purpose: str, toolkit_enabled: bool = True) -> str:
                 '"reason":"observed uncertainty to resolve","evidence_claims":[{"fact_id":"observed fact_id","value":"exact typed value"}]}]} '
                 'OR {"candidates":[]}. Request at most one tool and no candidates in the same response. '
                 'validate_recipe_pair retrains the two fixed recipes on up to two additional splits inside primary training rows; '
+                'optional folds=2..4 requests explicit full grouped/stratified CV or forward-time windows instead; '
+                'each fold costs two physical fits under the shared secondary-fit cap, and incomplete execution is inconclusive. '
                 'it is a bounded diagnostic tool, not OOF or independent confirmation. '
                 'inspect_trial retrieves saved recipe, diagnostics and exact generated-code pages without training; '
                 'optional code_start_line (1-based) and code_start_column (0-based) continue the returned source page. '
@@ -783,6 +992,20 @@ def _output_contract(purpose: str, toolkit_enabled: bool = True) -> str:
             start = contract.index('inspect_trial retrieves saved recipe, diagnostics and exact generated-code pages')
             end = contract.index('To copy an exact successful parent', start)
             contract = contract[:start] + 'inspect_trial retrieves saved evidence without training. ' + contract[end:]
+        else:
+            contract += (' Ensemble tools for classification/regression: inspect_ensemble takes member_ids (2..5 successful ordinary primary trial IDs) '
+                'and optional fixed positive weights; it reports a cached primary-validation blend and error/probability correlations, not OOF or independent confirmation. '
+                'propose_blend takes member_ids, weights (positive numbers, same order), reason and evidence_claims. '
+                'Optional weight_mode="oof" with folds=2..4 (default3) learns convex weights on training OOF predictions, using the proposed weights as the initial solution. '
+                'Default weight_mode="fixed" uses the supplied weights and does not generate OOF. The OOF optimization score is training evidence, not an independent quality result. '
+                'propose_stack takes member_ids, folds (2..4, default3), meta={"kind":"ridge","alpha":1.0} for regression '
+                'or meta={"kind":"logistic","C":1.0} for classification, reason and evidence_claims. '
+                'Members must be builtin or independently confirmed exact LLM recipes; nested ensembles are unsupported. '
+                'Stack and OOF-blend members cannot use generated feature code or domain weighting. Group/time-aware OOF is built only inside the fit training rows; '
+                'OOF targets never control base-model fitting or early stopping. Meta training is followed by separate validation and guarded final comparison. '
+                'Stacking and OOF blending cost members*(folds+1) underlying fits per evaluation, plus nested paired checks and full refit. '
+                'Compiled means proposed, never measured; inspect the resulting trial and validation feedback before claiming a gain. '
+                'Never put llm_ensemble directly in candidates or mutate an ensemble parent through overrides; use these tools.')
         return contract
     if purpose in {"feature_coder", "feature_code_repair"}:
         return "Return exactly one JSON object with only the feature_code key: " + _FEATURE_CODE_SCHEMA + "."
@@ -799,8 +1022,13 @@ def _output_contract(purpose: str, toolkit_enabled: bool = True) -> str:
 class Planner:
     def __init__(self, task: dict, work_dir: Path, deadline: float, enabled: bool = True,
                  loop: str | None = None, features_enabled: bool | None = None,
-                 api_format: str | None = None):
+                 api_format: str | None = None, budget_mode: str | None = None):
         self.task = _bounded_json(task)
+        self._owner_thread = threading.get_ident()
+        self._async_state = None
+        self._async_closed = False
+        self._async_sequence = 0
+        self._async_discard_response = False
         self.work_dir = Path(work_dir)
         self.deadline = float(deadline)
         self.enabled = bool(enabled)
@@ -820,12 +1048,29 @@ class Planner:
         self._key = os.environ.get("OPENAI_API_KEY", "").strip()
         self._model = os.environ.get("OPENAI_MODEL", "").strip()
         self._base = os.environ.get("OPENAI_BASE_URL", "").strip().rstrip("/")
-        self.max_calls = _env_int("FRANKEN_LLM_MAX_CALLS", 12, 1000)
-        self.max_tokens = _env_int("FRANKEN_LLM_MAX_TOKENS", 64000, 1000000)
+        mode = budget_mode if budget_mode is not None else os.environ.get("FRANKEN_BUDGET_MODE", "time")
+        self.budget_mode = mode if mode in {"time", "count"} else "time"
+        self._invalid_budget_settings = [] if mode in {"time", "count"} else ["budget_mode"]
+        default_source = "emergency" if self.budget_mode == "time" else "legacy"
+        self.cap_sources = {}
+        for attribute, name, default in (
+                ("max_calls", "FRANKEN_LLM_MAX_CALLS", 1000 if self.budget_mode == "time" else 12),
+                ("max_tokens", "FRANKEN_LLM_MAX_TOKENS", 16_000_000 if self.budget_mode == "time" else 64_000)):
+            value, source, invalid = _budget_cap(name, default, default_source)
+            setattr(self, attribute, value)
+            self.cap_sources[attribute] = source
+            if invalid:
+                self._invalid_budget_settings.append(name)
+        self.api_limit_source = self.cap_sources["max_calls"]
+        self.output_limit_source = self.cap_sources["max_tokens"]
+        self._last_call_stop_reason = None
         # This is an accounting charge for a request with unknown usage, not a
         # max_tokens parameter. Let the organizer configure reasoning/output.
         self.per_call_tokens = 3200
         self._extra_reserved_calls = 0
+        self._extra_reserved_tokens = 0
+        self._cycle_feedback_reserved = False
+        self._cycle_coder_reserved = False
         self._largest_output_charge = self.per_call_tokens
         self.final_review_attempted = False
         self.final_review = None
@@ -862,6 +1107,7 @@ class Planner:
         self._configured = bool(self._key and self._model and parsed.scheme in {"http", "https"}
                                 and parsed.hostname and not parsed.username and not parsed.password)
         self._provider_rejected_configuration = False
+        self._provider_unavailable_reason = None
         self._url = endpoint(self._base, self.api_format)
         self.work_dir.mkdir(parents=True, exist_ok=True)
         self._log("configuration", {
@@ -869,6 +1115,9 @@ class Planner:
             "toolkit_enabled": self.toolkit_enabled,
             "model": self._model or None, "max_calls": self.max_calls,
             "max_output_tokens": self.max_tokens,
+            "budget_mode": self.budget_mode, "cap_sources": dict(self.cap_sources),
+            "api_limit_source": self.api_limit_source, "output_limit_source": self.output_limit_source,
+            "invalid_budget_settings": list(self._invalid_budget_settings),
             "api_format": self.api_format, "loop": self.loop, "features_enabled": self.features_enabled,
             "thinking_mode": self.thinking_mode,
             "thinking_override_applied": False,
@@ -877,21 +1126,213 @@ class Planner:
             "missing": [k for k, v in (("OPENAI_API_KEY", self._key), ("OPENAI_MODEL", self._model), ("OPENAI_BASE_URL", self._base)) if not v],
         })
 
+    def _assert_async_owner(self):
+        if threading.get_ident() != self._owner_thread:
+            raise RuntimeError("Planner async API must run on its creator thread")
+
+    @property
+    def async_pending(self) -> bool:
+        self._assert_async_owner()
+        return self._async_state is not None
+
+    def _run_role_sync(self, method, *args, **kwargs):
+        if self._async_state is not None:
+            raise RuntimeError("Collect the pending asynchronous role before a synchronous role")
+        steps = getattr(self, "_" + method + "_steps")(*args, **kwargs)
+        value = None
+        while True:
+            try:
+                spec = steps.send(value)
+            except StopIteration as done:
+                return done.value
+            call_args, call_kwargs = spec.arguments()
+            value = self._chat(*call_args, **call_kwargs)
+
+    def begin_async(self, method: str, *args, **kwargs) -> bool:
+        """Start an owner-driven role. HTTP alone runs in a background thread.
+
+        Inputs are deep snapshots; Engine may safely continue its own work.
+        A True result requires a later poll even when no HTTP call was needed.
+        """
+        self._assert_async_owner()
+        if method not in {"propose", "propose_code", "code_features", "repair"}:
+            raise ValueError("Unsupported asynchronous Planner role: " + str(method))
+        if self._async_closed or self._async_state is not None:
+            return False
+        copied_args, copied_kwargs = copy.deepcopy(args), copy.deepcopy(kwargs)
+        role = getattr(self, "_" + method + "_steps")
+        bound = inspect.signature(role).bind(*copied_args, **copied_kwargs)
+        remaining = bound.arguments.get("remaining_seconds")
+        deadline = self.deadline - 1.
+        if remaining is not None:
+            deadline = min(deadline, time.monotonic() + max(0., float(remaining)))
+        snapshot = self._redact(json.dumps({"method": method, "args": copied_args,
+            "kwargs": copied_kwargs}, sort_keys=True, ensure_ascii=False, default=str))
+        self._async_sequence += 1
+        self._async_state = {"method": method, "operation_id": f"{self.session_id}:{self._async_sequence}",
+            "snapshot_id": hashlib.sha256(snapshot.encode()).hexdigest(), "deadline": deadline,
+            "role": role(*copied_args, **copied_kwargs), "chat": None, "flight": None,
+            "pause_until": None, "request_ids": [], "cancel_reason": None,
+            "ready": False, "result": None, "error": None}
+        self._log("async_started", {key: self._async_state[key]
+            for key in ("method", "operation_id", "snapshot_id")})
+        self._advance_async()
+        return True
+
+    def _finish_async(self, result=None, error=None):
+        state = self._async_state
+        if state is None or state["ready"]:
+            return
+        for key in ("chat", "role"):
+            if state[key] is not None:
+                state[key].close()
+                state[key] = None
+        state.update(ready=True, result=None if state["cancel_reason"] else result,
+                     error=self._redact(str(error))[:2000] if error else None)
+        self._log("async_finished", {key: state[key] for key in
+            ("method", "operation_id", "snapshot_id", "request_ids", "cancel_reason", "error")})
+
+    def _advance_async(self, value=None, error=None):
+        """Drive CPU-side continuations until one HTTP request or retry timer."""
+        state = self._async_state
+        try:
+            while state is not None and not state["ready"]:
+                if state["cancel_reason"]:
+                    self._finish_async()
+                    return
+                if time.monotonic() >= state["deadline"]:
+                    state["cancel_reason"] = "role_deadline"
+                    self._finish_async()
+                    return
+                if state["chat"] is not None:
+                    try:
+                        step = state["chat"].throw(error) if error is not None else state["chat"].send(value)
+                    except StopIteration as done:
+                        state["chat"] = None
+                        value, error = done.value, None
+                        continue
+                    value, error = None, None
+                    if isinstance(step, _RetryPause):
+                        state["pause_until"] = min(state["deadline"], time.monotonic() + step.seconds)
+                        return
+                    request = replace(step, deadline=min(step.deadline, state["deadline"]))
+                    state["request_ids"].append({"call": self.calls,
+                        "request_sha256": request.request_sha256})
+                    state["flight"] = _TransportFlight(request)
+                    return
+                try:
+                    spec = state["role"].send(value)
+                except StopIteration as done:
+                    self._finish_async(done.value)
+                    return
+                value = None
+                call_args, call_kwargs = spec.arguments()
+                state["chat"] = self._chat_steps(*call_args, **call_kwargs)
+        except Exception as exc:
+            self._finish_async(error=exc)
+
+    def cancel_async(self, reason: str = "cancelled") -> None:
+        self._assert_async_owner()
+        state = self._async_state
+        if state is None:
+            return
+        state["cancel_reason"] = self._redact(str(reason))[:500] or "cancelled"
+        if state["ready"]:
+            state["result"] = None
+        elif state["flight"] is not None:
+            state["flight"].cancel()
+        else:
+            self._finish_async()
+        self._log("async_cancelled", {"operation_id": state["operation_id"],
+            "snapshot_id": state["snapshot_id"], "reason": state["cancel_reason"]})
+
+    def poll_async(self) -> dict | None:
+        self._assert_async_owner()
+        state = self._async_state
+        if state is None:
+            return None
+        if not state["ready"] and time.monotonic() >= state["deadline"] and not state["cancel_reason"]:
+            self.cancel_async("role_deadline")
+        flight = state["flight"]
+        if not state["ready"] and flight is not None:
+            if not flight.future.done():
+                return None
+            state["flight"] = None
+            outcome = flight.future.result()
+            if outcome.cancelled and not state["cancel_reason"]:
+                state["cancel_reason"] = "transport_cancelled"
+            if state["cancel_reason"]:
+                # If completion raced cancellation/deadline, account measured
+                # provider usage on owner, but never validate/admit its proposal.
+                self._async_discard_response = True
+                try:
+                    if outcome.response_json is not None:
+                        state["chat"].send(_HTTPReply(outcome.response_json, outcome.elapsed_seconds))
+                    else:
+                        state["chat"].throw(_AsyncCancelled(outcome.elapsed_seconds))
+                except (StopIteration, _AsyncCancelled, Exception):
+                    pass
+                finally:
+                    self._async_discard_response = False
+                self._finish_async()
+            elif outcome.error_type:
+                self._advance_async(error=_TransportError(outcome))
+            else:
+                self._advance_async(_HTTPReply(outcome.response_json, outcome.elapsed_seconds))
+        elif not state["ready"] and state["pause_until"] is not None:
+            if time.monotonic() < state["pause_until"]:
+                return None
+            state["pause_until"] = None
+            self._advance_async()
+        if not state["ready"]:
+            return None
+        result = {key: state[key] for key in ("method", "result", "operation_id", "snapshot_id", "request_ids", "error")}
+        result.update(cancelled=state["cancel_reason"] is not None, cancel_reason=state["cancel_reason"])
+        self._async_state = None
+        return result
+
+    def close_async(self) -> dict | None:
+        """Nonblocking shutdown; a later owner poll may collect late usage."""
+        self._assert_async_owner()
+        self._async_closed = True
+        self.cancel_async("closed")
+        return self.poll_async()
+
     @property
     def available(self) -> bool:
         return self._can_call("planner")
 
     def _can_call(self, purpose: str) -> bool:
+        return self._call_block_reason(purpose) is None
+
+    def _call_block_reason(self, purpose: str) -> str | None:
+        """Current admission gate only; Engine owns the run's stopping reason."""
+        if not self.enabled:
+            return "disabled"
+        if not self._configured:
+            return "provider_not_configured"
+        if self._provider_rejected_configuration:
+            return self._provider_unavailable_reason or "provider_configuration_rejected"
+        if not time.monotonic() + 2 < self.deadline:
+            return "deadline"
+        if self._consecutive_failures >= 4:
+            return "consecutive_failure_limit"
+        if self.calls >= self.max_calls:
+            return "call_cap"
+        if self.max_tokens - self.budget_tokens < 128 or self.per_call_tokens < 128:
+            return "output_token_cap"
         review = purpose == "review"
         reserve = self._review_call_reserve() + self._extra_reserved_calls
-        tokens = self.max_tokens - self.budget_tokens
+        if not review and self.calls >= self.max_calls - reserve:
+            return "feedback_calls_reserved" if self._extra_reserved_calls else "review_call_reserved"
+        tokens = self.max_tokens - self.budget_tokens - (0 if review else max(0, self._extra_reserved_tokens))
+        if tokens < 128:
+            return "feedback_tokens_reserved"
         enough = (tokens >= 128 if review or not self._review_call_reserve()
                   else tokens >= 2 * self._review_token_reserve())
-        return (self.enabled and self._configured and not self._provider_rejected_configuration
-                and self.calls < self.max_calls - (0 if review else reserve)
-                and self.per_call_tokens >= 128 and enough
-                and time.monotonic() + 2 < self.deadline
-                and self._consecutive_failures < 4)
+        if not enough:
+            return "feedback_tokens_reserved" if self._extra_reserved_tokens else "review_tokens_reserved"
+        return None
 
     def _review_call_reserve(self) -> int:
         return int(self.loop == "adaptive" and self.max_calls >= 2 and not self.final_review_attempted)
@@ -904,11 +1345,12 @@ class Planner:
     def budget_status(self) -> dict:
         calls = max(0, self.max_calls - self.calls)
         tokens = max(0, self.max_tokens - self.budget_tokens)
+        extra_tokens = max(0, self._extra_reserved_tokens)
         reserved = self._review_call_reserve()
         estimate = self._review_token_reserve()
         followup = (calls - reserved - self._extra_reserved_calls >= 2
-                    and tokens >= (3 if reserved else 2) * estimate)
-        return {"calls_remaining": calls, "output_tokens_remaining": tokens,
+                    and tokens - extra_tokens >= (3 if reserved else 2) * estimate)
+        status = {"calls_remaining": calls, "output_tokens_remaining": tokens,
                 "calls_reserved_for_review": reserved,
                 "output_tokens_reserved_for_review": estimate if reserved else 0,
                 "additional_reserved_calls": self._extra_reserved_calls,
@@ -916,6 +1358,11 @@ class Planner:
                 "can_start_research": followup, "can_start_codegen": followup,
                 "soft_token_reserve": True, "largest_observed_output_charge": self._largest_output_charge,
                 "final_review_attempted": self.final_review_attempted}
+        # Zero holds add no information and must not inflate an already tightly
+        # bounded legacy request. Active coordinator token holds remain explicit.
+        if extra_tokens:
+            status["additional_reserved_output_tokens"] = extra_tokens
+        return status
 
     def _redact(self, text: str) -> str:
         if self._key:
@@ -934,6 +1381,7 @@ class Planner:
 
     def summary(self) -> dict:
         return {
+            "context_budget": ContextBudget.from_env().summary(),
             "configured": self._configured, "enabled": self.enabled,
             "toolkit_enabled": self.toolkit_enabled,
             "available": self.available, "calls": self.calls,
@@ -943,6 +1391,7 @@ class Planner:
             "sdk": "AsyncOpenAI", "server_output_token_limit_overridden": False,
             "proxy_enabled": self.use_env_proxy, "session_id": self.session_id,
             "provider_rejected_configuration": self._provider_rejected_configuration,
+            "provider_unavailable_reason": self._provider_unavailable_reason,
             "calls_attempted": self.calls,
             "http_successful_calls": self.http_successful_calls,
             "successful_calls": self.successful_calls,
@@ -968,6 +1417,12 @@ class Planner:
             "output_budget_charged": self.budget_tokens,
             "output_budget_policy": "Measured usage gates later calls; unknown usage is conservatively charged. The server controls each response's token limit.",
             "max_calls": self.max_calls, "max_output_tokens": self.max_tokens,
+            "budget_mode": self.budget_mode, "cap_sources": dict(self.cap_sources),
+            "api_limit_source": self.api_limit_source, "output_limit_source": self.output_limit_source,
+            "invalid_budget_settings": list(self._invalid_budget_settings),
+            "stopping_reason": self._call_block_reason("planner"),
+            "stopping_reason_scope": "Current Planner admission gate, not the Engine run stopping reason",
+            "last_call_stop_reason": self._last_call_stop_reason,
             "budget_status": self.budget_status(), "final_review": self.final_review,
             "consecutive_failures": self._consecutive_failures,
         }
@@ -979,28 +1434,46 @@ class Planner:
         the complete coroutine so a slow/trickling completion cannot consume
         the wall-clock time reserved by Engine for fitting and final output.
         """
-        started = time.monotonic()
-        from openai import AsyncOpenAI
-        remaining = timeout_seconds - (time.monotonic() - started)
-        if remaining <= 0:
-            raise TimeoutError("LLM time allowance expired while importing the SDK")
+        return await _http_request(self._http_snapshot(body, timeout_seconds))
 
-        async def request():
-            async with AsyncOpenAI(api_key=self._key, base_url=self._base,
-                                   max_retries=0, timeout=timeout_seconds,
-                                   default_headers=transport_headers(self._base, self.session_id,
-                                       os.environ.get("FRANKEN_LLM_PROVIDER_HEADERS", "none"))) as client:
-                response = await client.chat.completions.create(**body)
-                return response.model_dump(exclude_none=True)
-
-        return await asyncio.wait_for(request(), timeout=max(.01, remaining))
+    def _http_snapshot(self, body, timeout_seconds):
+        wire = json.dumps(body, ensure_ascii=False)
+        return _HTTPRequest(wire, self._key, self._base,
+            json.dumps(transport_headers(self._base, self.session_id,
+                os.environ.get("FRANKEN_LLM_PROVIDER_HEADERS", "none"))),
+            min(self.deadline - 1., time.monotonic() + max(0., timeout_seconds)),
+            hashlib.sha256(wire.encode()).hexdigest())
 
     def _chat(self, purpose: str, payload: dict, system: str | None = None,
               output_tokens: int | None = None, remaining_seconds: float | None = None) -> Any:
+        if self._async_state is not None:
+            raise RuntimeError("Collect or cancel the pending asynchronous role before a synchronous chat")
+        steps = self._chat_steps(purpose, payload, system, output_tokens, remaining_seconds)
+        value, error = None, None
+        while True:
+            try:
+                step = steps.throw(error) if error is not None else steps.send(value)
+            except StopIteration as done:
+                return done.value
+            value, error = None, None
+            try:
+                if isinstance(step, _RetryPause):
+                    time.sleep(step.seconds)
+                else:
+                    # Preserve the original mocking seam for synchronous users.
+                    value = asyncio.run(self._sdk_chat(json.loads(step.body_json),
+                        max(0., step.deadline - time.monotonic())))
+            except Exception as exc:
+                error = exc
+
+    def _chat_steps(self, purpose: str, payload: dict, system: str | None = None,
+                    output_tokens: int | None = None, remaining_seconds: float | None = None):
         self._last_call_failures = []
         self._last_successful_request = None
-        if not self._can_call(purpose):
-            self._last_call_failures = [{"category": "api_unavailable_or_budget", "stage": purpose}]
+        self._last_call_stop_reason = self._call_block_reason(purpose)
+        if self._last_call_stop_reason:
+            self._last_call_failures = [{"category": "api_unavailable_or_budget", "stage": purpose,
+                                        "reason": self._last_call_stop_reason}]
             return None
         if system is None:
             system = self._system(purpose)
@@ -1012,16 +1485,35 @@ class Planner:
         requested_limit = output_tokens or self.per_call_tokens
         for retry in range(3):
             remaining = call_deadline - time.monotonic()
-            if not self._can_call(purpose) or remaining < 1:
+            blocked = self._call_block_reason(purpose)
+            if blocked or remaining < 1:
+                self._last_call_stop_reason = blocked or "role_deadline"
                 if not self._last_call_failures:
-                    self._last_call_failures = [{"category": "budget_exhausted", "stage": purpose}]
+                    self._last_call_failures = [{"category": "budget_exhausted", "stage": purpose,
+                                                "reason": self._last_call_stop_reason}]
                 return None
-            limit = min(requested_limit, self.max_tokens - self.budget_tokens)
+            limit = min(requested_limit, self.max_tokens - self.budget_tokens
+                        - (0 if purpose == "review" else max(0, self._extra_reserved_tokens)))
             if limit < 128:
+                self._last_call_stop_reason = "output_charge_below_minimum"
                 return None
             if "llm_budget" in payload:
                 payload = {**payload, "llm_budget": self.budget_status()}
                 content = self._redact(json.dumps(payload, ensure_ascii=False, default=str))
+            context_policy = ContextBudget.from_env()
+            context_measurement = context_policy.assess(system, content + retry_hint)
+            context_measurement.update(payload_characters=len(content),
+                explicit_payload_char_cap=context_policy.explicit_char_cap)
+            if (not context_measurement["fits"] or context_policy.explicit_char_cap is not None
+                    and len(content) > context_policy.explicit_char_cap):
+                self._last_call_stop_reason = "context_window"
+                failure = {"category": "context_budget", "stage": purpose,
+                    "message": "Full system and user messages exceed the reserved context budget",
+                    "context_budget": context_measurement}
+                self._last_call_failures.append(failure)
+                self._log("context_budget_rejected", {"purpose": purpose, "retry": retry,
+                    **context_measurement, "api_called": False})
+                return None
             wire_body, _ = request_parts(self.api_format, self._model, self._key, self.session_id,
                                                system, content + retry_hint, limit, self.thinking_mode)
             body = json.dumps(wire_body, ensure_ascii=False).encode("utf-8")
@@ -1029,13 +1521,14 @@ class Planner:
             counts = self.calls_by_purpose.setdefault(purpose, {"attempted": 0, "http_successful": 0, "parsed": 0})
             counts["attempted"] += 1
             started = time.monotonic()
-            charged = False
+            elapsed_override = None
             usage, known_p, known_c = {}, False, False
             stop_reason = None
             message = ""
             response_model = None
             response_id, omitted_blocks = None, 0
             info = {"purpose": purpose, "call": self.calls, "retry": retry,
+                    "context_budget": context_measurement,
                     "budget_status": self.budget_status(),
                     "requested_output_tokens": None, "unknown_usage_budget_charge": limit,
                     "input_characters": len(content + retry_hint),
@@ -1048,8 +1541,15 @@ class Planner:
             self._log("request", info)
             self._log("request_context", {"call": self.calls, "purpose": purpose,
                        "payload_sha256": info["payload_sha256"], "payload": json.loads(content)})
+            # Reserve an explicit unknown-usage charge before dispatch. Only the
+            # owner may reconcile it when a measured response becomes available.
+            self.budget_tokens += limit
+            self.unknown_usage_calls += 1
             try:
-                result = asyncio.run(self._sdk_chat(wire_body, min(180.0, remaining)))
+                result = yield self._http_snapshot(wire_body, min(180.0, remaining))
+                if isinstance(result, _HTTPReply):
+                    elapsed_override = result.elapsed_seconds
+                    result = json.loads(result.response_json)
                 self.http_successful_calls += 1
                 counts["http_successful"] += 1
                 if len(json.dumps(result, ensure_ascii=False)) > 4 * 1024 * 1024:
@@ -1069,12 +1569,16 @@ class Planner:
                     self.completion_tokens += c
                 self.cache_read_tokens += decoded["cache_read_tokens"] or 0
                 self.cache_creation_tokens += decoded["cache_creation_tokens"] or 0
-                if not (known_p and known_c):
-                    self.unknown_usage_calls += 1
+                if known_p and known_c:
+                    self.unknown_usage_calls -= 1
                 # Missing usage is never presented as an exact token count.
-                self.budget_tokens += c if known_c else limit
+                self.budget_tokens += (c if known_c else limit) - limit
                 self._largest_output_charge = max(self._largest_output_charge, c if known_c else limit)
-                charged = True
+                if self._async_discard_response:
+                    self._log("response_discarded", {**info, "reason": "async_cancelled_or_deadline",
+                        "usage": usage, "usage_complete": known_p and known_c,
+                        "response_model": response_model, "response_id": response_id})
+                    raise _AsyncCancelled(elapsed_override)
                 message, stop_reason = decoded["text"], decoded["stop_reason"]
                 if stop_reason in {"length", "max_tokens"}:
                     self.truncated_responses += 1
@@ -1086,7 +1590,7 @@ class Planner:
                 self.successful_calls += 1
                 counts["parsed"] += 1
                 self._consecutive_failures = 0
-                self._log("response", {**info, "status": "ok", "elapsed_seconds": time.monotonic() - started,
+                self._log("response", {**info, "status": "ok", "elapsed_seconds": elapsed_override if elapsed_override is not None else time.monotonic() - started,
                     "usage": usage, "usage_complete": known_p and known_c,
                     "stop_reason": stop_reason, "response_model": response_model,
                     "response_id": response_id, "nontext_blocks_omitted": omitted_blocks,
@@ -1095,30 +1599,46 @@ class Planner:
                     "call": info["call"], "request_sha256": info["request_sha256"],
                     "observed_facts_sha256": info["evidence_summary"]["observed_facts_sha256"]}
                 return parsed
+            except _AsyncCancelled as exc:
+                elapsed_override = exc.elapsed_seconds
+                self._log("response", {**info, "status": "cancelled", "usage": usage or None,
+                    "usage_complete": known_p and known_c, "response_model": response_model,
+                    "response_id": response_id, "proposal_discarded": True,
+                    "elapsed_seconds": elapsed_override if elapsed_override is not None else time.monotonic() - started})
+                raise
             except Exception as exc:
                 # A timed-out request may still have generated provider tokens.
                 # This accounting charge is explicitly unmeasured; the baseline
                 # protocol leaves the individual output limit to the server.
-                if not charged:
-                    self.budget_tokens += limit
-                    self.unknown_usage_calls += 1
                 self._consecutive_failures += 1
+                elapsed_override = getattr(exc, "elapsed_seconds", elapsed_override)
                 status = getattr(exc, "status_code", None)
-                detail = str(exc) or type(exc).__name__
-                category = ("api_http" if status is not None else "api_timeout" if "Timeout" in type(exc).__name__
+                exception_type = getattr(exc, "transport_exception_type", type(exc).__name__)
+                detail = str(exc) or exception_type
+                deprecated = bool(re.search(r"\bModelDeprecated\b", detail + " " + exception_type, re.IGNORECASE))
+                permanent = deprecated or status in {301, 302, 303, 307, 308, 400, 401, 403, 404, 410, 422}
+                terminal = {}
+                if permanent:
+                    self._provider_rejected_configuration = True
+                    self._provider_unavailable_reason = ("model_deprecated" if deprecated else
+                        "provider_http_410_gone" if status == 410 else "provider_configuration_rejected")
+                    terminal = {"permanent_provider_failure": True,
+                                "provider_unavailable_reason": self._provider_unavailable_reason}
+                category = ("api_http" if status is not None else "api_timeout" if "Timeout" in exception_type
                             else "api_response_schema" if isinstance(exc, (ValueError, KeyError, TypeError)) else "api_transport")
                 self._last_call_failures.append({"category": category, "stage": purpose,
-                    "http_status": status, "exception_type": type(exc).__name__, "message": self._redact(detail)[:500]})
+                    "http_status": status, "exception_type": exception_type,
+                    "message": self._redact(detail)[:500], **terminal})
                 self._log("response", {**info, "status": "error", "http_status": status,
-                    "elapsed_seconds": time.monotonic() - started,
-                    "exception_type": type(exc).__name__,
+                    "elapsed_seconds": elapsed_override if elapsed_override is not None else time.monotonic() - started,
+                    "exception_type": exception_type,
                     "usage": usage or None, "usage_complete": known_p and known_c,
                     "stop_reason": stop_reason, "response_model": response_model,
                     "response_id": response_id, "nontext_blocks_omitted": omitted_blocks,
                     "response_excerpt": self._redact(message)[:8000],
-                    "error": self._redact(detail)[:2000]})
-                if status in {301, 302, 303, 307, 308, 400, 401, 403, 404, 422}:
-                    self._provider_rejected_configuration = True
+                    "error": self._redact(detail)[:2000], **terminal})
+                if permanent:
+                    self._last_call_stop_reason = self._provider_unavailable_reason
                     return None
                 if isinstance(exc, (ValueError, KeyError, TypeError)):
                     retry_hint = "\nThe previous response was rejected: " + self._redact(detail)[:500]
@@ -1128,9 +1648,10 @@ class Planner:
                 if retry < 2:
                     delay = min(0.5 * (2 ** retry) + random.random() * 0.25, max(0.0, call_deadline - time.monotonic() - 1))
                     if delay:
-                        time.sleep(delay)
+                        yield _RetryPause(delay)
             finally:
-                self.wall_seconds += time.monotonic() - started
+                self.wall_seconds += elapsed_override if elapsed_override is not None else time.monotonic() - started
+        self._last_call_stop_reason = self._call_block_reason(purpose) or "role_retry_limit"
         return None
 
     def _system(self, purpose: str = "planner") -> str:
@@ -1201,7 +1722,36 @@ class Planner:
                        'hypothesis and respect measured negative outcomes. A skip/empty candidates needs no claims.')
         return system + "\nOutput contract for this role:\n" + contract
 
-    def _compact_payload(self, profile, history, parents, remaining_seconds, context):
+    def _bound_context_payload(self, payload, purpose, *, memory_fallback=None, char_cap=None):
+        """Pack before role dispatch, preserving the actual fact catalogue.
+
+        The final transport guard never silently rewrites this payload. Role
+        evidence audits therefore see exactly the facts prepared for delivery.
+        """
+        from frankenml_context import bound_payload
+        policy = ContextBudget.from_env()
+        system = self._system(purpose)
+        cap = policy.payload_char_limit(system)
+        if char_cap is not None:
+            cap = min(cap, char_cap)
+        packed = copy.deepcopy(payload)
+        for _ in range(6):
+            packed = bound_payload(copy.deepcopy(payload), cap, make_observed_facts,
+                                   memory_fallback=memory_fallback)
+            measurement = policy.assess(system, json.dumps(packed, ensure_ascii=False, default=str), packing=True)
+            if measurement["fits"]:
+                return packed
+            available = max(0, policy.window_tokens-measurement["system_tokens"]
+                -policy.template_overhead_tokens-policy.reply_reserve_tokens-policy.packing_slack_tokens)
+            next_cap = max(8000, int(cap*min(.8, .9*available/max(1, measurement["content_tokens"]))))
+            if next_cap >= cap:
+                break
+            cap = next_cap
+        # Exact mandatory source/recipes may prevent further reduction. The
+        # shared pre-HTTP guard refuses them without charging an API attempt.
+        return packed
+
+    def _compact_payload(self, profile, history, parents, remaining_seconds, context, purpose="planner"):
         parent_ids = [r.get("trial_id") for r in parents[:2] if isinstance(r, dict)]
         recent = [r for r in history[-4:] if isinstance(r, dict)]
         indexed = {}
@@ -1217,7 +1767,7 @@ class Planner:
         research_results = context.pop("research_results", [])
         from frankenml_evidence_memory import (research_memory, research_memory_archive,
             compact_research_memory, canonical_json, sha256)
-        full_cap = max(8000, _env_int("FRANKEN_LLM_CONTEXT_CHARS", 18000, 100000))
+        full_cap = ContextBudget.from_env().payload_char_limit(self._system(purpose))
         memory = None
         if self.toolkit_enabled:
             archive = research_memory_archive(history, research_results)
@@ -1257,6 +1807,8 @@ class Planner:
             payload["research_memory"] = memory
         else:
             payload["request"] = 'Choose ONE affordable model experiment OR ONE research action to resolve a measured uncertainty. Read research_results and the experiment ledger before proceeding. State the observed weakness separately from the mechanism. Copy a complete measured parent and change one component; preserve its feature_code_sha256 explicitly. Do not repeat failed ideas or remaining_builtin_recipes. Use validate_recipe_pair when a primary gain may be split-specific, or inspect_trial to recover a forgotten exact recipe. Prefer supported fitted features; row-wise feature_request cannot learn from targets. Return {"candidates":[one complete candidate]}, {"research_actions":[one action]}, or {"candidates":[]}.'
+        if any(isinstance(row.get("screening"), dict) for row in delivered_results):
+            payload["request"] += " Read screening learning curves as adaptive reduced-data evidence, not full-data losses or confirmation. Uncertainty, improving curves and changed sample coverage can justify full training; an unchanged repeated proposal gets a full-data second chance. Cite the visible screening facts. screen_hypothesis is an automatic coordinator action, not a selectable research tool."
         rejection_ids = getattr(self, "_proposal_rejection_ids", [])
         if rejection_ids:
             payload["proposal_rejection_feedback"] = {
@@ -1268,7 +1820,7 @@ class Planner:
         failure = latest_execution_failure(history)
         if failure is not None:
             payload["latest_execution_failure"] = failure
-        packed = bound_payload(payload, full_cap, make_observed_facts,
+        packed = self._bound_context_payload(payload, purpose,
             memory_fallback=(lambda: compact_research_memory(history, research_results, parent_ids,
                 current=memory)) if self.toolkit_enabled else None)
         if self.toolkit_enabled:
@@ -1282,7 +1834,9 @@ class Planner:
                 # retrieved code, negative evidence or mandatory review facts.
                 while options["items"]:
                     trial = {**packed, "decision_options": options}
-                    if len(json.dumps(trial, ensure_ascii=False)) <= full_cap:
+                    if (len(json.dumps(trial, ensure_ascii=False)) <= full_cap
+                            and ContextBudget.from_env().assess(self._system(purpose),
+                                json.dumps(trial, ensure_ascii=False), packing=True)["fits"]):
                         packed = trial
                         break
                     options["items"].pop()
@@ -1324,8 +1878,8 @@ class Planner:
                   "budget": {}, "llm_budget": self.budget_status(),
                   "experiment_ledger": {}, "research_results": [], "parent_comparisons": [],
                   "recent_proposal_rejections": [], "request": "See role_request.", "observed_facts": []}
-        full_cap = max(8000, _env_int("FRANKEN_LLM_CONTEXT_CHARS", 18000, 100000))
-        packed = bound_payload(packed, full_cap, make_observed_facts)
+        full_cap = ContextBudget.from_env().payload_char_limit(self._system(purpose))
+        packed = self._bound_context_payload(packed, purpose)
         visible = packed.pop("evidence", [])
         for key in ("parent_ids", "recent_ids", "budget", "experiment_ledger", "research_results",
                     "parent_comparisons", "recent_proposal_rejections"):
@@ -1348,7 +1902,8 @@ class Planner:
         packed["observed_facts"] = make_observed_facts(packed)
         while size(packed) > full_cap and packed["observed_facts"]:
             packed["observed_facts"].pop()
-        if size(packed) > full_cap:
+        if (size(packed) > full_cap or not ContextBudget.from_env().assess(
+                self._system(purpose), json.dumps(packed, ensure_ascii=False, default=str), packing=True)["fits"]):
             self._last_call_failures = [{"category": "context_budget", "stage": purpose,
                                         "message": "Exact required request/code/recipe exceeds context budget"}]
             self._log("context_budget_rejected", {"purpose": purpose, "maximum_characters": full_cap,
@@ -1358,6 +1913,10 @@ class Planner:
 
     def propose(self, profile: dict, history: list, parents: list,
                 remaining_seconds: float, context: dict | None = None) -> list[dict]:
+        return self._run_role_sync("propose", profile, history, parents, remaining_seconds, context)
+
+    def _propose_steps(self, profile: dict, history: list, parents: list,
+                       remaining_seconds: float, context: dict | None = None):
         self.pending_research_actions = []
         # Keep the latest evidence and distinct good parents, not raw training
         # output or the entire chain of previous planning conversations.
@@ -1380,7 +1939,8 @@ class Planner:
             # Citation validation must use the catalogue actually sent to the
             # provider in legacy mode as well as the bounded adaptive payload.
             payload["observed_facts"] = make_observed_facts(payload)
-        result = self._chat("planner", payload, system=self._system("planner"), remaining_seconds=remaining_seconds)
+            payload = self._bound_context_payload(payload, "planner")
+        result = yield _ChatSpec.build("planner", payload, system=self._system("planner"), remaining_seconds=remaining_seconds)
         actions = result.get("research_actions", []) if isinstance(result, dict) else []
         values = result.get("candidates", []) if isinstance(result, dict) else result
         if not isinstance(values, list):
@@ -1390,8 +1950,12 @@ class Planner:
             # A tool result must still have a normal feedback call in addition
             # to the independently reserved final review.
             status = self.budget_status()
+            # A trusted owner coordinator may have already held this exact
+            # action's feedback call. It remains unavailable to HTTP retries;
+            # only this followup-affordability check receives the one-call credit.
+            held_feedback = int(self._cycle_feedback_reserved and status["additional_reserved_calls"] > 0)
             if (status["calls_remaining"] - status["calls_reserved_for_review"]
-                    - status["additional_reserved_calls"] < 1
+                    - status["additional_reserved_calls"] + held_feedback < 1
                     or status["output_tokens_remaining"] < 2 * self._review_token_reserve()):
                 self._reject_proposal("research_followup_budget", "No protected budget to interpret this tool result")
                 return []
@@ -1399,7 +1963,7 @@ class Planner:
                 self._reject_proposal("research_action_schema", "Request exactly one tool without simultaneous model candidates")
                 return []
             try:
-                action = validate_research_action(actions[0], history)
+                action = validate_research_action(actions[0], history, task_type=self.task.get("task_type"))
                 if action["tool"] == "validate_recipe_pair" and self.task.get("task_type") not in {"classification", "regression"}:
                     raise ValueError("Additional recipe validation currently supports supervised classification/regression only")
                 audit = validate_evidence_claims(action, payload.get("observed_facts", []),
@@ -1425,6 +1989,9 @@ class Planner:
             except ValueError as exc:
                 self._reject_proposal("feature_request_schema", str(exc), value, proposal_index)
                 continue
+            if value.get("family") == "llm_ensemble":
+                self._reject_proposal("ensemble_requires_tool", "Use propose_blend/propose_stack with observed trial IDs", value, proposal_index)
+                continue
             if not self.features_enabled and (value.get("feature_request") or value.get("feature_code")
                                               or value.get("feature_code_sha256") is not None):
                 self.features_disabled_rejections += 1
@@ -1437,8 +2004,9 @@ class Planner:
                 continue
             if value.get("feature_request") and not value.get("feature_code"):
                 status = self.budget_status()
+                held_coder = int(self._cycle_coder_reserved and status["additional_reserved_calls"] > 0)
                 if (status["calls_remaining"] - status["calls_reserved_for_review"]
-                        - status["additional_reserved_calls"] < 1
+                        - status["additional_reserved_calls"] + held_coder < 1
                         or status["output_tokens_remaining"] < 2 * self._review_token_reserve()):
                     self._reject_proposal("codegen_followup_budget", "No protected budget for the requested coder", value, proposal_index)
                     continue
@@ -1455,6 +2023,8 @@ class Planner:
                           "ranking": {"lightgbm_ranker", "catboost_ranker"}}
                 route = self.task.get("task_type")
                 allowed = routes.get(route, FAMILIES - set().union(*routes.values()))
+                if route == "regression":
+                    allowed = allowed - {"gaussian_nb"}
                 if item["family"] not in allowed:
                     self._reject_proposal("unsupported_task_family", f"{item['family']} is not supported for {route}", item, proposal_index)
                     continue
@@ -1470,8 +2040,12 @@ class Planner:
                         continue
                     audit.update(self._last_successful_request or {})
                     item["evidence_audit"] = audit
-                item["effective_config"] = effective_config(item, task_type=self.task.get("task_type"),
-                    metric=self.task.get("metric"), task_metadata=self.task.get("task_metadata"))
+                try:
+                    item["effective_config"] = effective_config(item, task_type=self.task.get("task_type"),
+                        metric=self.task.get("metric"), task_metadata=self.task.get("task_metadata"))
+                except (ValueError, TypeError, OverflowError) as exc:
+                    self._reject_proposal("invalid_execution_parameters", str(exc), item, proposal_index)
+                    continue
                 candidates.append(item)
             else:
                 self._reject_proposal("candidate_schema", "Unsupported or incomplete candidate", value, proposal_index)
@@ -1544,7 +2118,7 @@ class Planner:
             return self.final_review or {"status": "already_attempted"}
         payload = self._compact_payload(profile, history, parents, remaining_seconds,
             {"research_results": research_results or [], "phase": "final_review",
-             "training_complete": True, "refit_and_publication_reserved": True})
+             "training_complete": True, "refit_and_publication_reserved": True}, purpose="review")
         payload["request"] = ("Analyze the final visible experiments and the last research results. "
                               "Explain negative results and unresolved hypotheses using exact observed_facts. "
                               "No new experiments or tools may be requested in this final review.")
@@ -1560,9 +2134,9 @@ class Planner:
         from frankenml_context import bound_payload
         payload["role_request"] = payload.pop("request")
         payload["request"] = "Follow the final review role_request."
-        full_cap = max(8000, _env_int("FRANKEN_LLM_CONTEXT_CHARS", 18000, 100000))
+        full_cap = ContextBudget.from_env().payload_char_limit(self._system("review"))
         from frankenml_evidence_memory import compact_research_memory
-        payload = bound_payload(payload, full_cap - 64, make_observed_facts,
+        payload = self._bound_context_payload(payload, "review", char_cap=full_cap - 64,
             memory_fallback=(lambda: compact_research_memory(history, research_results or [],
                 payload.get("parent_ids", []), current=payload["research_memory"]))
                 if self.toolkit_enabled else None)
@@ -1606,6 +2180,10 @@ class Planner:
 
     def propose_code(self, profile: dict, parent: dict,
                      remaining_seconds: float | None = None) -> dict | None:
+        return self._run_role_sync("propose_code", profile, parent, remaining_seconds)
+
+    def _propose_code_steps(self, profile: dict, parent: dict,
+                            remaining_seconds: float | None = None):
         """Create a controlled coding experiment from a measured successful parent.
 
         The LLM selects a new feature hypothesis. Trusted code copies the exact
@@ -1628,8 +2206,8 @@ class Planner:
         payload = self._compact_role_payload(payload, "feature_hypothesis")
         if payload is None:
             return None
-        result = self._chat("feature_hypothesis", payload,
-                            remaining_seconds=remaining_seconds)
+        result = yield _ChatSpec.build("feature_hypothesis", payload,
+                                      remaining_seconds=remaining_seconds)
         if not isinstance(result, dict):
             return None
         request = result.get("feature_request")
@@ -1663,6 +2241,9 @@ class Planner:
         return candidate
 
     def code_features(self, candidate: dict, profile: dict, remaining_seconds: float | None = None) -> dict:
+        return self._run_role_sync("code_features", candidate, profile, remaining_seconds)
+
+    def _code_features_steps(self, candidate: dict, profile: dict, remaining_seconds: float | None = None):
         updated = dict(candidate)
         if not self.available:
             updated["generation_failure"] = {"category": "api_unavailable_or_budget", "stage": "feature_generation", "quality_measured": False}
@@ -1689,8 +2270,8 @@ class Planner:
             if compact is None:
                 failures.extend(self._last_call_failures)
                 break
-            result = self._chat(purpose, compact, system=self._system(purpose),
-                                output_tokens=2600, remaining_seconds=available)
+            result = yield _ChatSpec.build(purpose, compact, system=self._system(purpose),
+                                          output_tokens=2600, remaining_seconds=available)
             if not isinstance(result, dict) or not isinstance(result.get("feature_code"), str):
                 failures.extend(getattr(self, "_last_call_failures", []) or [{"category": "api_response_missing", "stage": purpose}])
                 break
@@ -1716,6 +2297,10 @@ class Planner:
 
     def repair(self, candidate: dict, error: str, profile: dict,
                remaining_seconds: float | None = None) -> dict | None:
+        return self._run_role_sync("repair", candidate, error, profile, remaining_seconds)
+
+    def _repair_steps(self, candidate: dict, error: str, profile: dict,
+                      remaining_seconds: float | None = None):
         if not self.features_enabled:
             return None
         identity = str(candidate.get("id") or candidate.get("parent_id") or hashlib.sha256(
@@ -1730,7 +2315,7 @@ class Planner:
             "request": "Fix the specific execution error with the smallest change. Return one complete candidate JSON object. Do not change evaluation, inputs, dependencies, or resource controls."}, "repair")
         if payload is None:
             return None
-        result = self._chat("repair", payload,
+        result = yield _ChatSpec.build("repair", payload,
             system=self._system("repair"), output_tokens=2800, remaining_seconds=remaining_seconds)
         if isinstance(result, dict) and "candidate" in result:
             result = result["candidate"]

@@ -33,6 +33,12 @@ _RECORD_FIELDS = (
     ("validation_audit.mean_utility_gain", ("diagnostics", "validation_audit", "mean_utility_gain")),
     ("validation_audit.min_utility_gain", ("diagnostics", "validation_audit", "min_utility_gain")),
     ("validation_audit.paired_folds", ("diagnostics", "validation_audit", "paired_folds")),
+    ("validation_audit.std_utility_gain", ("diagnostics", "validation_audit", "std_utility_gain")),
+    ("training_cleaning.input_rows", ("training_cleaning", "input_rows")),
+    ("training_cleaning.kept_rows", ("training_cleaning", "kept_rows")),
+    ("training_cleaning.removed_rows", ("training_cleaning", "removed_rows")),
+    ("training_cleaning.affected_rows", ("training_cleaning", "affected_rows")),
+    ("training_cleaning.actual_detector_fits", ("training_cleaning", "actual_detector_fits")),
 )
 _MISSING = object()
 _BOOL_FIELDS = {"effective_parent_diff.semantic_change", "anomaly.nondegenerate", "anomaly.labels_used",
@@ -40,6 +46,9 @@ _BOOL_FIELDS = {"effective_parent_diff.semantic_change", "anomaly.nondegenerate"
                 "anomaly.perturbation_probe.finite"}
 _STRING_FIELDS = {"status", "failure.category", "parent_comparison.parent_id", "acceptance.evaluation", "inspection.feature", "inspection.loss_name", "inspection.slice"}
 _BOOL_FIELDS.add("acceptance.machine_evaluated")
+_BOOL_FIELDS.update({"screening.full_promotion_required", "screening.publication_authorized",
+                     "screening.uncertain"})
+_STRING_FIELDS.update({"screening.decision", "screening.reason"})
 
 
 def _scalar(value):
@@ -117,6 +126,35 @@ def make_observed_facts(compact_payload: dict) -> list[dict]:
             continue
         for name, path in _RECORD_FIELDS:
             add(trial_id + ":" + name, _get(record, path), name)
+        training = record.get("ensemble_training")
+        if isinstance(training, dict):
+            for name in ("member_count", "actual_base_fits", "actual_oof_base_fits", "actual_full_base_fits",
+                         "actual_meta_fits", "oof_fold_count", "oof_coverage_fraction", "oof_rows", "meta_training_rows",
+                         "actual_weight_optimizations", "weight_training_rows", "oof_fit_score"):
+                add(trial_id + ":ensemble_training." + name, training.get(name), "ensemble_training." + name)
+        ensemble = record.get("ensemble_inspection")
+        if isinstance(ensemble, dict):
+            for name in ("blend_score", "best_member_score", "utility_delta_vs_best", "validation_rows"):
+                add(trial_id + ":ensemble_inspection." + name, ensemble.get(name), "ensemble_inspection." + name)
+            for index, row in enumerate(ensemble.get("individual_scores", [])[:5]):
+                if isinstance(row, dict):
+                    add(trial_id + ":ensemble_inspection.member." + str(index) + ".score",
+                        row.get("score"), "ensemble_inspection.score")
+            for index, row in enumerate(ensemble.get("pairwise_correlations", [])[:10]):
+                if isinstance(row, dict):
+                    add(trial_id + ":ensemble_inspection.pair." + str(index) + ".correlation",
+                        row.get("correlation"), "ensemble_inspection.correlation")
+        screen = record.get("screening")
+        if isinstance(screen, dict):
+            for field in ("decision", "reason", "full_promotion_required", "publication_authorized",
+                          "physical_fit_attempts", "elapsed_seconds"):
+                add(trial_id+":screening."+field, screen.get(field), "screening."+field)
+            for index, row in enumerate(screen.get("rungs", [])[:2]):
+                if isinstance(row, dict):
+                    for field in ("train_rows", "baseline_score", "candidate_score", "utility_gain",
+                                  "lower_gain", "upper_gain", "uncertain"):
+                        add(trial_id+":screening.rung."+str(index)+"."+field,
+                            row.get(field), "screening."+field)
     comparisons = compact_payload.get("parent_comparisons", [])
     memory = compact_payload.get("research_memory", {})
     if isinstance(memory, dict):

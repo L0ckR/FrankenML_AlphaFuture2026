@@ -21,11 +21,8 @@ START_WALL = time.time()
 def main():
     from frankenml_config import Config
     conf = Config.from_env()
-    try:
-        allowed = sorted(os.sched_getaffinity(0))
-        os.sched_setaffinity(0, set(allowed[:conf.threads]))
-    except (AttributeError, OSError):
-        pass
+    from frankenml_threads import configure_thread_environment, restrict_cpu_affinity, available_affinity
+    affinity_control = restrict_cpu_affinity(conf.threads)
     task = Path(sys.argv[1] if len(sys.argv) > 1 else "task.md").resolve()
     if not task.is_file():
         raise FileNotFoundError(f"Task description does not exist: {task}")
@@ -37,8 +34,7 @@ def main():
     directory = Path(__file__).resolve().parent
     env = os.environ.copy()
     env["PYTHONPATH"] = str(directory)
-    for key in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "NUMEXPR_NUM_THREADS"):
-        env[key] = str(conf.threads)
+    configure_thread_environment(conf.threads, env)
     from frankenml_sandbox import _process_tree, _proc_self_pid, _stop_processes
     supervisor_proc_pid = _proc_self_pid()
     proc = subprocess.Popen([sys.executable, "-u", "-m", "frankenml_engine", str(task), str(START), run_id],
@@ -131,7 +127,7 @@ def main():
                                      output_path.stat().st_mtime >= START_WALL),
                "submission_verified": provenance["submission_ready"],
                "memory_limit_mb": conf.memory_mb,
-               "affinity_cpus": sorted(os.sched_getaffinity(0)) if hasattr(os, "sched_getaffinity") else None}
+               "affinity_cpus": available_affinity(), "affinity_control": affinity_control}
     from frankenml_journal import atomic_json
     atomic_json(task.parent / "frankenml_runtime.json", runtime)
     print(json.dumps(runtime), flush=True)

@@ -8,7 +8,6 @@ usable model when the allotted training time expires normally.
 
 from __future__ import annotations
 
-from contextlib import nullcontext
 from dataclasses import dataclass
 import copy
 import math
@@ -21,6 +20,8 @@ import numpy as np
 import pandas as pd
 
 from frankenml_features import FeatureBuilder
+from frankenml_classical import CLASSICAL_PARAMS, normalize_classical_params
+from frankenml_threads import safe_threadpool_limits
 
 
 _ALLOWED = {
@@ -57,6 +58,7 @@ _ALLOWED = {
         "early_stopping_rounds", "best_iteration",
     },
 }
+_ALLOWED.update(CLASSICAL_PARAMS)
 _HIGHER_IS_BETTER = {"r2", "macro_f1", "f1", "weighted_f1", "accuracy", "balanced_accuracy", "roc_auc", "pr_auc"}
 
 
@@ -86,7 +88,9 @@ def _count_or_fraction(value: Any, name: str, count_lower: int, count_upper: int
     return _bounded_number(number, fraction_lower, fraction_upper)
 
 
-def _clean_parameters(family: str, provided: dict) -> tuple[dict, list[str]]:
+def _clean_parameters(family: str, provided: dict, task_type: str | None = None) -> tuple[dict, list[str]]:
+    if family in CLASSICAL_PARAMS:
+        return normalize_classical_params(family, provided, task_type)
     if not isinstance(provided, dict):
         raise ValueError("candidate.params must be a dictionary")
     ignored = [str(key) for key in provided if key not in _ALLOWED[family]]
@@ -392,6 +396,8 @@ def _predict_transformed(bundle: ModelBundle, X: pd.DataFrame, target_offset: np
 
 def predict_bundle(bundle: ModelBundle, X: pd.DataFrame) -> np.ndarray:
     """Apply the stored train-fitted transformation and restore global class order."""
+    if getattr(bundle, "family", "") == "llm_ensemble":
+        return bundle.predict(X)
     if bundle.task_type in {"clustering", "anomaly_detection", "ranking"}:
         return bundle.predict(X)
     offset = None
@@ -504,7 +510,17 @@ def fit_predict(
     ``max_seconds`` is a cooperative wall-clock limit; the caller must enforce
     a process deadline for feature construction or a long individual tree.
     """
+    if str(candidate.get("family", "")).lower() == "llm_ensemble":
+        from frankenml_stacking import fit_predict_ensemble
+        return fit_predict_ensemble(
+            X_train, y_train, X_valid, X_test, task_type=task_type, metric=metric,
+            n_classes=n_classes, candidate=candidate, seed=seed, threads=threads,
+            max_seconds=max_seconds, y_valid=y_valid, groups_train=groups_train,
+            groups_valid=groups_valid, task_metadata=task_metadata)
     if task_type in {"clustering", "anomaly_detection", "ranking"}:
+        from frankenml_cleaning import normalize_cleaning_config
+        if normalize_cleaning_config(candidate.get("cleaning"))["method"] != "none":
+            raise ValueError("Training-row cleaning supports supervised classification/regression only")
         from frankenml_special_models import fit_predict_special
         return fit_predict_special(
             X_train, y_train, X_valid, X_test, task_type=task_type, metric=metric,
@@ -517,7 +533,7 @@ def fit_predict(
     family = str(candidate.get("family", "catboost")).lower()
     if family not in _ALLOWED:
         raise ValueError(f"Unsupported model family: {family}")
-    params, ignored = _clean_parameters(family, candidate.get("params", {}))
+    params, ignored = _clean_parameters(family, candidate.get("params", {}), task_type)
     residual_loss = params.pop("residual_loss", "squared")
     threads = max(1, min(8, int(threads)))
     deadline = started + max(1.0, float(max_seconds)) * 0.92
@@ -529,6 +545,32 @@ def fit_predict(
     if y_valid is not None and len(y_valid) != len(X_valid):
         raise ValueError("Validation target and features have different lengths")
 
+    # Cleaning sees training X/y only, before any fitted representation or
+    # target-history state. Validation/test/confirmation rows remain untouched.
+    training_input_rows = len(X_train)
+    feature_config = dict(candidate.get("features", {}))
+    selected = feature_config.get("selected_columns")
+    selected = set(map(str, selected)) if selected is not None else set(map(str, X_train.columns))
+    dropped = set(map(str, feature_config.get("drop_columns", [])))
+    cleaning_columns = [c for c in X_train.columns if str(c) in selected and str(c) not in dropped]
+    from frankenml_cleaning import clean_training_rows
+    kept, cleaning_weights, cleaning_metadata = clean_training_rows(
+        X_train, np.asarray(y_train), candidate.get("cleaning"),
+        task_type=task_type, seed=seed, deadline=deadline, eligible_columns=cleaning_columns)
+    kept = np.asarray(kept, dtype=np.int64)
+    cleaning_weights = np.asarray(cleaning_weights, dtype=np.float64)
+    if (len(kept) < 1 or len(cleaning_weights) != len(kept)
+            or not np.isfinite(cleaning_weights).all() or np.any(cleaning_weights <= 0)
+            or np.any(kept < 0) or np.any(kept >= training_input_rows)
+            or np.any(np.diff(kept) <= 0)):
+        raise ValueError("Cleaning returned invalid aligned training rows/weights")
+    if not np.array_equal(kept, np.arange(training_input_rows)):
+        X_train = X_train.iloc[kept].reset_index(drop=True)
+        y_train = np.asarray(y_train)[kept]
+        if groups_train is not None:
+            groups_train = np.asarray(groups_train)[kept]
+    if time.monotonic() >= deadline:
+        raise TimeoutError("Training budget exhausted during training-only cleaning")
     feature_config = dict(candidate.get("features", {}))
     domain_mode = feature_config.pop("domain_weighting", "none")
     if domain_mode not in ("none", "conditional"):
@@ -564,7 +606,7 @@ def fit_predict(
         from frankenml_text import TextFrameBuilder
         builder = TextFrameBuilder(feature_config)
     else:
-        builder = FeatureBuilder(feature_config, family=family)
+        builder = FeatureBuilder(feature_config, family="linear" if family in CLASSICAL_PARAMS else family)
     train = builder.fit_transform(X_train)
     valid = builder.transform(X_valid) if X_valid is not None else None
     test = builder.transform(X_test)
@@ -623,6 +665,9 @@ def fit_predict(
         classes_seen = np.array([], dtype=np.int64)
         fit_y = _transform_target(y, transform)
         eval_y = _transform_target(yv, transform) if yv is not None else None
+    if not np.all(cleaning_weights == 1.):
+        weights = cleaning_weights * (weights if weights is not None else 1.)
+        weights /= weights.mean()
     fair_c = None
     if residual_loss == "fair":
         # Use only this fit's training residuals. Recompute on a full-data refit;
@@ -637,6 +682,9 @@ def fit_predict(
     lgb_requested_count = None
     metadata = {
         "family": family,
+        "training_input_rows": training_input_rows,
+        "training_effective_rows": len(X_train),
+        "training_cleaning": cleaning_metadata,
         "target_transform": transform,
         "target_baseline": target_baseline or None,
         "residual_loss": residual_loss if target_baseline and metric == "rmse" else None,
@@ -653,30 +701,37 @@ def fit_predict(
         "features": builder.metadata(),
         "temporal_history": history_encoder.metadata() if history_encoder is not None else {"enabled": False},
     }
-    try:
-        from threadpoolctl import threadpool_limits
-        thread_context = threadpool_limits(limits=threads)
-    except ImportError:
-        thread_context = nullcontext()
-
     no_variation = bool((train.nunique(dropna=False) <= 1).all())
-    with thread_context:
+    with safe_threadpool_limits(limits=threads):
         if task_type == "classification" and len(classes_seen) == 1:
             estimator = _ConstantClassifier()
         elif no_variation:
             if task_type == "classification":
-                priors = np.bincount(fit_y, minlength=len(classes_seen)).astype(float)
+                priors = np.bincount(fit_y, weights=weights, minlength=len(classes_seen)).astype(float)
                 estimator = _PriorClassifier(priors / priors.sum())
             else:
                 if metric == "mae":
                     raw_constant = float(np.median(np.asarray(y, dtype=float)))
+                    if weights is not None:
+                        order = np.argsort(y, kind="stable")
+                        position = np.searchsorted(np.cumsum(weights[order]), weights.sum() * .5)
+                        raw_constant = float(np.asarray(y)[order[min(position, len(order)-1)]])
                 elif metric == "rmsle":
-                    raw_constant = float(np.expm1(np.mean(np.log1p(np.maximum(np.asarray(y, dtype=float), 0)))))
+                    raw_constant = float(np.expm1(np.average(np.log1p(np.maximum(np.asarray(y, dtype=float), 0)), weights=weights)))
                 else:
-                    raw_constant = float(np.mean(np.asarray(y, dtype=float)))
+                    raw_constant = float(np.average(np.asarray(y, dtype=float), weights=weights))
                 estimator = _ConstantRegressor(float(_transform_target(np.array([raw_constant]), transform)[0]))
             best_iteration = 1
             metadata["constant_features_fallback"] = True
+        elif family in CLASSICAL_PARAMS:
+            from frankenml_classical import ClassicalPreprocessor, fit_classical
+            preprocessor = ClassicalPreprocessor(builder.categorical_feature_names_, feature_config)
+            encoded_train = preprocessor.fit_transform(train)
+            estimator, best_iteration, classical_metadata = fit_classical(
+                encoded_train, fit_y, family=family, task_type=task_type, params=params,
+                weights=weights, seed=seed, threads=threads, deadline=deadline)
+            metadata["classical"] = classical_metadata
+            metadata["classical_preprocessing"] = preprocessor.metadata()
         elif family == "catboost":
             from catboost import CatBoostClassifier, CatBoostRegressor
 

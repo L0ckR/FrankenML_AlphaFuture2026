@@ -3,7 +3,10 @@ from __future__ import annotations
 
 import numpy as np
 from sklearn.model_selection import train_test_split, StratifiedGroupKFold
-from frankenml_metrics import score_predictions, direction
+from frankenml_metrics import (
+    CLASSIFICATION_METRICS, REGRESSION_METRICS, direction, normalize_metric,
+    score_predictions, validate_predictions,
+)
 
 
 def _utility(y, p, metric, groups=None):
@@ -55,6 +58,120 @@ def convex_ensemble(y, predictions: list, metric: str, max_models: int = 3, *, g
             "score": float(score_predictions(y, current, metric, groups=groups)),
             "single_best_index": best,
             "single_best_score": float(score_predictions(y, predictions[best], metric, groups=groups))}
+
+
+def incremental_ensemble(y, predictions: list, metric: str, max_models: int = 3, *,
+                         initial_weights=None, new_indices=None, groups=None) -> dict:
+    """Advance a sparse convex champion without discarding its useful members.
+
+    ``new_indices`` are chronological positions in this aligned, caller-allowed
+    list. Only those positions and positive initial members are scored. Omitted
+    historical rows cannot enter the result merely because their single score
+    is high. Seed weights may be shorter than the list and are zero-padded; they
+    must already sum to one. All moves compete with the unchanged incumbent.
+
+    The caller owns prediction/split provenance and the publication guard. This
+    is adaptive inner-validation selection, not an independent quality test.
+    """
+    metric = normalize_metric(metric)
+    if isinstance(max_models, (bool, np.bool_)) or not isinstance(max_models, (int, np.integer)):
+        raise ValueError("max_models must be an integer")
+    if not 1 <= int(max_models) <= 5:
+        raise ValueError("max_models must lie in 1..5")
+    if not isinstance(predictions, (list, tuple)) or not predictions:
+        raise ValueError("At least one aligned prediction is required")
+    truth = np.asarray(y)
+    if truth.ndim != 1 or not len(truth):
+        raise ValueError("Targets must be a nonempty one-dimensional array")
+    if metric in CLASSIFICATION_METRICS:
+        task_type = "classification"
+        try:
+            numeric_truth = truth.astype(float)
+        except (ValueError, TypeError) as exc:
+            raise ValueError("Classification targets must be encoded labels") from exc
+        if (not np.isfinite(numeric_truth).all() or np.any(numeric_truth < 0)
+                or not np.equal(numeric_truth, np.floor(numeric_truth)).all()):
+            raise ValueError("Classification targets must be encoded labels")
+        widths = [np.asarray(p).shape[1] for p in predictions if np.asarray(p).ndim == 2]
+        n_classes = max([2, int(numeric_truth.max()) + 1, *widths])
+    elif metric in REGRESSION_METRICS:
+        task_type, n_classes = "regression", None
+    elif metric.startswith("ndcg_at_"):
+        task_type, n_classes = "ranking", None
+    else:
+        raise ValueError("Incremental ensembles support supervised and ranking metrics")
+    checked = [validate_predictions(p, len(truth), task_type, n_classes) for p in predictions]
+    if task_type == "classification":
+        checked = [np.eye(n_classes)[p.astype(np.int64)] if p.ndim == 1 else p for p in checked]
+    if len({p.shape for p in checked}) != 1:
+        raise ValueError("Prediction shapes must agree")
+    count = len(checked)
+    if new_indices is None:
+        pending = list(range(count))
+    else:
+        if not isinstance(new_indices, (list, tuple, np.ndarray)):
+            raise ValueError("new_indices must be chronological integer positions")
+        pending = list(new_indices)
+        if any(isinstance(i, (bool, np.bool_)) or not isinstance(i, (int, np.integer)) for i in pending):
+            raise ValueError("new_indices must be integer positions")
+        pending = [int(i) for i in pending]
+        if any(i < 0 or i >= count for i in pending) or any(a >= b for a, b in zip(pending, pending[1:])):
+            raise ValueError("new_indices must be unique, increasing and in range")
+    if initial_weights is None:
+        if not pending:
+            raise ValueError("An initial champion or a new prediction is required")
+        weights = np.zeros(count, dtype=float)
+        weights[pending[0]] = 1.
+    else:
+        original_weights = np.asarray(initial_weights)
+        if original_weights.ndim != 1 or original_weights.dtype.kind not in "iuf":
+            raise ValueError("initial_weights must be a numeric vector")
+        values = original_weights.astype(float)
+        if (not 1 <= len(values) <= count or not np.isfinite(values).all()
+                or np.any(values < 0) or not np.isclose(values.sum(), 1., atol=1e-10, rtol=0)):
+            raise ValueError("initial_weights must be finite, nonnegative and sum to one")
+        weights = np.pad(values, (0, count - len(values)))
+        weights /= weights.sum()
+    if np.count_nonzero(weights) > max_models:
+        raise ValueError("The seed champion exceeds max_models")
+    considered = sorted(set(np.flatnonzero(weights).tolist()) | set(pending))
+    single_utilities = {i: _utility(truth, checked[i], metric, groups) for i in considered}
+    best = max(considered, key=single_utilities.get)
+    current = _blend(checked, weights)
+    current_utility = _utility(truth, current, metric, groups)
+    alphas = (.1, .2, .35, .5, .65)
+    for index in pending:
+        chosen_weights, chosen_prediction, chosen_utility = weights, current, current_utility
+
+        def consider(proposal):
+            nonlocal chosen_weights, chosen_prediction, chosen_utility
+            prediction = _blend(checked, proposal)
+            value = _utility(truth, prediction, metric, groups)
+            if value > chosen_utility + 1e-12:
+                chosen_weights, chosen_prediction, chosen_utility = proposal, prediction, value
+
+        singleton = np.zeros(count, dtype=float); singleton[index] = 1.
+        consider(singleton)
+        active = np.flatnonzero(weights)
+        if weights[index] > 0 or len(active) < max_models:
+            remainders = [weights]
+        else:
+            remainders = []
+            for removed in active:
+                remainder = weights.copy(); remainder[removed] = 0.
+                if remainder.sum() > 0:
+                    remainder /= remainder.sum()
+                    remainders.append(remainder)
+        for remainder in remainders:
+            for alpha in alphas:
+                proposal = remainder * (1. - alpha)
+                proposal[index] += alpha
+                consider(proposal)
+        weights, current, current_utility = chosen_weights, chosen_prediction, chosen_utility
+    return {"weights": weights, "prediction": current,
+            "score": float(score_predictions(truth, current, metric, groups=groups)),
+            "single_best_index": best,
+            "single_best_score": float(score_predictions(truth, checked[best], metric, groups=groups))}
 
 
 def query_rank_normalize(prediction, groups):

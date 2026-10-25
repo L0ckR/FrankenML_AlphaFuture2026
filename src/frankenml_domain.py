@@ -88,8 +88,8 @@ def conditional_domain_weights(X_train, y_train, X_test, *, source_extra=None,
     try:
         import lightgbm as lgb
         from sklearn.metrics import roc_auc_score
-        from threadpoolctl import threadpool_limits
-        with threadpool_limits(limits=max(1, min(8, int(threads)))):
+        from frankenml_threads import safe_threadpool_limits
+        with safe_threadpool_limits(limits=max(1, min(8, int(threads)))):
             for fold in range(3):
                 if time.monotonic() >= deadline - .25:
                     return skip("domain_deadline", folds=fold_records)
