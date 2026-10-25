@@ -1,0 +1,59 @@
+{
+  "schema_version": 1,
+  "created_utc": "2026-10-24T18:14:21.404561+00:00",
+  "reviewer": "three_hour_scheduler_review",
+  "status": "no_concrete_blocker_found",
+  "scope": "Read-only independent review of native model outputs, worker publication/timing and metadata stage observer",
+  "model_fits": 0,
+  "api_calls": 0,
+  "external_task_data_or_metrics_read": false,
+  "source_edits_by_reviewer": [],
+  "verified": [
+    "Native regression rejects nonfinite/wrong-shape output before inverse transform; supported raw/log/signed-log transforms and residual restoration remain compatible.",
+    "Native classification rejects malformed, out-of-range and zero-mass output, retains finite OVA normalization, binary roundoff, single-class constants and global missing-class alignment.",
+    "Native prediction row count now matches input rows before residual addition/alignment, blocking single-row broadcasting.",
+    "Special task bundles retain their own prediction path; worker validator supports finite ranking/anomaly vectors and nonnegative integer clustering outputs.",
+    "Worker validates all present test/valid/confirmation outputs before predictions.npz and result.json, never passes confirmation labels to fit.",
+    "Consecutive worker stage timing states that fit_predict includes feature processing/training/prediction, not pure training CPU; serialization and report-write scopes are explicit.",
+    "Stage observer separates request/hash matching, response outcome, physical completion flags, evidence delivered and later answered feedback. It suppresses scores/raw bodies and does not claim qualification or quality improvement."
+  ],
+  "verification": {
+    "command": "taskset -c 15 nice -n 19 env PYTHONDONTWRITEBYTECODE=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 approvedPython with unittest modules test_model_components,test_execution_components,test_stage_chain,test_scheduler_components",
+    "root_tests": 21,
+    "scheduler_tests": 19,
+    "combined_tests": 40,
+    "passed": 40,
+    "unittest_seconds": 0.324
+  },
+  "limits": [
+    "No real fit or live provider was repeated; this is contract-level verification with fake estimators and worker fit mocks.",
+    "Stage observer is diagnostic evidence, not the independent qualifier; candidate content and feedback influence need separate audits.",
+    "Existing finite-regression clipping/inverse target domain behavior was retained; no new metric-scale transformation introduced."
+  ],
+  "evidence": [
+    {
+      "path": "versions/v36_component_quality/src/frankenml_models.py",
+      "sha256": "499759e7284cc0c091e864eb286aa44032ae8f33f304d5f8957038be4c2a6db5"
+    },
+    {
+      "path": "versions/v36_component_quality/src/frankenml_worker.py",
+      "sha256": "01344648e781aa79196139997fa58ffe86248b5fef6871b2e6cf4eb8deea06c7"
+    },
+    {
+      "path": "versions/v36_component_quality/scripts/stage_chain.py",
+      "sha256": "584c495eba48eb13e669272e91218781ce4b34502e7cfaa43a934841bc92a374"
+    },
+    {
+      "path": "versions/v36_component_quality/tests/test_model_components.py",
+      "sha256": "cd2175001918d0cb7315464660606a04bc7c854724c73eaba16d1d681da9ec78"
+    },
+    {
+      "path": "versions/v36_component_quality/tests/test_execution_components.py",
+      "sha256": "e724a206c998f100a0dd0de85e1d62edf20ea5a506850050a126289e9f9e9b02"
+    },
+    {
+      "path": "versions/v36_component_quality/tests/test_stage_chain.py",
+      "sha256": "9864df7d8d151948d905501effe8aedbfbb4944310fba0e99b5d067f0ba14b65"
+    }
+  ]
+}

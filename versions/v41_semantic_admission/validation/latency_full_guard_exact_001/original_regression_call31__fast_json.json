@@ -1,0 +1,251 @@
+{
+  "schema": "v41_latency_full_production_guard_replay_v1",
+  "case": "original_regression_call31",
+  "policy": "fast_json",
+  "raw_receipt": {
+    "path": "versions/v41_semantic_admission/validation/latency_paired_003/original_regression_call31__fast_json/receipt.json",
+    "sha256": "7373f00be515d0061dcc7aaf084be7c7b5fef698ea0a161cc91738384f9d2096"
+  },
+  "payload": {
+    "path": "versions/v41_semantic_admission/validation/latency_paired_003/original_regression_call31__fast_json/payload.json",
+    "sha256": "9675a5da94602f81399e496bcdbaa86aadbcc0ba8c915dc163a3c0e078b87f6f"
+  },
+  "raw_helper_passed": false,
+  "wall_seconds": 6.622376464991248,
+  "reasoning_tokens": 0,
+  "api_calls": 0,
+  "model_fits": 0,
+  "external_data_read": false,
+  "passed": true,
+  "quality_claim": false,
+  "history_proof": {
+    "path": "versions/v41_semantic_admission/validation/latency_full_guard_exact_001/original_regression_call31_history.json",
+    "sha256": "41da6d4ae0b356d9f59c3653ee7c41e68c339e050254b97a2784cdff506bb73a"
+  },
+  "status": "accepted",
+  "accepted": [
+    {
+      "family": "xgboost",
+      "params": {
+        "n_estimators": 1200,
+        "learning_rate": 0.05,
+        "max_depth": 6,
+        "subsample": 0.8,
+        "colsample_bytree": 0.9,
+        "reg_alpha": 0.05,
+        "reg_lambda": 5.0,
+        "min_child_weight": 5,
+        "early_stopping_rounds": 75
+      },
+      "features": {
+        "temporal_history": {
+          "time_column": "Year_Factor",
+          "keys": [
+            [
+              "floor_area",
+              "building_class",
+              "State_Factor",
+              "facility_type",
+              "year_built"
+            ]
+          ],
+          "smoothing": 2.0,
+          "residual_baseline": "last_mean"
+        },
+        "domain_weighting": "none",
+        "frequency_encoding": false,
+        "row_aggregates": false,
+        "drop_constant": true,
+        "numeric_coercion": true,
+        "parse_datetimes": false,
+        "missing_count": true,
+        "missing_indicators": true,
+        "numeric_coercion_threshold": 0.98,
+        "max_categories": 4096,
+        "min_category_count": 1,
+        "log_skew": false,
+        "category_interactions": false,
+        "pairwise": {
+          "top_n": 4,
+          "ops": [
+            "ratio",
+            "product"
+          ]
+        }
+      },
+      "target_transform": "none",
+      "class_weight_power": 0.0,
+      "hypothesis": "Downweight up to 5% training rows with extreme IQR outliers to reduce the observed high-loss cold-history and low-target overprediction slices; refuted if the child does not beat the parent t029 on the same primary split.",
+      "parent_id": "t029_8be51f9d",
+      "reference_ids": [],
+      "origin": "llm",
+      "evidence_claims": [
+        {
+          "fact_id": "t036_5a67f2be:temporal_history.key.0.cold.rmse",
+          "value": 51.06313861942127
+        },
+        {
+          "fact_id": "t036_5a67f2be:temporal_history.key.0.warm.rmse",
+          "value": 21.217706932076723
+        },
+        {
+          "fact_id": "t046_7f5a4d0e:score",
+          "value": 30.05475321335378
+        }
+      ],
+      "cleaning": {
+        "method": "iqr",
+        "action": "downweight",
+        "columns": "auto",
+        "max_fraction": 0.05,
+        "min_rows": 20,
+        "min_per_class": 2,
+        "downweight_factor": 0.25,
+        "threshold": 3.0
+      },
+      "column_validation": {
+        "status": "deferred",
+        "reason": "requires_actual_temporal_representation"
+      },
+      "evidence_audit": {
+        "status": "passed",
+        "passed": true,
+        "checks": [
+          {
+            "claim_index": 0,
+            "passed": true,
+            "fact_id": "t036_5a67f2be:temporal_history.key.0.cold.rmse",
+            "observed_value": 51.06313861942127,
+            "claimed_value": 51.06313861942127
+          },
+          {
+            "claim_index": 1,
+            "passed": true,
+            "fact_id": "t036_5a67f2be:temporal_history.key.0.warm.rmse",
+            "observed_value": 21.217706932076723,
+            "claimed_value": 21.217706932076723
+          },
+          {
+            "claim_index": 2,
+            "passed": true,
+            "fact_id": "t046_7f5a4d0e:score",
+            "observed_value": 30.05475321335378,
+            "claimed_value": 30.05475321335378
+          }
+        ],
+        "errors": [],
+        "claims_checked": 3,
+        "facts_available": 151,
+        "claim_requirement_active": true,
+        "scope": "Structured observed-fact citations only; free-form reasoning and causal claims are not verified.",
+        "call": 1,
+        "request_sha256": "e74ca71a908ba7c89bc2156611306d729eef5fe69b089988527a59add5cf29bf",
+        "observed_facts_sha256": "82a69df6b8cc9d0eebef7782418ce96aa18ce9564acbf6697078875f93d3dcff"
+      },
+      "effective_config": {
+        "family": "xgboost",
+        "params": {
+          "n_estimators": 1200,
+          "max_depth": 6,
+          "learning_rate": 0.05,
+          "min_child_weight": 5.0,
+          "subsample": 0.8,
+          "colsample_bytree": 0.9,
+          "reg_alpha": 0.05,
+          "reg_lambda": 5.0,
+          "max_bin": 256,
+          "early_stopping_rounds": 75
+        },
+        "features": {
+          "temporal_history": {
+            "time_column": "Year_Factor",
+            "keys": [
+              [
+                "floor_area",
+                "building_class",
+                "State_Factor",
+                "facility_type",
+                "year_built"
+              ]
+            ],
+            "smoothing": 2.0,
+            "residual_baseline": "last_mean"
+          },
+          "domain_weighting": "none",
+          "frequency_encoding": false,
+          "row_aggregates": false,
+          "drop_constant": true,
+          "numeric_coercion": true,
+          "parse_datetimes": false,
+          "missing_count": true,
+          "missing_indicators": true,
+          "numeric_coercion_threshold": 0.98,
+          "max_categories": 4096,
+          "min_category_count": 1,
+          "log_skew": false,
+          "category_interactions": false,
+          "pairwise": {
+            "top_n": 4,
+            "ops": [
+              "ratio",
+              "product"
+            ]
+          },
+          "max_pairwise_features": 12
+        },
+        "cleaning": {
+          "method": "iqr",
+          "action": "downweight",
+          "columns": "auto",
+          "max_fraction": 0.05,
+          "min_rows": 20,
+          "min_per_class": 2,
+          "downweight_factor": 0.25,
+          "threshold": 3.0
+        },
+        "target_transform": "none"
+      },
+      "proposal_parent_diff": {
+        "semantic_change": true,
+        "changes": [
+          {
+            "path": "cleaning",
+            "before_present": false,
+            "after": {
+              "method": "iqr",
+              "action": "downweight",
+              "columns": "auto",
+              "max_fraction": 0.05,
+              "min_rows": 20,
+              "min_per_class": 2,
+              "downweight_factor": 0.25,
+              "threshold": 3.0
+            }
+          }
+        ],
+        "candidate_fingerprint": "c89259e9211381d7",
+        "parent_fingerprint": "6a33539bac72b977"
+      },
+      "proposal_provenance": {
+        "schema_version": 1,
+        "stage": "planner_acceptance_before_queue",
+        "raw_proposal_sha256": "55b287149b558e809f01657dff7407d1416484b7ea5086972e6e61e398ae9244",
+        "resolved_recipe_sha256": "2963474064a22d8b78e7079eff5a8d1367d94842b90c574e70403a44a16b72bb",
+        "normalized_recipe_sha256": "3ec5a2ef6e1c4039e4b2c91b692527f5d68d85f1e63c994e2be7d9cbb3cbdd21",
+        "raw_parent_id": "t029_8be51f9d",
+        "proposal_index": 0,
+        "call": 1,
+        "request_sha256": "e74ca71a908ba7c89bc2156611306d729eef5fe69b089988527a59add5cf29bf",
+        "documented_normalizations": []
+      }
+    }
+  ],
+  "actions": [],
+  "rejections": [],
+  "citations_passed_and_bound": true,
+  "ordinary_provenance_bound": true,
+  "reconstructed_production_request_sha256": "e74ca71a908ba7c89bc2156611306d729eef5fe69b089988527a59add5cf29bf",
+  "native_wire_sha256_matches_live": true,
+  "delivered_payload_unchanged": true,
+  "observed_facts_sha256": "82a69df6b8cc9d0eebef7782418ce96aa18ce9564acbf6697078875f93d3dcff"
+}

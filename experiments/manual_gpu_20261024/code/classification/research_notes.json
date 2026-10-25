@@ -1,0 +1,183 @@
+{
+  "schema_version": 1,
+  "scope": "Separate GPU-enabled manual study. Uses identical classification partitions and one-hour ceiling; hardware differs from the eight-CPU agent and is explicitly diagnostic, not an equal-compute comparison. Current frozen series and the earlier CPU research copy remain unchanged.",
+  "why_the_previous_pilot_was_insufficient": [
+    "Four fixed recipes stopped early after only minutes and did not explore learning rate, model capacity, regularization, class-weight strength or multiclass objective.",
+    "The older five-way grouped pilot partition was different from the current agent's partition; its numerical score cannot establish superiority over the agent.",
+    "The frozen generic CatBoost parameter allowlist drops boosting_type. This independent adapter calls CatBoost directly and asserts its effective boosting_type, so an Ordered experiment actually uses Ordered boosting.",
+    "A high accuracy or binary F1 reported online is not a ten-class unweighted MacroF1 result on this exact partition. No verified external SOTA score is claimed."
+  ],
+  "prior_training_only_evidence_considered": {
+    "source": "experiments/manual_tools_20261023/code/classification/research_notes.json",
+    "findings": [
+      "Supplied original training contains many exact feature duplicates, including feature groups with conflicting labels. Keep duplicate groups separated across the fixed partitions and preserve conflicting training labels.",
+      "Rare classes have very small validation/confirmation support. Report per-class support and full confusion matrices alongside MacroF1.",
+      "No missing/infinite training cells justified blanket row deletion in the prior profile. No outlier removal is enabled here.",
+      "Prior domain importance weighting, label-prior correction, neighbor models, binary specialists and hand-built attack hierarchy lacked reliable gains. They are not repeated merely to enlarge the recipe list."
+    ],
+    "train_only_evidence_is_previously_exposed_development": true
+  },
+  "interface": {
+    "module": "research.py",
+    "initial_candidates": "Nine diversity anchors: LightGBM reference, plain CatBoost, LightGBM OVA, XGBoost hist, real CUDA TabM, ExtraTrees, quantile GaussianNB, signed-log linear SGD OvR, Ordered CatBoost.",
+    "suggest_candidate": "GPU-study CatBoost fixes Plain; root tunes CatBoost/XGBoost/TabM. TabM searches bounded k,width,depth,dropout,learning rate,weight decay,batch size and training-only numeric transform. CPU tree/classical hypotheses remain anchors. No task-specific class names or feature formulas.",
+    "fit_predict": "Caller supplies exact X_fit/y_fit, X_stop/y_stop, label-free X_query, thread count and wall-time allocation. Returns valid/query probabilities, learned iteration count and metadata. Hard process/memory enforcement belongs to the common controller.",
+    "refit": "Caller supplies frozen params.best_iteration, X_stop=None, y_stop=None. Boosting/forest/SGD/TabM refits use locked rounds and fail if the full requested fit cannot complete.",
+    "selection": "Common controller owns Optuna adaptation, validation scoring, diversity scheduling, whole-ensemble selection, locking, one-time confirmation and external evaluation. This module cannot read those private labels.",
+    "class_bias_helper": "Bounded MacroF1 decision-bias optimizer is implemented and tested, but requires a separate explicit calibration partition. It must remain unused in the main exact-split study unless the frozen common protocol creates such a role prospectively. It is not probability calibration."
+  },
+  "methods": [
+    {
+      "family": "lightgbm",
+      "hypothesis": "Tune softmax versus one-vs-all with native categories, capacity/regularization and class weighting. Evaluate early-stopping checkpoints by unweighted MacroF1.",
+      "budget": "Time-limited callback retains the best completed evaluated checkpoint, rather than the last completed iteration."
+    },
+    {
+      "family": "catboost",
+      "hypothesis": "Direct native Plain/Ordered boosting and MultiClass/MultiClassOneVsAll provide controlled alternatives. Check actual estimator parameters to prevent silently ignored settings.",
+      "budget": "CPU callback and best-model retention; fixed-round refit cannot publish an incomplete model."
+    },
+    {
+      "family": "xgboost",
+      "hypothesis": "Independent histogram-boosted trees with native categories, multiclass probabilities and MacroF1 early stopping may provide useful diversity.",
+      "budget": "Native iteration callback plus early-stopping model slicing."
+    },
+    {
+      "family": "extra_trees",
+      "hypothesis": "Randomized forests test a different bias/variance tradeoff and can help a blend even when individually weaker.",
+      "budget": "Incremental forest batches stop by time or validation stagnation; best completed forest is retained."
+    },
+    {
+      "family": "gaussian_nb_and_sgd",
+      "hypothesis": "Small classical anchors test simple distributional/linear boundaries after train-only quantile or signed-log preprocessing and one-hot categories.",
+      "budget": "Classical anchors should not consume the bulk of the hour. OVO is not included: its quadratic class count and absence of calibrated class probabilities add cost without prior evidence here."
+    },
+    {
+      "family": "tabm",
+      "hypothesis": "Real CUDA neural anchor and adaptive hyperparameter search test standalone and ensemble utility on identical partitions.",
+      "implementation": "Separate gpu_neural.py CUDA training/refit loop; same licensed TabM core and frozen training-only MixedPreprocessor. No global modification of frozen CPU adapters. No checkpoint download, compile or runtime installation during fits."
+    }
+  ],
+  "generalizable_transform_hypotheses": [
+    "Class-frequency weight exponent is a bounded search parameter, recomputed solely on each fit's labels.",
+    "Optional inverse duplicate-group-size weights preserve each class's total influence and retain all rows; this is a hypothesis, not a default cleaning rule.",
+    "Numeric signed-log and empirical quantile transforms are fitted exclusively on training rows. Unknown categories receive no borrowed validation frequency.",
+    "Categorical frequency features and bounded low-cardinality pair crossings require no task-specific feature names.",
+    "No identifiers, literal class names, official test membership probabilities, public labels, class hierarchy or task-specific feature formulas are hardcoded."
+  ],
+  "error_analysis": [
+    "MacroF1, unweighted per-class precision/recall/F1/support, log loss, accuracy and complete confusion matrices.",
+    "Flag support below 30 instead of treating a few minority validation examples as a stable estimate.",
+    "Record model family, exact recipe hash, used parameters, ignored-parameter failures, fitted round count, train/stop row counts, sample-weight hash, deadline status and wall time.",
+    "The common evaluator should report standalone-versus-blend paired gains and whether a frozen blend passes independent confirmation. Whole-version score changes do not isolate causal feature effects."
+  ],
+  "primary_sources": [
+    {
+      "url": "https://research.unsw.edu.au/projects/unsw-nb15-dataset",
+      "support": "Dataset authors describe the original capture, nine attack types plus normal traffic, feature generation and published train/test partitions. Original published partition is different from the supplied hackathon subset. No public target files were downloaded."
+    },
+    {
+      "url": "https://lightgbm.readthedocs.io/en/v4.6.0/Parameters.html",
+      "support": "Pinned version's native multiclass and multiclassova objectives, regularization, feature/bagging controls and categorical treatment."
+    },
+    {
+      "url": "https://arxiv.org/abs/1706.09516",
+      "support": "CatBoost authors' ordered-boosting and categorical-statistics method motivates an explicit Ordered alternative; no quality guarantee on this task."
+    },
+    {
+      "url": "https://catboost.ai/docs/en/concepts/loss-functions-multiclassification",
+      "support": "Native multiclass objectives and TotalF1 average=Macro with use_weights=false keep the early-stop objective aligned to unweighted MacroF1."
+    },
+    {
+      "url": "https://xgboost.readthedocs.io/en/release_2.1.0/parameter.html",
+      "support": "CPU histogram booster, multi:softprob and capacity/regularization parameters. The site renders newer navigation; implementation is verified against installed XGBoost 2.1.4 rather than assuming newer API features."
+    },
+    {
+      "url": "https://scikit-learn.org/1.5/modules/generated/sklearn.multiclass.OneVsOneClassifier.html",
+      "support": "OVO requires class-pair estimators and exposes decision aggregation rather than a directly calibrated multiclass probability interface. It is not assumed superior to native or OvR classification."
+    },
+    {
+      "url": "https://github.com/yandex-research/tabm",
+      "support": "Official TabM source; the existing frozen vendored adapter preserves its source/license provenance."
+    }
+  ],
+  "integration_policy": "Do not promote any hypothesis to a default before this equal-split study produces confirmation evidence. Transfer only generic successful mechanisms to a future separate source version; current frozen comparison sources, archives and processes remain untouched.",
+  "inherited_cpu_verification": {
+    "research_sha256": "ea3efd1c4eb5b630be2a4c132406d6768226983d1cb4c74bf11d976782b598ef",
+    "tests_sha256": "41d0de3da2bd4199da4f733c4e36a2e586dd0c5df46cda406f4f99c8872a2b03",
+    "unit_and_tiny_synthetic_tests": 13,
+    "seconds": 5.105,
+    "cpus": 1,
+    "benchmark_fits_started": 0,
+    "api_calls": 0,
+    "covers": [
+      "Every native family fit/predict/refit",
+      "real Ordered and OVA execution",
+      "shared TabM fit and fixed-epoch refit",
+      "unknown-parameter rejection",
+      "train-only unknown-category/quantile handling",
+      "duplicate-weight normalization",
+      "probability shape/finite checks",
+      "rare-support decision-bias lock"
+    ]
+  },
+  "execution_policy": {
+    "requested_device": "task_metadata.execution_device",
+    "xgboost": "hist on cuda:0; assert actual booster device, never fallback silently",
+    "catboost_plain": "GPU device0 and gpu_ram_part0.80; no unsupported Python callbacks; native early-stop plus parent hard deadline",
+    "catboost_ordered": "Explicit CPU hypothesis for Ordered multiclass; no silent change to Plain",
+    "tabm": "Real separate CUDA adapter in ../gpu_neural.py uses frozen training-only MixedPreprocessor and licensed basic TabM core without monkeypatching the frozen CPU engine. Requires CUDA Torch/device; parameters, inputs, targets and weights are verified on cuda:0. GPU memory allocation is capped at half the device.",
+    "other_families": "CPU adapters with one thread and low scheduler priority supplied by root",
+    "refit": "Locked fitted rounds; incomplete refit fails rather than publishing partial model",
+    "hardware_limitations": [
+      "Different CPU/GPU resources prevent interpreting manual-versus-agent score differences as an isolated architecture effect.",
+      "GPU CatBoost has no cooperative Python callback: parent termination may make a long candidate terminally fail with no retry."
+    ],
+    "hpo": "GPU controller tunes CatBoost Plain, XGBoost and TabM after anchors. Ordered CatBoost and classical methods remain explicit CPU anchors. TabM tunes architecture width/depth/k, optimizer, dropout, batch size, preprocessing and class weighting under elapsed-time budget."
+  },
+  "verification": {
+    "research_sha256": "d97b619fbccb29d4b5c1c81e989a335a24e6da71966cbb7cf370ef74c8f5c323",
+    "tests_sha256": "e6cbfdadc4426becc490f7b5db16b9bdaf95f9407d1f37d3da72c96420c7b2f2",
+    "gpu_test_sha256": "8961b85d1f8ddde5d8cbfc812e8adf3888f3c5cf72931b5c302cc46bcb0b24d1",
+    "cpu_suite": {
+      "tests": 14,
+      "seconds": 6.424,
+      "passed": true,
+      "note": "Full existing adapter suite before the subsequent Plain-only HPO space restriction."
+    },
+    "updated_preprocessing_device_and_hpo_tests": {
+      "tests": 9,
+      "seconds": 0.461,
+      "passed": true
+    },
+    "gpu_smoke": {
+      "tests": 1,
+      "subtests": 2,
+      "seconds": 1.933,
+      "passed": true,
+      "families": [
+        "xgboost",
+        "catboost_plain"
+      ],
+      "includes": [
+        "actual GPU training checked against fitted model configuration",
+        "finite aligned probabilities",
+        "locked learned-round GPU refit without stop labels"
+      ],
+      "explicit_admission_env": "FRANKENML_GPU_SMOKE=1",
+      "note": "Completed before Plain-only HPO-space restriction; GPU fit adapter code unchanged by that restriction."
+    },
+    "cpus": 1,
+    "benchmark_fits_started": 0,
+    "api_calls": 0,
+    "cuda_validation_receipt": "cuda_validation.json",
+    "real_cuda_neural_tests": {
+      "tests": 3,
+      "seconds": 7.628,
+      "passed": true,
+      "includes": "TabM classification/regression fit/refit, XGBoost/CatBoost fit/refit on torch2.5.1+cu124 runtime"
+    },
+    "gpu_neural_sha256": "144db1095f124d6f5dfd71fad7f6d2f1cf3694f5190f40ad72a96f0b7f6c8456",
+    "tabm_cuda_tests_sha256": "2cbfc7b6518a161a18cadaed3daf6a8c71e6fc3b643bb3b7bbc85d324618e0e8"
+  }
+}

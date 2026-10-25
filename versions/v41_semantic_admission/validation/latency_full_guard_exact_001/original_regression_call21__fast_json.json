@@ -1,0 +1,252 @@
+{
+  "schema": "v41_latency_full_production_guard_replay_v1",
+  "case": "original_regression_call21",
+  "policy": "fast_json",
+  "raw_receipt": {
+    "path": "versions/v41_semantic_admission/validation/latency_paired_003/original_regression_call21__fast_json/receipt.json",
+    "sha256": "0dd13a9006be5fa31bff9038382858d05c0bfdcd058b5b6a4ae12cab0678f262"
+  },
+  "payload": {
+    "path": "versions/v41_semantic_admission/validation/latency_paired_003/original_regression_call21__fast_json/payload.json",
+    "sha256": "9e06934553f5fd5fd8787f244814c9143cba81c73dc6f515ea5a7750c82efd29"
+  },
+  "raw_helper_passed": true,
+  "wall_seconds": 4.771254391002003,
+  "reasoning_tokens": 0,
+  "api_calls": 0,
+  "model_fits": 0,
+  "external_data_read": false,
+  "passed": true,
+  "quality_claim": false,
+  "history_proof": {
+    "path": "versions/v41_semantic_admission/validation/latency_full_guard_exact_001/original_regression_call21_history.json",
+    "sha256": "600b859d2df8efd6cb7c5e4a9b174a9cb2804854a2b822a8979e3e353aa3d32c"
+  },
+  "status": "accepted",
+  "accepted": [
+    {
+      "family": "xgboost",
+      "params": {
+        "n_estimators": 1200,
+        "learning_rate": 0.05,
+        "max_depth": 6,
+        "subsample": 0.8,
+        "colsample_bytree": 0.9,
+        "reg_alpha": 0.05,
+        "reg_lambda": 5.0,
+        "min_child_weight": 5,
+        "early_stopping_rounds": 75
+      },
+      "features": {
+        "temporal_history": {
+          "time_column": "Year_Factor",
+          "keys": [
+            [
+              "floor_area",
+              "building_class",
+              "State_Factor",
+              "facility_type",
+              "year_built"
+            ]
+          ],
+          "smoothing": 2.0,
+          "residual_baseline": "last_mean"
+        },
+        "domain_weighting": "none",
+        "frequency_encoding": false,
+        "row_aggregates": false,
+        "drop_constant": true,
+        "numeric_coercion": true,
+        "parse_datetimes": false,
+        "missing_count": true,
+        "missing_indicators": true,
+        "numeric_coercion_threshold": 0.98,
+        "max_categories": 4096,
+        "min_category_count": 1,
+        "log_skew": false,
+        "category_interactions": [
+          [
+            "State_Factor",
+            "building_class"
+          ]
+        ],
+        "pairwise": {
+          "top_n": 4,
+          "ops": [
+            "ratio",
+            "product"
+          ]
+        }
+      },
+      "target_transform": "none",
+      "class_weight_power": 0.0,
+      "hypothesis": "Downweighting training rows with extreme feature values targets the observed high-loss slices (loss_ratio ~1.8 with overprediction bias); a child score worse than 30.34 on the same split refutes it.",
+      "parent_id": "t036_5a67f2be",
+      "reference_ids": [],
+      "origin": "llm",
+      "evidence_claims": [
+        {
+          "fact_id": "t036_5a67f2be:score",
+          "value": 30.335913079281568
+        },
+        {
+          "fact_id": "t036_5a67f2be:status",
+          "value": "ok"
+        }
+      ],
+      "cleaning": {
+        "method": "iqr",
+        "action": "downweight",
+        "columns": "auto",
+        "max_fraction": 0.05,
+        "min_rows": 20,
+        "min_per_class": 2,
+        "downweight_factor": 0.25,
+        "threshold": 3.0
+      },
+      "column_validation": {
+        "status": "deferred",
+        "reason": "requires_actual_temporal_representation"
+      },
+      "evidence_audit": {
+        "status": "passed",
+        "passed": true,
+        "checks": [
+          {
+            "claim_index": 0,
+            "passed": true,
+            "fact_id": "t036_5a67f2be:score",
+            "observed_value": 30.335913079281568,
+            "claimed_value": 30.335913079281568
+          },
+          {
+            "claim_index": 1,
+            "passed": true,
+            "fact_id": "t036_5a67f2be:status",
+            "observed_value": "ok",
+            "claimed_value": "ok"
+          }
+        ],
+        "errors": [],
+        "claims_checked": 2,
+        "facts_available": 133,
+        "claim_requirement_active": true,
+        "scope": "Structured observed-fact citations only; free-form reasoning and causal claims are not verified.",
+        "call": 1,
+        "request_sha256": "6c3e7fa0eaac8ed8443bbcfb1a828294f35028f12f581cd214ee19c5dd86a230",
+        "observed_facts_sha256": "684e2203d80b2917aaf5a9dd0040f5a0caa0d108c621fb06a8130a81ba93a2d4"
+      },
+      "effective_config": {
+        "family": "xgboost",
+        "params": {
+          "n_estimators": 1200,
+          "max_depth": 6,
+          "learning_rate": 0.05,
+          "min_child_weight": 5.0,
+          "subsample": 0.8,
+          "colsample_bytree": 0.9,
+          "reg_alpha": 0.05,
+          "reg_lambda": 5.0,
+          "max_bin": 256,
+          "early_stopping_rounds": 75
+        },
+        "features": {
+          "temporal_history": {
+            "time_column": "Year_Factor",
+            "keys": [
+              [
+                "floor_area",
+                "building_class",
+                "State_Factor",
+                "facility_type",
+                "year_built"
+              ]
+            ],
+            "smoothing": 2.0,
+            "residual_baseline": "last_mean"
+          },
+          "domain_weighting": "none",
+          "frequency_encoding": false,
+          "row_aggregates": false,
+          "drop_constant": true,
+          "numeric_coercion": true,
+          "parse_datetimes": false,
+          "missing_count": true,
+          "missing_indicators": true,
+          "numeric_coercion_threshold": 0.98,
+          "max_categories": 4096,
+          "min_category_count": 1,
+          "log_skew": false,
+          "category_interactions": [
+            [
+              "State_Factor",
+              "building_class"
+            ]
+          ],
+          "pairwise": {
+            "top_n": 4,
+            "ops": [
+              "ratio",
+              "product"
+            ]
+          },
+          "max_category_interactions": 6,
+          "interaction_max_cardinality": 4096,
+          "max_pairwise_features": 12
+        },
+        "cleaning": {
+          "method": "iqr",
+          "action": "downweight",
+          "columns": "auto",
+          "max_fraction": 0.05,
+          "min_rows": 20,
+          "min_per_class": 2,
+          "downweight_factor": 0.25,
+          "threshold": 3.0
+        },
+        "target_transform": "none"
+      },
+      "proposal_parent_diff": {
+        "semantic_change": true,
+        "changes": [
+          {
+            "path": "cleaning",
+            "before_present": false,
+            "after": {
+              "method": "iqr",
+              "action": "downweight",
+              "columns": "auto",
+              "max_fraction": 0.05,
+              "min_rows": 20,
+              "min_per_class": 2,
+              "downweight_factor": 0.25,
+              "threshold": 3.0
+            }
+          }
+        ],
+        "candidate_fingerprint": "3bf2d78fcfb4b395",
+        "parent_fingerprint": "fa64c4da9554545b"
+      },
+      "proposal_provenance": {
+        "schema_version": 1,
+        "stage": "planner_acceptance_before_queue",
+        "raw_proposal_sha256": "22923b2e45a6e3ea35da0131d9da61a49346cb124d92e1ff663db019708f76fd",
+        "resolved_recipe_sha256": "4c8c2666e9014ea60a880101b498c1d1fbc464cc2ce8921d8ff9d873ebfed0fe",
+        "normalized_recipe_sha256": "6255f15618ad5ca90c26a0b8b6e720e1981c238da3960917f1f440a2af63ee86",
+        "raw_parent_id": "t036_5a67f2be",
+        "proposal_index": 0,
+        "call": 1,
+        "request_sha256": "6c3e7fa0eaac8ed8443bbcfb1a828294f35028f12f581cd214ee19c5dd86a230",
+        "documented_normalizations": []
+      }
+    }
+  ],
+  "actions": [],
+  "rejections": [],
+  "citations_passed_and_bound": true,
+  "ordinary_provenance_bound": true,
+  "reconstructed_production_request_sha256": "6c3e7fa0eaac8ed8443bbcfb1a828294f35028f12f581cd214ee19c5dd86a230",
+  "native_wire_sha256_matches_live": true,
+  "delivered_payload_unchanged": true,
+  "observed_facts_sha256": "684e2203d80b2917aaf5a9dd0040f5a0caa0d108c621fb06a8130a81ba93a2d4"
+}

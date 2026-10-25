@@ -1,0 +1,807 @@
+[
+  {
+    "trial_id": "research_000",
+    "tool": "inspect_trial",
+    "action": {
+      "tool": "inspect_trial",
+      "trial_id": "t003_91866ed0"
+    },
+    "status": "ok",
+    "score": null,
+    "utility": 0.0,
+    "scope": "adaptive diagnostic on supplied training data; never outer/test labels",
+    "evidence_audit": {
+      "status": "passed",
+      "passed": true,
+      "checks": [
+        {
+          "claim_index": 0,
+          "passed": true,
+          "fact_id": "t003_91866ed0:parent_comparison.utility_delta",
+          "observed_value": 0.0,
+          "claimed_value": 0.0
+        },
+        {
+          "claim_index": 1,
+          "passed": true,
+          "fact_id": "t003_91866ed0:anomaly.baseline_rank_correlation",
+          "observed_value": 0.9794315856720027,
+          "claimed_value": 0.9794315856720027
+        },
+        {
+          "claim_index": 2,
+          "passed": true,
+          "fact_id": "t003_91866ed0:anomaly.external_quality_observable",
+          "observed_value": false,
+          "claimed_value": false
+        },
+        {
+          "claim_index": 3,
+          "passed": true,
+          "fact_id": "t003_91866ed0:effective_parent_diff.semantic_change",
+          "observed_value": true,
+          "claimed_value": true
+        }
+      ],
+      "errors": [],
+      "claims_checked": 4,
+      "facts_available": 38,
+      "claim_requirement_active": true,
+      "scope": "Structured observed-fact citations only; free-form reasoning and causal claims are not verified.",
+      "call": 3,
+      "request_sha256": "4e21e69093534971b23fbc1b1ff2f183da0b7d986dee998aa5e30cb48079f0e6",
+      "observed_facts_sha256": "bd56cb3933482817731c2a2208584c7b7f680cf48256eb68fb53cedccb284d02"
+    },
+    "reason": "Observed weakness: the code-bearing child made only a feature-code change, recorded a 0.0 utility delta against t000_7427be3a, and produced a ranking highly correlated with the anchor (0.9794315856720027); no external anomaly quality is observable. Mechanism uncertainty: the exact generated transformation is not included in the supplied context, so its operation cannot be inferred from the output feature name or hash. Inspecting the exact saved code will establish whether a code ablation or a specific one-component revision is interpretable, or whether the automatic anchor should be retained without claiming an AUC improvement.",
+    "acceptance_criterion": null,
+    "initiator": "llm",
+    "experiment": {
+      "trial_id": "t003_91866ed0",
+      "status": "ok",
+      "origin": "llm",
+      "score": null,
+      "utility": 0.0,
+      "elapsed_seconds": 1.351340358989546,
+      "feature_requested": true,
+      "feature_executed": true,
+      "feature_applied": true,
+      "feature_cached": false,
+      "training_started": true,
+      "training_completed": true,
+      "best_iteration": null,
+      "semantic_fingerprint": "1648d74bfa908eec",
+      "effective_parent_diff": {
+        "semantic_change": true,
+        "changes": [
+          {
+            "path": "feature_code_sha256",
+            "before_present": false,
+            "after": "66f1432df8fcd3ea1c6537f680e73772824e3b9857bae157f87ec8887d41cfa2"
+          }
+        ],
+        "candidate_fingerprint": "1648d74bfa908eec",
+        "parent_fingerprint": "129b2b01579b7f55"
+      },
+      "evidence_audit": {
+        "status": "passed",
+        "passed": true,
+        "checks": [
+          {
+            "claim_index": 0,
+            "passed": true,
+            "fact_id": "t000_7427be3a:anomaly.nondegenerate",
+            "observed_value": true,
+            "claimed_value": true
+          },
+          {
+            "claim_index": 1,
+            "passed": true,
+            "fact_id": "t000_7427be3a:anomaly.labels_used",
+            "observed_value": false,
+            "claimed_value": false
+          },
+          {
+            "claim_index": 2,
+            "passed": true,
+            "fact_id": "t000_7427be3a:anomaly.external_quality_observable",
+            "observed_value": false,
+            "claimed_value": false
+          }
+        ],
+        "errors": [],
+        "claims_checked": 3,
+        "facts_available": 8,
+        "claim_requirement_active": true,
+        "scope": "Structured observed-fact citations only; free-form reasoning and causal claims are not verified.",
+        "call": 1,
+        "request_sha256": "a8e9be114ed085527a54107ee1d75b2ae99016a83681c720696d6e602ef84a49",
+        "observed_facts_sha256": "f364985ddfedd293540bddc792211f0047f5e84df2fb3666dea48a9aa4045809"
+      },
+      "candidate": {
+        "family": "anomaly_ensemble",
+        "params": {
+          "n_estimators": 200,
+          "max_samples": 256,
+          "include_lof": false,
+          "max_features": 1.0
+        },
+        "features": {
+          "scaling": "standard",
+          "log1p": false
+        },
+        "target_transform": "none",
+        "feature_code_sha256": "66f1432df8fcd3ea1c6537f680e73772824e3b9857bae157f87ec8887d41cfa2",
+        "parent_id": "t000_7427be3a"
+      },
+      "recipe_complete": true,
+      "recipe_basis": "effective_config",
+      "hypothesis": "The measured parent's top-scoring rows are jointly shifted upward on both Bidder_Tendency and Bidding_Ratio, with top-score median-minus-rest contrasts of 3.0096 and 2.4352 train IQR respectively. Their bounded geometric-mean interaction ma",
+      "top_features": {},
+      "diagnostics": {
+        "anomaly": {
+          "labels_used": false,
+          "external_quality_observable": false,
+          "score_direction": "higher_is_more_anomalous",
+          "scores_are_probabilities": false,
+          "rows": 1014,
+          "unique_scores": 959,
+          "nondegenerate": true,
+          "score_quantiles": {
+            "min": 0.026127680552132118,
+            "p25": 0.31535001232437765,
+            "p50": 0.48853832881439485,
+            "p75": 0.7087441459206311,
+            "p95": 0.9285617451318708,
+            "max": 0.9996302686714321
+          },
+          "perturbation_probe": {
+            "available": true,
+            "rows": 512,
+            "perturbed_numeric_columns": 8,
+            "noise_scale": "0.01 * training_feature_IQR",
+            "rank_correlation": 0.8389205577322564,
+            "finite": true,
+            "labels_used": false,
+            "scope": "model_input_after_generated_features",
+            "interpretation": "Model sensitivity to small feature noise only; generated code is not reapplied to perturbed raw inputs. Not AUC, precision, recall or proof of quality."
+          },
+          "interpretation": "Descriptions of model scores; the highest-score rows are not known true anomalies.",
+          "baseline_rank_correlation": 0.9794315856720027,
+          "top_score_feature_contrasts": [
+            {
+              "feature": "BiddingCoIntensity",
+              "top_score_median_minus_rest_in_train_IQR": 3.954632407669182
+            },
+            {
+              "feature": "Bidder_Tendency",
+              "top_score_median_minus_rest_in_train_IQR": 3.50347607599103
+            }
+          ]
+        }
+      }
+    },
+    "retrieved_trial_id": "t003_91866ed0",
+    "new_training_performed": false,
+    "generated_code": {
+      "available": true,
+      "trial_id": "t003_91866ed0",
+      "source_sha256": "66f1432df8fcd3ea1c6537f680e73772824e3b9857bae157f87ec8887d41cfa2",
+      "recorded_reference_sha256": null,
+      "reference_matches_source": null,
+      "page_sha256": "66f1432df8fcd3ea1c6537f680e73772824e3b9857bae157f87ec8887d41cfa2",
+      "source_characters": 158,
+      "total_lines": 6,
+      "start_line": 1,
+      "start_column": 0,
+      "start_offset": 0,
+      "end_offset": 158,
+      "code": "import numpy as np\n\ndef transform(X):\n    out = X.copy()\n    out[\"BiddingCoIntensity\"] = np.sqrt(out[\"Bidder_Tendency\"] * out[\"Bidding_Ratio\"])\n    return out",
+      "truncated": false,
+      "continuation": null,
+      "applied_limits": {
+        "max_lines": 40,
+        "chars": 1600
+      },
+      "feature_delta": {
+        "feature_requested": true,
+        "feature_executed": true,
+        "feature_applied": true,
+        "feature_cached": false,
+        "recorded_delta": {
+          "changed": true,
+          "rows_checked": 2048,
+          "numeric_rtol": 1e-12,
+          "numeric_atol": 1e-14,
+          "columns_before": 9,
+          "columns_after": 10
+        },
+        "recorded_delta_available": true,
+        "scope": "Recorded metadata; input/output counts are not causal feature utility."
+      },
+      "source_reconstructed": false
+    },
+    "parent": {
+      "trial_id": "t000_7427be3a",
+      "status": "ok",
+      "origin": "builtin",
+      "score": null,
+      "utility": 0.0,
+      "elapsed_seconds": 1.1346499280043645,
+      "feature_requested": false,
+      "feature_executed": false,
+      "feature_applied": false,
+      "feature_cached": false,
+      "training_started": true,
+      "training_completed": true,
+      "best_iteration": null,
+      "semantic_fingerprint": "129b2b01579b7f55",
+      "candidate": {
+        "family": "anomaly_ensemble",
+        "params": {
+          "n_estimators": 200,
+          "max_samples": 256,
+          "include_lof": false,
+          "max_features": 1.0
+        },
+        "features": {
+          "scaling": "standard",
+          "log1p": false
+        },
+        "target_transform": "none"
+      },
+      "recipe_complete": true,
+      "recipe_basis": "effective_config",
+      "hypothesis": "Fixed anchor: equal-weight training-percentile isolation and empirical-tail scores, without label-based selection",
+      "top_features": {},
+      "diagnostics": {
+        "anomaly": {
+          "labels_used": false,
+          "external_quality_observable": false,
+          "score_direction": "higher_is_more_anomalous",
+          "scores_are_probabilities": false,
+          "rows": 1014,
+          "unique_scores": 971,
+          "nondegenerate": true,
+          "score_quantiles": {
+            "min": 0.06507271382795168,
+            "p25": 0.3096191767315751,
+            "p50": 0.4924821296524525,
+            "p75": 0.7186344589598225,
+            "p95": 0.9187885136800592,
+            "max": 0.9995070248952428
+          },
+          "perturbation_probe": {
+            "available": true,
+            "rows": 512,
+            "perturbed_numeric_columns": 7,
+            "noise_scale": "0.01 * training_feature_IQR",
+            "rank_correlation": 0.8205239012962531,
+            "finite": true,
+            "labels_used": false,
+            "scope": "model_input_after_generated_features",
+            "interpretation": "Model sensitivity to small feature noise only; generated code is not reapplied to perturbed raw inputs. Not AUC, precision, recall or proof of quality."
+          },
+          "interpretation": "Descriptions of model scores; the highest-score rows are not known true anomalies.",
+          "top_score_feature_contrasts": [
+            {
+              "feature": "Bidder_Tendency",
+              "top_score_median_minus_rest_in_train_IQR": 3.0095939877816935
+            },
+            {
+              "feature": "Bidding_Ratio",
+              "top_score_median_minus_rest_in_train_IQR": 2.435152038671512
+            }
+          ]
+        }
+      }
+    },
+    "elapsed_seconds": 0.00014242000179365277
+  },
+  {
+    "trial_id": "research_001",
+    "tool": "inspect_data",
+    "action": {
+      "tool": "inspect_data",
+      "trial_id": "t003_91866ed0",
+      "columns": [
+        "Bidder_Tendency",
+        "Bidding_Ratio",
+        "BiddingCoIntensity"
+      ]
+    },
+    "status": "ok",
+    "score": null,
+    "utility": null,
+    "scope": "adaptive diagnostic on supplied training data; never outer/test labels",
+    "evidence_audit": {
+      "status": "passed",
+      "passed": true,
+      "checks": [
+        {
+          "claim_index": 0,
+          "passed": true,
+          "fact_id": "t003_91866ed0:status",
+          "observed_value": "ok",
+          "claimed_value": "ok"
+        },
+        {
+          "claim_index": 1,
+          "passed": true,
+          "fact_id": "t003_91866ed0:anomaly.baseline_rank_correlation",
+          "observed_value": 0.9794315856720027,
+          "claimed_value": 0.9794315856720027
+        },
+        {
+          "claim_index": 2,
+          "passed": true,
+          "fact_id": "t003_91866ed0:anomaly.perturbation_probe.rank_correlation",
+          "observed_value": 0.8389205577322564,
+          "claimed_value": 0.8389205577322564
+        },
+        {
+          "claim_index": 3,
+          "passed": true,
+          "fact_id": "t003_91866ed0:anomaly.perturbation_probe.finite",
+          "observed_value": true,
+          "claimed_value": true
+        }
+      ],
+      "errors": [],
+      "claims_checked": 4,
+      "facts_available": 40,
+      "claim_requirement_active": true,
+      "scope": "Structured observed-fact citations only; free-form reasoning and causal claims are not verified.",
+      "call": 4,
+      "request_sha256": "196ae81c8be0a6cd6322f066e0992bf9f11d09c992468a1b7aa738a9c2c6a8fa",
+      "observed_facts_sha256": "8fa61c37fa283338f1d9da9121a3682e1956b70b5dbab58e5ed27ae5184fecf8"
+    },
+    "reason": "The exact applied code computes sqrt(Bidder_Tendency * Bidding_Ratio) without explicit clipping or missing-value handling. Its 0.9794 baseline score-rank correlation also indicates that its resulting ranking is nearly redundant with the anchor, although this does not establish detection quality. Inspect the two inputs and derived column for train/validation/test quantiles, missingness, finite support, and distribution shift to determine whether the geometric-mean feature is valid and whether it changes the anomaly geometry across splits. Refute feature validity if the product can be negative or missing in a way that creates non-finite values.",
+    "acceptance_criterion": null,
+    "initiator": "llm",
+    "inspection": {
+      "available": true,
+      "scope": "feature_only_fit_train_vs_validation_and_unlabelled_test",
+      "labels_used": false,
+      "quality_estimated": false,
+      "seed": 20261026,
+      "max_sample_rows": 4096,
+      "sampling": "independent deterministic uniform row samples; dependent rows are not independent evidence",
+      "rows": {
+        "train": {
+          "total": 4056,
+          "sampled": 4056
+        },
+        "validation": {
+          "total": 1014,
+          "sampled": 1014
+        },
+        "test": {
+          "total": 1251,
+          "sampled": 1251
+        }
+      },
+      "features": [
+        {
+          "feature": "Bidder_Tendency",
+          "kind": "numeric",
+          "quantile_levels": [
+            0.0,
+            0.05,
+            0.25,
+            0.5,
+            0.75,
+            0.95,
+            1.0
+          ],
+          "bin_edges": [
+            0.01408451,
+            0.02702703,
+            0.04347826,
+            0.0625,
+            0.1,
+            0.1666667,
+            0.3333333
+          ],
+          "bin_convention": "(-inf,e0),[e0,e1),...,[last,+inf); finite values only",
+          "edges_fit_on": "sampled_fit_training_features",
+          "splits": {
+            "train": {
+              "rows": 4056,
+              "finite": 4056,
+              "missing": 0,
+              "nonfinite_nonmissing": 0,
+              "quantiles": [
+                0.0,
+                0.008196721,
+                0.02702703,
+                0.0625,
+                0.1666667,
+                0.5714286,
+                1.0
+              ],
+              "mean": 0.1435526,
+              "std": 0.20084,
+              "zero_fraction": 0.02465483,
+              "negative_fraction": 0.0,
+              "bin_counts": [
+                497,
+                509,
+                512,
+                493,
+                495,
+                481,
+                543,
+                526
+              ]
+            },
+            "validation": {
+              "rows": 1014,
+              "finite": 1014,
+              "missing": 0,
+              "nonfinite_nonmissing": 0,
+              "quantiles": [
+                0.0,
+                0.008196721,
+                0.02857143,
+                0.06666667,
+                0.1666667,
+                0.5454545,
+                1.0
+              ],
+              "mean": 0.1394557,
+              "std": 0.1915585,
+              "zero_fraction": 0.0147929,
+              "negative_fraction": 0.0,
+              "bin_counts": [
+                118,
+                125,
+                119,
+                118,
+                154,
+                121,
+                130,
+                129
+              ]
+            },
+            "test": {
+              "rows": 1251,
+              "finite": 1251,
+              "missing": 0,
+              "nonfinite_nonmissing": 0,
+              "quantiles": [
+                0.0,
+                0.008196721,
+                0.02597403,
+                0.06666667,
+                0.1764706,
+                0.5,
+                1.0
+              ],
+              "mean": 0.1417606,
+              "std": 0.1889267,
+              "zero_fraction": 0.0303757,
+              "negative_fraction": 0.0,
+              "bin_counts": [
+                156,
+                164,
+                133,
+                140,
+                154,
+                168,
+                168,
+                168
+              ]
+            }
+          },
+          "shift": {
+            "validation": {
+              "available": true,
+              "labels_used": false,
+              "ks_statistic": 0.02440828,
+              "histogram_total_variation": 0.03057199,
+              "outside_sampled_train_range_fraction": 0.0
+            },
+            "test": {
+              "available": true,
+              "labels_used": false,
+              "ks_statistic": 0.02667097,
+              "histogram_total_variation": 0.02955565,
+              "outside_sampled_train_range_fraction": 0.0
+            }
+          }
+        },
+        {
+          "feature": "Bidding_Ratio",
+          "kind": "numeric",
+          "quantile_levels": [
+            0.0,
+            0.05,
+            0.25,
+            0.5,
+            0.75,
+            0.95,
+            1.0
+          ],
+          "bin_edges": [
+            0.03030303,
+            0.04545455,
+            0.0625,
+            0.08333333,
+            0.1111111,
+            0.1666667,
+            0.25
+          ],
+          "bin_convention": "(-inf,e0),[e0,e1),...,[last,+inf); finite values only",
+          "edges_fit_on": "sampled_fit_training_features",
+          "splits": {
+            "train": {
+              "rows": 4056,
+              "finite": 4056,
+              "missing": 0,
+              "nonfinite_nonmissing": 0,
+              "quantiles": [
+                0.01176471,
+                0.02222222,
+                0.04545455,
+                0.08333333,
+                0.1666667,
+                0.4,
+                1.0
+              ],
+              "mean": 0.12676,
+              "std": 0.12922,
+              "zero_fraction": 0.0,
+              "negative_fraction": 0.0,
+              "bin_counts": [
+                467,
+                535,
+                517,
+                473,
+                478,
+                563,
+                496,
+                527
+              ]
+            },
+            "validation": {
+              "rows": 1014,
+              "finite": 1014,
+              "missing": 0,
+              "nonfinite_nonmissing": 0,
+              "quantiles": [
+                0.01176471,
+                0.02040816,
+                0.04347826,
+                0.08333333,
+                0.1666667,
+                0.4,
+                0.8571429
+              ],
+              "mean": 0.1290548,
+              "std": 0.1325044,
+              "zero_fraction": 0.0,
+              "negative_fraction": 0.0,
+              "bin_counts": [
+                136,
+                129,
+                127,
+                111,
+                92,
+                146,
+                137,
+                136
+              ]
+            },
+            "test": {
+              "rows": 1251,
+              "finite": 1251,
+              "missing": 0,
+              "nonfinite_nonmissing": 0,
+              "quantiles": [
+                0.0131579,
+                0.01960784,
+                0.04166667,
+                0.07936508,
+                0.1666667,
+                0.4058824,
+                1.0
+              ],
+              "mean": 0.1294964,
+              "std": 0.1379261,
+              "zero_fraction": 0.0,
+              "negative_fraction": 0.0,
+              "bin_counts": [
+                176,
+                195,
+                115,
+                140,
+                161,
+                129,
+                159,
+                176
+              ]
+            }
+          },
+          "shift": {
+            "validation": {
+              "available": true,
+              "labels_used": false,
+              "ks_statistic": 0.0295858,
+              "histogram_total_variation": 0.04117357,
+              "outside_sampled_train_range_fraction": 0.0
+            },
+            "test": {
+              "available": true,
+              "labels_used": false,
+              "ks_statistic": 0.06038956,
+              "histogram_total_variation": 0.07593511,
+              "outside_sampled_train_range_fraction": 0.0
+            }
+          }
+        },
+        {
+          "feature": "BiddingCoIntensity",
+          "kind": "numeric",
+          "quantile_levels": [
+            0.0,
+            0.05,
+            0.25,
+            0.5,
+            0.75,
+            0.95,
+            1.0
+          ],
+          "bin_edges": [
+            0.02585334,
+            0.03904344,
+            0.05360563,
+            0.07216878,
+            0.09862273,
+            0.1360828,
+            0.2264958
+          ],
+          "bin_convention": "(-inf,e0),[e0,e1),...,[last,+inf); finite values only",
+          "edges_fit_on": "sampled_fit_training_features",
+          "splits": {
+            "train": {
+              "rows": 4056,
+              "finite": 4056,
+              "missing": 0,
+              "nonfinite_nonmissing": 0,
+              "quantiles": [
+                0.0,
+                0.01701035,
+                0.03904344,
+                0.07216878,
+                0.1360828,
+                0.3535534,
+                0.8017837
+              ],
+              "mean": 0.1116443,
+              "std": 0.1128156,
+              "zero_fraction": 0.02465483,
+              "negative_fraction": 0.0,
+              "bin_counts": [
+                507,
+                506,
+                507,
+                507,
+                507,
+                507,
+                508,
+                507
+              ]
+            },
+            "validation": {
+              "rows": 1014,
+              "finite": 1014,
+              "missing": 0,
+              "nonfinite_nonmissing": 0,
+              "quantiles": [
+                0.0,
+                0.0163305,
+                0.03883678,
+                0.07427814,
+                0.135278,
+                0.3779645,
+                0.8464321
+              ],
+              "mean": 0.1131536,
+              "std": 0.1197043,
+              "zero_fraction": 0.0147929,
+              "negative_fraction": 0.0,
+              "bin_counts": [
+                125,
+                131,
+                128,
+                114,
+                140,
+                125,
+                135,
+                116
+              ]
+            },
+            "test": {
+              "rows": 1251,
+              "finite": 1251,
+              "missing": 0,
+              "nonfinite_nonmissing": 0,
+              "quantiles": [
+                0.0,
+                0.01620027,
+                0.03639375,
+                0.07479576,
+                0.1414214,
+                0.3687651,
+                0.8944272
+              ],
+              "mean": 0.1133983,
+              "std": 0.1174861,
+              "zero_fraction": 0.0303757,
+              "negative_fraction": 0.0,
+              "bin_counts": [
+                173,
+                166,
+                137,
+                134,
+                172,
+                137,
+                169,
+                163
+              ]
+            }
+          },
+          "shift": {
+            "validation": {
+              "available": true,
+              "labels_used": false,
+              "ks_statistic": 0.01923077,
+              "histogram_total_variation": 0.02662722,
+              "outside_sampled_train_range_fraction": 0.001972387
+            },
+            "test": {
+              "available": true,
+              "labels_used": false,
+              "ks_statistic": 0.02993581,
+              "histogram_total_variation": 0.04886091,
+              "outside_sampled_train_range_fraction": 0.0007993605
+            }
+          }
+        }
+      ],
+      "training_correlations": [
+        {
+          "left": "Bidder_Tendency",
+          "right": "Bidding_Ratio",
+          "paired_rows": 4056,
+          "spearman": 0.321228,
+          "labels_used": false
+        },
+        {
+          "left": "Bidder_Tendency",
+          "right": "BiddingCoIntensity",
+          "paired_rows": 4056,
+          "spearman": 0.8856614,
+          "labels_used": false
+        },
+        {
+          "left": "Bidding_Ratio",
+          "right": "BiddingCoIntensity",
+          "paired_rows": 4056,
+          "spearman": 0.704614,
+          "labels_used": false
+        }
+      ],
+      "limitations": "Bins/levels use sampled training features only. Sample novelty can exceed full-data novelty. Shift does not establish target shift, leakage, or predictive usefulness; validate transformations with locked recipes."
+    },
+    "representation": {
+      "representation": "raw_features_after_recorded_row_code",
+      "model_training_performed": false,
+      "transformer_fitted": false
+    },
+    "retrieved_trial_id": "t003_91866ed0",
+    "new_training_performed": false,
+    "model_training_performed": false,
+    "elapsed_seconds": 0.010413826996227726
+  }
+]

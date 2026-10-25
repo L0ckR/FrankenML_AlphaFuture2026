@@ -1,0 +1,99 @@
+{
+  "work_dir": "/tmp/frankenml_v28_sequential/experiments/v28_sequential/live_smoke_r5_multiclass/task/frankenml_runs/20261023T075820_1dc0148ee7444b949ce216508fd6f29c/research_fits/research_000_f1_candidate",
+  "package_root": "/tmp/frankenml_v28_sequential/experiments/v28_sequential/live_smoke_r5_multiclass/package",
+  "task_type": "classification",
+  "metric": "macro_f1",
+  "n_classes": 3,
+  "candidate": {
+    "family": "lightgbm",
+    "params": {
+      "n_estimators": 1200,
+      "num_leaves": 31,
+      "learning_rate": 0.05,
+      "min_child_samples": 25,
+      "reg_lambda": 2.0,
+      "max_bin": 127
+    },
+    "features": {
+      "pairwise": [
+        {
+          "left": "first_signal",
+          "right": "second_signal",
+          "op": "difference"
+        }
+      ]
+    },
+    "target_transform": "none",
+    "class_weight_power": 0.0,
+    "hypothesis": "Observed weakness: the best model t000 reaches macro_f1 0.9152 but the 'middle' class is weakest (f1 0.871) with 4 of its 8 total confusions crossing into high/low, and its validation slices around mid-range first_signal/second_signal bins show log-loss ratios of 1.53-1.76 versus baseline. Mechanism: the target's middle band likely sits between regimes of the two primary signals, so a ready-made first_signal-minus-second_signal difference gives the tree an explicit linear boundary feature instead of spending splits to approximate it. Change: add exactly that one pairwise difference to the otherwise identical t000 recipe. Refuted if the new primary macro_f1 is <= 0.9151617054842861 or middle-class f1 does not exceed 0.8709677419354839 on the same validation rows.",
+    "parent_id": "t000_626acf70",
+    "reference_ids": [],
+    "origin": "llm",
+    "evidence_claims": [
+      {
+        "fact_id": "t000_626acf70:score",
+        "value": 0.9151617054842861
+      },
+      {
+        "fact_id": "t000_626acf70:status",
+        "value": "ok"
+      }
+    ],
+    "column_validation": {
+      "status": "validated",
+      "scopes": [
+        "selectors",
+        "fitted"
+      ],
+      "reference_count": 0,
+      "available_column_count": 4,
+      "names_guessed": false,
+      "representation": "raw_features",
+      "interactions": {
+        "status": "validated",
+        "scopes": [
+          "interactions"
+        ],
+        "reference_count": 2,
+        "available_column_count": 4,
+        "names_guessed": false
+      }
+    },
+    "evidence_audit": {
+      "status": "passed",
+      "passed": true,
+      "checks": [
+        {
+          "claim_index": 0,
+          "passed": true,
+          "fact_id": "t000_626acf70:score",
+          "observed_value": 0.9151617054842861,
+          "claimed_value": 0.9151617054842861
+        },
+        {
+          "claim_index": 1,
+          "passed": true,
+          "fact_id": "t000_626acf70:status",
+          "observed_value": "ok",
+          "claimed_value": "ok"
+        }
+      ],
+      "errors": [],
+      "claims_checked": 2,
+      "facts_available": 24,
+      "claim_requirement_active": true,
+      "scope": "Structured observed-fact citations only; free-form reasoning and causal claims are not verified.",
+      "call": 1,
+      "request_sha256": "31e0ad95cfde0ab45da68e2fce160dc898c3dcba1f1478c0aa2056d7dac97884",
+      "observed_facts_sha256": "c570167a247313a52525b3995da7ed30ab098885d43ec8edd53b12a91c1a93d2"
+    }
+  },
+  "seed": 20261028,
+  "threads": 1,
+  "max_seconds": 15.0,
+  "save_model": false,
+  "toolkit_enabled": true,
+  "task_metadata": {
+    "text_columns": []
+  }
+}

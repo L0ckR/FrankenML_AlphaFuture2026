@@ -1,0 +1,77 @@
+{
+  "status": "PASS",
+  "created_utc": "2026-10-24T09:24:25.090338+00:00",
+  "scope": "Independent narrow offline replay of three already saved synthetic MiMo responses; no new live call or model fit.",
+  "sha256": {
+    "versions/v32_rev1_planner_wire/scripts/verify_live_planner_contract.py": "4d8be7cabcc3a4e8d8e3f30b0680f66ea7402d14a5b77bb2b77025b3966bb436",
+    "versions/v32_rev1_planner_wire/scripts/verify_live_planner_contract_rev2.py": "559304a105a57d3d09b9b98a40b764ffb56120631144899a11b65048014b2719",
+    "versions/v32_rev1_planner_wire/tests/test_planner_contract_replay_v32_rev1.py": "b081a04ba9e1e3f4fcfc52338e03ca44d47afff4102f16e25f6c7b92fd053829",
+    "versions/v32_rev1_planner_wire/validation/live_planner_contract_001/contract_check.json": "c7a46fc278450f39fe3e23e4f44ea5c01f2832d2ed0095e54663613f6c6e68a7",
+    "submissions/frankenml_solution_v32_rev1_planner_wire_candidate_flat.zip": "44c9292f68e5b8f23602fcad0cfe5d618ad168b7a82a4427deaea431eb9b76d9"
+  },
+  "finding": "Original raw json.loads helper rejected complete JSON fences explicitly supported by exact production _extract_json. Original FAIL receipts remain immutable; a separate source-bound replay verifies the supported presentation.",
+  "cases": [
+    {
+      "case": "child",
+      "original_raw_json_helper_passed": false,
+      "original_semantic_and_evidence_valid": true,
+      "response_presentation": "single_json_fence",
+      "exact_archive_offline_replay_passed": true,
+      "first_attempt_only": true,
+      "response_sha256": "b89c464c2049de2bcb4156d8f44be3d4bcb67de4a122d62accc4d273f023bbd7",
+      "case_receipt_sha256": "b67231dd64c7951924b640dc791b54cf37a7c1039c957b9421fb86adcbd524b3",
+      "events_sha256": "e4d5e4a07c51a097f788d6b743db2fcce0f1210400805b28269f6603a236d704"
+    },
+    {
+      "case": "standalone",
+      "original_raw_json_helper_passed": false,
+      "original_semantic_and_evidence_valid": true,
+      "response_presentation": "single_json_fence",
+      "exact_archive_offline_replay_passed": true,
+      "first_attempt_only": true,
+      "response_sha256": "2385750d06371d4acd65345b045c84b5dd92c442a102965fb0bd2e59e8aacf7b",
+      "case_receipt_sha256": "1c183ef6f75387908fabb0bffab35789a6be1304da789b73945769f0b56ab254",
+      "events_sha256": "0b76f4d3194083193a42b220a87d9366570c9dc847a493366697871232adf969"
+    },
+    {
+      "case": "inspect_ensemble",
+      "original_raw_json_helper_passed": false,
+      "original_semantic_and_evidence_valid": true,
+      "response_presentation": "single_json_fence",
+      "exact_archive_offline_replay_passed": true,
+      "first_attempt_only": true,
+      "response_sha256": "2678720c71c318e15dcbc8dc59bc68925aed758361d94be62a3e898873a7aa52",
+      "case_receipt_sha256": "5977df245281d5d03d6f873c6c72794a4453312f7beb1f5ce7f410154d80c17a",
+      "events_sha256": "1792b4487eb0049a9935b9f73463021e511b99042318248e87af4a2fd9b536ea"
+    }
+  ],
+  "tests": {
+    "new_adversarial_methods": 7,
+    "combined_tests": 54,
+    "passed": true,
+    "combined_seconds": 3.29,
+    "covers": [
+      "Bare JSON or exactly one complete lowercase-json/unlabelled fence only",
+      "No prose prefix/suffix, think-tag cleanup, inner-object rescue or extra document",
+      "No duplicate JSON keys, NaN/Infinity or finite-token numeric overflow",
+      "Strict original envelope and intended candidate/tool shapes; no aliases",
+      "Production parser must match the whole strict document",
+      "Preparation errors fail; prepared-only never counts as live success"
+    ]
+  },
+  "full_replay_verified": [
+    "Exact candidate archive and all source hashes match original summary",
+    "Original helper source and summary hashes preserved",
+    "One request/context/response with matching call/retry/model/request identity",
+    "Actual transmitted context and prepared system reconstruct exact request body SHA",
+    "Original first-attempt semantic/evidence acceptance and no rejections",
+    "Normal candidate/tool validators, exact citations, accepted logged object and normalization provenance replayed"
+  ],
+  "api_calls_during_review": 0,
+  "model_fits_during_review": 0,
+  "remaining_limitations": [
+    "Three directed synthetic forms verify this observed protocol behavior, not arbitrary future planner reliability.",
+    "No prediction metric or full benchmark qualification is established.",
+    "The original helper raw-JSON requirement remains failed and is reported separately from production-compatible parsing."
+  ]
+}

@@ -1,0 +1,166 @@
+{
+  "created_utc": "2026-10-24T08:55:24.932317+00:00",
+  "scope": "Independent validation architecture review; new V32 code only; no provider requests or model training performed",
+  "observed_failure": {
+    "series": "V30 rev1 original classification",
+    "wall_seconds": 2601.575,
+    "secondary_phase_seconds": 1764.12,
+    "physical_secondary_fits": 16,
+    "distinct_effective_recipe_split_pairs": 8,
+    "repeated_recipe_split_fit_elapsed_seconds": 908.3178573099976,
+    "cache_hits": 0,
+    "root_cause": "Pair-dependent floating per_fit_time_cap_seconds participates in execution identity; same recipe/split gets new cap for each comparator and ablation."
+  },
+  "fixes": [
+    "Canonical configured trial_seconds is shared by all secondary fits; measured recipe duration affects admission estimates only.",
+    "Plan entire paired action and fit-slot requirement before starting. Protected feedback, followup, final review and refit remain reserved; never shrink canonical worker allowance.",
+    "Reuse only exact recipe/split/seed/threads/memory/cap identity with original physical fit ID and original record SHA256; cached source hash and identity are reverified.",
+    "Failed/capacity-limited executions are terminal across actions; recursive metadata deadline or incomplete-capacity signals cannot become admissible cached evidence.",
+    "Source cache corruption fails closed instead of implicit retraining.",
+    "Cache-aware required_seconds, dispatch_seconds and required_new_fits are exposed to root search-reservation policy."
+  ],
+  "preserved_guards": [
+    "unchanged comparator/resource identity checks in frankenml_decisions",
+    "primary validation and outer labels excluded from secondary training",
+    "whole-ensemble admission by its own paired scores",
+    "single reserved confirmation",
+    "refit row/capacity requirements",
+    "frozen V29/V30 sources/results/audits unchanged"
+  ],
+  "legacy_test_note": "Old test_codegen_selection_engine_v22 and test_research_feedback_wall_v18 have seven pre-existing failures on unchanged V31 (outdated two-record fixture, renamed missing_evidence, planner fixture missing wall_seconds). Two additional old feedback assertions expect shrinking a 600-second cap into a 700-second total budget; V32 now correctly defers that action. These files were not edited by this reviewer.",
+  "limitations": [
+    "Synthetic worker tests verify controller behavior, not predictive gain or actual compute savings.",
+    "Canonical hard ceiling can defer a cheap late fit when less than configured ceiling remains; safety intentionally preserved.",
+    "Reported908.3seconds is elapsedtimeof observedrepeatrecipe/splitfits, not measured V32 speedup.",
+    "Earlier temporal validation losses cannot be discarded merely because outer metrics are disappointing."
+  ],
+  "root_review_findings": [
+    {
+      "priority": "P1",
+      "status": "fixed_by_root_and_code_reviewed",
+      "finding": "Reserve boundary unreachable: affordability required remaining >=base+needed+15 but reserve returnedbase+needed, so near_reserve<=+12 could nevertrigger. Returnsame15secondslack asfilter."
+    },
+    {
+      "priority": "P2",
+      "status": "fixed_by_root_and_code_reviewed",
+      "finding": "Final automatic checks should stop codeablation after exact anchorpair rejection; explicit diagnostictool remains allowed."
+    },
+    {
+      "priority": "P2",
+      "status": "fixed_by_root_and_regression_tested",
+      "finding": "Finalautomaticchecks called candidate_decision with None after deliberately unavailable decisionstate. Rootaddedfailclosedguard; newtest verifiesno crash/no eligiblepool."
+    }
+  ],
+  "file_sha256": {
+    "/home/lockr/projects/FrankenML_AlphaFuture2026/versions/v32_search_rebalance/src/frankenml_secondary_budget.py": "3e053807237ee4abbf5a2ed0661afbac8cf36e5afac7484e22adf4ba27da63da",
+    "/home/lockr/projects/FrankenML_AlphaFuture2026/versions/v32_search_rebalance/tests/test_secondary_cache_v32.py": "ee5e8a2b37c604dce3012c28006019230b984f8cb86c51b82797cfc16c936147",
+    "/home/lockr/projects/FrankenML_AlphaFuture2026/versions/v32_search_rebalance/tests/test_toolkit_execution_v19.py": "44c2f32496f0934307fe145ca8d5d4904bd330f4134a956ed1d8b0f58ed35477",
+    "/home/lockr/projects/FrankenML_AlphaFuture2026/versions/v32_search_rebalance/tests/test_engine_budget_v32.py": "7a847b0b7498dee805d5f22756018a48aeffd1ba67bd48ddc5b8ae05e3071a72",
+    "/home/lockr/projects/FrankenML_AlphaFuture2026/versions/v32_search_rebalance/tests/test_controller_v29.py": "f1360ebc6e8a5f416a5f9a6ec80083ec6ed87ef2a7f3e2d197e4f79b93c59470",
+    "/home/lockr/projects/FrankenML_AlphaFuture2026/versions/v32_search_rebalance/tests/test_admission_integration_v29.py": "93d0514956a9f23cda94e52cf08b2926ca2f72001f0c1c753b94b37ee29d825e",
+    "/home/lockr/projects/FrankenML_AlphaFuture2026/scripts/test_v32_cache_audit.py": "d1d58422b7119d234cfed9de412b41d7720d9e8a77de742bde823dba15cb2d1a"
+  },
+  "updated_utc": "2026-10-24T09:12:22.425008+00:00",
+  "initial_test_run": {
+    "command": "PYTHONPATH=versions/v32_search_rebalance/src:versions/v32_search_rebalance/tests /home/lockr/.cache/frankenml_v29_validation_runtime_20261023/bin/python -m unittest test_secondary_cache_v32 test_toolkit_execution_v19 test_controller_v29 test_admission_integration_v29 test_decisions_v29 -v",
+    "tests": 49,
+    "result": "PASS",
+    "elapsed_seconds": 0.583,
+    "new_tests": 8,
+    "model_fits": 0,
+    "api_calls": 0
+  },
+  "test_run": {
+    "command": "PYTHONPATH=versions/v32_search_rebalance/src:versions/v32_search_rebalance/tests /home/lockr/.cache/frankenml_v29_validation_runtime_20261023/bin/python -m unittest test_engine_budget_v32 test_secondary_cache_v32 test_toolkit_execution_v19 test_controller_v29 test_admission_integration_v29 test_decisions_v29 -v",
+    "tests": 58,
+    "result": "PASS",
+    "elapsed_seconds": 0.723,
+    "new_tests": 17,
+    "model_fits": 0,
+    "api_calls": 0
+  },
+  "concurrent_root_patch_compatibility": "Resolved in copied V32 fixtures: controller planning fixtures now provide remaining/reserve methods; API-outage and noncanonical-admission tests run final checks independent of new midsearchcadence. No production evidence guard relaxed.",
+  "prior_test_run": {
+    "command": "PYTHONPATH=versions/v32_search_rebalance/src:versions/v32_search_rebalance/tests /home/lockr/.cache/frankenml_v29_validation_runtime_20261023/bin/python -m unittest test_secondary_cache_v32 test_toolkit_execution_v19 test_decisions_v29",
+    "tests": 42,
+    "result": "PASS",
+    "elapsed_seconds": 0.484,
+    "new_tests": 8,
+    "model_fits": 0,
+    "api_calls": 0
+  },
+  "root_integration_coverage": [
+    "Three reserveboundary values forcechecks beforeaffordabilityfalloff",
+    "Strongest attainablecontender selectionaccountsforexactcachedanchor",
+    "Dominatedinitialsingletons deferautomaticadmission butremainexplorable",
+    "Validunconfirmedprimarycanexplorebutcannotpublish",
+    "Explicitinvalidexecutionblockedforexplorationandpublication",
+    "Failedanchorpairskipscodeablation",
+    "Delayedmidsearchadmissionforcedatreserveedgeevenafterphasebudget",
+    "Unaffordableactionneitherpartialtrainsnorloops",
+    "Unavailabledecisionstatefailsclosed"
+  ],
+  "independent_runner_audit_review": {
+    "status": "PASS",
+    "candidate_sha256": "779ff0331b0be7cd4301501818828ced5ff5951d248d1c8f90463f9a2cbbf147",
+    "findings": [
+      {
+        "priority": "P1",
+        "finding": "Valid new family-transfer result remained unknown_recipe_trial in inherited research audit despite its separate proof passing.",
+        "status": "Fixed: exact compiled/unavailable transfer source and delivered fact proof; tampering remains FAIL"
+      },
+      {
+        "priority": "P1",
+        "finding": "Canonical secondary cache can reuse an earlier semantically identical recipe with different candidate name/reason/origin metadata; inherited whole-recipe auditor demanded full candidate-object equality.",
+        "status": "fixed only in new private auditor; original source SHA, unchanged raw recipe/effective config, first uncached use and original lineage verified; 9 adversarial tests PASS"
+      },
+      {
+        "priority": "P2",
+        "finding": "Direct provider-probe command could bypass exactly-once launch registration.",
+        "status": "runner owner added exact output path, launch/probe markers and exclusive dispatch claim"
+      },
+      {
+        "priority": "P2",
+        "finding": "Cooperative-deadline evaluation status is capacity_limited while original physical record remains ok.",
+        "status": "Fixed: exact pinned private replay of source-bound derived status only; 5-method adversarial suite PASS, no positive admission"
+      }
+    ],
+    "verified": [
+      "Two original tasks only; outer scoring follows both terminal receipts, including failures, and registered V29/V30 retirement.",
+      "Exact candidate archive, flat source inventory, pinned predecessor helpers and original CPU runtime seals; same V30 inner partitions.",
+      "Actual requested/returned MiMo model and later feedback are required for live qualification; no forced generated code, TabM or ensemble.",
+      "Existing historical technical or treatment FAIL statuses cannot be healed.",
+      "Single global choice on both original tasks; retain qualified V28 unless qualified V32 nonworse both and better at least one; no routing or four-task claim."
+    ],
+    "test_run": {
+      "command": "PYTHONPATH=scripts runtime-python -m unittest test_v32_cache_audit test_v32_capacity_audit test_v32_comparison test_v32_tools -q",
+      "tests": 47,
+      "result": "PASS",
+      "seconds": 14.664,
+      "model_fits": 0,
+      "api_calls": 0
+    },
+    "saved_json_fixture_replay": [
+      {
+        "fixture": "e2e_regression_001",
+        "structural_audit": "PASS",
+        "exact_mimo_identity": false
+      },
+      {
+        "fixture": "e2e_classification_001",
+        "structural_audit": "PASS",
+        "exact_mimo_identity": false
+      },
+      {
+        "fixture": "e2e_tabm_002",
+        "structural_audit": "PASS",
+        "exact_mimo_identity": false
+      }
+    ],
+    "limitations": [
+      "JSON consistency and mocked controller tests do not prove remote service identity or predictive gain.",
+      "No new fits, API calls, external labels or prediction contents were opened by this reviewer."
+    ],
+    "final_review_receipt": "versions/v32_search_rebalance/validation/independent_evaluator_review.json"
+  }
+}

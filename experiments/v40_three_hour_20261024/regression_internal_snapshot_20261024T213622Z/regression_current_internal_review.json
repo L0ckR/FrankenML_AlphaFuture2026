@@ -1,0 +1,583 @@
+{
+  "schema": "v40_current_internal_regression_review_v1",
+  "snapshot_utc": "2026-10-24T21:36:22Z",
+  "scope": "Internal primary and adaptive earlier-temporal diagnostics only; no outer/test labels, prediction contents or comparison read; no fits/API/source/process modifications. Snapshot per-file copies are not a transaction; cross-file best trial, selection and decision were consistent.",
+  "sources": [
+    {
+      "path": "experiments/v40_three_hour_20261024/regression_internal_snapshot_20261024T213622Z/manifest.json",
+      "sha256": "2b85bf7de181ac9b6d9b855d484eaffd2771160648fbb9c05e57ef69464a7fc3"
+    },
+    {
+      "path": "experiments/v40_three_hour_20261024/regression_internal_snapshot_20261024T213622Z/trials.json",
+      "sha256": "d7da6c2d4052e549fc01b768458a05262102e0841b7e1b8e25e3890ae1d3194a"
+    },
+    {
+      "path": "experiments/v40_three_hour_20261024/regression_internal_snapshot_20261024T213622Z/research_results.json",
+      "sha256": "a44f345df9e01a8c9a5e046bca97189c417445acd8b0a931aadf288b327caa03"
+    },
+    {
+      "path": "experiments/v40_three_hour_20261024/regression_internal_snapshot_20261024T213622Z/decision_state.json",
+      "sha256": "92893c74ded5a8c7353189ab2e83a0327d09ced3f7bd38ab41a91f397a3e243e"
+    },
+    {
+      "path": "experiments/v40_three_hour_20261024/regression_internal_snapshot_20261024T213622Z/selection.json",
+      "sha256": "d759bc4b7bf7a14359678f4898904dbdaffc09553476990b5fe6988ccc26303c"
+    },
+    {
+      "path": "experiments/v40_three_hour_20261024/regression_internal_snapshot_20261024T213622Z/events.jsonl",
+      "sha256": "b730d7583667f2bf1516abc48aab0fa7649046fce539d43aeb8fe4cce608a7ff"
+    },
+    {
+      "path": "experiments/v40_three_hour_20261024/regression_internal_snapshot_20261024T213622Z/llm_events.jsonl",
+      "sha256": "11b43f03d1901e5edbd3f06075dbe07812aaa866803754607d4c9f680d6f449b"
+    },
+    {
+      "path": "experiments/v40_three_hour_20261024/regression_internal_snapshot_20261024T213622Z/admission_anchor.json",
+      "sha256": "90c0a9f1566d4420e3f7a3bff37c6e33a013c2e5cf0f98f4a149a00ace07c8fe"
+    }
+  ],
+  "best": {
+    "trial_id": "t046_7f5a4d0e",
+    "primary_rmse": 30.05475321335378,
+    "current_selection_score": 30.05475321335378,
+    "current_selection_same_as_best_primary": true,
+    "state": "secondary_confirmed",
+    "eligible_for_final_comparison": true,
+    "publication_authorized": false,
+    "final_refit_evaluated": false,
+    "external_score_available": false,
+    "anchor_trial_id": "t002_bd7d5b2a",
+    "anchor_primary_rmse": 43.98716696842748,
+    "primary_gain_vs_anchor": 13.9324137550737,
+    "secondary_research_id": "research_014",
+    "paired_windows": [
+      {
+        "fold_id": "secondary_01",
+        "split_hash": "658c272b1c94658a2baf6d578a80c10f9ae4202522b54f0c57dcd71f7abc28b3",
+        "candidate_rmse": 47.94603154196812,
+        "anchor_rmse": 48.65210568025324,
+        "gain": 0.7060741382851248,
+        "candidate_fit_id": "research_014_f0_candidate",
+        "anchor_fit_id": "research_014_f0_baseline",
+        "candidate_status": "ok",
+        "anchor_status": "ok",
+        "candidate_complete": true,
+        "anchor_complete": true
+      },
+      {
+        "fold_id": "secondary_02",
+        "split_hash": "bbcfe627d6786be0766571e8757376b3e2f7422a3c2eaabe4ea02294d6d626e4",
+        "candidate_rmse": 49.723781155965185,
+        "anchor_rmse": 55.708343472929656,
+        "gain": 5.984562316964471,
+        "candidate_fit_id": "research_014_f1_candidate",
+        "anchor_fit_id": "research_014_f1_baseline",
+        "candidate_status": "ok",
+        "anchor_status": "ok",
+        "candidate_complete": true,
+        "anchor_complete": true
+      }
+    ],
+    "validation_policy": {
+      "minimum_mean_gain": 0.0,
+      "minimum_mean_gain_relative": 0.0,
+      "max_fold_deterioration": 0.0,
+      "max_fold_deterioration_relative": 0.0
+    },
+    "mean_utility_gain": 3.345318227624798,
+    "minimum_utility_gain": 0.7060741382851248,
+    "both_windows_nonworse": true,
+    "both_windows_strictly_better": true,
+    "independent_confirmation": false,
+    "gain_vs_previous_two_member_blend": 0.0667335067395669,
+    "not_claimed": "Secondary confirmation is adaptive development admission, not full terminal qualification or final held-out performance."
+  },
+  "actual_llm_ideas": [
+    {
+      "trial_id": "t007_89b29811",
+      "actual_origin": "llm",
+      "family": "lightgbm",
+      "primary_rmse": 34.96972191014073,
+      "parent_id": "t005_c320d1d2",
+      "parent_primary_rmse": 35.51451058249888,
+      "parent_rmse_gain": 0.5447886723581519,
+      "hypothesis": "Observed weakness: in t005 cold-history rows (2616 of 12946) RMSE is 55.13 with bias +10.77 and contribute 48.7% of squared error despite only 20% of rows. Adding a coarser second key [State_Factor, facility_type] should give those previously cold rows a usable past-only baseline, reducing cold-row error while keeping the exact key intact; a child score worse than 35.51 or unchanged cold diagnostics refutes it.",
+      "llm_call": 2,
+      "llm_request_wall_seconds": 28.13117151800543,
+      "fit_attempt_wall_seconds": 4.916908152998076,
+      "completed_elapsed_seconds": 93.209,
+      "completed_at_utc": "2026-10-24T20:42:47.917456+00:00",
+      "state": "secondary_confirmed",
+      "eligible_for_final_comparison": true,
+      "admission_research_ids": [
+        "research_000"
+      ],
+      "actual_base_fits_recorded": null,
+      "training_completed": true,
+      "worker_started": true,
+      "best_member_primary_rmse": null,
+      "gain_vs_best_member": null,
+      "ensemble_members": []
+    },
+    {
+      "trial_id": "t016_232e0547",
+      "actual_origin": "llm",
+      "family": "xgboost",
+      "primary_rmse": 30.390023927303098,
+      "parent_id": null,
+      "parent_primary_rmse": null,
+      "parent_rmse_gain": null,
+      "hypothesis": "Transfer the proven temporal_history last_mean residual-baseline representation to xgboost, a third tree family not yet tried. Both catboost (+13.70) and lightgbm (+12.17) gained substantially from this representation, suggesting the improvement is representation-driven rather than family-specific; xgboost may capture different cold-row patterns. A primary RMSE worse than t014's 31.60 refutes the transfer.",
+      "llm_call": 5,
+      "llm_request_wall_seconds": 112.31498297599319,
+      "fit_attempt_wall_seconds": 3.757829183989088,
+      "completed_elapsed_seconds": 383.948,
+      "completed_at_utc": "2026-10-24T20:47:38.655945+00:00",
+      "state": "secondary_confirmed",
+      "eligible_for_final_comparison": true,
+      "admission_research_ids": [
+        "research_004"
+      ],
+      "actual_base_fits_recorded": null,
+      "training_completed": true,
+      "worker_started": true,
+      "best_member_primary_rmse": null,
+      "gain_vs_best_member": null,
+      "ensemble_members": []
+    },
+    {
+      "trial_id": "t018_4770b5e0",
+      "actual_origin": "llm",
+      "family": "xgboost",
+      "primary_rmse": 30.367121446214266,
+      "parent_id": "t016_232e0547",
+      "parent_primary_rmse": 30.390023927303098,
+      "parent_rmse_gain": 0.022902481088831195,
+      "hypothesis": "t016's cold rows (2821 rows, RMSE 51.34 vs 21.13 warm, 62% of squared error) may be partially separable by missingness patterns such as absent energy_star_rating; explicit indicators give the tree an additional split signal for that region. Refuted if the child's primary RMSE is not below t016's 30.39 or its paired anchor comparison is negative.",
+      "llm_call": 6,
+      "llm_request_wall_seconds": 50.15650421899045,
+      "fit_attempt_wall_seconds": 2.6677391520061065,
+      "completed_elapsed_seconds": 442.51,
+      "completed_at_utc": "2026-10-24T20:48:37.218644+00:00",
+      "state": "secondary_confirmed",
+      "eligible_for_final_comparison": true,
+      "admission_research_ids": [
+        "research_003"
+      ],
+      "actual_base_fits_recorded": null,
+      "training_completed": true,
+      "worker_started": true,
+      "best_member_primary_rmse": null,
+      "gain_vs_best_member": null,
+      "ensemble_members": []
+    },
+    {
+      "trial_id": "t026_8e1246c7",
+      "actual_origin": "llm",
+      "family": "llm_ensemble",
+      "primary_rmse": 30.256641539546266,
+      "parent_id": "t017_8d4dfac9",
+      "parent_primary_rmse": 30.79619442465367,
+      "parent_rmse_gain": 0.5395528851074047,
+      "hypothesis": "The two best models (xgboost 30.37 and lightgbm-fair 30.80) show different residual patterns: t018 warm-row bias is +1.29 with top loss slices in april_avg_temp_c/snowdepth overprediction, while t017 warm-row bias is -0.41 with its worst slice underpredicting cold may_avg_temp_c rows. A fixed equal-weight average should cancel some of these opposing errors and lower RMSE versus the 30.37 anchor; if the blended score is not better than 30.37 on its validation, the hypothesis is refuted.",
+      "llm_call": 10,
+      "llm_request_wall_seconds": 54.30345255299471,
+      "fit_attempt_wall_seconds": 3.3065764750062954,
+      "completed_elapsed_seconds": 978.03,
+      "completed_at_utc": "2026-10-24T20:57:32.737981+00:00",
+      "state": "secondary_confirmed",
+      "eligible_for_final_comparison": true,
+      "admission_research_ids": [
+        "research_007"
+      ],
+      "actual_base_fits_recorded": 2,
+      "training_completed": true,
+      "worker_started": true,
+      "best_member_primary_rmse": 30.367121446214266,
+      "gain_vs_best_member": 0.1104799066680009,
+      "ensemble_members": [
+        {
+          "trial_id": "t017_8d4dfac9",
+          "family": "lightgbm",
+          "actual_origin": "builtin",
+          "weight": 0.5
+        },
+        {
+          "trial_id": "t018_4770b5e0",
+          "family": "xgboost",
+          "actual_origin": "llm",
+          "weight": 0.5
+        }
+      ]
+    },
+    {
+      "trial_id": "t028_ef684c23",
+      "actual_origin": "llm",
+      "family": "lightgbm",
+      "primary_rmse": 30.690250148160278,
+      "parent_id": "t017_8d4dfac9",
+      "parent_primary_rmse": 30.79619442465367,
+      "parent_rmse_gain": 0.10594427649339266,
+      "hypothesis": "The blend's State_2 slice shows loss_ratio 1.79 with overprediction bias; adding State_Factor×building_class category crossings to the LightGBM fair-residual member targets state-specific building-class patterns that the base model may miss without explicit interactions.",
+      "llm_call": 11,
+      "llm_request_wall_seconds": 92.62061894299404,
+      "fit_attempt_wall_seconds": 3.4713533020112664,
+      "completed_elapsed_seconds": 1083.206,
+      "completed_at_utc": "2026-10-24T20:59:17.914556+00:00",
+      "state": "primary_only",
+      "eligible_for_final_comparison": false,
+      "admission_research_ids": [],
+      "actual_base_fits_recorded": null,
+      "training_completed": true,
+      "worker_started": true,
+      "best_member_primary_rmse": null,
+      "gain_vs_best_member": null,
+      "ensemble_members": []
+    },
+    {
+      "trial_id": "t029_8be51f9d",
+      "actual_origin": "llm",
+      "family": "xgboost",
+      "primary_rmse": 30.356054790906633,
+      "parent_id": "t018_4770b5e0",
+      "parent_primary_rmse": 30.367121446214266,
+      "parent_rmse_gain": 0.01106665530763351,
+      "hypothesis": "Cold rows carry 62% of squared error with RMSE 51.25 vs warm 21.15 because they lack historical baselines; adding explicit pairwise numeric interactions (ratio and product of the most informative numeric columns) may give XGBoost better raw-feature signal for cold-row prediction.",
+      "llm_call": 11,
+      "llm_request_wall_seconds": 92.62061894299404,
+      "fit_attempt_wall_seconds": 3.3607948630087776,
+      "completed_elapsed_seconds": 1087.003,
+      "completed_at_utc": "2026-10-24T20:59:21.711277+00:00",
+      "state": "secondary_confirmed",
+      "eligible_for_final_comparison": true,
+      "admission_research_ids": [
+        "research_011"
+      ],
+      "actual_base_fits_recorded": null,
+      "training_completed": true,
+      "worker_started": true,
+      "best_member_primary_rmse": null,
+      "gain_vs_best_member": null,
+      "ensemble_members": []
+    },
+    {
+      "trial_id": "t032_7104ca20",
+      "actual_origin": "llm",
+      "family": "llm_ensemble",
+      "primary_rmse": 30.121486720093348,
+      "parent_id": "t029_8be51f9d",
+      "parent_primary_rmse": 30.356054790906633,
+      "parent_rmse_gain": 0.23456807081328535,
+      "hypothesis": "The two best single models are from different families with opposing warm-row biases (xgboost t029 warm bias +0.97 overpredicting, lightgbm t028 warm bias -0.30) and non-overlapping worst slices (t029 overpredicts september_min_temp_c rows, t028 underpredicts october_min_temp_c rows), so a fixed equal-weight average should cancel some residual error and beat the best member's 30.356 RMSE; if the blended score is not below 30.356 on the same validation rows, the hypothesis is refuted.",
+      "llm_call": 12,
+      "llm_request_wall_seconds": 40.04750326099747,
+      "fit_attempt_wall_seconds": 4.518105570998159,
+      "completed_elapsed_seconds": 1146.736,
+      "completed_at_utc": "2026-10-24T21:00:21.444297+00:00",
+      "state": "secondary_confirmed",
+      "eligible_for_final_comparison": true,
+      "admission_research_ids": [
+        "research_009"
+      ],
+      "actual_base_fits_recorded": 2,
+      "training_completed": true,
+      "worker_started": true,
+      "best_member_primary_rmse": 30.356054790906633,
+      "gain_vs_best_member": 0.23456807081328535,
+      "ensemble_members": [
+        {
+          "trial_id": "t029_8be51f9d",
+          "family": "xgboost",
+          "actual_origin": "llm",
+          "weight": 0.5
+        },
+        {
+          "trial_id": "t028_ef684c23",
+          "family": "lightgbm",
+          "actual_origin": "llm",
+          "weight": 0.5
+        }
+      ]
+    },
+    {
+      "trial_id": "t036_5a67f2be",
+      "actual_origin": "llm",
+      "family": "xgboost",
+      "primary_rmse": 30.335913079281568,
+      "parent_id": "t029_8be51f9d",
+      "parent_primary_rmse": 30.356054790906633,
+      "parent_rmse_gain": 0.020141711625065284,
+      "hypothesis": "The best blend t032 still shows a State_2 slice with loss ratio 1.81 and mean residual +7.92 overprediction, and its lightgbm member t028 already uses this State_Factor x building_class cross while the xgboost member t029 does not; adding the cross targets that state-level overprediction. Refuted if the child's RMSE is not below t029's 30.356054790906633 on the same split.",
+      "llm_call": 14,
+      "llm_request_wall_seconds": 97.17573110599187,
+      "fit_attempt_wall_seconds": 3.0665044960041996,
+      "completed_elapsed_seconds": 1355.673,
+      "completed_at_utc": "2026-10-24T21:03:50.380826+00:00",
+      "state": "secondary_confirmed",
+      "eligible_for_final_comparison": true,
+      "admission_research_ids": [
+        "research_010"
+      ],
+      "actual_base_fits_recorded": null,
+      "training_completed": true,
+      "worker_started": true,
+      "best_member_primary_rmse": null,
+      "gain_vs_best_member": null,
+      "ensemble_members": []
+    },
+    {
+      "trial_id": "t046_7f5a4d0e",
+      "actual_origin": "llm",
+      "family": "llm_ensemble",
+      "primary_rmse": 30.05475321335378,
+      "parent_id": "t029_8be51f9d",
+      "parent_primary_rmse": 30.356054790906633,
+      "parent_rmse_gain": 0.30130157755285225,
+      "hypothesis": "The fixed two-member blend already beat both single best families (t032 at 30.12 versus t036 at 30.34 and t028 at 30.69), so adding the diverse histgb member at low weight tests whether further error decorrelation lowers RMSE; a score above the two-member blend refutes it.",
+      "llm_call": 19,
+      "llm_request_wall_seconds": 34.87313280699891,
+      "fit_attempt_wall_seconds": 5.7654528739949455,
+      "completed_elapsed_seconds": 1861.629,
+      "completed_at_utc": "2026-10-24T21:12:16.337048+00:00",
+      "state": "secondary_confirmed",
+      "eligible_for_final_comparison": true,
+      "admission_research_ids": [
+        "research_014"
+      ],
+      "actual_base_fits_recorded": 3,
+      "training_completed": true,
+      "worker_started": true,
+      "best_member_primary_rmse": 30.356054790906633,
+      "gain_vs_best_member": 0.30130157755285225,
+      "ensemble_members": [
+        {
+          "trial_id": "t029_8be51f9d",
+          "family": "xgboost",
+          "actual_origin": "llm",
+          "weight": 0.4
+        },
+        {
+          "trial_id": "t028_ef684c23",
+          "family": "lightgbm",
+          "actual_origin": "llm",
+          "weight": 0.4
+        },
+        {
+          "trial_id": "t041_c3c76611",
+          "family": "histgb",
+          "actual_origin": "builtin",
+          "weight": 0.2
+        }
+      ]
+    },
+    {
+      "trial_id": "t068_1ba9c13c",
+      "actual_origin": "llm",
+      "family": "llm_ensemble",
+      "primary_rmse": 30.095562788608436,
+      "parent_id": "t028_ef684c23",
+      "parent_primary_rmse": 30.690250148160278,
+      "parent_rmse_gain": 0.5946873595518412,
+      "hypothesis": "The measured frontier blend t046 (30.0548 RMSE) uses xgboost member t029, while t036 is the strongest observed xgboost recipe at 30.3359 with the same temporal-history representation; substituting only that member tests whether upgrading the weakest-metric component lowers blend RMSE. Refuted if this blend does not beat t046's 30.0548 on its paired admission comparison.",
+      "llm_call": 32,
+      "llm_request_wall_seconds": 36.42060452100122,
+      "fit_attempt_wall_seconds": 8.290291807003086,
+      "completed_elapsed_seconds": 2989.408,
+      "completed_at_utc": "2026-10-24T21:31:04.116248+00:00",
+      "state": "secondary_confirmed",
+      "eligible_for_final_comparison": true,
+      "admission_research_ids": [
+        "research_022"
+      ],
+      "actual_base_fits_recorded": 3,
+      "training_completed": true,
+      "worker_started": true,
+      "best_member_primary_rmse": 30.335913079281568,
+      "gain_vs_best_member": 0.24035029067313118,
+      "ensemble_members": [
+        {
+          "trial_id": "t028_ef684c23",
+          "family": "lightgbm",
+          "actual_origin": "llm",
+          "weight": 0.4
+        },
+        {
+          "trial_id": "t041_c3c76611",
+          "family": "histgb",
+          "actual_origin": "builtin",
+          "weight": 0.2
+        },
+        {
+          "trial_id": "t036_5a67f2be",
+          "family": "xgboost",
+          "actual_origin": "llm",
+          "weight": 0.4
+        }
+      ]
+    }
+  ],
+  "best_result_feedback_to_llm": [
+    {
+      "call": 21,
+      "payload_sha256": "69e8aa4eac93d29db91f1fc7a5bcf19eda36449817478fdde9dfa1c8e140a3b0",
+      "facts": [
+        {
+          "fact_id": "t046_7f5a4d0e:score",
+          "value": 30.05475321335378
+        }
+      ],
+      "subsequent_response_status": "ok",
+      "request_sha256": "cb9fd6aab21d75f663fc4a0434ce8e3c8cf609eeaf645c798c2e6d5882dac4ee"
+    },
+    {
+      "call": 22,
+      "payload_sha256": "5c8728ee0c20544d78b233e3e72a0158ed4674b06cb1588c3c6414e8439ccecb",
+      "facts": [
+        {
+          "fact_id": "research_014:validation_audit.mean_utility_gain",
+          "value": 3.345318227624798
+        },
+        {
+          "fact_id": "research_014:validation_audit.min_utility_gain",
+          "value": 0.7060741382851248
+        },
+        {
+          "fact_id": "research_014:validation_audit.stability",
+          "value": "consistently_improved"
+        },
+        {
+          "fact_id": "t046_7f5a4d0e:score",
+          "value": 30.05475321335378
+        }
+      ],
+      "subsequent_response_status": "ok",
+      "request_sha256": "75d4a7951f1211f0a1994e6bd90b64c0f1d2e3c011fc15c3836fb7db8f002f22"
+    }
+  ],
+  "measured_cost": {
+    "observed_last_event_elapsed_seconds": 3287.607,
+    "primary_attempts": 74,
+    "primary_status_counts": {
+      "ok": 73,
+      "error": 1
+    },
+    "primary_origin_counts": {
+      "builtin": 38,
+      "llm": 36
+    },
+    "primary_attempt_wall_seconds_sum": 540.540902216002,
+    "completed_llm_request_count": 36,
+    "llm_status_counts": {
+      "ok": 27,
+      "error": 9
+    },
+    "pending_llm_call": 37,
+    "completed_llm_request_wall_seconds_sum": 2578.493225869999,
+    "completed_llm_request_median_seconds": 62.365131148006185,
+    "completed_timeout_count": 8,
+    "timeout_wall_seconds_sum": 960.6299184870004,
+    "measured_phase_seconds_from_request_37": {
+      "planning": 2606.8904205210274,
+      "candidate_search": 1.3050610680365935,
+      "primary_fit": 541.1325267690117,
+      "selection": 12.161837530060438,
+      "screening": 0.13853312299761456,
+      "secondary_validation": 105.76108996696712
+    },
+    "research_records": 25,
+    "paired_validation_actions": 17,
+    "research_action_wall_seconds_sum": 101.2311460509809,
+    "secondary_physical_worker_attempts": 44,
+    "secondary_cached_fit_reuses": 24,
+    "secondary_physical_worker_status_counts": {
+      "ok": 42,
+      "error": 2
+    },
+    "secondary_physical_baseline_attempts": 10,
+    "cpu_time_seconds": null,
+    "cost_scope": "Measured wall spans. Planning includes request durations; secondary actions include their workers. These inclusive quantities must not be added twice. Worker attempts can contain multiple ensemble base fits; cached use is not a new physical fit. CPU accounting unavailable in these source files."
+  },
+  "llm_errors": [
+    {
+      "call": 7,
+      "status": "error",
+      "safe_reason": "TimeoutError",
+      "request_wall_seconds": 120.00503501998901
+    },
+    {
+      "call": 8,
+      "status": "error",
+      "safe_reason": "TimeoutError",
+      "request_wall_seconds": 120.10343876900151
+    },
+    {
+      "call": 16,
+      "status": "error",
+      "safe_reason": "TimeoutError",
+      "request_wall_seconds": 120.10340032599925
+    },
+    {
+      "call": 17,
+      "status": "error",
+      "safe_reason": "TimeoutError",
+      "request_wall_seconds": 120.10377681000682
+    },
+    {
+      "call": 20,
+      "status": "error",
+      "safe_reason": "TimeoutError",
+      "request_wall_seconds": 120.0543550930015
+    },
+    {
+      "call": 25,
+      "status": "error",
+      "safe_reason": "TimeoutError",
+      "request_wall_seconds": 120.10328175099858
+    },
+    {
+      "call": 30,
+      "status": "error",
+      "safe_reason": "TimeoutError",
+      "request_wall_seconds": 120.05216783800279
+    },
+    {
+      "call": 31,
+      "status": "error",
+      "safe_reason": "Invalid top-level keys: evidence_claims, hypothesis. The response root supports only candidates or research_actions; example labels are never wrapper keys",
+      "request_wall_seconds": 21.65034966499661
+    },
+    {
+      "call": 34,
+      "status": "error",
+      "safe_reason": "TimeoutError",
+      "request_wall_seconds": 120.10446288000094
+    }
+  ],
+  "known_failed_hypotheses": [
+    {
+      "trial_id": "t053_b0ecdc94",
+      "primary_rmse": 30.217587354900424,
+      "admission_research_id": "research_016",
+      "status": "unavailable",
+      "safe_reasons": [
+        "OOF plan unavailable: fewer_than_two_time_periods",
+        "OOF plan unavailable: fewer than two complete folds"
+      ],
+      "not_selected": true
+    },
+    {
+      "trial_id": "t063_2a353e72",
+      "status": "error",
+      "safe_reason": "Historical residuals require rmse/mae regression, no target transform, and mean/last_mean baseline",
+      "attempt_wall_seconds": 0.9729277209989959,
+      "not_selected": true
+    }
+  ],
+  "caveats": [
+    "The HistGB component t041 is a builtin mutation of an LLM parent; the three-member composition itself was proposed by live LLM.",
+    "Per-recipe parent gains use the same primary split; no independent causal claim beyond the specified paired recipe difference.",
+    "A stronger primary single model t036 did not improve the blend when substituted (t068 score30.09556 versus t04630.05475).",
+    "No scale normalization: reported RMSE is raw site_eui. Neither raw0.30 nor raw30 is reached here.",
+    "Source metadata error monitoring/classification of architectural implications is owned by root and the other reviewer."
+  ]
+}

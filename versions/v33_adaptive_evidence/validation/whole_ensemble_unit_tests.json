@@ -1,0 +1,40 @@
+{
+  "test_modules": [
+    "test_automatic_v33_ensemble",
+    "test_ensemble_engine_v27",
+    "test_ensemble_admission_v30",
+    "test_ensemble_components_v30",
+    "test_secondary_cache_v32",
+    "test_engine_budget_v32",
+    "test_search_v33_budget",
+    "test_decisions_v29",
+    "test_research_tools_v16",
+    "test_ensemble_tools_v27",
+    "test_refit_completion_v29",
+    "test_refit_quality_guard_v18"
+  ],
+  "tests_run": 160,
+  "passed": false,
+  "failure_count": 2,
+  "error_count": 2,
+  "skipped_count": 0,
+  "wall_seconds": 3.7399328339961357,
+  "failures": [
+    {
+      "test": "test_both_recipes_receive_the_same_locked_time_cap (test_research_tools_v16.EngineResearchTests.test_both_recipes_receive_the_same_locked_time_cap)",
+      "traceback": "Traceback (most recent call last):\n  File \"/home/lockr/projects/FrankenML_AlphaFuture2026/versions/v33_adaptive_evidence/tests/test_research_tools_v16.py\", line 232, in test_both_recipes_receive_the_same_locked_time_cap\n    self.assertLessEqual(sum(allowances), engine.config.seconds * .20)\nAssertionError: 120.0 not less than or equal to 60.0\n"
+    },
+    {
+      "test": "test_empty_budget_produces_explicit_unavailable_without_fits (test_research_tools_v16.EngineResearchTests.test_empty_budget_produces_explicit_unavailable_without_fits)",
+      "traceback": "Traceback (most recent call last):\n  File \"/home/lockr/projects/FrankenML_AlphaFuture2026/versions/v33_adaptive_evidence/tests/test_research_tools_v16.py\", line 201, in test_empty_budget_produces_explicit_unavailable_without_fits\n    self.assertIn(\"Insufficient budget\", result[\"reason\"])\nAssertionError: 'Insufficient budget' not found in 'Insufficient wall budget for complete canonical paired execution while preserving feedback, follow-up and finalization'\n"
+    },
+    {
+      "test": "test_tool_result_is_fed_back_without_new_model_and_not_reasked_forever (test_research_tools_v16.EngineResearchTests.test_tool_result_is_fed_back_without_new_model_and_not_reasked_forever)",
+      "traceback": "Traceback (most recent call last):\n  File \"/home/lockr/projects/FrankenML_AlphaFuture2026/versions/v33_adaptive_evidence/tests/test_research_tools_v16.py\", line 269, in test_tool_result_is_fed_back_without_new_model_and_not_reasked_forever\n    self.assertTrue(engine._ask())\n                    ^^^^^^^^^^^^^\n  File \"/home/lockr/projects/FrankenML_AlphaFuture2026/versions/v33_adaptive_evidence/src/frankenml_engine.py\", line 2055, in _ask\n    mean_api = self.planner.wall_seconds / max(1, self.planner.calls)\n               ^^^^^^^^^^^^^^^^^^^^^^^^^\nAttributeError: 'types.SimpleNamespace' object has no attribute 'wall_seconds'\n"
+    },
+    {
+      "test": "test_retrieved_large_recipe_cannot_exceed_context_cap (test_research_tools_v16.PlannerResearchTests.test_retrieved_large_recipe_cannot_exceed_context_cap)",
+      "traceback": "Traceback (most recent call last):\n  File \"/home/lockr/projects/FrankenML_AlphaFuture2026/versions/v33_adaptive_evidence/tests/test_research_tools_v16.py\", line 121, in test_retrieved_large_recipe_cannot_exceed_context_cap\n    payload = self.planner(directory)._compact_payload({\"columns\": columns}, history, history[-2:], 30,\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/lockr/projects/FrankenML_AlphaFuture2026/versions/v33_adaptive_evidence/src/frankenml_llm.py\", line 2123, in _compact_payload\n    packed = self._bound_context_payload(payload, purpose,\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/lockr/projects/FrankenML_AlphaFuture2026/versions/v33_adaptive_evidence/src/frankenml_llm.py\", line 2043, in _bound_context_payload\n    raise ValueError(failure[\"message\"])\nValueError: Exact mandatory context exceeds the available payload budget\n"
+    }
+  ]
+}

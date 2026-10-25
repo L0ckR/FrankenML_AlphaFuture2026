@@ -1,0 +1,68 @@
+{
+  "component": [
+    "native_model_output",
+    "worker_publication",
+    "measured_phase_observability"
+  ],
+  "created_utc": "2026-10-24T18:11:26.803034+00:00",
+  "status": "component_checks_and_independent_review_passed",
+  "reproduced_defects": [
+    {
+      "id": "native_nonfinite_replacement",
+      "before": "NaN/Infinity converted to fabricated finite values or distributions before strict downstream validation",
+      "after": "Native finite, shape, probability range and positive-mass checks fail explicitly; valid OVA normalization remains"
+    },
+    {
+      "id": "native_row_broadcast",
+      "before": "A single classifier output row can broadcast over all input rows; regression NxK flattening and residual Nx1 broadcasting create wrong-shape output",
+      "after": "Native row counts and scalar regression shape checked before alignment; finite1D residual offset required"
+    },
+    {
+      "id": "worker_publishes_invalid_arrays",
+      "before": "Worker could publish invalid output arrays and an ok result before parent validation",
+      "after": "All valid/test/confirmation output contracts checked before artifact/result publication"
+    },
+    {
+      "id": "phase_scope_ambiguity",
+      "before": "Only aggregate worker wall and inclusive fit time available",
+      "after": "Consecutive measured preparation/fit_predict/confirmation/diagnostic/validation/serialization wall intervals with explicit inclusive scope"
+    }
+  ],
+  "verification": {
+    "native_tests": 11,
+    "native_before_assertion_failures": 30,
+    "worker_mock_tests": 4,
+    "stage_chain_tests": 6,
+    "existing_confirmation_transport_tests": 5,
+    "models_trained": 0,
+    "api_calls": 0,
+    "original_task_data_read": false,
+    "external_results_read": false
+  },
+  "observability": "Metadata chain inspector distinguishes request/success/candidate/training/sent feedback/answered feedback; never emits raw response or claims qualification",
+  "limitations": [
+    "Component correctness evidence, not a measured improvement in original task quality.",
+    "Native finite clipping policy otherwise unchanged.",
+    "OVA normalization is intentional and not probability calibration.",
+    "Special-family numerical contracts still require their own task-specific checks; generic worker boundary is now enforced.",
+    "Live V35 remains immutable; new production code not launched."
+  ],
+  "files": {
+    "src/frankenml_models.py": "499759e7284cc0c091e864eb286aa44032ae8f33f304d5f8957038be4c2a6db5",
+    "src/frankenml_worker.py": "01344648e781aa79196139997fa58ffe86248b5fef6871b2e6cf4eb8deea06c7",
+    "scripts/stage_chain.py": "584c495eba48eb13e669272e91218781ce4b34502e7cfaa43a934841bc92a374",
+    "tests/test_model_components.py": "cd2175001918d0cb7315464660606a04bc7c854724c73eaba16d1d681da9ec78",
+    "tests/test_execution_components.py": "e724a206c998f100a0dd0de85e1d62edf20ea5a506850050a126289e9f9e9b02",
+    "tests/test_stage_chain.py": "9864df7d8d151948d905501effe8aedbfbb4944310fba0e99b5d067f0ba14b65",
+    "validation/model_components_before.log": "3f5d21031357bb06dce35d4b63163703ec34aa4e4a046cbdcac61de323ea7de6",
+    "validation/model_components_after.log": "4c3b3b2f85f7f81206f2731efca1a5c61f58b2f6c54d820b4003b988757b84ec",
+    "validation/execution_components_after.log": "695740ed3e331ab197d319c0583c80d3da82c6f6907858707263c696687d7446",
+    "validation/stage_chain_tests.log": "d8788fb668ab485288228ba408880db88f6bc1e91fecb5466716ec0bebc051a5",
+    "validation/confirmation_transport_regression.log": "428ce12e165833863bf980a609b48d3faecc0a39732ad369c7f27e966499d97f"
+  },
+  "independent_review": {
+    "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/versions/v36_component_quality/validation/model_worker_independent_review.json",
+    "sha256": "fdeaeb3e7f0dba0ab2115282f87abfd3e471bbf289052a84f17a2f5c401efa66"
+  },
+  "updated_utc": "2026-10-24T18:22:10.678818+00:00"
+}

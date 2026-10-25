@@ -1,0 +1,65 @@
+{
+  "version": "V28 sequential candidate",
+  "architecture": "sequential proposal -> training -> feedback -> validation -> locked selection -> atomic full refit",
+  "source_base": "V27 tools and validation with the V22 sequential control flow; no AsyncSearch or harness packaged",
+  "defaults": {
+    "seconds": 10620,
+    "threads": 8,
+    "memory_mb": 32768,
+    "llm_execution": "sync",
+    "context_tokens": 65536
+  },
+  "features_retained": [
+    "live LLM analysis with concrete evidence and feedback",
+    "data distributions, residual slices, cleaning, anomalies, text features, classical estimators, optional installed Optuna",
+    "time/group/duplicate-aware CV and sub-sample screening",
+    "inspect_ensemble, fixed blend, OOF convex blend, OOF stacking",
+    "exact-recipe harmful-change rejection and preserved incumbent ensembles",
+    "full-fit completion and resource fallbacks"
+  ],
+  "changes": [
+    "Actually sequential even with time budget; no background search or planner jobs",
+    "Resumable deadline-bounded parent expansion, no 200-parent false exhaustion",
+    "Measured time checks and reserves instead of halfway through a 10000-trial cap",
+    "Bounded same-evidence retry after transport/parse failure; exact repair provenance",
+    "Sparse temporal history retained when independent reserve consumes too much fit capacity; explicitly adaptive evidence with at least two real earlier windows",
+    "Distinct fixed blend/OOF blend/stack raw identities; no cross-method duplicate collision"
+  ],
+  "limits": [
+    "No quality benchmark for V28 yet",
+    "Adaptive development checks without an independent reserve are not independent evidence of generalization",
+    "A positive LLM/ensemble gain is never guaranteed",
+    "Competition ZIP contains only Python files; no dependency/model/tokenizer downloads",
+    "Default memory may be reduced if the detected container limit is smaller"
+  ],
+  "archive_sha256": "c0c40d26978e544e15a7f5897478256ab054e8549ab106c2e03f8275c7efeee3",
+  "unit_tests": {
+    "passed": 368,
+    "failed": 0
+  },
+  "offline_smoke": "Exact ZIP: regression and classification, each with actual fixed blend, OOF blend, stack, secondary validation, feedback and selected stack full refit; fake LLM transport, kernel network blocked",
+  "live_smoke": {
+    "passed": true,
+    "wall_seconds": 245.02467592999892,
+    "http_attempts": 5,
+    "http_responses": 4,
+    "parsed_responses": 2,
+    "llm_recipes_trained": 1,
+    "primary_fits": 7,
+    "secondary_fits": 4,
+    "full_refits": 2,
+    "final_review": "accepted with 17 verified facts",
+    "ordinary_feedback_after_training_parsed": false,
+    "feedback_scope": "successful later feedback only in final review",
+    "errors": {
+      "invalid_json_responses": 2,
+      "timeout": 1
+    },
+    "quality_benchmark": false
+  },
+  "previous_frozen_files_unchanged": 44,
+  "completed_monitors": {
+    "frankenml-v26": "deleted after completed comparison report",
+    "frankenml-v27-llm": "deleted after completed comparison report"
+  }
+}

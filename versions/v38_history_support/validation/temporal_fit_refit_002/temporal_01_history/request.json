@@ -1,0 +1,126 @@
+{
+  "work_dir": "/home/lockr/projects/FrankenML_AlphaFuture2026/versions/v38_history_support/validation/temporal_fit_refit_002/temporal_01_history",
+  "package_root": "/home/lockr/projects/FrankenML_AlphaFuture2026/versions/v38_history_support/validation/temporal_fit_refit_002/exact_zip",
+  "task_type": "regression",
+  "metric": "rmse",
+  "n_classes": 0,
+  "candidate": {
+    "family": "lightgbm",
+    "params": {
+      "n_estimators": 1200,
+      "num_leaves": 31,
+      "learning_rate": 0.05,
+      "min_child_samples": 25,
+      "reg_lambda": 2.0,
+      "max_bin": 127
+    },
+    "features": {
+      "temporal_history": {
+        "time_column": "Year_Factor",
+        "keys": [
+          [
+            "floor_area",
+            "building_class",
+            "State_Factor",
+            "facility_type",
+            "year_built"
+          ]
+        ],
+        "smoothing": 2.0,
+        "residual_baseline": "last_mean"
+      },
+      "missing_count": true
+    },
+    "target_transform": "none",
+    "class_weight_power": 0.0,
+    "hypothesis": "t015 runs with missing_count off while t012's error slices flag rows with missing year_built as elevated-loss overprediction, and the same toggle previously improved its parent chain. Adding only missing_count tests whether surfacing row missingness reduces that overprediction; refuted if the paired admission score does not beat the anchor.",
+    "parent_id": "t015_729d9e68",
+    "reference_ids": [],
+    "origin": "llm",
+    "evidence_claims": [
+      {
+        "fact_id": "t015_729d9e68:score",
+        "value": 31.938392176361514
+      },
+      {
+        "fact_id": "t008_236c2194:parent_comparison.utility_delta",
+        "value": 0.1779879994985123
+      },
+      {
+        "fact_id": "t012_8c73230e:score",
+        "value": 33.862973292156845
+      }
+    ],
+    "column_validation": {
+      "status": "deferred",
+      "reason": "requires_actual_temporal_representation"
+    },
+    "evidence_audit": {
+      "status": "passed",
+      "passed": true,
+      "checks": [
+        {
+          "claim_index": 0,
+          "passed": true,
+          "fact_id": "t015_729d9e68:score",
+          "observed_value": 31.938392176361514,
+          "claimed_value": 31.938392176361514
+        },
+        {
+          "claim_index": 1,
+          "passed": true,
+          "fact_id": "t008_236c2194:parent_comparison.utility_delta",
+          "observed_value": 0.1779879994985123,
+          "claimed_value": 0.1779879994985123
+        },
+        {
+          "claim_index": 2,
+          "passed": true,
+          "fact_id": "t012_8c73230e:score",
+          "observed_value": 33.862973292156845,
+          "claimed_value": 33.862973292156845
+        }
+      ],
+      "errors": [],
+      "claims_checked": 3,
+      "facts_available": 94,
+      "claim_requirement_active": true,
+      "scope": "Structured observed-fact citations only; free-form reasoning and causal claims are not verified.",
+      "call": 6,
+      "request_sha256": "fdda2f2da7f029e388a1e5edac9e92a1419edc62d8c0a82e798319c6422223e3",
+      "observed_facts_sha256": "68ff58157ee2c94510a761c8304c94da6cf72c04dc15753438409db4b11d1476"
+    },
+    "proposal_parent_diff": {
+      "semantic_change": true,
+      "changes": [
+        {
+          "path": "features.missing_count",
+          "before": false,
+          "after": true
+        }
+      ],
+      "candidate_fingerprint": "e79182629cf08054",
+      "parent_fingerprint": "dc0085bcb90d0fd4"
+    },
+    "proposal_provenance": {
+      "schema_version": 1,
+      "stage": "planner_acceptance_before_queue",
+      "raw_proposal_sha256": "e5a7586fe61f6f4d2c8babb83a7f15290c790e2ab6f220fd9081ed1730e38bca",
+      "resolved_recipe_sha256": "a81048092558bcfbc7b8bc052e70388708ed356eeee2f368d171418c7259aac5",
+      "normalized_recipe_sha256": "a81048092558bcfbc7b8bc052e70388708ed356eeee2f368d171418c7259aac5",
+      "raw_parent_id": "t015_729d9e68",
+      "proposal_index": 1,
+      "call": 6,
+      "request_sha256": "fdda2f2da7f029e388a1e5edac9e92a1419edc62d8c0a82e798319c6422223e3",
+      "documented_normalizations": []
+    }
+  },
+  "seed": 20261028,
+  "threads": 8,
+  "max_seconds": 40,
+  "save_model": true,
+  "toolkit_enabled": true,
+  "task_metadata": {
+    "text_columns": []
+  }
+}

@@ -1,0 +1,203 @@
+{
+  "task_type": "regression",
+  "metric": "rmse",
+  "target": "outcome",
+  "n_train": 600,
+  "n_test": 17,
+  "n_features": 4,
+  "rows": {
+    "train": 600,
+    "test": 17
+  },
+  "id_columns": [
+    "sample_key"
+  ],
+  "columns": [
+    "x",
+    "z",
+    "noise",
+    "category"
+  ],
+  "dtypes": {
+    "x": "float64",
+    "z": "float64",
+    "noise": "float64",
+    "category": "category"
+  },
+  "categorical_columns": [
+    "category"
+  ],
+  "missing": {
+    "x": {
+      "train_fraction": 0.0,
+      "test_fraction": 0.0
+    },
+    "z": {
+      "train_fraction": 0.0,
+      "test_fraction": 0.0
+    },
+    "noise": {
+      "train_fraction": 0.035,
+      "test_fraction": 0.058823529411764705
+    },
+    "category": {
+      "train_fraction": 0.03333333333333333,
+      "test_fraction": 0.0
+    }
+  },
+  "target_summary": {
+    "type": "regression",
+    "scope": "search_training_only",
+    "mean": -0.16284306828250403,
+    "std": 2.1871847947708045,
+    "quantiles": {
+      "0": -7.231378984703691,
+      "0.01": -4.93240857263968,
+      "0.1": -2.979923359531498,
+      "0.5": -0.20230645795340602,
+      "0.9": 2.6564988692028675,
+      "0.99": 4.9455254311114,
+      "1": 6.166752795286143
+    }
+  },
+  "duplicates": {
+    "train_duplicate_rows": 0,
+    "train_rows_in_duplicate_groups": 0,
+    "unique_train_feature_rows": 600,
+    "conflicting_target_groups": 0,
+    "test_seen_in_train_count": 0,
+    "test_seen_in_train_fraction": 0.0,
+    "target_conflict_scope": "search_training_only"
+  },
+  "shift": {
+    "numeric": [
+      {
+        "column": "noise",
+        "train_min": -3.83053467657554,
+        "train_max": 3.151738889489529,
+        "train_median": 0.0215281843372076,
+        "test_median": -0.10046755351751495,
+        "standardized_median_shift": 0.0884732114845904,
+        "outside_train_range_fraction": 0.0
+      },
+      {
+        "column": "z",
+        "train_min": -2.7750676998597603,
+        "train_max": 3.205521804813328,
+        "train_median": -0.00463014952589545,
+        "test_median": 0.095316248604561,
+        "standardized_median_shift": 0.07893049029086338,
+        "outside_train_range_fraction": 0.0
+      },
+      {
+        "column": "x",
+        "train_min": -3.725967325289941,
+        "train_max": 3.1228137429110467,
+        "train_median": -0.0610106727439747,
+        "test_median": -0.1276153389898225,
+        "standardized_median_shift": 0.0462025855972358,
+        "outside_train_range_fraction": 0.0
+      }
+    ],
+    "categorical": [
+      {
+        "column": "category",
+        "train_unique": 3,
+        "test_unique": 1,
+        "unseen_test_fraction": 1.0
+      }
+    ]
+  },
+  "temporal_signals": [],
+  "group_signals": [],
+  "dictionary": [
+    {
+      "feature": "sample_key",
+      "role": "id",
+      "dtype": "category"
+    },
+    {
+      "feature": "x",
+      "role": "feature",
+      "dtype": "numeric"
+    },
+    {
+      "feature": "z",
+      "role": "feature",
+      "dtype": "numeric"
+    },
+    {
+      "feature": "noise",
+      "role": "feature",
+      "dtype": "numeric"
+    },
+    {
+      "feature": "category",
+      "role": "feature",
+      "dtype": "category"
+    },
+    {
+      "feature": "outcome",
+      "role": "target",
+      "dtype": "numeric"
+    }
+  ],
+  "feature_sample_records": [
+    {
+      "category": null,
+      "x": 0.1147277536037973,
+      "z": -0.4528366773129437,
+      "noise": null
+    },
+    {
+      "category": "two",
+      "x": 0.4623559974378364,
+      "z": -0.1179964840411193,
+      "noise": 0.3431629446879452
+    },
+    {
+      "category": "three",
+      "x": -0.1542157357522985,
+      "z": -0.3019811037214067,
+      "noise": -0.6286673069652131
+    }
+  ],
+  "output_kind": "regression",
+  "positive_class": null,
+  "task_metadata": {
+    "text_columns": []
+  },
+  "text_columns": [],
+  "ignored_test_columns": [],
+  "positive_class_source": "not_applicable",
+  "input_files": {
+    "train.csv": "data/train.csv",
+    "test.csv": "data/test.csv",
+    "data_dictionary.csv": "data/data_dictionary.csv",
+    "sample_submission.csv": "data/sample_submission.csv"
+  },
+  "selection_metric": "rmse",
+  "runtime_family_availability": {
+    "tabm": {
+      "available": true,
+      "availability_scope": "module discovery only; working runtime checked inside fit worker",
+      "dependency": "torch==2.5.1",
+      "device": "cpu",
+      "optional": true,
+      "no_runtime_downloads": true,
+      "task_types": [
+        "classification",
+        "regression"
+      ],
+      "text_support": "categorical treatment only; text_linear provides sparse text features"
+    }
+  },
+  "selection_kind": "supervised_validation",
+  "compound_history_features": {
+    "allowed": false,
+    "rule": "Observed marginal test categories, including missingness, must have training support; this does not guarantee support for category combinations; no test labels are used"
+  },
+  "temporal_history_hypothesis": {
+    "eligible": false
+  }
+}

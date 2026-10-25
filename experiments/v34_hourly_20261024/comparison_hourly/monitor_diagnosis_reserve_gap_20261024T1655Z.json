@@ -1,0 +1,86 @@
+{
+  "schema_version": 1,
+  "created_utc": "2026-10-24T16:59:25.863501+00:00",
+  "kind": "read_only_scheduler_reserve_gap_diagnosis",
+  "parent_incident": "monitor_incident_classification_early_exhaustion_20261024T1655Z.json",
+  "attempt": "s20261028/v33/original_classification_shift",
+  "observed_search_stop": {
+    "event": "sequential_search_stopped",
+    "elapsed_seconds": 1758.146,
+    "architecture": "sequential_v33",
+    "execution": "sync",
+    "concurrent_planning": false,
+    "stop_reason": "candidate_space_exhausted",
+    "phase_seconds": {
+      "planning": 482.648699,
+      "candidate_search": 0.791013,
+      "primary_fit": 1089.953172,
+      "selection": 8.399423,
+      "secondary_validation": 129.408321,
+      "screening": 0.26595
+    },
+    "phase_counts": {
+      "planning": 42,
+      "candidate_search": 39,
+      "primary_fit": 37,
+      "selection": 39,
+      "secondary_validation": 15,
+      "screening": 6
+    },
+    "midsearch_checks": 3,
+    "expansion_continuations": 0,
+    "remaining_seconds": 1833.8541044300073
+  },
+  "saved_proposal_costs": {
+    "refit_reserve_seconds": 316.70030691705796,
+    "additional_dispatch_seconds": 1327.6,
+    "expected_primary_seconds": 127.88118338797358,
+    "secondary_budget": {
+      "trial_id": "t037_72d2cc2b",
+      "estimated_seconds": 476.0,
+      "dispatch_seconds": 876.0,
+      "required_new_fits": 4,
+      "blocked_terminal_fits": 0,
+      "cached_fits": 0
+    }
+  },
+  "source_based_budget_reconstruction": {
+    "review_reserve_seconds": 180.0,
+    "pending_blend_search_reserve_seconds": 1824.300306917058,
+    "remaining_minus_reserve": 9.553797512949359,
+    "reserve_edge_predicate_remaining_le_reserve_plus8": false,
+    "next_primary_allowance_seconds": 6.553797512949359,
+    "candidate_affordability_80percent_seconds": 5.243038010359488,
+    "scope": "Reconstructed from saved pending-blend plan and frozen source; not an independently instrumented runtime search_reserve sample."
+  },
+  "last_expansion_scan": {
+    "reason": "no_affordable_unseen_primary_candidate",
+    "observed_records": 37,
+    "available_parent_count": 31,
+    "parent_limit": 200,
+    "parents_considered": 0,
+    "parents_skipped_cost": 0,
+    "variants_considered": 0,
+    "seen_variants": 0,
+    "cost_skipped_variants": 0,
+    "status": "no_affordable_unseen_mutation",
+    "round": 1,
+    "pending_parent_count": 0,
+    "scan_complete": true
+  },
+  "interpretation": "Pending whole-blend reservation leaves an allowance too small for ordinary candidates while the reserve-edge trigger is narrowly false. Search exits as candidate_space_exhausted and only finalization attempts the reserved blend. Its failure does not return control to search, leaving substantial time unused.",
+  "future_test": "Fake clock with remaining=reserve+9.55, ordinary costs>5.25, pending affordable blend/check: dispatch one pending reserved action, release unused reserve, and reconsider search after outcome. A failed blend stays terminal and confirmation remains locked for finalization.",
+  "source_evidence": {
+    "experiments/v34_hourly_20261024/comparison_hourly/runs/s20261028/v33/original_classification_shift/task/frankenml_runs/20261024T161112_3b7556128c7f42628739e777288dd4cf/automatic_ensemble_proposal.json": "6445cb8e53e0b7624733041f4034b4920c45cdad50ce39e0c4e32dff2d1bbaf7",
+    "experiments/v34_hourly_20261024/comparison_hourly/runs/s20261028/v33/original_classification_shift/task/frankenml_runs/20261024T161112_3b7556128c7f42628739e777288dd4cf/report.json": "775e5422f52ea124499d9209ac3e45acae06613c7661f72b1b1f3b84edf2ace5",
+    "versions/v33_adaptive_evidence/src/frankenml_sequential.py": "c220db29a78a66633951bf09b4ce107e43aef08ea2ec1258fd573255182ba5cc",
+    "versions/v33_adaptive_evidence/src/frankenml_engine.py": "2c5f95f29aac9c3d050c0f379250f232436d92a6caa21dda04ae0cee94c51de1",
+    "versions/v33_adaptive_evidence/src/frankenml_search.py": "f7e229c97f4d96f02c81ddaf0f2bbe4007fb4b54d84fae0cc2c2aa3d75f0cc2f"
+  },
+  "fits_started": 0,
+  "api_calls": 0,
+  "frozen_files_changed": false,
+  "outer_labels_read": false,
+  "prediction_contents_read": false,
+  "notification_planned": true
+}

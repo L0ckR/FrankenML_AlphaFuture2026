@@ -1,0 +1,512 @@
+{
+  "trial_id": "primary_candidate",
+  "candidate": {
+    "family": "llm_ensemble",
+    "params": {},
+    "features": {},
+    "target_transform": "none",
+    "class_weight_power": 0.0,
+    "ensemble": {
+      "method": "blend",
+      "members": [
+        {
+          "trial_id": "t029_8be51f9d",
+          "recipe": {
+            "family": "xgboost",
+            "params": {
+              "n_estimators": 1200,
+              "learning_rate": 0.05,
+              "max_depth": 6,
+              "subsample": 0.8,
+              "colsample_bytree": 0.9,
+              "reg_alpha": 0.05,
+              "reg_lambda": 5.0,
+              "min_child_weight": 5,
+              "early_stopping_rounds": 75,
+              "best_iteration": 88
+            },
+            "features": {
+              "temporal_history": {
+                "time_column": "Year_Factor",
+                "keys": [
+                  [
+                    "floor_area",
+                    "building_class",
+                    "State_Factor",
+                    "facility_type",
+                    "year_built"
+                  ]
+                ],
+                "smoothing": 2.0,
+                "residual_baseline": "last_mean"
+              },
+              "domain_weighting": "none",
+              "frequency_encoding": false,
+              "row_aggregates": false,
+              "drop_constant": true,
+              "numeric_coercion": true,
+              "parse_datetimes": false,
+              "missing_count": true,
+              "missing_indicators": true,
+              "numeric_coercion_threshold": 0.98,
+              "max_categories": 4096,
+              "min_category_count": 1,
+              "log_skew": false,
+              "category_interactions": false,
+              "pairwise": {
+                "top_n": 4,
+                "ops": [
+                  "ratio",
+                  "product"
+                ]
+              }
+            },
+            "target_transform": "none",
+            "class_weight_power": 0.0
+          }
+        },
+        {
+          "trial_id": "t028_ef684c23",
+          "recipe": {
+            "family": "lightgbm",
+            "params": {
+              "n_estimators": 1500,
+              "num_leaves": 63,
+              "learning_rate": 0.04,
+              "min_child_samples": 35,
+              "reg_lambda": 5.0,
+              "colsample_bytree": 0.9,
+              "residual_loss": "fair",
+              "best_iteration": 286
+            },
+            "features": {
+              "temporal_history": {
+                "time_column": "Year_Factor",
+                "keys": [
+                  [
+                    "floor_area",
+                    "building_class",
+                    "State_Factor",
+                    "facility_type",
+                    "year_built"
+                  ]
+                ],
+                "smoothing": 2.0,
+                "residual_baseline": "last_mean"
+              },
+              "category_interactions": [
+                [
+                  "State_Factor",
+                  "building_class"
+                ]
+              ]
+            },
+            "target_transform": "none",
+            "class_weight_power": 0.0
+          }
+        },
+        {
+          "trial_id": "t041_c3c76611",
+          "recipe": {
+            "family": "histgb",
+            "params": {
+              "max_iter": 500,
+              "max_leaf_nodes": 31,
+              "learning_rate": 0.06,
+              "l2_regularization": 2.0,
+              "min_samples_leaf": 25,
+              "best_iteration": 64
+            },
+            "features": {
+              "temporal_history": {
+                "time_column": "Year_Factor",
+                "keys": [
+                  [
+                    "floor_area",
+                    "building_class",
+                    "State_Factor",
+                    "facility_type",
+                    "year_built"
+                  ]
+                ],
+                "smoothing": 2.0,
+                "residual_baseline": "last_mean"
+              },
+              "missing_count": true,
+              "missing_indicators": true,
+              "category_interactions": true
+            },
+            "target_transform": "none",
+            "class_weight_power": 0.0
+          }
+        }
+      ],
+      "weights": [
+        0.4,
+        0.4,
+        0.2
+      ]
+    },
+    "parent_id": "t029_8be51f9d",
+    "reference_ids": [
+      "t028_ef684c23",
+      "t041_c3c76611"
+    ],
+    "hypothesis": "The fixed two-member blend already beat both single best families (t032 at 30.12 versus t036 at 30.34 and t028 at 30.69), so adding the diverse histgb member at low weight tests whether further error decorrelation lowers RMSE; a score above the two-member blend refutes it.",
+    "origin": "llm",
+    "changed_component": "ensemble_composition",
+    "evidence_claims": [
+      {
+        "fact_id": "t032_7104ca20:score",
+        "value": 30.121486720093348
+      },
+      {
+        "fact_id": "t036_5a67f2be:score",
+        "value": 30.335913079281568
+      }
+    ],
+    "evidence_audit": {
+      "status": "passed",
+      "passed": true,
+      "checks": [
+        {
+          "claim_index": 0,
+          "passed": true,
+          "fact_id": "t032_7104ca20:score",
+          "observed_value": 30.121486720093348,
+          "claimed_value": 30.121486720093348
+        },
+        {
+          "claim_index": 1,
+          "passed": true,
+          "fact_id": "t036_5a67f2be:score",
+          "observed_value": 30.335913079281568,
+          "claimed_value": 30.335913079281568
+        }
+      ],
+      "errors": [],
+      "claims_checked": 2,
+      "facts_available": 144,
+      "claim_requirement_active": true,
+      "scope": "Structured observed-fact citations only; free-form reasoning and causal claims are not verified.",
+      "call": 19,
+      "request_sha256": "2c7800c44f8be883192cd30d957278a2dce68594316a89e545f0aa6dfa2a9d2f",
+      "observed_facts_sha256": "1a807be4fd7908ed82b8975dbe0bb2ef2196129af97fb14ba8ead6c100bd8ada"
+    }
+  },
+  "purpose": "primary_search",
+  "status": "ok",
+  "score": 30.05475321335378,
+  "utility": -30.05475321335378,
+  "split_hash": "b35cb0132841433a53e8aa18f0a08b1b484d2635eb299fa922c266299af1ea8e",
+  "metadata": {
+    "family": "llm_ensemble",
+    "method": "blend",
+    "ensemble_recipe_sha256": "a4fa81f8222fd46e50ca50af16897347cb2601411016184c8edf8073d72f3f8b",
+    "view_schema_sha256": "566c530445ebaad0dabb471ee1b0606c59f0a35ba9e5a77fca339bd046fac80b",
+    "training_input_rows": 22054,
+    "training_effective_rows": 22054,
+    "member_count": 3,
+    "actual_base_fits": 3,
+    "actual_oof_base_fits": 0,
+    "base_fit_count_scope": "base fit_predict calls; internal detector/solver operations are separate",
+    "actual_full_base_fits": 3,
+    "actual_meta_fits": 0,
+    "weight_mode": "fixed",
+    "actual_weight_optimizations": 0,
+    "weight_training_rows": 0,
+    "learned_weights": null,
+    "initial_weights": [
+      0.4,
+      0.4,
+      0.2
+    ],
+    "oof_fit_score": null,
+    "oof_fit_score_scope": null,
+    "base_fit_records": [
+      {
+        "phase": "full_base",
+        "member_index": 0,
+        "trial_id": "t029_8be51f9d",
+        "family": "xgboost",
+        "fold_index": null,
+        "split_hash": null,
+        "training_rows": 22054,
+        "effective_training_rows": 22054,
+        "validation_rows": 12946,
+        "validation_labels_used": false,
+        "best_iteration": 88,
+        "fit_seconds": 1.2186154660012107,
+        "allocated_seconds": 239.96820270233243,
+        "fit_capacity_complete": true,
+        "reported_internal_base_fits": 1
+      },
+      {
+        "phase": "full_base",
+        "member_index": 1,
+        "trial_id": "t028_ef684c23",
+        "family": "lightgbm",
+        "fold_index": null,
+        "split_hash": null,
+        "training_rows": 22054,
+        "effective_training_rows": 22054,
+        "validation_rows": 12946,
+        "validation_labels_used": false,
+        "best_iteration": 286,
+        "fit_seconds": 2.6481145989964716,
+        "allocated_seconds": 359.27572586599854,
+        "fit_capacity_complete": true,
+        "reported_internal_base_fits": 1
+      },
+      {
+        "phase": "full_base",
+        "member_index": 2,
+        "trial_id": "t041_c3c76611",
+        "family": "histgb",
+        "fold_index": null,
+        "split_hash": null,
+        "training_rows": 22054,
+        "effective_training_rows": 22054,
+        "validation_rows": 12946,
+        "validation_labels_used": false,
+        "best_iteration": 64,
+        "fit_seconds": 1.8597296009975253,
+        "allocated_seconds": 715.4445451650099,
+        "fit_capacity_complete": true,
+        "reported_internal_base_fits": 1
+      }
+    ],
+    "oof_plan": null,
+    "oof_fold_count": 0,
+    "oof_plan_hash": null,
+    "oof_coverage_fraction": null,
+    "oof_complete": null,
+    "oof_temporal_conditional": null,
+    "oof_rows": 0,
+    "meta_training_rows": 0,
+    "meta_kind": null,
+    "meta_iterations": 0,
+    "meta_preprocessing": null,
+    "meta_training_scope": null,
+    "oof_validation_labels_used_for_base_fit": false,
+    "primary_validation_labels_used_for_fit": false,
+    "partial_publication_allowed": false,
+    "fit_capacity_complete": true,
+    "selection_metric": "rmse",
+    "selection_scale": "original_target",
+    "threads": 1,
+    "cooperative_deadline_reached": false,
+    "requested_max_seconds": 719.9458167569974,
+    "total_seconds": 6.534843395987991,
+    "hard_deadline_owner": "isolated_worker"
+  },
+  "worker_isolation": {
+    "sandboxed": true,
+    "filesystem_isolated": true,
+    "network_isolated": true,
+    "reason": "",
+    "landlock_abi": 7
+  },
+  "worker_started": true,
+  "training_started": true,
+  "training_completed": true,
+  "execution": {
+    "status": "ok",
+    "returncode": 0
+  },
+  "actual_training_rows": 22054,
+  "elapsed_seconds": 7.395913721004035,
+  "best_iteration": 1,
+  "effective_config": {
+    "family": "llm_ensemble",
+    "ensemble": {
+      "method": "blend",
+      "members": [
+        {
+          "recipe": {
+            "family": "histgb",
+            "params": {
+              "max_iter": 64,
+              "learning_rate": 0.06,
+              "max_leaf_nodes": 31,
+              "min_samples_leaf": 25,
+              "l2_regularization": 2.0,
+              "max_bins": 255,
+              "max_depth": null,
+              "max_features": 1.0,
+              "early_stopping_rounds": 75
+            },
+            "features": {
+              "temporal_history": {
+                "time_column": "Year_Factor",
+                "keys": [
+                  [
+                    "floor_area",
+                    "building_class",
+                    "State_Factor",
+                    "facility_type",
+                    "year_built"
+                  ]
+                ],
+                "smoothing": 2.0,
+                "residual_baseline": "last_mean"
+              },
+              "missing_count": true,
+              "missing_indicators": true,
+              "category_interactions": true,
+              "domain_weighting": "none",
+              "frequency_encoding": false,
+              "row_aggregates": false,
+              "drop_constant": true,
+              "numeric_coercion": true,
+              "parse_datetimes": false,
+              "numeric_coercion_threshold": 0.98,
+              "max_categories": 252,
+              "min_category_count": 1,
+              "log_skew": false,
+              "max_category_interactions": 6,
+              "interaction_max_cardinality": 4096,
+              "pairwise": []
+            },
+            "target_transform": "none"
+          }
+        },
+        {
+          "recipe": {
+            "family": "lightgbm",
+            "params": {
+              "n_estimators": 286,
+              "learning_rate": 0.04,
+              "num_leaves": 63,
+              "min_child_samples": 35,
+              "colsample_bytree": 0.9,
+              "subsample": 0.85,
+              "subsample_freq": 1,
+              "reg_alpha": 0.05,
+              "reg_lambda": 5.0,
+              "max_bin": 255,
+              "max_depth": -1,
+              "min_child_weight": 0.001,
+              "min_split_gain": 0.0,
+              "early_stopping_rounds": 75,
+              "residual_loss": "fair"
+            },
+            "features": {
+              "temporal_history": {
+                "time_column": "Year_Factor",
+                "keys": [
+                  [
+                    "floor_area",
+                    "building_class",
+                    "State_Factor",
+                    "facility_type",
+                    "year_built"
+                  ]
+                ],
+                "smoothing": 2.0,
+                "residual_baseline": "last_mean"
+              },
+              "category_interactions": [
+                [
+                  "State_Factor",
+                  "building_class"
+                ]
+              ],
+              "domain_weighting": "none",
+              "frequency_encoding": false,
+              "row_aggregates": false,
+              "drop_constant": true,
+              "numeric_coercion": true,
+              "parse_datetimes": false,
+              "missing_count": false,
+              "missing_indicators": false,
+              "numeric_coercion_threshold": 0.98,
+              "max_categories": 4096,
+              "min_category_count": 1,
+              "log_skew": false,
+              "max_category_interactions": 6,
+              "interaction_max_cardinality": 4096,
+              "pairwise": []
+            },
+            "target_transform": "none"
+          }
+        },
+        {
+          "recipe": {
+            "family": "xgboost",
+            "params": {
+              "n_estimators": 88,
+              "max_depth": 6,
+              "learning_rate": 0.05,
+              "min_child_weight": 5.0,
+              "subsample": 0.8,
+              "colsample_bytree": 0.9,
+              "reg_alpha": 0.05,
+              "reg_lambda": 5.0,
+              "max_bin": 256,
+              "early_stopping_rounds": 75
+            },
+            "features": {
+              "temporal_history": {
+                "time_column": "Year_Factor",
+                "keys": [
+                  [
+                    "floor_area",
+                    "building_class",
+                    "State_Factor",
+                    "facility_type",
+                    "year_built"
+                  ]
+                ],
+                "smoothing": 2.0,
+                "residual_baseline": "last_mean"
+              },
+              "domain_weighting": "none",
+              "frequency_encoding": false,
+              "row_aggregates": false,
+              "drop_constant": true,
+              "numeric_coercion": true,
+              "parse_datetimes": false,
+              "missing_count": true,
+              "missing_indicators": true,
+              "numeric_coercion_threshold": 0.98,
+              "max_categories": 4096,
+              "min_category_count": 1,
+              "log_skew": false,
+              "category_interactions": false,
+              "pairwise": {
+                "top_n": 4,
+                "ops": [
+                  "ratio",
+                  "product"
+                ]
+              },
+              "max_pairwise_features": 12
+            },
+            "target_transform": "none"
+          }
+        }
+      ],
+      "weights": [
+        0.2,
+        0.4,
+        0.4
+      ]
+    }
+  },
+  "execution_settings": {
+    "seed": 20261028,
+    "threads": 1,
+    "memory_mb": 8192,
+    "time_cap_seconds": 720
+  },
+  "physical_result_evidence": {
+    "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/versions/v41_rev8_temporal_admission/validation/wholeblend_exactzip_001/primary_candidate/result.json",
+    "sha256": "edf26f9609ffa32ffcb98f75a075d2c251a181d9598326a2a370ee58e45c05f9"
+  },
+  "physical_request_evidence": {
+    "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/versions/v41_rev8_temporal_admission/validation/wholeblend_exactzip_001/primary_candidate/request.json",
+    "sha256": "54103cea5e3f0a52d442b98b26845115a7d169f290ee00273eb9760c5ab17be1"
+  },
+  "scope": "separate bounded prelaunch validation; not a live LLM run"
+}

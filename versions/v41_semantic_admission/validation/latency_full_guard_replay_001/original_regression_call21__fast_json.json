@@ -1,0 +1,240 @@
+{
+  "schema": "v41_latency_full_production_guard_replay_v1",
+  "case": "original_regression_call21",
+  "policy": "fast_json",
+  "raw_receipt": {
+    "path": "versions/v41_semantic_admission/validation/latency_paired_002/original_regression_call21__fast_json/receipt.json",
+    "sha256": "00f31ea771efd95b10b418b76d29d32000675757438ed7dd01b9846954d1244b"
+  },
+  "payload": {
+    "path": "versions/v41_semantic_admission/validation/latency_paired_002/original_regression_call21__fast_json/payload.json",
+    "sha256": "2f1b59d943420b2c733e57b6f9ae60ef709bdf544ddaa3fd486f3fb03ec8ad0c"
+  },
+  "raw_helper_passed": false,
+  "wall_seconds": 9.583282371997484,
+  "reasoning_tokens": 0,
+  "api_calls": 0,
+  "model_fits": 0,
+  "external_data_read": false,
+  "passed": false,
+  "quality_claim": false,
+  "history_proof": {
+    "path": "versions/v41_semantic_admission/validation/latency_full_guard_replay_001/original_regression_call21_history.json",
+    "sha256": "6ab1238ab4a792a92f552e987793dfe8d97edcf166311f03ce70c99f372af68a"
+  },
+  "status": "semantic_rejected",
+  "accepted": [
+    {
+      "family": "lightgbm",
+      "params": {
+        "n_estimators": 1500,
+        "num_leaves": 63,
+        "learning_rate": 0.04,
+        "min_child_samples": 35,
+        "reg_lambda": 5.0,
+        "colsample_bytree": 0.9,
+        "residual_loss": "squared",
+        "best_iteration": 286
+      },
+      "features": {
+        "temporal_history": {
+          "time_column": "Year_Factor",
+          "keys": [
+            [
+              "floor_area",
+              "building_class",
+              "State_Factor",
+              "facility_type",
+              "year_built"
+            ]
+          ],
+          "smoothing": 2.0,
+          "residual_baseline": "last_mean"
+        },
+        "category_interactions": [
+          [
+            "State_Factor",
+            "building_class"
+          ]
+        ]
+      },
+      "target_transform": "none",
+      "class_weight_power": 0.0,
+      "hypothesis": "Test LightGBM's squared-loss objective on the same temporal-history recipe since fair loss added no measured benefit over its 30.69 parent; a worse score than 30.69 refutes it.",
+      "parent_id": "t028_ef684c23",
+      "reference_ids": [],
+      "origin": "llm",
+      "evidence_claims": [
+        {
+          "fact_id": "t036_5a67f2be:score",
+          "value": 30.335913079281568
+        },
+        {
+          "fact_id": "t036_5a67f2be:temporal_history.key.0.cold.rmse",
+          "value": 51.06313861942127
+        }
+      ],
+      "column_validation": {
+        "status": "deferred",
+        "reason": "requires_actual_temporal_representation"
+      },
+      "evidence_audit": {
+        "status": "passed",
+        "passed": true,
+        "checks": [
+          {
+            "claim_index": 0,
+            "passed": true,
+            "fact_id": "t036_5a67f2be:score",
+            "observed_value": 30.335913079281568,
+            "claimed_value": 30.335913079281568
+          },
+          {
+            "claim_index": 1,
+            "passed": true,
+            "fact_id": "t036_5a67f2be:temporal_history.key.0.cold.rmse",
+            "observed_value": 51.06313861942127,
+            "claimed_value": 51.06313861942127
+          }
+        ],
+        "errors": [],
+        "claims_checked": 2,
+        "facts_available": 133,
+        "claim_requirement_active": true,
+        "scope": "Structured observed-fact citations only; free-form reasoning and causal claims are not verified.",
+        "call": 1,
+        "request_sha256": "0d04e3458c8bfaf7ae95584e69de0232e99bbf65799b9411900096540d25570b",
+        "observed_facts_sha256": "684e2203d80b2917aaf5a9dd0040f5a0caa0d108c621fb06a8130a81ba93a2d4"
+      },
+      "effective_config": {
+        "family": "lightgbm",
+        "params": {
+          "n_estimators": 286,
+          "learning_rate": 0.04,
+          "num_leaves": 63,
+          "min_child_samples": 35,
+          "colsample_bytree": 0.9,
+          "subsample": 0.85,
+          "subsample_freq": 1,
+          "reg_alpha": 0.05,
+          "reg_lambda": 5.0,
+          "max_bin": 255,
+          "max_depth": -1,
+          "min_child_weight": 0.001,
+          "min_split_gain": 0.0,
+          "early_stopping_rounds": 75,
+          "residual_loss": "squared"
+        },
+        "features": {
+          "temporal_history": {
+            "time_column": "Year_Factor",
+            "keys": [
+              [
+                "floor_area",
+                "building_class",
+                "State_Factor",
+                "facility_type",
+                "year_built"
+              ]
+            ],
+            "smoothing": 2.0,
+            "residual_baseline": "last_mean"
+          },
+          "category_interactions": [
+            [
+              "State_Factor",
+              "building_class"
+            ]
+          ],
+          "domain_weighting": "none",
+          "frequency_encoding": false,
+          "row_aggregates": false,
+          "drop_constant": true,
+          "numeric_coercion": true,
+          "parse_datetimes": false,
+          "missing_count": false,
+          "missing_indicators": false,
+          "numeric_coercion_threshold": 0.98,
+          "max_categories": 4096,
+          "min_category_count": 1,
+          "log_skew": false,
+          "max_category_interactions": 6,
+          "interaction_max_cardinality": 4096,
+          "pairwise": []
+        },
+        "target_transform": "none"
+      },
+      "proposal_parent_diff": {
+        "semantic_change": true,
+        "changes": [
+          {
+            "path": "params.n_estimators",
+            "before": 1500,
+            "after": 286
+          },
+          {
+            "path": "params.residual_loss",
+            "before": "fair",
+            "after": "squared"
+          }
+        ],
+        "candidate_fingerprint": "1b4d99d1e4d5406b",
+        "parent_fingerprint": "82fcc40c0ed110e7"
+      },
+      "proposal_provenance": {
+        "schema_version": 1,
+        "stage": "planner_acceptance_before_queue",
+        "raw_proposal_sha256": "79c4e019301c245894066336753ce170045ebfd7772fdd9571c2695cf622fffd",
+        "resolved_recipe_sha256": "8b4328cdc4261994fffd38cbd82665815e6341090bf2427faf70c9d817616447",
+        "normalized_recipe_sha256": "8b4328cdc4261994fffd38cbd82665815e6341090bf2427faf70c9d817616447",
+        "raw_parent_id": "t028_ef684c23",
+        "proposal_index": 0,
+        "call": 1,
+        "request_sha256": "0d04e3458c8bfaf7ae95584e69de0232e99bbf65799b9411900096540d25570b",
+        "documented_normalizations": []
+      }
+    }
+  ],
+  "actions": [],
+  "rejections": [
+    {
+      "stage": "parser",
+      "reason": "ensemble_requires_tool",
+      "rejection_index": 1,
+      "fingerprint": null,
+      "parent_id": "t046_7f5a4d0e",
+      "proposal_call": 1,
+      "request_sha256": "0d04e3458c8bfaf7ae95584e69de0232e99bbf65799b9411900096540d25570b",
+      "proposal_sha256": "cfa103b32af27aaa701e0bc175c88b7e17469173c11b313c15e2a5a029eb2db7",
+      "intent": {
+        "source": "requested_recipe",
+        "changes": [
+          {
+            "path": "family",
+            "requested": "llm_ensemble"
+          },
+          {
+            "path": "target_transform",
+            "requested": "none"
+          },
+          {
+            "path": "class_weight_power",
+            "requested": 0.0
+          }
+        ],
+        "omitted_changes": 0,
+        "identity_sha256": "9c33be01ab97ec8de07711d5e0a52b95ab4337a570c246f628678f08fcc09de7"
+      },
+      "error": "Use propose_blend/propose_stack with observed trial IDs",
+      "error_truncated": false,
+      "error_sha256": "bf6e239efe8d94ad4fdba448b8acb761eba92321678ec4733ab32f0c1c83da9f",
+      "record_id": "fa45c6747e66695116535065b532fbe88f2cfd17aee2ed00fb297f1198e01af3"
+    }
+  ],
+  "citations_passed_and_bound": true,
+  "ordinary_provenance_bound": true,
+  "reconstructed_production_request_sha256": "0d04e3458c8bfaf7ae95584e69de0232e99bbf65799b9411900096540d25570b",
+  "native_wire_sha256_matches_live": true,
+  "delivered_payload_unchanged": true,
+  "observed_facts_sha256": "684e2203d80b2917aaf5a9dd0040f5a0caa0d108c621fb06a8130a81ba93a2d4"
+}

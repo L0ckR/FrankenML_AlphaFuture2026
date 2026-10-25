@@ -1,0 +1,248 @@
+{
+  "schema_version": 1,
+  "created_at_utc": "2026-10-24T14:43:53.434347+00:00",
+  "scope": "New finite CPU classification study adapter only; controller owns fixed supplied splits, no official/public targets or prediction lookup; no benchmark fits/API calls performed by adapter author.",
+  "inherited_local_source": {
+    "path": "experiments/manual_deep_20261024/code/classification/research.py",
+    "sha256": "ea3efd1c4eb5b630be2a4c132406d6768226983d1cb4c74bf11d976782b598ef",
+    "policy": "Reused audited fit-only preprocessing, native classifier implementations, aligned probabilities, weights and metric helpers. No frozen file edited."
+  },
+  "external_code_copied": false,
+  "source_map": [
+    {
+      "url": "https://github.com/nakul-cloud/UNSW-NB15-Binary-and-Multiclass-Intrusion-Detection-using-Traditional-ML",
+      "kind": "author repository README",
+      "claim": {
+        "decision_tree_macro_f1": 0.9242,
+        "lightgbm_macro_f1": 0.7205
+      },
+      "verified_scope": "README lists nine categories including Normal, omitting Shellcode; pools four original CSV parts and trains50/60/70percent partitions.",
+      "disposition": "Rejected as a comparable ten-class result. Duplicate-group separation and capture-shift equivalence are not established. No code/data/model files copied or downloaded.",
+      "used_as": "Evidence that model-family/score labels alone are insufficient; no benchmark expectation transferred."
+    },
+    {
+      "url": "https://www.researchbank.ac.nz/bitstreams/47bd85a0-c2cd-475d-b6a6-848207d39196/download",
+      "kind": "thesis repository",
+      "claim_reported_by_parent": "RF+LightGBM macroF1 .709",
+      "access_result": "HTTP403 from primary source",
+      "disposition": "Unverified protocol/class count/code. Not used as evidence of achievable score."
+    },
+    {
+      "url": "https://www.iieta.org/journals/ijsse/paper/10.18280/ijsse.160714",
+      "kind": "primary publication",
+      "claim": {
+        "full_feature_xgboost_macro_f1": 0.5916
+      },
+      "verified_scope": "Ten-class report, official partitions pooled then fixed stratified80/20random split; explicitly not official split replication.",
+      "disposition": "Useful protocol transparency, not comparable to the controller duplicate-disjoint development/capture-shift setup. No targets accessed."
+    },
+    {
+      "url": "https://www.sciencedirect.com/org/science/article/pii/S1546221826004133",
+      "kind": "primary publication",
+      "verified_scope": "High per-category Macro-F1 table is explicitly binary model evaluation for each traffic category.",
+      "disposition": "Rejected as a directly comparable single ten-class MacroF1 result."
+    },
+    {
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13333941/",
+      "kind": "primary publication",
+      "verified_scope": "Published UNSW report lists nine attack categories without Normal; reported table macroF1 .62 conflicts with much higher narrative/curve language.",
+      "disposition": "Not a verified ten-class comparator; no approach or score copied."
+    },
+    {
+      "url": "https://lightgbm.readthedocs.io/en/v4.6.0/Parameters.html",
+      "kind": "official implementation documentation",
+      "used_as": "Native multiclass and multiclassova objectives, num_leaves/min_child_samples capacity, regularization and bagging. Sample weights are fit-only; development metric remains unweighted MacroF1. Effective objective is asserted after real training."
+    },
+    {
+      "url": "https://scikit-learn.org/stable/modules/generated/sklearn.model_selection.StratifiedGroupKFold.html",
+      "kind": "official implementation documentation",
+      "used_as": "Stratification under non-overlapping groups. Three fixed outer OOF folds, a nested grouped stopping split inside each outer training fold, no split search or held-OOF early stopping. Runtime compatibility tested separately."
+    },
+    {
+      "url": "https://xgboost.readthedocs.io/en/release_2.1.0/parameter.html",
+      "kind": "official implementation documentation",
+      "used_as": "CPU hist multi:softprob with sample weights, regularization, subsampling and native categorical handling; CPU device and thread count explicitly set."
+    },
+    {
+      "url": "https://catboost.ai/docs/en/concepts/loss-functions-multiclassification",
+      "kind": "official implementation documentation",
+      "access_result": "Current web fetch timed out; API use inherited from previously audited local adapter and tiny real CPU validation.",
+      "used_as": "MultiClass/MultiClassOneVsAll native class objectives; unweighted MacroF1 stopping and effective parameter checks. No external score inferred."
+    }
+  ],
+  "interface": {
+    "fit_predict": "fit_predict(X_fit,y_fit,X_stop,y_stop,X_query,*,recipe,n_classes,seed,threads,max_seconds,refit=False,task_metadata=None)",
+    "returns": [
+      "valid_pred",
+      "test_pred",
+      "best_iteration",
+      "metadata"
+    ],
+    "study_design": "Finite6treeanchors+10HPOslots+1OOFbias+1fixedTabM; controller enforces slots and elapsed limits.",
+    "bias_candidate": "bias_candidate(best_plain_tree_original_recipe) with no validation-derived best_iteration.",
+    "refit_bias": "recipe.params.best_iteration=result.best_iteration AND recipe.locked_decision_bias=result.metadata.locked_decision_bias; same original base_recipe. No OOF or bias fitting during refit.",
+    "neural": "tabm_candidate() fixed CPU shape. Controller seals imported agent source; metadata records actual frankenml_models/tabm hashes. No neural HPO.",
+    "blends": "select_tree_blend accepts individually weak components and scores whole mixtures; fixed_tree_tabm_probe adds only alpha0/.05/.10/.20 to an already fixed tree prediction. Controller currently uses separately preregistered fixed.10probe and full-mixture selection."
+  },
+  "hpo_space": {
+    "lightgbm": {
+      "objective": "fixed multiclass or multiclassova by separate study",
+      "class_weight_power": [
+        0.2,
+        1.0
+      ],
+      "duplicate_weight_power": [
+        0.0,
+        0.25
+      ],
+      "num_leaves": [
+        15,
+        31,
+        63,
+        95,
+        127
+      ],
+      "min_child_samples": [
+        12,
+        160
+      ],
+      "learning_rate_log": [
+        0.025,
+        0.12
+      ],
+      "reg_lambda_log": [
+        0.1,
+        40.0
+      ],
+      "reg_alpha_log": [
+        0.0001,
+        8.0
+      ],
+      "colsample_bytree": [
+        0.65,
+        1.0
+      ],
+      "subsample": [
+        0.7,
+        1.0
+      ],
+      "max_bin": [
+        63,
+        127,
+        255
+      ],
+      "n_estimators": 5000
+    },
+    "catboost": {
+      "class_weight_power": [
+        0.2,
+        1.0
+      ],
+      "loss_function": [
+        "MultiClass",
+        "MultiClassOneVsAll"
+      ],
+      "boosting_type": "Plain",
+      "depth": [
+        5,
+        8
+      ],
+      "learning_rate_log": [
+        0.035,
+        0.12
+      ],
+      "l2_leaf_reg_log": [
+        2.0,
+        40.0
+      ],
+      "random_strength_log": [
+        0.05,
+        2.0
+      ],
+      "border_count": 128,
+      "iterations": 4000
+    },
+    "xgboost": {
+      "class_weight_power": [
+        0.2,
+        1.0
+      ],
+      "max_depth": [
+        4,
+        7
+      ],
+      "learning_rate_log": [
+        0.035,
+        0.12
+      ],
+      "min_child_weight_log": [
+        1.0,
+        30.0
+      ],
+      "reg_lambda_log": [
+        0.5,
+        40.0
+      ],
+      "reg_alpha_log": [
+        0.0001,
+        4.0
+      ],
+      "subsample": [
+        0.7,
+        1.0
+      ],
+      "colsample_bytree": [
+        0.65,
+        1.0
+      ],
+      "max_bin": 128,
+      "n_estimators": 4000
+    },
+    "generic_label_free_features": [
+      "frequency_features=False/True",
+      "categorical_crosses=False/True, bounded6crosses of <=4low-cardinality fields"
+    ]
+  },
+  "bias_protocol": {
+    "decision_scope": "Prediction decision adjustment, not probability calibration",
+    "oof_folds": 3,
+    "inner_stop_folds": 3,
+    "bias_training_partition": "Only fit rows. Each OOF row excluded from both training and early stopping that produced its prediction.",
+    "grouping": "Exact predictor-vector pandas hash, index excluded; same feature groups never cross fold roles. Conflicting labels retained.",
+    "class_presence": "Every fixed train/stop/held fold must contain each class; otherwise bias trial unavailable, no reseed/retry.",
+    "search_bounds": {
+      "max_factor": 2.0,
+      "rounds": 2,
+      "grid_points": 9,
+      "minimum_fit_oof_class_support": 20
+    },
+    "receipt": [
+      "base recipe hash",
+      "fit feature-group and target hashes",
+      "OOF predictions hash",
+      "full fold indices and hashes",
+      "locked bias receipt hash"
+    ],
+    "OOF_bias_fit_gain_is_not_independent_validation": true
+  },
+  "remaining_risks": [
+    "No verified external strong score on the exact supplied ten-class grouped/capture-shift task was found; .68 remains a research goal.",
+    "Current labels/partitions have previously been explored; development/confirmation results are not fresh benchmark evidence.",
+    "Group hashes separate identical predictor rows, not hidden network sessions.",
+    "Three nested OOF folds can be unavailable for rare group structure; do not replace with label-leaking early stopping or adaptive split search.",
+    "A bounded180second candidate may retain only an early checkpoint. Log actual rounds/time/deadline flags, reserve final refit cost; no automatic retry.",
+    "Manual7200seconds and CPU8 differs from hourly agent3600seconds even with same hardware limits.",
+    "Full mixture search can overfit development; confirm only one locked winner. Report isolated fixed-tree TabM probe separately from full mixture score.",
+    "Controller must aggregate all TabM search/refit time under720seconds and never silently drop its component after failed locked refit."
+  ],
+  "runtime_packages": {
+    "numpy": "1.26.4",
+    "pandas": "2.2.3",
+    "scikit-learn": "1.5.2",
+    "lightgbm": "4.6.0",
+    "catboost": "1.2.8",
+    "xgboost": "2.1.4",
+    "optuna": "4.2.1",
+    "torch": "2.5.1+cpu"
+  }
+}

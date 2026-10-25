@@ -1,0 +1,154 @@
+{
+  "schema_version": 1,
+  "created_at_utc": "2026-10-24T12:03:53.637146+00:00",
+  "scope": "Independent V33 source review and metadata-only verification. No new API calls, model fits, changes to frozen historical results, auditors or qualification. No predictive-quality claim.",
+  "candidate": {
+    "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/submissions/frankenml_solution_v33_adaptive_evidence_candidate_flat.zip",
+    "sha256": "fe4b910a609af90038b2b9dd16d8c15c1e22bae65524e9fc833a634fb5e01ea0"
+  },
+  "reviewed_production_sha256": {
+    "src/frankenml_llm.py": "20957e51874392448c4f60b7ae77d907bfd3a293ee1331142a41b8eeeb4de22e",
+    "src/frankenml_context.py": "2ffe9ab5e934b5a79319a6c5b7a09a2cb4bbd8dc0ee75a524f8629d8951d207f",
+    "src/frankenml_research.py": "33ec251e2c14c0db2d7c9f0749b92f9d9d4520a9fb9513119f531b5879022bbc",
+    "src/frankenml_evidence_memory.py": "ccb4beb99382473518b04cfc0a0a07b8d3c7914f1dcac227ea4484ab8f030e25",
+    "src/frankenml_secondary_budget.py": "b073e84f43d9e29f683d86b6ba25dfe86c6ab86ff5530d541457fbe70db89356"
+  },
+  "artifact_sha256": {
+    "scripts/audit_v33_secondary_provenance.py": "9cfeca8926404d4c1eb62cb612fe3d270336906b3cfb3a17618bc635414d3261",
+    "tests/test_consumer_v33_provenance.py": "277e906e97834fbd370942b7585e5f44fa50ef95504121815b29319d9725789a",
+    "tests/test_secondary_v33_provenance.py": "e7ae422078221f0158d02cee70cde3b1cdb5bb96042bf53a14f5795fb37ffdd8",
+    "tests/test_planner_wire_v33.py": "e0fa949848a123baf9c4a311d89bdf384d5acd267782a4d2941b33d2c4c2b32f",
+    "validation/secondary_consumer_exact_zip_saved_replay_final002.json": "5ccd56631cba40fe906c0e596ed269a4995329950107adb81adde7a1e82bb828",
+    "validation/context_review_after_packing.log": "b14ac3f811a9653f90131f14019826684578b2cbeb54251ab947e46779e1fb6b"
+  },
+  "cross_review": [
+    {
+      "area": "Production JSON decoder",
+      "verdict": "PASS",
+      "finding": "One complete bare JSON document or anchored single JSON fence; duplicate keys, nonfinite numeric overflow, prose, hidden/thinking prefixes, multiple documents and malformed wrappers rejected. Actual transport retry tests exercise production parser, not a stricter helper only."
+    },
+    {
+      "area": "Delivered source-bound facts",
+      "verdict": "PASS",
+      "finding": "Summary schema5 retains exact source_result_sha256, full per-fold receipts and explicit omissions. Consumer binds request_context bytes to payload hash and recomputed exact summary, independently checks result pairing/arithmetic and primary reference ancestry, then actual source/split/resources/diagnostic projection. Historical raw audit stays present."
+    },
+    {
+      "area": "Context packing",
+      "verdict": "PASS for measured explicit-cap and wide-schema regressions",
+      "finding": "Actual compact JSON length is checked after all schema identities/roles are restored. Soft latency target can expand to available hard context; explicit hard caps are never overridden. 120-column18k case fits;800-column>64k case retains all schema and facts; impossible8k mandatory schema fails locally before API."
+    },
+    {
+      "area": "Batch allowance overflow",
+      "verdict": "PASS",
+      "finding": "Extra candidates receive explicit planner_batch_budget untrained rejection with exact call/request identity and later feedback. No silent dropped batch tail."
+    }
+  ],
+  "validation": {
+    "runtime": "/home/lockr/.cache/frankenml_v29_validation_runtime_20261023/bin/python",
+    "environment": "PYTHONDONTWRITEBYTECODE=1; V33 tests prepended to sys.path",
+    "command": "unittest.defaultTestLoader.loadTestsFromNames(['test_secondary_v33_provenance', 'test_consumer_v33_provenance', 'test_history_context_v31', 'test_research_v15', 'test_evidence_memory_v19', 'test_planner_wire_v33', 'test_planner_contract_v32', 'test_planner_prompt_wire_v32_rev1', 'test_rejection_feedback_v19'])",
+    "modules": [
+      "test_secondary_v33_provenance",
+      "test_consumer_v33_provenance",
+      "test_history_context_v31",
+      "test_research_v15",
+      "test_evidence_memory_v19",
+      "test_planner_wire_v33",
+      "test_planner_contract_v32",
+      "test_planner_prompt_wire_v32_rev1",
+      "test_rejection_feedback_v19"
+    ],
+    "tests": 85,
+    "elapsed_seconds": 4.814,
+    "passed": true,
+    "new_consumer_tests": 8,
+    "independent_consumer_review": {
+      "agent": "v32_search_review",
+      "source_sha256": "9cfeca8926404d4c1eb62cb612fe3d270336906b3cfb3a17618bc635414d3261",
+      "producer_plus_consumer_tests": 19,
+      "passed": true
+    }
+  },
+  "saved_source_replay": {
+    "receipt": "validation/secondary_consumer_exact_zip_saved_replay_final002.json",
+    "source_fact_occurrences_verified": 360,
+    "requests": "Offline reconstructed V33 projection only, explicitly not original live request receipts. Independent pinned reader recomputes result verification.",
+    "remaining_legacy_errors": {
+      "unknown_recipe_trial": 2
+    },
+    "why_remaining": "Pinned historical reader does not know two family-transfer results. Narrow consumer does not waive unrelated errors. Full series V33 auditor is not prepared by this work.",
+    "historical_audit_status": "FAIL unchanged",
+    "full_live_qualification_performed": false
+  },
+  "consumer_review_correction": {
+    "finding": "Initial consumer forgot to aggregate missing/cyclic recipe ancestry errors when no secondary fact was delivered.",
+    "fix": "Append ancestry errors regardless of visible fact count; missing/cycle no-fact regression added.",
+    "old_receipt_preserved": true,
+    "final_receipt_binds_final_source": true
+  },
+  "inherited_context_test_status": {
+    "log": "validation/context_review_after_packing.log",
+    "tests": 36,
+    "failures": 11,
+    "errors": 15,
+    "suite_green_claimed": false,
+    "classifications": [
+      {
+        "kind": "Obsolete serialization assertions",
+        "cases": [
+          "test_diagnoses_and_only_visible_facts_survive_realistic_schema_pressure: ranking/anomaly_detection8k",
+          "test_final_review_payload_stays_bounded_after_role_and_requirement_fields: three18k subcases",
+          "test_retry_transmits_current_budget_and_logs_exact_visible_context",
+          "test_final_failure_code_and_negative_evidence_share_strict_8k_wire_budget"
+        ],
+        "reason": "Asserts spaced json.dumps length/hash instead of exact compact wire serialization. Actual wire tested separately."
+      },
+      {
+        "kind": "Old envelope fixture",
+        "cases": [
+          "test_legacy_planner_can_copy_fact_visible_in_its_actual_request",
+          "test_evidence_audit_binds_to_successful_retry_for_planner_and_feature_hypothesis: planner"
+        ],
+        "reason": "Uses raw family/params plus parent_id instead of strict explicit child overrides; schema rejection is intentional."
+      },
+      {
+        "kind": "Incomplete evidence-admission fixture",
+        "cases": [
+          "test_actual_planner_wire_rejects_exact_negative_recipe_despite_later_positive"
+        ],
+        "reason": "Current source-complete paired gate yields inconclusive rather than treating missing evidence as a measured rejection."
+      },
+      {
+        "kind": "Optional hint asserted mandatory",
+        "cases": [
+          "test_actual_review_wire_preserves_negative_code_and_required_facts_under_pressure:8k"
+        ],
+        "reason": "Decision options may be omitted under pressure; actual required evidence/accepted review assertions already passed before optional hint assertion."
+      },
+      {
+        "kind": "Explicit hard cap below current protected payload",
+        "cases": [
+          "test_final_payload_pressure_keeps_inspected_recipe_diagnoses_and_budget: three8k subcases",
+          "test_final_review_payload_stays_bounded_after_role_and_requirement_fields: nine8k subcases",
+          "test_final_review_preserves_best_and_last_llm_parent_under_pressure",
+          "test_long_non_recipe_diagnostics_cannot_escape_tool_or_payload_cap"
+        ],
+        "reason": "Now explicit local context_packing error instead of returning an oversized request. This exposes a hardcap limitation; it is not a claim that every protected contract can fit8k."
+      },
+      {
+        "kind": "Remaining real tight-cap behavior",
+        "cases": [
+          "test_logged_catalogue_is_exactly_the_catalogue_sent_to_mocked_provider"
+        ],
+        "reason": "At explicit8k ranking context, exact wire and summary agree but observed_facts is empty after trimming. Verified-evidence proposals then cannot be accepted. This is not classified as an obsolete assertion."
+      }
+    ]
+  },
+  "remaining_risks": [
+    "A full V33 live-series auditor must combine this narrow supplemental proof with unchanged code/repair/live-call/selected-ancestry guards; the consumer deliberately does not certify these.",
+    "Very tight explicit caps can leave a planner request without citable facts; future fix should reject locally or preserve a minimum factual catalogue before dispatch. Default wide-context positive cases pass.",
+    "A source hash is an identity binding, not a guarantee the training process itself was scientifically correct. No new quality or independent-holdout claim.",
+    "Model-quality targets remain unproven; these changes correct information flow and audit failures, not establish RMSE/F1 gains."
+  ],
+  "production_edits_complete": true
+}

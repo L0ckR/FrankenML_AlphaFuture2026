@@ -1,0 +1,122 @@
+{
+  "schema_version": 1,
+  "created_at_utc": "2026-10-24T11:57:35.866661+00:00",
+  "scope": "V33 only: secondary diagnostic provenance and citable stability. No frozen source/audit/result changes, API calls or fits.",
+  "findings": [
+    {
+      "priority": "P1",
+      "problem": "Secondary physical fit IDs were emitted as independent research fact owners, losing their owning result and source/split identity. This caused360 frozen research_fact_missing_provenance failures.",
+      "fix": "Result-scoped fact IDs plus exact source_result_sha256 and per-fold result/evaluation/source/execution/split/diagnostic/projection receipt. Pure verifier requires already independently verified result and actual physical records; it cannot waive result ancestry or arithmetic."
+    },
+    {
+      "priority": "P1",
+      "problem": "Repeated compact_tool_result calls silently removed already projected temporal folds.",
+      "fix": "Idempotent original-source preservation, complete receipt validation, explicit whole-fold omission and cumulative omission counts."
+    },
+    {
+      "priority": "P2",
+      "problem": "If paired diagnostics were too large, all temporal slices were evicted before shrinking duplicated outcome detail.",
+      "fix": "Keep exact minimal paired outcomes first, then retain complete source-bound folds that fit. Real3200-character replay retains180 of360 old occurrences and explicitly omits180; full projection independently verifies all360."
+    },
+    {
+      "priority": "P2",
+      "problem": "validation_audit.stability was visible in result/memory but absent from string-valued observed_facts, rejecting a truthful classification citation.",
+      "fix": "Allowlist exact stability string from actually delivered result/memory; omitted or changed values remain rejected."
+    },
+    {
+      "priority": "P1",
+      "problem": "Python Boolean/numeric equality is insufficient for exact JSON provenance.",
+      "fix": "Canonical JSON equality for receipt, projection, physical recipe/resources and scalar claims; schema version must be an actual integer."
+    }
+  ],
+  "changed_files": [
+    {
+      "path": "versions/v33_adaptive_evidence/src/frankenml_context.py",
+      "sha256": "2ffe9ab5e934b5a79319a6c5b7a09a2cb4bbd8dc0ee75a524f8629d8951d207f"
+    },
+    {
+      "path": "versions/v33_adaptive_evidence/src/frankenml_research.py",
+      "sha256": "33ec251e2c14c0db2d7c9f0749b92f9d9d4520a9fb9513119f531b5879022bbc"
+    },
+    {
+      "path": "versions/v33_adaptive_evidence/src/frankenml_evidence_memory.py",
+      "sha256": "ccb4beb99382473518b04cfc0a0a07b8d3c7914f1dcac227ea4484ab8f030e25"
+    },
+    {
+      "path": "versions/v33_adaptive_evidence/tests/test_secondary_v33_provenance.py",
+      "sha256": "e7ae422078221f0158d02cee70cde3b1cdb5bb96042bf53a14f5795fb37ffdd8"
+    },
+    {
+      "path": "versions/v33_adaptive_evidence/tests/test_history_context_v31.py",
+      "sha256": "c91d5ccd372a6469bf29ef6a96954fa8de05ced9fc8c8e6451e2174e588557e3"
+    }
+  ],
+  "validation": {
+    "focused_suite": {
+      "command": "PYTHONDONTWRITEBYTECODE=1 /home/lockr/.cache/frankenml_v29_validation_runtime_20261023/bin/python -m unittest test_secondary_v33_provenance test_history_context_v31 test_research_v15 test_evidence_memory_v19 (with V33 tests on sys.path)",
+      "test_count": 41,
+      "passed": true
+    },
+    "real_saved_record_replay": {
+      "path": "versions/v33_adaptive_evidence/validation/secondary_provenance_saved_replay_final.json",
+      "sha256": "f6ef0a1c310b8c0b6a770403945ac4ddacacb0a9d4710502cc348902ffe8bdfe",
+      "source_fact_occurrences_verified": 360,
+      "actual_source_tamper_failures_expected_and_observed": 6,
+      "historical_status": "FAIL unchanged"
+    }
+  },
+  "inherited_test_review": {
+    "initial_v33_combined_tests": 65,
+    "initial_v33_failures": 30,
+    "initial_v33_errors": 2,
+    "exact_frozen_v32_rev1_comparator_tests": 46,
+    "comparator_failures": 30,
+    "comparator_errors": 2,
+    "same_failures_before_v33_changes": true,
+    "production_contract_issues": [
+      {
+        "tests": [
+          "test_context_evidence_v15.test_diagnoses_and_only_visible_facts_survive_realistic_schema_pressure",
+          "test_context_v18.test_final_payload_pressure_keeps_inspected_recipe_diagnoses_and_budget",
+          "test_context_v18.test_final_review_payload_stays_bounded_after_role_and_requirement_fields",
+          "test_context_v18.test_final_review_preserves_best_and_last_llm_parent_under_pressure",
+          "test_context_v18.test_long_non_recipe_diagnostics_cannot_escape_tool_or_payload_cap",
+          "test_decision_context_v20.test_actual_review_wire_preserves_negative_code_and_required_facts_under_pressure"
+        ],
+        "finding": "Cannot classify all character-budget failures as obsolete pretty JSON assertions. Actual compact wire synthetic120-column cases are11316 chars at8000 cap and18900 at18000; token assess fits=True yet transport rejects char cap. Root owns packing fix. Some subcases need final recheck under corrected compact-wire contract."
+      }
+    ],
+    "obsolete_or_contract_changed_fixtures": [
+      {
+        "tests": [
+          "test_context_evidence_v15.test_legacy_planner_can_copy_fact_visible_in_its_actual_request",
+          "test_decision_context_v20.test_actual_planner_wire_rejects_exact_negative_recipe_despite_later_positive"
+        ],
+        "finding": "Fixtures predate strict complete envelope / source-complete secondary admission. Old assumptions require regeneration, not weaker validation."
+      },
+      {
+        "tests": [
+          "test_context_v18.test_retry_transmits_current_budget_and_logs_exact_visible_context",
+          "test_decision_context_v20.test_final_failure_code_and_negative_evidence_share_strict_8k_wire_budget"
+        ],
+        "finding": "Assertions use pre-dispatch/pretty JSON rather than actual compact wire and updated budget. Root has related actual-wire fixture work; recheck exact tests, not blanket waiver."
+      }
+    ],
+    "needs_post_packing_recheck": [
+      {
+        "tests": [
+          "test_context_evidence_v15.test_evidence_audit_binds_to_successful_retry_for_planner_and_feature_hypothesis",
+          "test_context_evidence_v15.test_logged_catalogue_is_exactly_the_catalogue_sent_to_mocked_provider"
+        ],
+        "finding": "Fixture receives no provider call / candidate; may combine legacy envelope mock with context refusal. Must rerun after root packing fix rather than label these automatically obsolete."
+      }
+    ]
+  },
+  "remaining_risks": [
+    "New V33 auditor must read exact request_context payload with hashes and call the independent verifier only after result recipe/split/paired provenance passes. Summary alone previously omitted temporal binding; root is updating its allowlist.",
+    "A hash receipt is identity, not self-authenticating evidence; independently read physical worker records and verified result IDs remain mandatory.",
+    "At tight context limits, entire bound folds can be explicitly omitted. This does not authorize citing hidden values.",
+    "The new namespace and source binding improve auditability, not predictive quality or statistical independence. No new quality run is claimed.",
+    "Root decoder/packing/batch changes still require independent cross-review; this report covers owned provenance implementation only."
+  ]
+}

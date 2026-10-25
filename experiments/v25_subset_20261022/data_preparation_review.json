@@ -1,0 +1,130 @@
+{
+  "schema_version": 1,
+  "created_utc": "2026-10-22T18:01:13.434719+00:00",
+  "status": "READY_NO_FITS",
+  "new_cases": {
+    "trec_question_text": {
+      "train_rows": 5441,
+      "test_rows": 500,
+      "task_type": "classification",
+      "metric": "macro_f1",
+      "features": 1,
+      "group_column": "question_group",
+      "source": {
+        "provider": "Xin Li and Dan Roth, author experimental data",
+        "page": "https://cogcomp.seas.upenn.edu/Data/QA/QC/",
+        "train_url": "https://cogcomp.seas.upenn.edu/Data/QA/QC/train_5500.label",
+        "test_url": "https://cogcomp.seas.upenn.edu/Data/QA/QC/TREC_10.label",
+        "citation": "Li and Roth, Learning Question Classifiers, COLING2002",
+        "license_note": "Author page makes experimental data public; no separate permissive redistribution license asserted. Raw/derived data retained locally for research.",
+        "source_sha256": {
+          "trec_train.label": "9e4c8bdcaffb96ed61041bd64b564183d52793a8e91d84fc3a8646885f466ec3",
+          "trec_test.label": "033f22c028c2bbba9ca682f68ffe204dc1aa6e1cf35dd6207f2d4ca67f0d0e8e"
+        }
+      },
+      "split": {
+        "kind": "author_train_test_with_predictor_only_duplicate_purge",
+        "seed": 20261028,
+        "seed_retries": 0,
+        "labels_used_for_split": false,
+        "source_train_rows": 5452,
+        "source_test_rows": 500,
+        "training_rows_purged_for_test_question_overlap": 11,
+        "retained_source_train_positions_sha256": "83d8cf3ead78006f9c858aa1ddbedcf29269d7482a16bf6bdb4c4bac60e5dbdc",
+        "outer_question_group_overlap": 0,
+        "train_indices_sha256": "7d0d390c2d252d06678ae66a28d69e0adec732c3bd4cb5175773a09e47589576",
+        "test_indices_sha256": "c53ff862f648791d935c83f2b34436d7ddafda276e669ad2d078e9a4d01147fa",
+        "train_row_ids_sha256": "9dedc421486dec95eb729990b38964ff685d417355920878bd2f49fdf1b13cef",
+        "test_row_ids_sha256": "382d2dcd7225d3aa96df5d93342ed6b3986f4035a2a59f2abaed33fc53098fd5"
+      },
+      "limitations": [
+        "Previously unused in this local study, not claimed absent from LLM pretraining",
+        "Public historical benchmark and only500 test questions; one fixed split does not establish broad generalization",
+        "Question duplicate grouping does not eliminate paraphrases or latent topic dependence",
+        "Only a text predictor is supplied; this is not a mixed numeric/text benchmark"
+      ]
+    },
+    "protein_rmsd": {
+      "train_rows": 36592,
+      "test_rows": 9138,
+      "task_type": "regression",
+      "metric": "rmse",
+      "features": 9,
+      "group_column": "duplicate_group",
+      "source": {
+        "provider": "UCI Machine Learning Repository",
+        "uci_id": 265,
+        "page": "https://archive.ics.uci.edu/dataset/265/physicochemical+properties+of+protein+tertiary+structure",
+        "url": "https://archive.ics.uci.edu/static/public/265/physicochemical+properties+of+protein+tertiary+structure.zip",
+        "doi": "10.24432/C5QW3H",
+        "citation": "Rana, Prashant (2013). Physicochemical Properties of Protein Tertiary Structure.",
+        "license": "CC BY4.0",
+        "source_sha256": {
+          "protein.zip": "ee6536c8cc415dc50d66bd247af7c9bc95c187ab8a4ea0f1f546b127206c1100"
+        }
+      },
+      "split": {
+        "kind": "fixed_group_random_80_20_exact_predictor_vectors",
+        "seed": 20261028,
+        "seed_retries": 0,
+        "labels_used_for_split": false,
+        "source_rows": 45730,
+        "unique_exact_feature_groups": 43974,
+        "outer_exact_feature_group_overlap": 0,
+        "source_protein_identifiers_available": false,
+        "train_indices_sha256": "ca0777d8a1c9c9a4c920a05b51439a11d1881f5baa2bc54d8769a218c9e06811",
+        "test_indices_sha256": "e1e903de2d1699c5fabae6e3673e343f37e902ee76dba3ed7ad87b9d9abf9afe",
+        "train_row_ids_sha256": "ebf11eb936fa4a5cbf2f257b7465f2fe0fc25a3366e3b5c5a166e0156aeee704",
+        "test_row_ids_sha256": "cc2fbf58de8231320e7097bc891ac8447add49b7908449f4a396811856e361ce"
+      },
+      "limitations": [
+        "Source protein/CASP target IDs are absent. This is row/duplicate-group diagnostic generalization, not unseen-protein or independent-decoy generalization",
+        "Related protein decoys may span train/test despite exact-feature disjointness",
+        "Public historical data may appear in LLM pretraining",
+        "No published-score comparison or task-specific feature engineering is used"
+      ]
+    }
+  },
+  "source_selection_sha256": "e67cbe1addffe3fee8e4fd96ccb69324ec88b586499e52bdf165fcca12c86880",
+  "download_receipt_sha256": "a25d6413922aac49c59155ac203133a7766e71d2e492e2875bb6560122858f1c",
+  "raw_data_manifest_sha256": "3aed752449d8b3be7e2d0ea498136517785d4ecfc27fbee3c2e2c5820d92d962",
+  "enriched_constructor_manifest": {
+    "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/.local_setup/v25_subset/contracts_r3/data_manifest.json",
+    "sha256": "43e1df53b279eaaa660122990b05f7bb79770723b1aa6a68bfca498de9102bb5"
+  },
+  "all4_manifest_sha256": "ad17e019d788a0a5a9c04d52fb85df6ccc1f326a1feb5d95fda2f5ad6bffc919",
+  "source_files": {
+    "scripts/prepare_v25_holdout.py": "bd31f71330e0c2388445ff188efbf3a38870495da207c3fe4e2295cc819a4886",
+    "scripts/prepare_v25_constructor.py": "79e292116e65d9f7b33bd981dd566d59fa00a7ee96767ff10d119d862ecfe281",
+    "scripts/prepare_v25_contracts.py": "7f257aa26f77c8a0df0af8d58dd575e869315198b3d8307e57a51d16bdecbcea",
+    "scripts/prepare_v21_comparison_inputs.py": "554db76e248efcdf0fc43ba4ca91cbfe685220981611eacb05a838a953397cb9",
+    "tests/test_prepare_v25_holdout.py": "303f9aca5c574fa53d8b024aff51e49042f9210c1a9352e5eb671a287dfbce3d"
+  },
+  "synthetic_tests": {
+    "passed": 6,
+    "duration_seconds": 0.017,
+    "estimator_fits": 0
+  },
+  "models_fitted": 0,
+  "provider_calls": 0,
+  "quality_metrics_computed": false,
+  "outer_labels_written_once": true,
+  "outer_labels_reopened_after_sealing": false,
+  "preserved_preflight_failures": [
+    {
+      "directory": ".local_setup/v25_subset/contracts",
+      "failure": "Old generic helper supplied invalid fixed run_id; refused by frozen invocation contract before model execution."
+    },
+    {
+      "directory": ".local_setup/v25_subset/contracts_r2",
+      "failure": "Old helper TaskData.sample alias absent; constructor completed then serializer failed. Fixed worker uses sample_submission."
+    }
+  ],
+  "successful_contract_directory": ".local_setup/v25_subset/contracts_r3",
+  "boundaries": [
+    "Raw source and prepared data are local research inputs, not bundled into submission.",
+    "TREC public historical test is locally unused, not secret or independent of LLM pretraining.",
+    "Protein lacks biological identity groups: exact predictor duplicate grouping cannot establish unseen-protein generalization.",
+    "No task-specific model parameters or score-based sample/split choices were made."
+  ]
+}

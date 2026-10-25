@@ -1,0 +1,3267 @@
+[
+  {
+    "time": 1792659226.373784,
+    "event": "configuration",
+    "enabled": true,
+    "configured": true,
+    "toolkit_enabled": true,
+    "model": "minimax-m3.1-flash-free",
+    "max_calls": 12,
+    "max_output_tokens": 64000,
+    "api_format": "chat_completions",
+    "loop": "adaptive",
+    "features_enabled": true,
+    "thinking_mode": "default",
+    "thinking_override_applied": false,
+    "sdk": "AsyncOpenAI",
+    "server_output_token_limit_overridden": false,
+    "proxy_enabled": true,
+    "session_id": "frankenml-170245fce699272b04af07e2",
+    "missing": []
+  },
+  {
+    "time": 1792659252.8313541,
+    "event": "request",
+    "purpose": "feature_hypothesis",
+    "call": 1,
+    "retry": 0,
+    "budget_status": {
+      "calls_remaining": 11,
+      "output_tokens_remaining": 64000,
+      "calls_reserved_for_review": 1,
+      "output_tokens_reserved_for_review": 3200,
+      "additional_reserved_calls": 1,
+      "review_due": false,
+      "can_start_research": true,
+      "can_start_codegen": true,
+      "soft_token_reserve": true,
+      "largest_observed_output_charge": 3200,
+      "final_review_attempted": false
+    },
+    "requested_output_tokens": null,
+    "unknown_usage_budget_charge": 3200,
+    "input_characters": 12421,
+    "prompt_characters": 16034,
+    "api_format": "chat_completions",
+    "thinking_mode": "default",
+    "model_requested": "minimax-m3.1-flash-free",
+    "payload_sha256": "26c80cad439845f4da6e88ba50665cbea0baf0eb01887653de28d156095328ee",
+    "message_sha256": "26c80cad439845f4da6e88ba50665cbea0baf0eb01887653de28d156095328ee",
+    "evidence_summary": {
+      "schema_version": 4,
+      "trial_evidence": [
+        {
+          "trial_id": "t005_a9d1ddd6",
+          "status": "ok",
+          "score": 3.1631096083121095,
+          "utility": -3.1631096083121095,
+          "diagnostic_keys": [
+            "direction",
+            "feature_error_slices",
+            "mae",
+            "metric",
+            "n_rows",
+            "r2",
+            "residual_by_target_decile",
+            "rmse",
+            "score"
+          ]
+        }
+      ],
+      "research_result_evidence": [],
+      "observed_facts": [
+        {
+          "fact_id": "t005_a9d1ddd6:score",
+          "value": 3.1631096083121095
+        },
+        {
+          "fact_id": "t005_a9d1ddd6:status",
+          "value": "ok"
+        },
+        {
+          "fact_id": "t005_a9d1ddd6:utility",
+          "value": -3.1631096083121095
+        }
+      ],
+      "observed_facts_sha256": "f0e9cf9034604fe0d2b7ca7cd4c0bc94b02005c58f3f7442d07b00b74dde5583",
+      "parent_ids": [],
+      "recent_ids": [],
+      "profile_keys": [
+        "dictionary",
+        "duplicates",
+        "feature_sample_records",
+        "group_signals",
+        "id_columns",
+        "metric",
+        "n_features",
+        "output_kind",
+        "rows",
+        "schema",
+        "selection_kind",
+        "selection_metric",
+        "shift",
+        "target",
+        "target_summary",
+        "task_metadata",
+        "task_type",
+        "temporal_history_hypothesis",
+        "temporal_signals",
+        "text_columns"
+      ],
+      "has_feature_error_slices": true,
+      "has_execution_error": false,
+      "parent_comparisons": []
+    },
+    "request_sha256": "c196e31e10d98de0687bc4696c6f68aae1c730ce9d32318cd62864988b705538"
+  },
+  {
+    "time": 1792659252.8315997,
+    "event": "request_context",
+    "call": 1,
+    "purpose": "feature_hypothesis",
+    "payload_sha256": "26c80cad439845f4da6e88ba50665cbea0baf0eb01887653de28d156095328ee",
+    "payload": {
+      "task": {
+        "description": "# Electrical power from ambient operating conditions\n\nTask type: regression. Predict original `PE` net electrical power output in MW from supplied ambient operating conditions. Primary metric: RMSE in original MW. validation_group is a non-predictive exact-feature group; exclude it from predictors and keep complete groups within one validation partition. No observation chronology is supplied. Return finite original-scale predictions.\n\nInput files relative to this document:\n- `data/train.csv`\n- `data/test.csv`\n- `data/data_dictionary.csv`\n- `data/sample_submission.csv`\n\nWrite `submission.csv` with exactly columns `row_id,PE` in test row order. Row identifiers and query grouping keys are not predictors. All output values must be finite. Template values are placeholders, not true answers.\n",
+        "task_type": "regression",
+        "research_contract": "verified_evidence_v1",
+        "target": "PE",
+        "metric": "rmse",
+        "selection_metric": "rmse",
+        "task_metadata": {
+          "group_column": "validation_group",
+          "text_columns": []
+        },
+        "classes": [],
+        "validation": {
+          "kind": "declared_group_holdout",
+          "seed": 20261026,
+          "requested_valid_fraction": 0.2,
+          "valid_fraction": 0.2,
+          "n_train": 4892,
+          "n_valid": 1223,
+          "excluded_rows": 0,
+          "split_hash": "88d8d393ec19a657905a4afea26405551b7e9f2de389eea605ffb289ff36a8c1",
+          "duplicate_overlap": 0,
+          "details": {
+            "split_strategy": "group_random",
+            "group_column": "validation_group",
+            "group_definition": "connected_components_of_declared_group_and_exact_predictor_duplicates",
+            "n_components": 6096,
+            "train_groups": 4876,
+            "valid_groups": 1220,
+            "group_overlap": 0,
+            "component_overlap": 0
+          },
+          "target_distribution": {
+            "train": {
+              "mean": 454.3428127555192,
+              "std": 17.06137240168692
+            },
+            "validation": {
+              "mean": 453.5062632869991,
+              "std": 17.010001204698018
+            }
+          },
+          "confirmation": {
+            "kind": "reserved_supervised_confirmation",
+            "enabled": true,
+            "assignment_uses_labels": false,
+            "seed": 20261026,
+            "requested_fraction": 0.2,
+            "minimum_rows": 100,
+            "minimum_units": 20,
+            "original_train_rows": 7648,
+            "primary_split_must_be_rebuilt_on_development_only": true,
+            "label_access": "one_final_locked_comparison_only",
+            "scope": "supplied_training_rows_only_not_external_holdout",
+            "unit_kind": "group_components",
+            "reason": "reserved_without_label_access",
+            "development_rows": 6115,
+            "confirmation_rows": 1533,
+            "confirmation_units": 1525,
+            "actual_confirmation_fraction": 0.20044456066945607,
+            "development_components": 6096,
+            "component_overlap_with_development": 0,
+            "split_hash": "63b1e55eed31d32ca420dd6b666177d3b4e003c7ca524c534a443815b09bf70b"
+          },
+          "n_confirmation": 1533,
+          "pre_confirmation_split_hash": "842c523fdaf8315757241ef4"
+        }
+      },
+      "profile": {
+        "task_type": "regression",
+        "metric": "rmse",
+        "target": "PE",
+        "rows": {
+          "train": 7648,
+          "test": 1920
+        },
+        "n_features": 4,
+        "target_summary": {
+          "type": "regression",
+          "scope": "search_training_only",
+          "mean": 454.3428127555192,
+          "std": 17.06137240168692,
+          "quantiles": {
+            "0": 421.57,
+            "0.01": 426.8491,
+            "0.1": 433.452,
+            "0.5": 451.81,
+            "0.9": 479.075,
+            "0.99": 489.9654,
+            "1": 495.76
+          }
+        },
+        "duplicates": {
+          "train_duplicate_rows": 27,
+          "train_rows_in_duplicate_groups": 54,
+          "unique_train_feature_rows": 7621,
+          "conflicting_target_groups": 0,
+          "test_seen_in_train_count": 0,
+          "test_seen_in_train_fraction": 0.0,
+          "target_conflict_scope": "search_training_only"
+        },
+        "temporal_history_hypothesis": {
+          "eligible": false
+        },
+        "group_signals": [
+          {
+            "column": "validation_group",
+            "role": "group"
+          }
+        ],
+        "output_kind": "regression",
+        "text_columns": [],
+        "selection_metric": "rmse",
+        "selection_kind": "supervised_validation",
+        "task_metadata": {
+          "group_column": "validation_group",
+          "text_columns": []
+        },
+        "schema": [
+          {
+            "name": "AT",
+            "dtype": "float64",
+            "train_fraction": 0.0,
+            "test_fraction": 0.0,
+            "declared_dtype": "numeric",
+            "role": "feature",
+            "unit": "C"
+          },
+          {
+            "name": "V",
+            "dtype": "float64",
+            "train_fraction": 0.0,
+            "test_fraction": 0.0,
+            "declared_dtype": "numeric",
+            "role": "feature",
+            "unit": "cmHg"
+          },
+          {
+            "name": "AP",
+            "dtype": "float64",
+            "train_fraction": 0.0,
+            "test_fraction": 0.0,
+            "declared_dtype": "numeric",
+            "role": "feature",
+            "unit": "mbar"
+          },
+          {
+            "name": "RH",
+            "dtype": "float64",
+            "train_fraction": 0.0,
+            "test_fraction": 0.0,
+            "declared_dtype": "numeric",
+            "role": "feature",
+            "unit": "%"
+          }
+        ],
+        "id_columns": [
+          "row_id"
+        ],
+        "shift": {
+          "numeric": [
+            {
+              "column": "V",
+              "train_min": 25.36,
+              "train_max": 81.56,
+              "train_median": 52.36,
+              "test_median": 51.19,
+              "standardized_median_shift": 0.04717741935483877,
+              "outside_train_range_fraction": 0.0
+            },
+            {
+              "column": "RH",
+              "train_min": 25.56,
+              "train_max": 100.16,
+              "train_median": 75.045,
+              "test_median": 74.525,
+              "standardized_median_shift": 0.024304744099088383,
+              "outside_train_range_fraction": 0.0
+            },
+            {
+              "column": "AT",
+              "train_min": 1.81,
+              "train_max": 37.11,
+              "train_median": 20.32,
+              "test_median": 20.45,
+              "standardized_median_shift": 0.010662292392864384,
+              "outside_train_range_fraction": 0.0
+            },
+            {
+              "column": "AP",
+              "train_min": 992.89,
+              "train_max": 1033.3,
+              "train_median": 1012.94,
+              "test_median": 1012.935,
+              "standardized_median_shift": 0.0006071645416040232,
+              "outside_train_range_fraction": 0.0
+            }
+          ],
+          "categorical": []
+        },
+        "temporal_signals": [],
+        "feature_sample_records": [
+          {
+            "AT": 14.96,
+            "V": 41.76,
+            "AP": 1024.07,
+            "RH": 73.17
+          },
+          {
+            "AT": 25.18,
+            "V": 62.96,
+            "AP": 1020.04,
+            "RH": 59.08
+          }
+        ],
+        "dictionary": [
+          {
+            "feature": "row_id",
+            "role": "id",
+            "dtype": "string",
+            "description": "Stable output row identifier, never a predictor",
+            "unit": ""
+          },
+          {
+            "feature": "AT",
+            "role": "feature",
+            "dtype": "numeric",
+            "description": "Hourly mean ambient temperature",
+            "unit": "C"
+          },
+          {
+            "feature": "V",
+            "role": "feature",
+            "dtype": "numeric",
+            "description": "Hourly mean exhaust vacuum",
+            "unit": "cmHg"
+          },
+          {
+            "feature": "AP",
+            "role": "feature",
+            "dtype": "numeric",
+            "description": "Hourly mean ambient pressure",
+            "unit": "mbar"
+          },
+          {
+            "feature": "RH",
+            "role": "feature",
+            "dtype": "numeric",
+            "description": "Hourly mean relative humidity",
+            "unit": "%"
+          },
+          {
+            "feature": "validation_group",
+            "role": "group",
+            "dtype": "string",
+            "description": "Complete predictor/entity component for validation only; exclude from predictors and keep entire groups in one partition",
+            "unit": "non-predictive group"
+          },
+          {
+            "feature": "PE",
+            "role": "target",
+            "dtype": "numeric",
+            "description": "Net hourly electrical power output at full load",
+            "unit": "MW"
+          }
+        ]
+      },
+      "research_skills": [
+        {
+          "id": "semantic_feature_ablation",
+          "procedure": [
+            "Use dictionary descriptions, units and observed error slices to choose a small feature hypothesis. Column spelling or importance alone does not establish a physical relationship.",
+            "For comparable directional quantities consider a dimensionless asymmetry or nonnegative log difference; for a count and its exposure consider a rate. Handle zero, missing and nonfinite values explicitly; choose an epsilon consistent with units. Preserve original columns.",
+            "A numeric code may also deserve a prefixed nominal copy only if the dictionary supports that interpretation. Never encode row IDs or infer meaning solely from cardinality.",
+            "Implement at most 24 new row-local X-only columns using feature_request. Do not fit aggregates, use labels or depend on row order in generated code. A new feature_request replaces generated code; compare against a parent without generated code for a clean additive ablation. When changing model settings, retain the exact parent's feature_code_sha256.",
+            "Ablate one representation with the same parent model, seed, split and weights. Check its own metric and marginal ensemble value; an adaptive blend gain or an uncertainty interval covering zero is a promising hypothesis, not proof of improvement."
+          ],
+          "tools": [
+            "feature_request",
+            "inspect_trial",
+            "validate_recipe_pair"
+          ],
+          "sha256": "5f7112a147100e3d4283862f7f8fa5f5b0be7459eb29bb94da94b00643f94f4a"
+        }
+      ],
+      "llm_budget": {
+        "calls_remaining": 12,
+        "output_tokens_remaining": 64000,
+        "calls_reserved_for_review": 1,
+        "output_tokens_reserved_for_review": 3200,
+        "additional_reserved_calls": 1,
+        "review_due": false,
+        "can_start_research": true,
+        "can_start_codegen": true,
+        "soft_token_reserve": true,
+        "largest_observed_output_charge": 3200,
+        "final_review_attempted": false
+      },
+      "request": "Choose one useful short novel row-wise feature hypothesis for this measured model. Model settings and validation remain exactly the same.",
+      "observed_facts": [
+        {
+          "fact_id": "t005_a9d1ddd6:score",
+          "value": 3.1631096083121095
+        },
+        {
+          "fact_id": "t005_a9d1ddd6:status",
+          "value": "ok"
+        },
+        {
+          "fact_id": "t005_a9d1ddd6:utility",
+          "value": -3.1631096083121095
+        }
+      ],
+      "measured_parent": {
+        "trial_id": "t005_a9d1ddd6",
+        "status": "ok",
+        "origin": "builtin",
+        "score": 3.1631096083121095,
+        "utility": -3.1631096083121095,
+        "elapsed_seconds": 2.985519095993368,
+        "feature_requested": false,
+        "feature_executed": false,
+        "feature_applied": false,
+        "feature_cached": false,
+        "training_started": true,
+        "training_completed": true,
+        "best_iteration": 1157,
+        "semantic_fingerprint": "582bb67df54dfdd1",
+        "candidate": {
+          "family": "lightgbm",
+          "params": {
+            "n_estimators": 1500,
+            "learning_rate": 0.04,
+            "num_leaves": 31,
+            "min_child_samples": 15,
+            "colsample_bytree": 0.9,
+            "subsample": 0.85,
+            "subsample_freq": 1,
+            "reg_alpha": 0.05,
+            "reg_lambda": 3.0,
+            "max_bin": 255,
+            "max_depth": -1,
+            "min_child_weight": 0.001,
+            "min_split_gain": 0.0,
+            "early_stopping_rounds": 75,
+            "residual_loss": "squared"
+          },
+          "features": {
+            "domain_weighting": "none",
+            "frequency_encoding": false,
+            "row_aggregates": false,
+            "drop_constant": true,
+            "numeric_coercion": true,
+            "parse_datetimes": false,
+            "missing_count": false,
+            "missing_indicators": false,
+            "numeric_coercion_threshold": 0.98,
+            "max_categories": 4096,
+            "min_category_count": 1,
+            "log_skew": false,
+            "category_interactions": false,
+            "pairwise": []
+          },
+          "target_transform": "none"
+        },
+        "recipe_complete": true,
+        "recipe_basis": "effective_config",
+        "hypothesis": "Diverse initial lightgbm model; native categorical and missing-value handling where supported",
+        "top_features": {
+          "V": 0.28582541054451166,
+          "AP": 0.25871506770383174,
+          "RH": 0.2317199654278306,
+          "AT": 0.223739556323826
+        },
+        "diagnostics": {
+          "metric": "rmse",
+          "direction": "minimize",
+          "n_rows": 1223,
+          "score": 3.1631096083121095,
+          "rmse": 3.1631096083121095,
+          "mae": 2.336860967380718,
+          "r2": 0.9654204136343612,
+          "residual_by_target_decile": [
+            {
+              "bin": 0,
+              "count": 123,
+              "target_min": 420.26,
+              "target_max": 432.66,
+              "mean_target": 429.9475609756098,
+              "mean_prediction": 431.7790093407593,
+              "bias": 1.8314483651495284,
+              "mae": 2.4779388408875516,
+              "rmse": 3.5598476280046043
+            },
+            {
+              "bin": 1,
+              "count": 121,
+              "target_min": 432.68,
+              "target_max": 436.69,
+              "mean_target": 434.811652892562,
+              "mean_prediction": 435.0955500734963,
+              "bias": 0.2838971809342714,
+              "mae": 2.0435589975985065,
+              "rmse": 2.5439535276723126
+            },
+            {
+              "bin": 2,
+              "count": 123,
+              "target_min": 436.72,
+              "target_max": 440.76,
+              "mean_target": 438.81772357723577,
+              "mean_prediction": 438.7406172086846,
+              "bias": -0.07710636855107747,
+              "mae": 2.1012680566425237,
+              "rmse": 2.6574374883352774
+            },
+            {
+              "bin": 3,
+              "count": 122,
+              "target_min": 440.79,
+              "target_max": 445.3,
+              "mean_target": 443.01655737704914,
+              "mean_prediction": 442.2537482471772,
+              "bias": -0.7628091298720318,
+              "mae": 2.327295372955291,
+              "rmse": 3.1463613835890323
+            }
+          ],
+          "feature_error_slices": {
+            "available": true,
+            "loss_name": "squared_residual",
+            "primary_metric": "rmse",
+            "scope": "inner_validation_only",
+            "boundaries_fit_on": "training_features_only",
+            "baseline_loss": 10.005262394196388,
+            "rows": 1223,
+            "minimum_support": 31,
+            "slices": [
+              {
+                "feature": "RH",
+                "kind": "numeric",
+                "slice": "[-inf, 63.485)",
+                "count": 307,
+                "fraction": 0.2510220768601799,
+                "mean_loss": 12.056301363898104,
+                "loss_ratio": 1.2049960199835872,
+                "mean_residual": -0.08490473966789575,
+                "bias_direction": "underprediction"
+              },
+              {
+                "feature": "AP",
+                "kind": "numeric",
+                "slice": "[1017.3, +inf)",
+                "count": 311,
+                "fraction": 0.2542927228127555,
+                "mean_loss": 11.825802961620118,
+                "loss_ratio": 1.1819583031105456,
+                "mean_residual": -0.20979983390013898,
+                "bias_direction": "underprediction"
+              },
+              {
+                "feature": "AT",
+                "kind": "numeric",
+                "slice": "[-inf, 13.498)",
+                "count": 289,
+                "fraction": 0.23630417007358953,
+                "mean_loss": 10.853487356920603,
+                "loss_ratio": 1.0847778828085741,
+                "mean_residual": -0.3210675915082722,
+                "bias_direction": "underprediction"
+              },
+              {
+                "feature": "V",
+                "kind": "numeric",
+                "slice": "[41.76, 52.3)",
+                "count": 292,
+                "fraction": 0.23875715453802127,
+                "mean_loss": 10.544826230334817,
+                "loss_ratio": 1.0539280045720147,
+                "mean_residual": 0.05046691877774437,
+                "bias_direction": "overprediction"
+              }
+            ],
+            "residual_definition": "prediction minus target; positive means overprediction, negative means underprediction (log1p scale for RMSLE)",
+            "columns_inspected": 4
+          }
+        }
+      }
+    }
+  },
+  {
+    "time": 1792659262.3907495,
+    "event": "response",
+    "purpose": "feature_hypothesis",
+    "call": 1,
+    "retry": 0,
+    "budget_status": {
+      "calls_remaining": 11,
+      "output_tokens_remaining": 64000,
+      "calls_reserved_for_review": 1,
+      "output_tokens_reserved_for_review": 3200,
+      "additional_reserved_calls": 1,
+      "review_due": false,
+      "can_start_research": true,
+      "can_start_codegen": true,
+      "soft_token_reserve": true,
+      "largest_observed_output_charge": 3200,
+      "final_review_attempted": false
+    },
+    "requested_output_tokens": null,
+    "unknown_usage_budget_charge": 3200,
+    "input_characters": 12421,
+    "prompt_characters": 16034,
+    "api_format": "chat_completions",
+    "thinking_mode": "default",
+    "model_requested": "minimax-m3.1-flash-free",
+    "payload_sha256": "26c80cad439845f4da6e88ba50665cbea0baf0eb01887653de28d156095328ee",
+    "message_sha256": "26c80cad439845f4da6e88ba50665cbea0baf0eb01887653de28d156095328ee",
+    "evidence_summary": {
+      "schema_version": 4,
+      "trial_evidence": [
+        {
+          "trial_id": "t005_a9d1ddd6",
+          "status": "ok",
+          "score": 3.1631096083121095,
+          "utility": -3.1631096083121095,
+          "diagnostic_keys": [
+            "direction",
+            "feature_error_slices",
+            "mae",
+            "metric",
+            "n_rows",
+            "r2",
+            "residual_by_target_decile",
+            "rmse",
+            "score"
+          ]
+        }
+      ],
+      "research_result_evidence": [],
+      "observed_facts": [
+        {
+          "fact_id": "t005_a9d1ddd6:score",
+          "value": 3.1631096083121095
+        },
+        {
+          "fact_id": "t005_a9d1ddd6:status",
+          "value": "ok"
+        },
+        {
+          "fact_id": "t005_a9d1ddd6:utility",
+          "value": -3.1631096083121095
+        }
+      ],
+      "observed_facts_sha256": "f0e9cf9034604fe0d2b7ca7cd4c0bc94b02005c58f3f7442d07b00b74dde5583",
+      "parent_ids": [],
+      "recent_ids": [],
+      "profile_keys": [
+        "dictionary",
+        "duplicates",
+        "feature_sample_records",
+        "group_signals",
+        "id_columns",
+        "metric",
+        "n_features",
+        "output_kind",
+        "rows",
+        "schema",
+        "selection_kind",
+        "selection_metric",
+        "shift",
+        "target",
+        "target_summary",
+        "task_metadata",
+        "task_type",
+        "temporal_history_hypothesis",
+        "temporal_signals",
+        "text_columns"
+      ],
+      "has_feature_error_slices": true,
+      "has_execution_error": false,
+      "parent_comparisons": []
+    },
+    "request_sha256": "c196e31e10d98de0687bc4696c6f68aae1c730ce9d32318cd62864988b705538",
+    "status": "error",
+    "http_status": 402,
+    "elapsed_seconds": 9.559549469995545,
+    "exception_type": "APIStatusError",
+    "usage": null,
+    "usage_complete": false,
+    "stop_reason": null,
+    "response_model": null,
+    "response_id": null,
+    "nontext_blocks_omitted": 0,
+    "response_excerpt": "",
+    "error": "Error code: 402 - {'error': {'type': 'server_error', 'message': 'Upstream request failed: Endpoint is unavailable.'}}"
+  },
+  {
+    "time": 1792659263.0781972,
+    "event": "request",
+    "purpose": "feature_hypothesis",
+    "call": 2,
+    "retry": 1,
+    "budget_status": {
+      "calls_remaining": 10,
+      "output_tokens_remaining": 60800,
+      "calls_reserved_for_review": 1,
+      "output_tokens_reserved_for_review": 3200,
+      "additional_reserved_calls": 1,
+      "review_due": false,
+      "can_start_research": true,
+      "can_start_codegen": true,
+      "soft_token_reserve": true,
+      "largest_observed_output_charge": 3200,
+      "final_review_attempted": false
+    },
+    "requested_output_tokens": null,
+    "unknown_usage_budget_charge": 3200,
+    "input_characters": 12421,
+    "prompt_characters": 16034,
+    "api_format": "chat_completions",
+    "thinking_mode": "default",
+    "model_requested": "minimax-m3.1-flash-free",
+    "payload_sha256": "54286a8fa439b4ed9cbf33b5f1fb06fab4973a8c72754f4a7005b4e01c2c4b0c",
+    "message_sha256": "54286a8fa439b4ed9cbf33b5f1fb06fab4973a8c72754f4a7005b4e01c2c4b0c",
+    "evidence_summary": {
+      "schema_version": 4,
+      "trial_evidence": [
+        {
+          "trial_id": "t005_a9d1ddd6",
+          "status": "ok",
+          "score": 3.1631096083121095,
+          "utility": -3.1631096083121095,
+          "diagnostic_keys": [
+            "direction",
+            "feature_error_slices",
+            "mae",
+            "metric",
+            "n_rows",
+            "r2",
+            "residual_by_target_decile",
+            "rmse",
+            "score"
+          ]
+        }
+      ],
+      "research_result_evidence": [],
+      "observed_facts": [
+        {
+          "fact_id": "t005_a9d1ddd6:score",
+          "value": 3.1631096083121095
+        },
+        {
+          "fact_id": "t005_a9d1ddd6:status",
+          "value": "ok"
+        },
+        {
+          "fact_id": "t005_a9d1ddd6:utility",
+          "value": -3.1631096083121095
+        }
+      ],
+      "observed_facts_sha256": "f0e9cf9034604fe0d2b7ca7cd4c0bc94b02005c58f3f7442d07b00b74dde5583",
+      "parent_ids": [],
+      "recent_ids": [],
+      "profile_keys": [
+        "dictionary",
+        "duplicates",
+        "feature_sample_records",
+        "group_signals",
+        "id_columns",
+        "metric",
+        "n_features",
+        "output_kind",
+        "rows",
+        "schema",
+        "selection_kind",
+        "selection_metric",
+        "shift",
+        "target",
+        "target_summary",
+        "task_metadata",
+        "task_type",
+        "temporal_history_hypothesis",
+        "temporal_signals",
+        "text_columns"
+      ],
+      "has_feature_error_slices": true,
+      "has_execution_error": false,
+      "parent_comparisons": []
+    },
+    "request_sha256": "a79a161e1ebe07db54d1f3a4fb3fafffc14d228c6b389f2bce15b257dd742cd6"
+  },
+  {
+    "time": 1792659263.078498,
+    "event": "request_context",
+    "call": 2,
+    "purpose": "feature_hypothesis",
+    "payload_sha256": "54286a8fa439b4ed9cbf33b5f1fb06fab4973a8c72754f4a7005b4e01c2c4b0c",
+    "payload": {
+      "task": {
+        "description": "# Electrical power from ambient operating conditions\n\nTask type: regression. Predict original `PE` net electrical power output in MW from supplied ambient operating conditions. Primary metric: RMSE in original MW. validation_group is a non-predictive exact-feature group; exclude it from predictors and keep complete groups within one validation partition. No observation chronology is supplied. Return finite original-scale predictions.\n\nInput files relative to this document:\n- `data/train.csv`\n- `data/test.csv`\n- `data/data_dictionary.csv`\n- `data/sample_submission.csv`\n\nWrite `submission.csv` with exactly columns `row_id,PE` in test row order. Row identifiers and query grouping keys are not predictors. All output values must be finite. Template values are placeholders, not true answers.\n",
+        "task_type": "regression",
+        "research_contract": "verified_evidence_v1",
+        "target": "PE",
+        "metric": "rmse",
+        "selection_metric": "rmse",
+        "task_metadata": {
+          "group_column": "validation_group",
+          "text_columns": []
+        },
+        "classes": [],
+        "validation": {
+          "kind": "declared_group_holdout",
+          "seed": 20261026,
+          "requested_valid_fraction": 0.2,
+          "valid_fraction": 0.2,
+          "n_train": 4892,
+          "n_valid": 1223,
+          "excluded_rows": 0,
+          "split_hash": "88d8d393ec19a657905a4afea26405551b7e9f2de389eea605ffb289ff36a8c1",
+          "duplicate_overlap": 0,
+          "details": {
+            "split_strategy": "group_random",
+            "group_column": "validation_group",
+            "group_definition": "connected_components_of_declared_group_and_exact_predictor_duplicates",
+            "n_components": 6096,
+            "train_groups": 4876,
+            "valid_groups": 1220,
+            "group_overlap": 0,
+            "component_overlap": 0
+          },
+          "target_distribution": {
+            "train": {
+              "mean": 454.3428127555192,
+              "std": 17.06137240168692
+            },
+            "validation": {
+              "mean": 453.5062632869991,
+              "std": 17.010001204698018
+            }
+          },
+          "confirmation": {
+            "kind": "reserved_supervised_confirmation",
+            "enabled": true,
+            "assignment_uses_labels": false,
+            "seed": 20261026,
+            "requested_fraction": 0.2,
+            "minimum_rows": 100,
+            "minimum_units": 20,
+            "original_train_rows": 7648,
+            "primary_split_must_be_rebuilt_on_development_only": true,
+            "label_access": "one_final_locked_comparison_only",
+            "scope": "supplied_training_rows_only_not_external_holdout",
+            "unit_kind": "group_components",
+            "reason": "reserved_without_label_access",
+            "development_rows": 6115,
+            "confirmation_rows": 1533,
+            "confirmation_units": 1525,
+            "actual_confirmation_fraction": 0.20044456066945607,
+            "development_components": 6096,
+            "component_overlap_with_development": 0,
+            "split_hash": "63b1e55eed31d32ca420dd6b666177d3b4e003c7ca524c534a443815b09bf70b"
+          },
+          "n_confirmation": 1533,
+          "pre_confirmation_split_hash": "842c523fdaf8315757241ef4"
+        }
+      },
+      "profile": {
+        "task_type": "regression",
+        "metric": "rmse",
+        "target": "PE",
+        "rows": {
+          "train": 7648,
+          "test": 1920
+        },
+        "n_features": 4,
+        "target_summary": {
+          "type": "regression",
+          "scope": "search_training_only",
+          "mean": 454.3428127555192,
+          "std": 17.06137240168692,
+          "quantiles": {
+            "0": 421.57,
+            "0.01": 426.8491,
+            "0.1": 433.452,
+            "0.5": 451.81,
+            "0.9": 479.075,
+            "0.99": 489.9654,
+            "1": 495.76
+          }
+        },
+        "duplicates": {
+          "train_duplicate_rows": 27,
+          "train_rows_in_duplicate_groups": 54,
+          "unique_train_feature_rows": 7621,
+          "conflicting_target_groups": 0,
+          "test_seen_in_train_count": 0,
+          "test_seen_in_train_fraction": 0.0,
+          "target_conflict_scope": "search_training_only"
+        },
+        "temporal_history_hypothesis": {
+          "eligible": false
+        },
+        "group_signals": [
+          {
+            "column": "validation_group",
+            "role": "group"
+          }
+        ],
+        "output_kind": "regression",
+        "text_columns": [],
+        "selection_metric": "rmse",
+        "selection_kind": "supervised_validation",
+        "task_metadata": {
+          "group_column": "validation_group",
+          "text_columns": []
+        },
+        "schema": [
+          {
+            "name": "AT",
+            "dtype": "float64",
+            "train_fraction": 0.0,
+            "test_fraction": 0.0,
+            "declared_dtype": "numeric",
+            "role": "feature",
+            "unit": "C"
+          },
+          {
+            "name": "V",
+            "dtype": "float64",
+            "train_fraction": 0.0,
+            "test_fraction": 0.0,
+            "declared_dtype": "numeric",
+            "role": "feature",
+            "unit": "cmHg"
+          },
+          {
+            "name": "AP",
+            "dtype": "float64",
+            "train_fraction": 0.0,
+            "test_fraction": 0.0,
+            "declared_dtype": "numeric",
+            "role": "feature",
+            "unit": "mbar"
+          },
+          {
+            "name": "RH",
+            "dtype": "float64",
+            "train_fraction": 0.0,
+            "test_fraction": 0.0,
+            "declared_dtype": "numeric",
+            "role": "feature",
+            "unit": "%"
+          }
+        ],
+        "id_columns": [
+          "row_id"
+        ],
+        "shift": {
+          "numeric": [
+            {
+              "column": "V",
+              "train_min": 25.36,
+              "train_max": 81.56,
+              "train_median": 52.36,
+              "test_median": 51.19,
+              "standardized_median_shift": 0.04717741935483877,
+              "outside_train_range_fraction": 0.0
+            },
+            {
+              "column": "RH",
+              "train_min": 25.56,
+              "train_max": 100.16,
+              "train_median": 75.045,
+              "test_median": 74.525,
+              "standardized_median_shift": 0.024304744099088383,
+              "outside_train_range_fraction": 0.0
+            },
+            {
+              "column": "AT",
+              "train_min": 1.81,
+              "train_max": 37.11,
+              "train_median": 20.32,
+              "test_median": 20.45,
+              "standardized_median_shift": 0.010662292392864384,
+              "outside_train_range_fraction": 0.0
+            },
+            {
+              "column": "AP",
+              "train_min": 992.89,
+              "train_max": 1033.3,
+              "train_median": 1012.94,
+              "test_median": 1012.935,
+              "standardized_median_shift": 0.0006071645416040232,
+              "outside_train_range_fraction": 0.0
+            }
+          ],
+          "categorical": []
+        },
+        "temporal_signals": [],
+        "feature_sample_records": [
+          {
+            "AT": 14.96,
+            "V": 41.76,
+            "AP": 1024.07,
+            "RH": 73.17
+          },
+          {
+            "AT": 25.18,
+            "V": 62.96,
+            "AP": 1020.04,
+            "RH": 59.08
+          }
+        ],
+        "dictionary": [
+          {
+            "feature": "row_id",
+            "role": "id",
+            "dtype": "string",
+            "description": "Stable output row identifier, never a predictor",
+            "unit": ""
+          },
+          {
+            "feature": "AT",
+            "role": "feature",
+            "dtype": "numeric",
+            "description": "Hourly mean ambient temperature",
+            "unit": "C"
+          },
+          {
+            "feature": "V",
+            "role": "feature",
+            "dtype": "numeric",
+            "description": "Hourly mean exhaust vacuum",
+            "unit": "cmHg"
+          },
+          {
+            "feature": "AP",
+            "role": "feature",
+            "dtype": "numeric",
+            "description": "Hourly mean ambient pressure",
+            "unit": "mbar"
+          },
+          {
+            "feature": "RH",
+            "role": "feature",
+            "dtype": "numeric",
+            "description": "Hourly mean relative humidity",
+            "unit": "%"
+          },
+          {
+            "feature": "validation_group",
+            "role": "group",
+            "dtype": "string",
+            "description": "Complete predictor/entity component for validation only; exclude from predictors and keep entire groups in one partition",
+            "unit": "non-predictive group"
+          },
+          {
+            "feature": "PE",
+            "role": "target",
+            "dtype": "numeric",
+            "description": "Net hourly electrical power output at full load",
+            "unit": "MW"
+          }
+        ]
+      },
+      "research_skills": [
+        {
+          "id": "semantic_feature_ablation",
+          "procedure": [
+            "Use dictionary descriptions, units and observed error slices to choose a small feature hypothesis. Column spelling or importance alone does not establish a physical relationship.",
+            "For comparable directional quantities consider a dimensionless asymmetry or nonnegative log difference; for a count and its exposure consider a rate. Handle zero, missing and nonfinite values explicitly; choose an epsilon consistent with units. Preserve original columns.",
+            "A numeric code may also deserve a prefixed nominal copy only if the dictionary supports that interpretation. Never encode row IDs or infer meaning solely from cardinality.",
+            "Implement at most 24 new row-local X-only columns using feature_request. Do not fit aggregates, use labels or depend on row order in generated code. A new feature_request replaces generated code; compare against a parent without generated code for a clean additive ablation. When changing model settings, retain the exact parent's feature_code_sha256.",
+            "Ablate one representation with the same parent model, seed, split and weights. Check its own metric and marginal ensemble value; an adaptive blend gain or an uncertainty interval covering zero is a promising hypothesis, not proof of improvement."
+          ],
+          "tools": [
+            "feature_request",
+            "inspect_trial",
+            "validate_recipe_pair"
+          ],
+          "sha256": "5f7112a147100e3d4283862f7f8fa5f5b0be7459eb29bb94da94b00643f94f4a"
+        }
+      ],
+      "llm_budget": {
+        "calls_remaining": 11,
+        "output_tokens_remaining": 60800,
+        "calls_reserved_for_review": 1,
+        "output_tokens_reserved_for_review": 3200,
+        "additional_reserved_calls": 1,
+        "review_due": false,
+        "can_start_research": true,
+        "can_start_codegen": true,
+        "soft_token_reserve": true,
+        "largest_observed_output_charge": 3200,
+        "final_review_attempted": false
+      },
+      "request": "Choose one useful short novel row-wise feature hypothesis for this measured model. Model settings and validation remain exactly the same.",
+      "observed_facts": [
+        {
+          "fact_id": "t005_a9d1ddd6:score",
+          "value": 3.1631096083121095
+        },
+        {
+          "fact_id": "t005_a9d1ddd6:status",
+          "value": "ok"
+        },
+        {
+          "fact_id": "t005_a9d1ddd6:utility",
+          "value": -3.1631096083121095
+        }
+      ],
+      "measured_parent": {
+        "trial_id": "t005_a9d1ddd6",
+        "status": "ok",
+        "origin": "builtin",
+        "score": 3.1631096083121095,
+        "utility": -3.1631096083121095,
+        "elapsed_seconds": 2.985519095993368,
+        "feature_requested": false,
+        "feature_executed": false,
+        "feature_applied": false,
+        "feature_cached": false,
+        "training_started": true,
+        "training_completed": true,
+        "best_iteration": 1157,
+        "semantic_fingerprint": "582bb67df54dfdd1",
+        "candidate": {
+          "family": "lightgbm",
+          "params": {
+            "n_estimators": 1500,
+            "learning_rate": 0.04,
+            "num_leaves": 31,
+            "min_child_samples": 15,
+            "colsample_bytree": 0.9,
+            "subsample": 0.85,
+            "subsample_freq": 1,
+            "reg_alpha": 0.05,
+            "reg_lambda": 3.0,
+            "max_bin": 255,
+            "max_depth": -1,
+            "min_child_weight": 0.001,
+            "min_split_gain": 0.0,
+            "early_stopping_rounds": 75,
+            "residual_loss": "squared"
+          },
+          "features": {
+            "domain_weighting": "none",
+            "frequency_encoding": false,
+            "row_aggregates": false,
+            "drop_constant": true,
+            "numeric_coercion": true,
+            "parse_datetimes": false,
+            "missing_count": false,
+            "missing_indicators": false,
+            "numeric_coercion_threshold": 0.98,
+            "max_categories": 4096,
+            "min_category_count": 1,
+            "log_skew": false,
+            "category_interactions": false,
+            "pairwise": []
+          },
+          "target_transform": "none"
+        },
+        "recipe_complete": true,
+        "recipe_basis": "effective_config",
+        "hypothesis": "Diverse initial lightgbm model; native categorical and missing-value handling where supported",
+        "top_features": {
+          "V": 0.28582541054451166,
+          "AP": 0.25871506770383174,
+          "RH": 0.2317199654278306,
+          "AT": 0.223739556323826
+        },
+        "diagnostics": {
+          "metric": "rmse",
+          "direction": "minimize",
+          "n_rows": 1223,
+          "score": 3.1631096083121095,
+          "rmse": 3.1631096083121095,
+          "mae": 2.336860967380718,
+          "r2": 0.9654204136343612,
+          "residual_by_target_decile": [
+            {
+              "bin": 0,
+              "count": 123,
+              "target_min": 420.26,
+              "target_max": 432.66,
+              "mean_target": 429.9475609756098,
+              "mean_prediction": 431.7790093407593,
+              "bias": 1.8314483651495284,
+              "mae": 2.4779388408875516,
+              "rmse": 3.5598476280046043
+            },
+            {
+              "bin": 1,
+              "count": 121,
+              "target_min": 432.68,
+              "target_max": 436.69,
+              "mean_target": 434.811652892562,
+              "mean_prediction": 435.0955500734963,
+              "bias": 0.2838971809342714,
+              "mae": 2.0435589975985065,
+              "rmse": 2.5439535276723126
+            },
+            {
+              "bin": 2,
+              "count": 123,
+              "target_min": 436.72,
+              "target_max": 440.76,
+              "mean_target": 438.81772357723577,
+              "mean_prediction": 438.7406172086846,
+              "bias": -0.07710636855107747,
+              "mae": 2.1012680566425237,
+              "rmse": 2.6574374883352774
+            },
+            {
+              "bin": 3,
+              "count": 122,
+              "target_min": 440.79,
+              "target_max": 445.3,
+              "mean_target": 443.01655737704914,
+              "mean_prediction": 442.2537482471772,
+              "bias": -0.7628091298720318,
+              "mae": 2.327295372955291,
+              "rmse": 3.1463613835890323
+            }
+          ],
+          "feature_error_slices": {
+            "available": true,
+            "loss_name": "squared_residual",
+            "primary_metric": "rmse",
+            "scope": "inner_validation_only",
+            "boundaries_fit_on": "training_features_only",
+            "baseline_loss": 10.005262394196388,
+            "rows": 1223,
+            "minimum_support": 31,
+            "slices": [
+              {
+                "feature": "RH",
+                "kind": "numeric",
+                "slice": "[-inf, 63.485)",
+                "count": 307,
+                "fraction": 0.2510220768601799,
+                "mean_loss": 12.056301363898104,
+                "loss_ratio": 1.2049960199835872,
+                "mean_residual": -0.08490473966789575,
+                "bias_direction": "underprediction"
+              },
+              {
+                "feature": "AP",
+                "kind": "numeric",
+                "slice": "[1017.3, +inf)",
+                "count": 311,
+                "fraction": 0.2542927228127555,
+                "mean_loss": 11.825802961620118,
+                "loss_ratio": 1.1819583031105456,
+                "mean_residual": -0.20979983390013898,
+                "bias_direction": "underprediction"
+              },
+              {
+                "feature": "AT",
+                "kind": "numeric",
+                "slice": "[-inf, 13.498)",
+                "count": 289,
+                "fraction": 0.23630417007358953,
+                "mean_loss": 10.853487356920603,
+                "loss_ratio": 1.0847778828085741,
+                "mean_residual": -0.3210675915082722,
+                "bias_direction": "underprediction"
+              },
+              {
+                "feature": "V",
+                "kind": "numeric",
+                "slice": "[41.76, 52.3)",
+                "count": 292,
+                "fraction": 0.23875715453802127,
+                "mean_loss": 10.544826230334817,
+                "loss_ratio": 1.0539280045720147,
+                "mean_residual": 0.05046691877774437,
+                "bias_direction": "overprediction"
+              }
+            ],
+            "residual_definition": "prediction minus target; positive means overprediction, negative means underprediction (log1p scale for RMSLE)",
+            "columns_inspected": 4
+          }
+        }
+      }
+    }
+  },
+  {
+    "time": 1792659270.5390263,
+    "event": "response",
+    "purpose": "feature_hypothesis",
+    "call": 2,
+    "retry": 1,
+    "budget_status": {
+      "calls_remaining": 10,
+      "output_tokens_remaining": 60800,
+      "calls_reserved_for_review": 1,
+      "output_tokens_reserved_for_review": 3200,
+      "additional_reserved_calls": 1,
+      "review_due": false,
+      "can_start_research": true,
+      "can_start_codegen": true,
+      "soft_token_reserve": true,
+      "largest_observed_output_charge": 3200,
+      "final_review_attempted": false
+    },
+    "requested_output_tokens": null,
+    "unknown_usage_budget_charge": 3200,
+    "input_characters": 12421,
+    "prompt_characters": 16034,
+    "api_format": "chat_completions",
+    "thinking_mode": "default",
+    "model_requested": "minimax-m3.1-flash-free",
+    "payload_sha256": "54286a8fa439b4ed9cbf33b5f1fb06fab4973a8c72754f4a7005b4e01c2c4b0c",
+    "message_sha256": "54286a8fa439b4ed9cbf33b5f1fb06fab4973a8c72754f4a7005b4e01c2c4b0c",
+    "evidence_summary": {
+      "schema_version": 4,
+      "trial_evidence": [
+        {
+          "trial_id": "t005_a9d1ddd6",
+          "status": "ok",
+          "score": 3.1631096083121095,
+          "utility": -3.1631096083121095,
+          "diagnostic_keys": [
+            "direction",
+            "feature_error_slices",
+            "mae",
+            "metric",
+            "n_rows",
+            "r2",
+            "residual_by_target_decile",
+            "rmse",
+            "score"
+          ]
+        }
+      ],
+      "research_result_evidence": [],
+      "observed_facts": [
+        {
+          "fact_id": "t005_a9d1ddd6:score",
+          "value": 3.1631096083121095
+        },
+        {
+          "fact_id": "t005_a9d1ddd6:status",
+          "value": "ok"
+        },
+        {
+          "fact_id": "t005_a9d1ddd6:utility",
+          "value": -3.1631096083121095
+        }
+      ],
+      "observed_facts_sha256": "f0e9cf9034604fe0d2b7ca7cd4c0bc94b02005c58f3f7442d07b00b74dde5583",
+      "parent_ids": [],
+      "recent_ids": [],
+      "profile_keys": [
+        "dictionary",
+        "duplicates",
+        "feature_sample_records",
+        "group_signals",
+        "id_columns",
+        "metric",
+        "n_features",
+        "output_kind",
+        "rows",
+        "schema",
+        "selection_kind",
+        "selection_metric",
+        "shift",
+        "target",
+        "target_summary",
+        "task_metadata",
+        "task_type",
+        "temporal_history_hypothesis",
+        "temporal_signals",
+        "text_columns"
+      ],
+      "has_feature_error_slices": true,
+      "has_execution_error": false,
+      "parent_comparisons": []
+    },
+    "request_sha256": "a79a161e1ebe07db54d1f3a4fb3fafffc14d228c6b389f2bce15b257dd742cd6",
+    "status": "error",
+    "http_status": 402,
+    "elapsed_seconds": 7.461070128993015,
+    "exception_type": "APIStatusError",
+    "usage": null,
+    "usage_complete": false,
+    "stop_reason": null,
+    "response_model": null,
+    "response_id": null,
+    "nontext_blocks_omitted": 0,
+    "response_excerpt": "",
+    "error": "Error code: 402 - {'error': {'type': 'server_error', 'message': 'Upstream request failed: Endpoint is unavailable.'}}"
+  },
+  {
+    "time": 1792659271.6702762,
+    "event": "request",
+    "purpose": "feature_hypothesis",
+    "call": 3,
+    "retry": 2,
+    "budget_status": {
+      "calls_remaining": 9,
+      "output_tokens_remaining": 57600,
+      "calls_reserved_for_review": 1,
+      "output_tokens_reserved_for_review": 3200,
+      "additional_reserved_calls": 1,
+      "review_due": false,
+      "can_start_research": true,
+      "can_start_codegen": true,
+      "soft_token_reserve": true,
+      "largest_observed_output_charge": 3200,
+      "final_review_attempted": false
+    },
+    "requested_output_tokens": null,
+    "unknown_usage_budget_charge": 3200,
+    "input_characters": 12421,
+    "prompt_characters": 16034,
+    "api_format": "chat_completions",
+    "thinking_mode": "default",
+    "model_requested": "minimax-m3.1-flash-free",
+    "payload_sha256": "339890f528a5866f769d8c2f090ad04d698aaae6ec696ade2ce33bf528615319",
+    "message_sha256": "339890f528a5866f769d8c2f090ad04d698aaae6ec696ade2ce33bf528615319",
+    "evidence_summary": {
+      "schema_version": 4,
+      "trial_evidence": [
+        {
+          "trial_id": "t005_a9d1ddd6",
+          "status": "ok",
+          "score": 3.1631096083121095,
+          "utility": -3.1631096083121095,
+          "diagnostic_keys": [
+            "direction",
+            "feature_error_slices",
+            "mae",
+            "metric",
+            "n_rows",
+            "r2",
+            "residual_by_target_decile",
+            "rmse",
+            "score"
+          ]
+        }
+      ],
+      "research_result_evidence": [],
+      "observed_facts": [
+        {
+          "fact_id": "t005_a9d1ddd6:score",
+          "value": 3.1631096083121095
+        },
+        {
+          "fact_id": "t005_a9d1ddd6:status",
+          "value": "ok"
+        },
+        {
+          "fact_id": "t005_a9d1ddd6:utility",
+          "value": -3.1631096083121095
+        }
+      ],
+      "observed_facts_sha256": "f0e9cf9034604fe0d2b7ca7cd4c0bc94b02005c58f3f7442d07b00b74dde5583",
+      "parent_ids": [],
+      "recent_ids": [],
+      "profile_keys": [
+        "dictionary",
+        "duplicates",
+        "feature_sample_records",
+        "group_signals",
+        "id_columns",
+        "metric",
+        "n_features",
+        "output_kind",
+        "rows",
+        "schema",
+        "selection_kind",
+        "selection_metric",
+        "shift",
+        "target",
+        "target_summary",
+        "task_metadata",
+        "task_type",
+        "temporal_history_hypothesis",
+        "temporal_signals",
+        "text_columns"
+      ],
+      "has_feature_error_slices": true,
+      "has_execution_error": false,
+      "parent_comparisons": []
+    },
+    "request_sha256": "e99478fb8fef0b0d811e86e7a64dfdab23a3f994a25fdd7a959511bdf8acadbd"
+  },
+  {
+    "time": 1792659271.6705573,
+    "event": "request_context",
+    "call": 3,
+    "purpose": "feature_hypothesis",
+    "payload_sha256": "339890f528a5866f769d8c2f090ad04d698aaae6ec696ade2ce33bf528615319",
+    "payload": {
+      "task": {
+        "description": "# Electrical power from ambient operating conditions\n\nTask type: regression. Predict original `PE` net electrical power output in MW from supplied ambient operating conditions. Primary metric: RMSE in original MW. validation_group is a non-predictive exact-feature group; exclude it from predictors and keep complete groups within one validation partition. No observation chronology is supplied. Return finite original-scale predictions.\n\nInput files relative to this document:\n- `data/train.csv`\n- `data/test.csv`\n- `data/data_dictionary.csv`\n- `data/sample_submission.csv`\n\nWrite `submission.csv` with exactly columns `row_id,PE` in test row order. Row identifiers and query grouping keys are not predictors. All output values must be finite. Template values are placeholders, not true answers.\n",
+        "task_type": "regression",
+        "research_contract": "verified_evidence_v1",
+        "target": "PE",
+        "metric": "rmse",
+        "selection_metric": "rmse",
+        "task_metadata": {
+          "group_column": "validation_group",
+          "text_columns": []
+        },
+        "classes": [],
+        "validation": {
+          "kind": "declared_group_holdout",
+          "seed": 20261026,
+          "requested_valid_fraction": 0.2,
+          "valid_fraction": 0.2,
+          "n_train": 4892,
+          "n_valid": 1223,
+          "excluded_rows": 0,
+          "split_hash": "88d8d393ec19a657905a4afea26405551b7e9f2de389eea605ffb289ff36a8c1",
+          "duplicate_overlap": 0,
+          "details": {
+            "split_strategy": "group_random",
+            "group_column": "validation_group",
+            "group_definition": "connected_components_of_declared_group_and_exact_predictor_duplicates",
+            "n_components": 6096,
+            "train_groups": 4876,
+            "valid_groups": 1220,
+            "group_overlap": 0,
+            "component_overlap": 0
+          },
+          "target_distribution": {
+            "train": {
+              "mean": 454.3428127555192,
+              "std": 17.06137240168692
+            },
+            "validation": {
+              "mean": 453.5062632869991,
+              "std": 17.010001204698018
+            }
+          },
+          "confirmation": {
+            "kind": "reserved_supervised_confirmation",
+            "enabled": true,
+            "assignment_uses_labels": false,
+            "seed": 20261026,
+            "requested_fraction": 0.2,
+            "minimum_rows": 100,
+            "minimum_units": 20,
+            "original_train_rows": 7648,
+            "primary_split_must_be_rebuilt_on_development_only": true,
+            "label_access": "one_final_locked_comparison_only",
+            "scope": "supplied_training_rows_only_not_external_holdout",
+            "unit_kind": "group_components",
+            "reason": "reserved_without_label_access",
+            "development_rows": 6115,
+            "confirmation_rows": 1533,
+            "confirmation_units": 1525,
+            "actual_confirmation_fraction": 0.20044456066945607,
+            "development_components": 6096,
+            "component_overlap_with_development": 0,
+            "split_hash": "63b1e55eed31d32ca420dd6b666177d3b4e003c7ca524c534a443815b09bf70b"
+          },
+          "n_confirmation": 1533,
+          "pre_confirmation_split_hash": "842c523fdaf8315757241ef4"
+        }
+      },
+      "profile": {
+        "task_type": "regression",
+        "metric": "rmse",
+        "target": "PE",
+        "rows": {
+          "train": 7648,
+          "test": 1920
+        },
+        "n_features": 4,
+        "target_summary": {
+          "type": "regression",
+          "scope": "search_training_only",
+          "mean": 454.3428127555192,
+          "std": 17.06137240168692,
+          "quantiles": {
+            "0": 421.57,
+            "0.01": 426.8491,
+            "0.1": 433.452,
+            "0.5": 451.81,
+            "0.9": 479.075,
+            "0.99": 489.9654,
+            "1": 495.76
+          }
+        },
+        "duplicates": {
+          "train_duplicate_rows": 27,
+          "train_rows_in_duplicate_groups": 54,
+          "unique_train_feature_rows": 7621,
+          "conflicting_target_groups": 0,
+          "test_seen_in_train_count": 0,
+          "test_seen_in_train_fraction": 0.0,
+          "target_conflict_scope": "search_training_only"
+        },
+        "temporal_history_hypothesis": {
+          "eligible": false
+        },
+        "group_signals": [
+          {
+            "column": "validation_group",
+            "role": "group"
+          }
+        ],
+        "output_kind": "regression",
+        "text_columns": [],
+        "selection_metric": "rmse",
+        "selection_kind": "supervised_validation",
+        "task_metadata": {
+          "group_column": "validation_group",
+          "text_columns": []
+        },
+        "schema": [
+          {
+            "name": "AT",
+            "dtype": "float64",
+            "train_fraction": 0.0,
+            "test_fraction": 0.0,
+            "declared_dtype": "numeric",
+            "role": "feature",
+            "unit": "C"
+          },
+          {
+            "name": "V",
+            "dtype": "float64",
+            "train_fraction": 0.0,
+            "test_fraction": 0.0,
+            "declared_dtype": "numeric",
+            "role": "feature",
+            "unit": "cmHg"
+          },
+          {
+            "name": "AP",
+            "dtype": "float64",
+            "train_fraction": 0.0,
+            "test_fraction": 0.0,
+            "declared_dtype": "numeric",
+            "role": "feature",
+            "unit": "mbar"
+          },
+          {
+            "name": "RH",
+            "dtype": "float64",
+            "train_fraction": 0.0,
+            "test_fraction": 0.0,
+            "declared_dtype": "numeric",
+            "role": "feature",
+            "unit": "%"
+          }
+        ],
+        "id_columns": [
+          "row_id"
+        ],
+        "shift": {
+          "numeric": [
+            {
+              "column": "V",
+              "train_min": 25.36,
+              "train_max": 81.56,
+              "train_median": 52.36,
+              "test_median": 51.19,
+              "standardized_median_shift": 0.04717741935483877,
+              "outside_train_range_fraction": 0.0
+            },
+            {
+              "column": "RH",
+              "train_min": 25.56,
+              "train_max": 100.16,
+              "train_median": 75.045,
+              "test_median": 74.525,
+              "standardized_median_shift": 0.024304744099088383,
+              "outside_train_range_fraction": 0.0
+            },
+            {
+              "column": "AT",
+              "train_min": 1.81,
+              "train_max": 37.11,
+              "train_median": 20.32,
+              "test_median": 20.45,
+              "standardized_median_shift": 0.010662292392864384,
+              "outside_train_range_fraction": 0.0
+            },
+            {
+              "column": "AP",
+              "train_min": 992.89,
+              "train_max": 1033.3,
+              "train_median": 1012.94,
+              "test_median": 1012.935,
+              "standardized_median_shift": 0.0006071645416040232,
+              "outside_train_range_fraction": 0.0
+            }
+          ],
+          "categorical": []
+        },
+        "temporal_signals": [],
+        "feature_sample_records": [
+          {
+            "AT": 14.96,
+            "V": 41.76,
+            "AP": 1024.07,
+            "RH": 73.17
+          },
+          {
+            "AT": 25.18,
+            "V": 62.96,
+            "AP": 1020.04,
+            "RH": 59.08
+          }
+        ],
+        "dictionary": [
+          {
+            "feature": "row_id",
+            "role": "id",
+            "dtype": "string",
+            "description": "Stable output row identifier, never a predictor",
+            "unit": ""
+          },
+          {
+            "feature": "AT",
+            "role": "feature",
+            "dtype": "numeric",
+            "description": "Hourly mean ambient temperature",
+            "unit": "C"
+          },
+          {
+            "feature": "V",
+            "role": "feature",
+            "dtype": "numeric",
+            "description": "Hourly mean exhaust vacuum",
+            "unit": "cmHg"
+          },
+          {
+            "feature": "AP",
+            "role": "feature",
+            "dtype": "numeric",
+            "description": "Hourly mean ambient pressure",
+            "unit": "mbar"
+          },
+          {
+            "feature": "RH",
+            "role": "feature",
+            "dtype": "numeric",
+            "description": "Hourly mean relative humidity",
+            "unit": "%"
+          },
+          {
+            "feature": "validation_group",
+            "role": "group",
+            "dtype": "string",
+            "description": "Complete predictor/entity component for validation only; exclude from predictors and keep entire groups in one partition",
+            "unit": "non-predictive group"
+          },
+          {
+            "feature": "PE",
+            "role": "target",
+            "dtype": "numeric",
+            "description": "Net hourly electrical power output at full load",
+            "unit": "MW"
+          }
+        ]
+      },
+      "research_skills": [
+        {
+          "id": "semantic_feature_ablation",
+          "procedure": [
+            "Use dictionary descriptions, units and observed error slices to choose a small feature hypothesis. Column spelling or importance alone does not establish a physical relationship.",
+            "For comparable directional quantities consider a dimensionless asymmetry or nonnegative log difference; for a count and its exposure consider a rate. Handle zero, missing and nonfinite values explicitly; choose an epsilon consistent with units. Preserve original columns.",
+            "A numeric code may also deserve a prefixed nominal copy only if the dictionary supports that interpretation. Never encode row IDs or infer meaning solely from cardinality.",
+            "Implement at most 24 new row-local X-only columns using feature_request. Do not fit aggregates, use labels or depend on row order in generated code. A new feature_request replaces generated code; compare against a parent without generated code for a clean additive ablation. When changing model settings, retain the exact parent's feature_code_sha256.",
+            "Ablate one representation with the same parent model, seed, split and weights. Check its own metric and marginal ensemble value; an adaptive blend gain or an uncertainty interval covering zero is a promising hypothesis, not proof of improvement."
+          ],
+          "tools": [
+            "feature_request",
+            "inspect_trial",
+            "validate_recipe_pair"
+          ],
+          "sha256": "5f7112a147100e3d4283862f7f8fa5f5b0be7459eb29bb94da94b00643f94f4a"
+        }
+      ],
+      "llm_budget": {
+        "calls_remaining": 10,
+        "output_tokens_remaining": 57600,
+        "calls_reserved_for_review": 1,
+        "output_tokens_reserved_for_review": 3200,
+        "additional_reserved_calls": 1,
+        "review_due": false,
+        "can_start_research": true,
+        "can_start_codegen": true,
+        "soft_token_reserve": true,
+        "largest_observed_output_charge": 3200,
+        "final_review_attempted": false
+      },
+      "request": "Choose one useful short novel row-wise feature hypothesis for this measured model. Model settings and validation remain exactly the same.",
+      "observed_facts": [
+        {
+          "fact_id": "t005_a9d1ddd6:score",
+          "value": 3.1631096083121095
+        },
+        {
+          "fact_id": "t005_a9d1ddd6:status",
+          "value": "ok"
+        },
+        {
+          "fact_id": "t005_a9d1ddd6:utility",
+          "value": -3.1631096083121095
+        }
+      ],
+      "measured_parent": {
+        "trial_id": "t005_a9d1ddd6",
+        "status": "ok",
+        "origin": "builtin",
+        "score": 3.1631096083121095,
+        "utility": -3.1631096083121095,
+        "elapsed_seconds": 2.985519095993368,
+        "feature_requested": false,
+        "feature_executed": false,
+        "feature_applied": false,
+        "feature_cached": false,
+        "training_started": true,
+        "training_completed": true,
+        "best_iteration": 1157,
+        "semantic_fingerprint": "582bb67df54dfdd1",
+        "candidate": {
+          "family": "lightgbm",
+          "params": {
+            "n_estimators": 1500,
+            "learning_rate": 0.04,
+            "num_leaves": 31,
+            "min_child_samples": 15,
+            "colsample_bytree": 0.9,
+            "subsample": 0.85,
+            "subsample_freq": 1,
+            "reg_alpha": 0.05,
+            "reg_lambda": 3.0,
+            "max_bin": 255,
+            "max_depth": -1,
+            "min_child_weight": 0.001,
+            "min_split_gain": 0.0,
+            "early_stopping_rounds": 75,
+            "residual_loss": "squared"
+          },
+          "features": {
+            "domain_weighting": "none",
+            "frequency_encoding": false,
+            "row_aggregates": false,
+            "drop_constant": true,
+            "numeric_coercion": true,
+            "parse_datetimes": false,
+            "missing_count": false,
+            "missing_indicators": false,
+            "numeric_coercion_threshold": 0.98,
+            "max_categories": 4096,
+            "min_category_count": 1,
+            "log_skew": false,
+            "category_interactions": false,
+            "pairwise": []
+          },
+          "target_transform": "none"
+        },
+        "recipe_complete": true,
+        "recipe_basis": "effective_config",
+        "hypothesis": "Diverse initial lightgbm model; native categorical and missing-value handling where supported",
+        "top_features": {
+          "V": 0.28582541054451166,
+          "AP": 0.25871506770383174,
+          "RH": 0.2317199654278306,
+          "AT": 0.223739556323826
+        },
+        "diagnostics": {
+          "metric": "rmse",
+          "direction": "minimize",
+          "n_rows": 1223,
+          "score": 3.1631096083121095,
+          "rmse": 3.1631096083121095,
+          "mae": 2.336860967380718,
+          "r2": 0.9654204136343612,
+          "residual_by_target_decile": [
+            {
+              "bin": 0,
+              "count": 123,
+              "target_min": 420.26,
+              "target_max": 432.66,
+              "mean_target": 429.9475609756098,
+              "mean_prediction": 431.7790093407593,
+              "bias": 1.8314483651495284,
+              "mae": 2.4779388408875516,
+              "rmse": 3.5598476280046043
+            },
+            {
+              "bin": 1,
+              "count": 121,
+              "target_min": 432.68,
+              "target_max": 436.69,
+              "mean_target": 434.811652892562,
+              "mean_prediction": 435.0955500734963,
+              "bias": 0.2838971809342714,
+              "mae": 2.0435589975985065,
+              "rmse": 2.5439535276723126
+            },
+            {
+              "bin": 2,
+              "count": 123,
+              "target_min": 436.72,
+              "target_max": 440.76,
+              "mean_target": 438.81772357723577,
+              "mean_prediction": 438.7406172086846,
+              "bias": -0.07710636855107747,
+              "mae": 2.1012680566425237,
+              "rmse": 2.6574374883352774
+            },
+            {
+              "bin": 3,
+              "count": 122,
+              "target_min": 440.79,
+              "target_max": 445.3,
+              "mean_target": 443.01655737704914,
+              "mean_prediction": 442.2537482471772,
+              "bias": -0.7628091298720318,
+              "mae": 2.327295372955291,
+              "rmse": 3.1463613835890323
+            }
+          ],
+          "feature_error_slices": {
+            "available": true,
+            "loss_name": "squared_residual",
+            "primary_metric": "rmse",
+            "scope": "inner_validation_only",
+            "boundaries_fit_on": "training_features_only",
+            "baseline_loss": 10.005262394196388,
+            "rows": 1223,
+            "minimum_support": 31,
+            "slices": [
+              {
+                "feature": "RH",
+                "kind": "numeric",
+                "slice": "[-inf, 63.485)",
+                "count": 307,
+                "fraction": 0.2510220768601799,
+                "mean_loss": 12.056301363898104,
+                "loss_ratio": 1.2049960199835872,
+                "mean_residual": -0.08490473966789575,
+                "bias_direction": "underprediction"
+              },
+              {
+                "feature": "AP",
+                "kind": "numeric",
+                "slice": "[1017.3, +inf)",
+                "count": 311,
+                "fraction": 0.2542927228127555,
+                "mean_loss": 11.825802961620118,
+                "loss_ratio": 1.1819583031105456,
+                "mean_residual": -0.20979983390013898,
+                "bias_direction": "underprediction"
+              },
+              {
+                "feature": "AT",
+                "kind": "numeric",
+                "slice": "[-inf, 13.498)",
+                "count": 289,
+                "fraction": 0.23630417007358953,
+                "mean_loss": 10.853487356920603,
+                "loss_ratio": 1.0847778828085741,
+                "mean_residual": -0.3210675915082722,
+                "bias_direction": "underprediction"
+              },
+              {
+                "feature": "V",
+                "kind": "numeric",
+                "slice": "[41.76, 52.3)",
+                "count": 292,
+                "fraction": 0.23875715453802127,
+                "mean_loss": 10.544826230334817,
+                "loss_ratio": 1.0539280045720147,
+                "mean_residual": 0.05046691877774437,
+                "bias_direction": "overprediction"
+              }
+            ],
+            "residual_definition": "prediction minus target; positive means overprediction, negative means underprediction (log1p scale for RMSLE)",
+            "columns_inspected": 4
+          }
+        }
+      }
+    }
+  },
+  {
+    "time": 1792659284.1302924,
+    "event": "response",
+    "purpose": "feature_hypothesis",
+    "call": 3,
+    "retry": 2,
+    "budget_status": {
+      "calls_remaining": 9,
+      "output_tokens_remaining": 57600,
+      "calls_reserved_for_review": 1,
+      "output_tokens_reserved_for_review": 3200,
+      "additional_reserved_calls": 1,
+      "review_due": false,
+      "can_start_research": true,
+      "can_start_codegen": true,
+      "soft_token_reserve": true,
+      "largest_observed_output_charge": 3200,
+      "final_review_attempted": false
+    },
+    "requested_output_tokens": null,
+    "unknown_usage_budget_charge": 3200,
+    "input_characters": 12421,
+    "prompt_characters": 16034,
+    "api_format": "chat_completions",
+    "thinking_mode": "default",
+    "model_requested": "minimax-m3.1-flash-free",
+    "payload_sha256": "339890f528a5866f769d8c2f090ad04d698aaae6ec696ade2ce33bf528615319",
+    "message_sha256": "339890f528a5866f769d8c2f090ad04d698aaae6ec696ade2ce33bf528615319",
+    "evidence_summary": {
+      "schema_version": 4,
+      "trial_evidence": [
+        {
+          "trial_id": "t005_a9d1ddd6",
+          "status": "ok",
+          "score": 3.1631096083121095,
+          "utility": -3.1631096083121095,
+          "diagnostic_keys": [
+            "direction",
+            "feature_error_slices",
+            "mae",
+            "metric",
+            "n_rows",
+            "r2",
+            "residual_by_target_decile",
+            "rmse",
+            "score"
+          ]
+        }
+      ],
+      "research_result_evidence": [],
+      "observed_facts": [
+        {
+          "fact_id": "t005_a9d1ddd6:score",
+          "value": 3.1631096083121095
+        },
+        {
+          "fact_id": "t005_a9d1ddd6:status",
+          "value": "ok"
+        },
+        {
+          "fact_id": "t005_a9d1ddd6:utility",
+          "value": -3.1631096083121095
+        }
+      ],
+      "observed_facts_sha256": "f0e9cf9034604fe0d2b7ca7cd4c0bc94b02005c58f3f7442d07b00b74dde5583",
+      "parent_ids": [],
+      "recent_ids": [],
+      "profile_keys": [
+        "dictionary",
+        "duplicates",
+        "feature_sample_records",
+        "group_signals",
+        "id_columns",
+        "metric",
+        "n_features",
+        "output_kind",
+        "rows",
+        "schema",
+        "selection_kind",
+        "selection_metric",
+        "shift",
+        "target",
+        "target_summary",
+        "task_metadata",
+        "task_type",
+        "temporal_history_hypothesis",
+        "temporal_signals",
+        "text_columns"
+      ],
+      "has_feature_error_slices": true,
+      "has_execution_error": false,
+      "parent_comparisons": []
+    },
+    "request_sha256": "e99478fb8fef0b0d811e86e7a64dfdab23a3f994a25fdd7a959511bdf8acadbd",
+    "status": "error",
+    "http_status": 402,
+    "elapsed_seconds": 12.460217547995853,
+    "exception_type": "APIStatusError",
+    "usage": null,
+    "usage_complete": false,
+    "stop_reason": null,
+    "response_model": null,
+    "response_id": null,
+    "nontext_blocks_omitted": 0,
+    "response_excerpt": "",
+    "error": "Error code: 402 - {'error': {'type': 'server_error', 'message': 'Upstream request failed: Endpoint is unavailable.'}}"
+  },
+  {
+    "time": 1792659284.1438262,
+    "event": "request",
+    "purpose": "planner",
+    "call": 4,
+    "retry": 0,
+    "budget_status": {
+      "calls_remaining": 8,
+      "output_tokens_remaining": 54400,
+      "calls_reserved_for_review": 1,
+      "output_tokens_reserved_for_review": 3200,
+      "additional_reserved_calls": 0,
+      "review_due": false,
+      "can_start_research": true,
+      "can_start_codegen": true,
+      "soft_token_reserve": true,
+      "largest_observed_output_charge": 3200,
+      "final_review_attempted": false
+    },
+    "requested_output_tokens": null,
+    "unknown_usage_budget_charge": 3200,
+    "input_characters": 16736,
+    "prompt_characters": 51266,
+    "api_format": "chat_completions",
+    "thinking_mode": "default",
+    "model_requested": "minimax-m3.1-flash-free",
+    "payload_sha256": "ba1fb1c984f601ce270b278a8f9516d0a65b26f98285d6980a6f80f52c897e9f",
+    "message_sha256": "ba1fb1c984f601ce270b278a8f9516d0a65b26f98285d6980a6f80f52c897e9f",
+    "evidence_summary": {
+      "schema_version": 4,
+      "trial_evidence": [
+        {
+          "trial_id": "t005_a9d1ddd6",
+          "status": "ok",
+          "score": 3.1631096083121095,
+          "utility": -3.1631096083121095,
+          "diagnostic_keys": [
+            "direction",
+            "feature_error_slices",
+            "mae",
+            "metric",
+            "n_rows",
+            "r2",
+            "residual_by_target_decile",
+            "rmse",
+            "score"
+          ]
+        },
+        {
+          "trial_id": "t002_bd7d5b2a",
+          "status": "ok",
+          "score": 3.1992226789027294,
+          "utility": -3.1992226789027294,
+          "diagnostic_keys": [
+            "direction",
+            "feature_error_slices",
+            "mae",
+            "metric",
+            "n_rows",
+            "r2",
+            "residual_by_target_decile",
+            "rmse",
+            "score"
+          ]
+        },
+        {
+          "trial_id": "t007_1de3835b",
+          "status": "ok",
+          "score": 3.2476837533146705,
+          "utility": -3.2476837533146705,
+          "diagnostic_keys": [
+            "direction",
+            "feature_error_slices",
+            "mae",
+            "metric",
+            "n_rows",
+            "r2",
+            "residual_by_target_decile",
+            "rmse",
+            "score"
+          ]
+        },
+        {
+          "trial_id": "t008_71e298d0",
+          "status": "ok",
+          "score": 3.3437018033725754,
+          "utility": -3.3437018033725754,
+          "diagnostic_keys": [
+            "direction",
+            "feature_error_slices",
+            "mae",
+            "metric",
+            "n_rows",
+            "r2",
+            "residual_by_target_decile",
+            "rmse",
+            "score"
+          ]
+        }
+      ],
+      "research_result_evidence": [],
+      "observed_facts": [
+        {
+          "fact_id": "t002_bd7d5b2a:score",
+          "value": 3.1992226789027294
+        },
+        {
+          "fact_id": "t002_bd7d5b2a:status",
+          "value": "ok"
+        },
+        {
+          "fact_id": "t002_bd7d5b2a:utility",
+          "value": -3.1992226789027294
+        },
+        {
+          "fact_id": "t005_a9d1ddd6:score",
+          "value": 3.1631096083121095
+        },
+        {
+          "fact_id": "t005_a9d1ddd6:status",
+          "value": "ok"
+        },
+        {
+          "fact_id": "t005_a9d1ddd6:utility",
+          "value": -3.1631096083121095
+        },
+        {
+          "fact_id": "t007_1de3835b:score",
+          "value": 3.2476837533146705
+        },
+        {
+          "fact_id": "t007_1de3835b:status",
+          "value": "ok"
+        },
+        {
+          "fact_id": "t007_1de3835b:utility",
+          "value": -3.2476837533146705
+        },
+        {
+          "fact_id": "t008_71e298d0:score",
+          "value": 3.3437018033725754
+        },
+        {
+          "fact_id": "t008_71e298d0:status",
+          "value": "ok"
+        },
+        {
+          "fact_id": "t008_71e298d0:utility",
+          "value": -3.3437018033725754
+        }
+      ],
+      "observed_facts_sha256": "5767ce6bda4a14b87a49a1f54dcdedf2f9845c363be9312fa345c52deaee338d",
+      "parent_ids": [
+        "t005_a9d1ddd6",
+        "t002_bd7d5b2a"
+      ],
+      "recent_ids": [
+        "t005_a9d1ddd6",
+        "t007_1de3835b",
+        "t008_71e298d0"
+      ],
+      "profile_keys": [
+        "schema"
+      ],
+      "has_feature_error_slices": true,
+      "has_execution_error": false,
+      "parent_comparisons": [],
+      "research_memory": {
+        "archive_sha256": "5a7feda6b7e111668e2536084bec0c1c9937a1b71aae3f74ccc04bb6b3429ca5",
+        "archive_file": "research_memory_5a7feda6b7e111668e2536084bec0c1c9937a1b71aae3f74ccc04bb6b3429ca5.json",
+        "archive_persisted": true,
+        "history_sha256": "3afd3cc39226546936535caea85ea908b3d509e732383a590f7dde420c3b2d06",
+        "research_results_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "latest_llm_parent_comparison": null,
+        "secondary_comparisons_total": 0,
+        "adverse_comparisons_total": 0,
+        "adverse_comparisons_visible": 0,
+        "all_adverse_comparisons_visible": true,
+        "omitted_adverse": {
+          "count": 0,
+          "identity_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "retrieval": "Persisted archive secondary_comparisons; no omitted outcome is assumed positive.",
+          "identities": []
+        },
+        "negative_secondary_comparisons": [],
+        "visible_comparisons_with_fold_details_omitted": 0
+      }
+    },
+    "request_sha256": "9223aff3785abf1b22044a0fa74e5daf6395377a1814738dce9e21db331d270d"
+  },
+  {
+    "time": 1792659284.1441958,
+    "event": "request_context",
+    "call": 4,
+    "purpose": "planner",
+    "payload_sha256": "ba1fb1c984f601ce270b278a8f9516d0a65b26f98285d6980a6f80f52c897e9f",
+    "payload": {
+      "task": {
+        "task_type": "regression",
+        "metric": "rmse",
+        "research_contract": "verified_evidence_v1"
+      },
+      "profile": {
+        "schema": [
+          {
+            "name": "AT",
+            "dtype": "float64",
+            "role": "feature",
+            "unit": "C"
+          },
+          {
+            "name": "V",
+            "dtype": "float64",
+            "role": "feature",
+            "unit": "cmHg"
+          },
+          {
+            "name": "AP",
+            "dtype": "float64",
+            "role": "feature",
+            "unit": "mbar"
+          },
+          {
+            "name": "RH",
+            "dtype": "float64",
+            "role": "feature",
+            "unit": "%"
+          }
+        ]
+      },
+      "parent_ids": [
+        "t005_a9d1ddd6",
+        "t002_bd7d5b2a"
+      ],
+      "recent_ids": [
+        "t005_a9d1ddd6",
+        "t007_1de3835b",
+        "t008_71e298d0"
+      ],
+      "evidence": [
+        {
+          "trial_id": "t005_a9d1ddd6",
+          "status": "ok",
+          "origin": "builtin",
+          "score": 3.1631096083121095,
+          "utility": -3.1631096083121095,
+          "best_iteration": 1157,
+          "candidate": {
+            "family": "lightgbm",
+            "params": {
+              "n_estimators": 1500,
+              "learning_rate": 0.04,
+              "num_leaves": 31,
+              "min_child_samples": 15,
+              "colsample_bytree": 0.9,
+              "subsample": 0.85,
+              "subsample_freq": 1,
+              "reg_alpha": 0.05,
+              "reg_lambda": 3.0,
+              "max_bin": 255,
+              "max_depth": -1,
+              "min_child_weight": 0.001,
+              "min_split_gain": 0.0,
+              "early_stopping_rounds": 75,
+              "residual_loss": "squared"
+            },
+            "features": {
+              "domain_weighting": "none",
+              "frequency_encoding": false,
+              "row_aggregates": false,
+              "drop_constant": true,
+              "numeric_coercion": true,
+              "parse_datetimes": false,
+              "missing_count": false,
+              "missing_indicators": false,
+              "numeric_coercion_threshold": 0.98,
+              "max_categories": 4096,
+              "min_category_count": 1,
+              "log_skew": false,
+              "category_interactions": false,
+              "pairwise": []
+            },
+            "target_transform": "none"
+          },
+          "recipe_complete": true,
+          "diagnostics": {
+            "metric": "rmse",
+            "direction": "minimize",
+            "n_rows": 1223,
+            "score": 3.1631096083121095,
+            "rmse": 3.1631096083121095,
+            "mae": 2.336860967380718,
+            "r2": 0.9654204136343612,
+            "residual_by_target_decile": [
+              {
+                "bin": 0,
+                "count": 123,
+                "target_min": 420.26,
+                "target_max": 432.66,
+                "mean_target": 429.9475609756098,
+                "mean_prediction": 431.7790093407593,
+                "bias": 1.8314483651495284,
+                "mae": 2.4779388408875516,
+                "rmse": 3.5598476280046043
+              },
+              {
+                "bin": 1,
+                "count": 121,
+                "target_min": 432.68,
+                "target_max": 436.69,
+                "mean_target": 434.811652892562,
+                "mean_prediction": 435.0955500734963,
+                "bias": 0.2838971809342714,
+                "mae": 2.0435589975985065,
+                "rmse": 2.5439535276723126
+              }
+            ],
+            "feature_error_slices": {
+              "available": true,
+              "loss_name": "squared_residual",
+              "primary_metric": "rmse",
+              "scope": "inner_validation_only",
+              "boundaries_fit_on": "training_features_only",
+              "baseline_loss": 10.005262394196388,
+              "rows": 1223,
+              "minimum_support": 31,
+              "slices": [
+                {
+                  "feature": "RH",
+                  "kind": "numeric",
+                  "slice": "[-inf, 63.485)",
+                  "count": 307,
+                  "fraction": 0.2510220768601799,
+                  "mean_loss": 12.056301363898104,
+                  "loss_ratio": 1.2049960199835872,
+                  "mean_residual": -0.08490473966789575,
+                  "bias_direction": "underprediction"
+                },
+                {
+                  "feature": "AP",
+                  "kind": "numeric",
+                  "slice": "[1017.3, +inf)",
+                  "count": 311,
+                  "fraction": 0.2542927228127555,
+                  "mean_loss": 11.825802961620118,
+                  "loss_ratio": 1.1819583031105456,
+                  "mean_residual": -0.20979983390013898,
+                  "bias_direction": "underprediction"
+                }
+              ],
+              "residual_definition": "prediction minus target; positive means overprediction, negative means underprediction (log1p scale for RMSLE)",
+              "columns_inspected": 4
+            }
+          }
+        },
+        {
+          "trial_id": "t002_bd7d5b2a",
+          "status": "ok",
+          "origin": "builtin",
+          "score": 3.1992226789027294,
+          "utility": -3.1992226789027294,
+          "best_iteration": 840,
+          "candidate": {
+            "family": "lightgbm",
+            "params": {
+              "n_estimators": 1500,
+              "learning_rate": 0.04,
+              "num_leaves": 63,
+              "min_child_samples": 35,
+              "colsample_bytree": 0.9,
+              "subsample": 0.85,
+              "subsample_freq": 1,
+              "reg_alpha": 0.05,
+              "reg_lambda": 5.0,
+              "max_bin": 255,
+              "max_depth": -1,
+              "min_child_weight": 0.001,
+              "min_split_gain": 0.0,
+              "early_stopping_rounds": 75,
+              "residual_loss": "squared"
+            },
+            "features": {
+              "domain_weighting": "none",
+              "frequency_encoding": false,
+              "row_aggregates": false,
+              "drop_constant": true,
+              "numeric_coercion": true,
+              "parse_datetimes": false,
+              "missing_count": false,
+              "missing_indicators": false,
+              "numeric_coercion_threshold": 0.98,
+              "max_categories": 4096,
+              "min_category_count": 1,
+              "log_skew": false,
+              "category_interactions": false,
+              "pairwise": []
+            },
+            "target_transform": "none"
+          },
+          "recipe_complete": true,
+          "diagnostics": {
+            "metric": "rmse",
+            "direction": "minimize",
+            "n_rows": 1223,
+            "score": 3.1992226789027294,
+            "rmse": 3.1992226789027294,
+            "mae": 2.379190864196238,
+            "r2": 0.9646263193402618,
+            "residual_by_target_decile": [
+              {
+                "bin": 0,
+                "count": 123,
+                "target_min": 420.26,
+                "target_max": 432.66,
+                "mean_target": 429.9475609756098,
+                "mean_prediction": 431.71943538611634,
+                "bias": 1.7718744105065445,
+                "mae": 2.530545852799378,
+                "rmse": 3.6272402544803284
+              },
+              {
+                "bin": 1,
+                "count": 121,
+                "target_min": 432.68,
+                "target_max": 436.69,
+                "mean_target": 434.811652892562,
+                "mean_prediction": 435.07684233009894,
+                "bias": 0.26518943753688645,
+                "mae": 2.090944511022319,
+                "rmse": 2.575132292807117
+              }
+            ],
+            "feature_error_slices": {
+              "available": true,
+              "loss_name": "squared_residual",
+              "primary_metric": "rmse",
+              "scope": "inner_validation_only",
+              "boundaries_fit_on": "training_features_only",
+              "baseline_loss": 10.235025749205557,
+              "rows": 1223,
+              "minimum_support": 31,
+              "slices": [
+                {
+                  "feature": "RH",
+                  "kind": "numeric",
+                  "slice": "[-inf, 63.485)",
+                  "count": 307,
+                  "fraction": 0.2510220768601799,
+                  "mean_loss": 12.079127514163975,
+                  "loss_ratio": 1.180175586280431,
+                  "mean_residual": -0.13877837733349785,
+                  "bias_direction": "underprediction"
+                },
+                {
+                  "feature": "AP",
+                  "kind": "numeric",
+                  "slice": "[1017.3, +inf)",
+                  "count": 311,
+                  "fraction": 0.2542927228127555,
+                  "mean_loss": 11.930201616721654,
+                  "loss_ratio": 1.1656249734054334,
+                  "mean_residual": -0.19641616326596228,
+                  "bias_direction": "underprediction"
+                }
+              ],
+              "residual_definition": "prediction minus target; positive means overprediction, negative means underprediction (log1p scale for RMSLE)",
+              "columns_inspected": 4
+            }
+          }
+        },
+        {
+          "trial_id": "t007_1de3835b",
+          "status": "ok",
+          "origin": "builtin",
+          "score": 3.2476837533146705,
+          "utility": -3.2476837533146705,
+          "best_iteration": 500,
+          "candidate": {
+            "family": "histgb",
+            "params": {
+              "max_iter": 500,
+              "learning_rate": 0.06,
+              "max_leaf_nodes": 31,
+              "min_samples_leaf": 25,
+              "l2_regularization": 2.0,
+              "max_bins": 255,
+              "max_depth": null,
+              "max_features": 1.0,
+              "early_stopping_rounds": 75
+            },
+            "features": {
+              "domain_weighting": "none",
+              "frequency_encoding": false,
+              "row_aggregates": false,
+              "drop_constant": true,
+              "numeric_coercion": true,
+              "parse_datetimes": false,
+              "missing_count": false,
+              "missing_indicators": false,
+              "numeric_coercion_threshold": 0.98,
+              "max_categories": 252,
+              "min_category_count": 1,
+              "log_skew": false,
+              "category_interactions": false,
+              "pairwise": []
+            },
+            "target_transform": "none"
+          },
+          "recipe_complete": true,
+          "diagnostics": {
+            "metric": "rmse",
+            "direction": "minimize",
+            "n_rows": 1223,
+            "score": 3.2476837533146705,
+            "rmse": 3.2476837533146705,
+            "mae": 2.377452041972361,
+            "r2": 0.9635465382518992,
+            "residual_by_target_decile": [
+              {
+                "bin": 0,
+                "count": 123,
+                "target_min": 420.26,
+                "target_max": 432.66,
+                "mean_target": 429.9475609756098,
+                "mean_prediction": 431.99821520149646,
+                "bias": 2.0506542258866802,
+                "mae": 2.4807801882458507,
+                "rmse": 3.5714758518156713
+              },
+              {
+                "bin": 1,
+                "count": 121,
+                "target_min": 432.68,
+                "target_max": 436.69,
+                "mean_target": 434.811652892562,
+                "mean_prediction": 435.1040787659532,
+                "bias": 0.2924258733911834,
+                "mae": 2.088512105463429,
+                "rmse": 2.6383215312654937
+              }
+            ],
+            "feature_error_slices": {
+              "available": true,
+              "loss_name": "squared_residual",
+              "primary_metric": "rmse",
+              "scope": "inner_validation_only",
+              "boundaries_fit_on": "training_features_only",
+              "baseline_loss": 10.547449761544065,
+              "rows": 1223,
+              "minimum_support": 31,
+              "slices": [
+                {
+                  "feature": "RH",
+                  "kind": "numeric",
+                  "slice": "[-inf, 63.485)",
+                  "count": 307,
+                  "fraction": 0.2510220768601799,
+                  "mean_loss": 12.653232102129863,
+                  "loss_ratio": 1.1996484826373353,
+                  "mean_residual": -0.1228940775044544,
+                  "bias_direction": "underprediction"
+                },
+                {
+                  "feature": "AP",
+                  "kind": "numeric",
+                  "slice": "[1017.3, +inf)",
+                  "count": 311,
+                  "fraction": 0.2542927228127555,
+                  "mean_loss": 11.948875064430261,
+                  "loss_ratio": 1.1328686397726002,
+                  "mean_residual": -0.2347471761573501,
+                  "bias_direction": "underprediction"
+                }
+              ],
+              "residual_definition": "prediction minus target; positive means overprediction, negative means underprediction (log1p scale for RMSLE)",
+              "columns_inspected": 4
+            }
+          }
+        },
+        {
+          "trial_id": "t008_71e298d0",
+          "status": "ok",
+          "origin": "builtin",
+          "score": 3.3437018033725754,
+          "utility": -3.3437018033725754,
+          "best_iteration": 1198,
+          "candidate": {
+            "family": "lightgbm",
+            "params": {
+              "n_estimators": 1200,
+              "learning_rate": 0.05,
+              "num_leaves": 31,
+              "min_child_samples": 25,
+              "colsample_bytree": 0.9,
+              "subsample": 0.85,
+              "subsample_freq": 1,
+              "reg_alpha": 0.05,
+              "reg_lambda": 2.0,
+              "max_bin": 127,
+              "max_depth": -1,
+              "min_child_weight": 0.001,
+              "min_split_gain": 0.0,
+              "early_stopping_rounds": 75,
+              "residual_loss": "squared"
+            },
+            "features": {
+              "domain_weighting": "none",
+              "frequency_encoding": false,
+              "row_aggregates": false,
+              "drop_constant": true,
+              "numeric_coercion": true,
+              "parse_datetimes": false,
+              "missing_count": false,
+              "missing_indicators": false,
+              "numeric_coercion_threshold": 0.98,
+              "max_categories": 4096,
+              "min_category_count": 1,
+              "log_skew": false,
+              "category_interactions": false,
+              "pairwise": []
+            },
+            "target_transform": "log1p"
+          },
+          "recipe_complete": true,
+          "diagnostics": {
+            "metric": "rmse",
+            "direction": "minimize",
+            "n_rows": 1223,
+            "score": 3.3437018033725754,
+            "rmse": 3.3437018033725754,
+            "mae": 2.4728588136047485,
+            "r2": 0.9613591750115933,
+            "residual_by_target_decile": [
+              {
+                "bin": 0,
+                "count": 123,
+                "target_min": 420.26,
+                "target_max": 432.66,
+                "mean_target": 429.9475609756098,
+                "mean_prediction": 432.1569511558808,
+                "bias": 2.209390180271071,
+                "mae": 2.669172135401696,
+                "rmse": 3.784660654726465
+              },
+              {
+                "bin": 1,
+                "count": 121,
+                "target_min": 432.68,
+                "target_max": 436.69,
+                "mean_target": 434.811652892562,
+                "mean_prediction": 435.10659865647193,
+                "bias": 0.2949457639099397,
+                "mae": 2.118015418043351,
+                "rmse": 2.6050918460478782
+              }
+            ],
+            "feature_error_slices": {
+              "available": true,
+              "loss_name": "squared_residual",
+              "primary_metric": "rmse",
+              "scope": "inner_validation_only",
+              "boundaries_fit_on": "training_features_only",
+              "baseline_loss": 11.180341749877014,
+              "rows": 1223,
+              "minimum_support": 31,
+              "slices": [
+                {
+                  "feature": "RH",
+                  "kind": "numeric",
+                  "slice": "[-inf, 63.485)",
+                  "count": 307,
+                  "fraction": 0.2510220768601799,
+                  "mean_loss": 13.23146276443499,
+                  "loss_ratio": 1.1834578101855016,
+                  "mean_residual": -0.0797118989891062,
+                  "bias_direction": "underprediction"
+                },
+                {
+                  "feature": "AP",
+                  "kind": "numeric",
+                  "slice": "[1009.1, 1012.9)",
+                  "count": 302,
+                  "fraction": 0.24693376941946035,
+                  "mean_loss": 12.946995117831118,
+                  "loss_ratio": 1.1580142546155656,
+                  "mean_residual": -0.39628781811504343,
+                  "bias_direction": "underprediction"
+                }
+              ],
+              "residual_definition": "prediction minus target; positive means overprediction, negative means underprediction (log1p scale for RMSLE)",
+              "columns_inspected": 4
+            }
+          }
+        }
+      ],
+      "budget": {
+        "remaining_wall_seconds": 10553.51,
+        "refit_reserve_seconds": 300.0,
+        "review_reserve_seconds": 180.0,
+        "trial_slots_remaining": 63,
+        "max_new_candidates": 1,
+        "pending_candidates": 0,
+        "secondary_fit_slots_remaining": 8
+      },
+      "llm_budget": {
+        "calls_remaining": 9,
+        "output_tokens_remaining": 54400,
+        "calls_reserved_for_review": 1,
+        "output_tokens_reserved_for_review": 3200,
+        "additional_reserved_calls": 0,
+        "review_due": false,
+        "can_start_research": true,
+        "can_start_codegen": true,
+        "soft_token_reserve": true,
+        "largest_observed_output_charge": 3200,
+        "final_review_attempted": false
+      },
+      "research_skills": [
+        {
+          "id": "hypothesis_validation",
+          "sha256": "94f31089aec2ccddb8458257c823572e5bf58e527414a9ac9302b08cb5618d7e",
+          "tools": [
+            "inspect_trial",
+            "validate_recipe_pair"
+          ]
+        },
+        {
+          "id": "semantic_feature_ablation",
+          "sha256": "5f7112a147100e3d4283862f7f8fa5f5b0be7459eb29bb94da94b00643f94f4a",
+          "tools": [
+            "feature_request",
+            "inspect_trial",
+            "validate_recipe_pair"
+          ]
+        },
+        {
+          "id": "repeated_entity_regression",
+          "sha256": "8f8917ef0bbdea71a13803721165008f6f403de6e3916e1324b54ffb1afc2295",
+          "tools": [
+            "temporal_history",
+            "inspect_trial",
+            "validate_recipe_pair"
+          ]
+        },
+        {
+          "id": "inspect_before_transform",
+          "sha256": "6ab1edcdbaa2c64e80ee2f9fa87d66a8169421a4c68791f5ac6bee392fec3bef",
+          "tools": [
+            "inspect_data",
+            "inspect_trial",
+            "inspect_errors",
+            "ablate_feature_code",
+            "fitted_transforms"
+          ]
+        }
+      ],
+      "experiment_ledger": {
+        "scope": "all attempted trials in this run, summarized; no cross-task learned weights",
+        "total_trials": 9,
+        "family_count": 5,
+        "adverse_comparisons_total": 0,
+        "failures_total": 0,
+        "best_by_family": [
+          {
+            "trial_id": "t005_a9d1ddd6",
+            "family": "lightgbm",
+            "score": 3.1631096083121095,
+            "utility": -3.1631096083121095,
+            "semantic_fingerprint": "582bb67df54dfdd1"
+          },
+          {
+            "trial_id": "t006_9b7747de",
+            "family": "catboost",
+            "score": 3.273530065835196,
+            "utility": -3.273530065835196,
+            "semantic_fingerprint": "55aacbe271f153b3"
+          },
+          {
+            "trial_id": "t003_5f93e661",
+            "family": "extra_trees",
+            "score": 3.4215291191950636,
+            "utility": -3.4215291191950636,
+            "semantic_fingerprint": "9236494ee41f802c"
+          },
+          {
+            "trial_id": "t004_d7f9e63b",
+            "family": "xgboost",
+            "score": 3.2469071550028596,
+            "utility": -3.2469071550028596,
+            "semantic_fingerprint": "9634336d77c7c038"
+          }
+        ],
+        "adverse_parent_comparisons": [],
+        "failed_trials": [],
+        "omitted_adverse_comparisons": 0,
+        "omitted_failures": 0,
+        "retrieval": "inspect_trial returns the exact saved recipe/outcome for an observed trial_id",
+        "omitted_family_bests": 1
+      },
+      "research_results": [],
+      "parent_comparisons": [],
+      "recent_proposal_rejections": [],
+      "llm_time_allowance_seconds": 180.0,
+      "request": "Choose ONE affordable model experiment OR ONE research action to resolve a measured uncertainty. Read research_memory, research_results and the experiment ledger, including negative/mixed folds and latest LLM parent delta. State the observed weakness separately from the mechanism. For follow-ups use parent_id plus minimal overrides, preserving untouched features and code exactly; do not retype parent lists. Do not repeat failed ideas. Use validate_recipe_pair for split uncertainty, ablate_feature_code for a locked code/no-code comparison, inspect_trial for exact recipe/code pages, inspect_data or inspect_errors for supported column diagnostics. Prefer supported fitted features. Return {\"candidates\":[one candidate]}, {\"research_actions\":[one action]}, or {\"candidates\":[]}.",
+      "research_memory": {
+        "schema_version": 1,
+        "archive_sha256": "5a7feda6b7e111668e2536084bec0c1c9937a1b71aae3f74ccc04bb6b3429ca5",
+        "history_sha256": "3afd3cc39226546936535caea85ea908b3d509e732383a590f7dde420c3b2d06",
+        "research_results_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "scope": "Adaptive development only; ancestry is structural, not causal.",
+        "latest_llm_parent_comparison": null,
+        "negative_secondary_comparisons": [],
+        "secondary_comparisons_total": 0,
+        "adverse_comparisons_total": 0,
+        "adverse_comparisons_visible": 0,
+        "all_adverse_comparisons_visible": true,
+        "omitted_adverse": {
+          "count": 0,
+          "identity_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "retrieval": "Persisted archive secondary_comparisons; no omitted outcome is assumed positive.",
+          "identities": []
+        },
+        "visible_comparisons_with_fold_details_omitted": 0,
+        "archive_file": "research_memory_5a7feda6b7e111668e2536084bec0c1c9937a1b71aae3f74ccc04bb6b3429ca5.json",
+        "archive_persisted": true
+      },
+      "context_truncated": true,
+      "observed_facts": [
+        {
+          "fact_id": "t002_bd7d5b2a:score",
+          "value": 3.1992226789027294
+        },
+        {
+          "fact_id": "t002_bd7d5b2a:status",
+          "value": "ok"
+        },
+        {
+          "fact_id": "t002_bd7d5b2a:utility",
+          "value": -3.1992226789027294
+        },
+        {
+          "fact_id": "t005_a9d1ddd6:score",
+          "value": 3.1631096083121095
+        },
+        {
+          "fact_id": "t005_a9d1ddd6:status",
+          "value": "ok"
+        },
+        {
+          "fact_id": "t005_a9d1ddd6:utility",
+          "value": -3.1631096083121095
+        },
+        {
+          "fact_id": "t007_1de3835b:score",
+          "value": 3.2476837533146705
+        },
+        {
+          "fact_id": "t007_1de3835b:status",
+          "value": "ok"
+        },
+        {
+          "fact_id": "t007_1de3835b:utility",
+          "value": -3.2476837533146705
+        },
+        {
+          "fact_id": "t008_71e298d0:score",
+          "value": 3.3437018033725754
+        },
+        {
+          "fact_id": "t008_71e298d0:status",
+          "value": "ok"
+        },
+        {
+          "fact_id": "t008_71e298d0:utility",
+          "value": -3.3437018033725754
+        }
+      ],
+      "decision_options": {
+        "items": [
+          {
+            "recipe_fingerprint": "0ea9c0164306e841",
+            "state": "primary_only",
+            "trial_ids": [
+              "t001_313ae1c7"
+            ],
+            "omitted_trial_ids": 0,
+            "research_ids": [],
+            "options": [
+              "inspect",
+              "retain_baseline"
+            ],
+            "delivered_fact_ids": [],
+            "omitted_fact_ids": 0,
+            "evidence_available": false,
+            "eligible_for_final_comparison": false,
+            "publication_authorized": false
+          },
+          {
+            "recipe_fingerprint": "55aacbe271f153b3",
+            "state": "primary_only",
+            "trial_ids": [
+              "t006_9b7747de"
+            ],
+            "omitted_trial_ids": 0,
+            "research_ids": [],
+            "options": [
+              "inspect",
+              "retain_baseline"
+            ],
+            "delivered_fact_ids": [],
+            "omitted_fact_ids": 0,
+            "evidence_available": false,
+            "eligible_for_final_comparison": false,
+            "publication_authorized": false
+          }
+        ],
+        "omitted_count": 7,
+        "source_sha256": "fe1f14f6d91a244acd063fc6de6ad5eb8aee4d78dbf8b422a48f17e720f8c0df",
+        "scope": "Options are not decisions; valid citations cannot promote a recipe."
+      }
+    }
+  },
+  {
+    "time": 1792659298.6296644,
+    "event": "response",
+    "purpose": "planner",
+    "call": 4,
+    "retry": 0,
+    "budget_status": {
+      "calls_remaining": 8,
+      "output_tokens_remaining": 54400,
+      "calls_reserved_for_review": 1,
+      "output_tokens_reserved_for_review": 3200,
+      "additional_reserved_calls": 0,
+      "review_due": false,
+      "can_start_research": true,
+      "can_start_codegen": true,
+      "soft_token_reserve": true,
+      "largest_observed_output_charge": 3200,
+      "final_review_attempted": false
+    },
+    "requested_output_tokens": null,
+    "unknown_usage_budget_charge": 3200,
+    "input_characters": 16736,
+    "prompt_characters": 51266,
+    "api_format": "chat_completions",
+    "thinking_mode": "default",
+    "model_requested": "minimax-m3.1-flash-free",
+    "payload_sha256": "ba1fb1c984f601ce270b278a8f9516d0a65b26f98285d6980a6f80f52c897e9f",
+    "message_sha256": "ba1fb1c984f601ce270b278a8f9516d0a65b26f98285d6980a6f80f52c897e9f",
+    "evidence_summary": {
+      "schema_version": 4,
+      "trial_evidence": [
+        {
+          "trial_id": "t005_a9d1ddd6",
+          "status": "ok",
+          "score": 3.1631096083121095,
+          "utility": -3.1631096083121095,
+          "diagnostic_keys": [
+            "direction",
+            "feature_error_slices",
+            "mae",
+            "metric",
+            "n_rows",
+            "r2",
+            "residual_by_target_decile",
+            "rmse",
+            "score"
+          ]
+        },
+        {
+          "trial_id": "t002_bd7d5b2a",
+          "status": "ok",
+          "score": 3.1992226789027294,
+          "utility": -3.1992226789027294,
+          "diagnostic_keys": [
+            "direction",
+            "feature_error_slices",
+            "mae",
+            "metric",
+            "n_rows",
+            "r2",
+            "residual_by_target_decile",
+            "rmse",
+            "score"
+          ]
+        },
+        {
+          "trial_id": "t007_1de3835b",
+          "status": "ok",
+          "score": 3.2476837533146705,
+          "utility": -3.2476837533146705,
+          "diagnostic_keys": [
+            "direction",
+            "feature_error_slices",
+            "mae",
+            "metric",
+            "n_rows",
+            "r2",
+            "residual_by_target_decile",
+            "rmse",
+            "score"
+          ]
+        },
+        {
+          "trial_id": "t008_71e298d0",
+          "status": "ok",
+          "score": 3.3437018033725754,
+          "utility": -3.3437018033725754,
+          "diagnostic_keys": [
+            "direction",
+            "feature_error_slices",
+            "mae",
+            "metric",
+            "n_rows",
+            "r2",
+            "residual_by_target_decile",
+            "rmse",
+            "score"
+          ]
+        }
+      ],
+      "research_result_evidence": [],
+      "observed_facts": [
+        {
+          "fact_id": "t002_bd7d5b2a:score",
+          "value": 3.1992226789027294
+        },
+        {
+          "fact_id": "t002_bd7d5b2a:status",
+          "value": "ok"
+        },
+        {
+          "fact_id": "t002_bd7d5b2a:utility",
+          "value": -3.1992226789027294
+        },
+        {
+          "fact_id": "t005_a9d1ddd6:score",
+          "value": 3.1631096083121095
+        },
+        {
+          "fact_id": "t005_a9d1ddd6:status",
+          "value": "ok"
+        },
+        {
+          "fact_id": "t005_a9d1ddd6:utility",
+          "value": -3.1631096083121095
+        },
+        {
+          "fact_id": "t007_1de3835b:score",
+          "value": 3.2476837533146705
+        },
+        {
+          "fact_id": "t007_1de3835b:status",
+          "value": "ok"
+        },
+        {
+          "fact_id": "t007_1de3835b:utility",
+          "value": -3.2476837533146705
+        },
+        {
+          "fact_id": "t008_71e298d0:score",
+          "value": 3.3437018033725754
+        },
+        {
+          "fact_id": "t008_71e298d0:status",
+          "value": "ok"
+        },
+        {
+          "fact_id": "t008_71e298d0:utility",
+          "value": -3.3437018033725754
+        }
+      ],
+      "observed_facts_sha256": "5767ce6bda4a14b87a49a1f54dcdedf2f9845c363be9312fa345c52deaee338d",
+      "parent_ids": [
+        "t005_a9d1ddd6",
+        "t002_bd7d5b2a"
+      ],
+      "recent_ids": [
+        "t005_a9d1ddd6",
+        "t007_1de3835b",
+        "t008_71e298d0"
+      ],
+      "profile_keys": [
+        "schema"
+      ],
+      "has_feature_error_slices": true,
+      "has_execution_error": false,
+      "parent_comparisons": [],
+      "research_memory": {
+        "archive_sha256": "5a7feda6b7e111668e2536084bec0c1c9937a1b71aae3f74ccc04bb6b3429ca5",
+        "archive_file": "research_memory_5a7feda6b7e111668e2536084bec0c1c9937a1b71aae3f74ccc04bb6b3429ca5.json",
+        "archive_persisted": true,
+        "history_sha256": "3afd3cc39226546936535caea85ea908b3d509e732383a590f7dde420c3b2d06",
+        "research_results_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "latest_llm_parent_comparison": null,
+        "secondary_comparisons_total": 0,
+        "adverse_comparisons_total": 0,
+        "adverse_comparisons_visible": 0,
+        "all_adverse_comparisons_visible": true,
+        "omitted_adverse": {
+          "count": 0,
+          "identity_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "retrieval": "Persisted archive secondary_comparisons; no omitted outcome is assumed positive.",
+          "identities": []
+        },
+        "negative_secondary_comparisons": [],
+        "visible_comparisons_with_fold_details_omitted": 0
+      }
+    },
+    "request_sha256": "9223aff3785abf1b22044a0fa74e5daf6395377a1814738dce9e21db331d270d",
+    "status": "error",
+    "http_status": 402,
+    "elapsed_seconds": 14.486063743999694,
+    "exception_type": "APIStatusError",
+    "usage": null,
+    "usage_complete": false,
+    "stop_reason": null,
+    "response_model": null,
+    "response_id": null,
+    "nontext_blocks_omitted": 0,
+    "response_excerpt": "",
+    "error": "Error code: 402 - {'error': {'type': 'server_error', 'message': 'Upstream request failed: Endpoint is unavailable.'}}"
+  },
+  {
+    "time": 1792659485.7924125,
+    "event": "final_review",
+    "status": "unavailable_or_invalid",
+    "failures": [
+      {
+        "category": "api_unavailable_or_budget",
+        "stage": "review"
+      }
+    ],
+    "budget_status": {
+      "calls_remaining": 8,
+      "output_tokens_remaining": 51200,
+      "calls_reserved_for_review": 1,
+      "output_tokens_reserved_for_review": 3200,
+      "additional_reserved_calls": 0,
+      "review_due": false,
+      "can_start_research": true,
+      "can_start_codegen": true,
+      "soft_token_reserve": true,
+      "largest_observed_output_charge": 3200,
+      "final_review_attempted": false
+    }
+  }
+]

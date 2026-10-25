@@ -1,0 +1,173 @@
+{
+  "schema_version": 1,
+  "created_utc": "2026-10-24T18:11:39.104919+00:00",
+  "owner": "three_hour_scheduler_review",
+  "status": "component_contracts_pass_quality_unmeasured",
+  "active_or_frozen_predecessor_modified": false,
+  "model_fits": 0,
+  "live_provider_calls": 0,
+  "external_labels_predictions_or_metrics_read": false,
+  "execution_limits": {
+    "cpu_affinity": [
+      15
+    ],
+    "threads": 1,
+    "nice": 19
+  },
+  "criteria": [
+    "Completed quality/cost evidence requires explicit physical worker/training success and finite, non-capacity-limited output.",
+    "Secondary cache source must match actual recipe, split, execution resources and purpose, independently of downstream hashes.",
+    "Invalid/failed sources remain terminal and original evidence is preserved; comparator changes cannot create an implicit retry.",
+    "Planned physical fits and time must match cache policy, including equivalent recipes when reuse is disabled.",
+    "Pending idea fairness, current allowance, reserved finalization and no-idle failure-budget behavior remain correct.",
+    "Feature-only inspection stays bounded and never claims quality or causal evidence.",
+    "Owner helper counts and inclusive phase wall time are explicitly distinguished from physical fits/HTTP calls.",
+    "Finite complete-looking output with explicit fatal validity/leakage/isolation flags is not acceptable completion or cache evidence."
+  ],
+  "reproduced_defects": [
+    {
+      "component": "secondary completion",
+      "before": "status=ok and finite score without worker/training/execution evidence was accepted and could enter ranked primary quality",
+      "after": "explicit worker_started/training_started/training_completed true and execution ok/int0 required"
+    },
+    {
+      "component": "secondary cache",
+      "before": "producer source with wrong split/recipe/resources/purpose could be attached to intended identity and reused, including after refreshing source hash",
+      "after": "independent source-to-intended-identity checks before insertion and reuse; invalid copied source is terminal and unqualified"
+    },
+    {
+      "component": "physical dispatch budget",
+      "before": "when cache disabled, two equivalent paired entries reserve one new fit /10 estimated seconds /40 dispatch seconds",
+      "after": "two actual uncached fits /20 estimated seconds /50 dispatch seconds; caching enabled still shares one"
+    },
+    {
+      "component": "explicit fatal execution validity",
+      "before": "exact complete-looking physical record with metadata.outer_labels_used_for_fit=true could enter secondary cache",
+      "after": "completion reuses existing execution_validity_issues predicate; explicit validity/leakage/isolation failures remain terminal",
+      "discovered_by": "independent v32_llm_review cross-review"
+    }
+  ],
+  "changed_components": [
+    "frankenml_secondary_budget.py",
+    "frankenml_sequential.py"
+  ],
+  "reviewed_unchanged_components": [
+    "frankenml_search.py",
+    "frankenml_exploration.py"
+  ],
+  "verification": {
+    "command": "taskset -c 15 nice -n 19 env PYTHONDONTWRITEBYTECODE=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 approvedPython -m unittest discover -s versions/v36_component_quality/tests -p test_scheduler_components.py",
+    "tests": 19,
+    "passed": 19,
+    "initial_reproduction_before_fixes": {
+      "tests": 13,
+      "subtest_failures": 15,
+      "errors": 1,
+      "error_reason": "new explicit telemetry-scope criterion had no field before change"
+    },
+    "existing_real_worker_metadata_compatibility": {
+      "source": "V35 exact ZIP synthetic whole-blend validation, saved records only",
+      "secondary_records": 8,
+      "all_passed_completion_and_identity": true,
+      "new_fits": 0
+    },
+    "combined_component_suite": {
+      "modules": [
+        "test_scheduler_components",
+        "test_model_components",
+        "test_execution_components",
+        "test_stage_chain"
+      ],
+      "tests": 40,
+      "passed": 40,
+      "unittest_seconds": 0.324,
+      "fits": 0,
+      "api_calls": 0
+    },
+    "unittest_seconds": 0.412,
+    "post_shared_predicate_update": {
+      "tests": 19,
+      "passed": 19,
+      "unittest_seconds": 0.412,
+      "change": "explicit invalid worker_isolation now handled by shared predicate; regression tested in cache boundary"
+    }
+  },
+  "limits": [
+    "No observed trigger is claimed in the current live V35 attempt; all defect reproductions use synthetic records.",
+    "Search ranking remains a primary-cost/source-evidence ordering heuristic, not calibrated expected gain or full-cycle cost prediction. Engine full lifecycle reserves remain authoritative.",
+    "No metrics, provider behavior or model quality were measured; no tool was forced.",
+    "Older synthetic fixtures omitting physical execution proof intentionally cannot stand in for legitimate production completion. Frozen tests/evidence were not edited.",
+    "Phase wall scope is inclusive owner time; physical fit counts/timing must come from execution evidence, not helper invocation counts."
+  ],
+  "evidence": [
+    {
+      "path": "versions/v36_component_quality/src/frankenml_search.py",
+      "sha256": "f97d2a0d40fa028a26bef8537b10247548e7a92d1237d6fc2fa6cdaee1e788f6"
+    },
+    {
+      "path": "versions/v36_component_quality/src/frankenml_sequential.py",
+      "sha256": "dab2685e30e5aa84c5573f6d244cf586a6661395a7a9b62eefc4429844ab7e12"
+    },
+    {
+      "path": "versions/v36_component_quality/src/frankenml_secondary_budget.py",
+      "sha256": "1d6d39741e7dedf4c0347e70bb76a2af2b407991f8bfb4e9d9997a68fdf47479"
+    },
+    {
+      "path": "versions/v36_component_quality/src/frankenml_exploration.py",
+      "sha256": "2369106a0c2e4053dd95a47e3fa8024a61f9547afb949b2a10666f4aab3e3ad2"
+    },
+    {
+      "path": "versions/v36_component_quality/tests/test_scheduler_components.py",
+      "sha256": "ff374e6b737270b2c30dfe90c2b78435237b93d8b68f69c67574fb54f56df93e"
+    }
+  ],
+  "existing_metadata_evidence": [
+    {
+      "path": "versions/v35_three_hour_search/validation/exact_zip_whole_blend_001/negative/task/frankenml_runs/20261024T174600_381d0b9faf0c4855b6fcd3849a751083/research_fits/research_000_f0_baseline/evidence.json",
+      "sha256": "1a2f532c953e2e57e21444bbbdedf22e99e329b3b348bda0dd7fc3d1c3d3bf55"
+    },
+    {
+      "path": "versions/v35_three_hour_search/validation/exact_zip_whole_blend_001/negative/task/frankenml_runs/20261024T174600_381d0b9faf0c4855b6fcd3849a751083/research_fits/research_000_f0_candidate/evidence.json",
+      "sha256": "1a9eb16994fa7a995b149c65638bba5b84442e99e2403d854e1377e37b7019d5"
+    },
+    {
+      "path": "versions/v35_three_hour_search/validation/exact_zip_whole_blend_001/negative/task/frankenml_runs/20261024T174600_381d0b9faf0c4855b6fcd3849a751083/research_fits/research_000_f1_baseline/evidence.json",
+      "sha256": "e6e6dd886fa25cbb2470fb749b4de57df940ee94a8ee53edc5e5a45ed8fed0ca"
+    },
+    {
+      "path": "versions/v35_three_hour_search/validation/exact_zip_whole_blend_001/negative/task/frankenml_runs/20261024T174600_381d0b9faf0c4855b6fcd3849a751083/research_fits/research_000_f1_candidate/evidence.json",
+      "sha256": "4c6923080b2ee5dc0ede3a58af6a3b6200d06f8e43793db3f07c68d3857f0aa6"
+    },
+    {
+      "path": "versions/v35_three_hour_search/validation/exact_zip_whole_blend_001/positive/task/frankenml_runs/20261024T174552_ed83064b4e2341118c870a1735e72ea1/research_fits/research_000_f0_baseline/evidence.json",
+      "sha256": "5185db5b84a109f37aa0002b922b75cc146098c60c2c725b5e9b0e00da34e799"
+    },
+    {
+      "path": "versions/v35_three_hour_search/validation/exact_zip_whole_blend_001/positive/task/frankenml_runs/20261024T174552_ed83064b4e2341118c870a1735e72ea1/research_fits/research_000_f0_candidate/evidence.json",
+      "sha256": "476e32ad19ef7a7a7a99759159d485eb95cbdba97c013564ff2f9277a3af72c6"
+    },
+    {
+      "path": "versions/v35_three_hour_search/validation/exact_zip_whole_blend_001/positive/task/frankenml_runs/20261024T174552_ed83064b4e2341118c870a1735e72ea1/research_fits/research_000_f1_baseline/evidence.json",
+      "sha256": "a1fe3d33eb593a58304a9149639a1cb92497ac79828f792b282b4abdf87202f5"
+    },
+    {
+      "path": "versions/v35_three_hour_search/validation/exact_zip_whole_blend_001/positive/task/frankenml_runs/20261024T174552_ed83064b4e2341118c870a1735e72ea1/research_fits/research_000_f1_candidate/evidence.json",
+      "sha256": "4048fa241041af425ade60116fb983172046a3506e88d7d565a1d90cae52d8c9"
+    }
+  ],
+  "updated_utc": "2026-10-24T18:15:25.988072+00:00",
+  "compatibility": [
+    "Physical resource equality reuses physical_resources_match: strict seed/thread/memory integers, exact positive finite durations with40/40.0 equivalence.",
+    "Eight previously generated real secondary worker evidence records from V35 synthetic exact-ZIP validation remain accepted; no new model fits."
+  ],
+  "boundary_dependencies": [
+    {
+      "path": "versions/v36_component_quality/src/frankenml_decisions.py",
+      "sha256": "5322e56fb9fd53c2e94ecf3f2cdccb42abde711a17ce6af9107b00256d56b87c"
+    },
+    {
+      "path": "versions/v36_component_quality/src/frankenml_evidence_memory.py",
+      "sha256": "daef1576db1793a3bb382d7736b0d854f88b6969b51fc36f84cd5aa5ef760ef3"
+    }
+  ]
+}

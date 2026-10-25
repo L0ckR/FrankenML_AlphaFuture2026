@@ -1,0 +1,83 @@
+{
+  "schema_version": 1,
+  "task": "original_regression_manual_training_only_pilot",
+  "created": "2026-10-23",
+  "sources": [
+    {
+      "id": "wids_official_winners",
+      "url": "https://www.widsworldwide.org/get-inspired/blog/wids-datathon-impact-2022/",
+      "kind": "organizer primary source",
+      "accessed": "2026-10-23",
+      "finding": "The organizers identify ZUJM, Dihydrogen Oxide and Gradient Boosted Math Ladies as the top three teams. This search did not recover executable winning code. The local schema suggests a transformed WiDS2022 building-energy dataset, but no row-level public-data join was performed.",
+      "license": "No copied source code",
+      "local_quality_claim": false
+    },
+    {
+      "id": "leonie_wids_writeup",
+      "url": "https://www.kaggle.com/competitions/widsdatathon2022/writeups/leonie-solution-writeup",
+      "kind": "author primary competition writeup",
+      "reported_rank": 112,
+      "accessed": "2026-10-23",
+      "finding": "The author reports predicting missing construction-year and ENERGY STAR features, composite building identities, categorical interactions, and LightGBM/CatBoost. This motivates a narrow X-only learned-feature reconstruction ablation. We retain original features and missing indicators and fit reconstruction exclusively on each training window. We do not transfer pseudo-labeling or validation-target encodings.",
+      "license": "No code copied; independently implemented idea",
+      "sota_reference": false
+    },
+    {
+      "id": "imputers_wids",
+      "url": "https://github.com/nd265/wids-2022-datathon",
+      "kind": "author primary repository",
+      "reported_rank": 16,
+      "accessed": "2026-10-23",
+      "finding": "The authors ensemble CatBoost, LightGBM, XGBoost and an MLP. Earlier local code review found target encoding preceding validation in the notebook, so the notebook is not copied as a leakage-safe benchmark. Its competition score is not comparable with our chronological, transformed diagnostic task.",
+      "local_prior_code_sha256": "9fb619c91b49ac16c111d44eac7fa401f5db2f1a8158ade3f161077ba6a48d8a",
+      "license": "No notebook code copied; distribution permission not asserted"
+    },
+    {
+      "id": "tabm",
+      "url": "https://github.com/yandex-research/tabm",
+      "paper": "https://proceedings.iclr.cc/paper_files/paper/2025/file/c1ba41c694834aeef91ae161711d4939-Paper-Conference.pdf",
+      "commit": "28e47ae301c92ec37787dde1ce923a0793f405b4",
+      "kind": "official ICLR2025 implementation",
+      "license": "Apache-2.0",
+      "accessed": "2026-10-23",
+      "finding": "Shared-weight MLP ensembles provide a distinct tabular backend. Training averages losses across individual heads; inference averages predictions. Our bounded CPU adapter uses the basic architecture without numerical embeddings, k16 and fixed optimizer settings. It is an experiment, not a reproduction of the paper benchmark or an assertion of superior local quality.",
+      "allowed_dependencies": [
+        "torch==2.5.1",
+        "numpy",
+        "pandas",
+        "scikit-learn"
+      ],
+      "adapter_source": "/tmp/frankenml_tabm_study/tabm_adapter.py",
+      "adapter_sha256": "96d2072b0c229f3b6d389bd072df014305c6821b0c14793cd349326120b165fa",
+      "dependency_boundary": "Vendored optional-rtdl compatibility patch and Apache attribution are supplied by the adapter owner; isolated Torch runtime only; no pretrained weights."
+    }
+  ],
+  "scope": {
+    "data": "Only original diagnostic agent train:35000rows periods1..4",
+    "no_new_hourly_outer_access": true,
+    "no_training_run_yet": true,
+    "earlier_exposed_development": true
+  },
+  "candidate_rationale": {
+    "cat_history": "Strong historical CatBoost target-history residual/trend recipe parameters, anchored in previous v16 study; not claimed novel. Current general TemporalHistoryEncoder rather than re-executing an old notebook.",
+    "cat_history_imputed": "New matched single-feature-family change: learned X-only reconstruction for missing declared inputs, retaining originals and missingness. Two bounded LightGBM fits, never trained on site_eui or history target aggregates.",
+    "tabm_history": "Different model backend on the same baseline historical representation and residual target; CPU-limited basic TabM, no hyperparameter search."
+  },
+  "transferable_tools": [
+    {
+      "name": "learned_missing_feature_reconstruction",
+      "interface": "explicit selected numerical input columns, optional declared missing-value sentinels, fit(X_train) only, transform(X), strict predictor allowlist excludes target/history encodings",
+      "required_evidence": "same-model paired chronological ablation; retain native missing columns/flags; detect reconstruction failure and unseen categories; count feature-model fits and walltime"
+    },
+    {
+      "name": "tabm_backend",
+      "interface": "fixed mixed-type preprocessing fitted on train, bounded CPU training, raw-metric early stopping, explicit fixed-epoch refit without validation labels",
+      "required_evidence": "matched existing representation/target baseline and time budget; no guarantee of benefit; report completed epochs and timeout/failure; measure fixed non-adaptive ensemble for complementarity"
+    },
+    {
+      "name": "history_identity_diagnostics",
+      "status": "existing capability to retain, not a new pilot recipe",
+      "required_evidence": "X-only entity collision/stability and warm/cold slices; strictly prior target periods; distinguish anonymous period code from calendar year"
+    }
+  ]
+}

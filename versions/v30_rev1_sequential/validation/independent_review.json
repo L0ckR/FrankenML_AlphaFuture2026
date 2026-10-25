@@ -1,0 +1,22 @@
+{
+  "reviewed_utc": "2026-10-23T21:20:25.052906+00:00",
+  "scope": "Read-only review of LLM vocabulary/admission, queue, TabM preprocessing/metrics, secondary validation, exact-epoch refit, serialization and publication. Functional execution evidence is separate.",
+  "blocking_findings_before_fix": [
+    "Missing TabM cold cost crashed the first live LLM-origin proposal before training."
+  ],
+  "remaining_release_blockers_from_static_review": [],
+  "nonblocking_followups": [
+    {
+      "area": "categorical_missing_representation",
+      "observation": "FeatureBuilder(catboost) encodes null as M: before MixedPreprocessor. This token is an ordinary category and can be pruned into unknown under a small vocabulary despite missing-code metadata. No additional crash or target leak identified.",
+      "changed_in_this_patch": false
+    },
+    {
+      "area": "optional_runtime_preflight",
+      "observation": "Explicit TabM unavailability is visible to LLM but not enforced before a selected worker starts. Dependency failure is explicit, without model fallback; current sealed validation runtime has functioning torch.",
+      "changed_in_this_patch": false
+    }
+  ],
+  "live_api_called": false,
+  "frozen_sources_modified": false
+}

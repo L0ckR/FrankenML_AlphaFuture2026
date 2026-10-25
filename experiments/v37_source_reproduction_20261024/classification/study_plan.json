@@ -1,0 +1,135 @@
+{
+  "schema_version": 1,
+  "name": "UNSW-NB15 source architecture reproduction/adaptation",
+  "v36_protocol_sha256": "cf148c4a4ace943ae42d8c608c5aa75e8c17767a7fe9540f5530f1b2f1c30d7c",
+  "seed": 20261028,
+  "task": "original_classification_shift",
+  "metric": "macro_f1",
+  "goal": 0.68,
+  "split_sha256": "20834f227f8ab3ce070e9816b185c7be529ee2fdb232c322a45a233fa646daa9",
+  "rows": {
+    "fit": 47373,
+    "valid": 11916,
+    "confirmation": 15220,
+    "external_features": 13161
+  },
+  "seconds": 10800,
+  "allowed_seconds": [
+    2700,
+    10800
+  ],
+  "threads_maximum": 8,
+  "device": "cuda:0",
+  "runtime": "/home/lockr/.cache/frankenml_manual_gpu_runtime_20261024",
+  "runtime_changes": false,
+  "outer_memory_limit_mib": 24576,
+  "outer_supervisor_enforces_memory_and_absolute_deadline": true,
+  "stages": [
+    {
+      "stage": "fixed_anchor",
+      "family": "anchor_catboost",
+      "fraction_of_total_budget": 0.06,
+      "params": {
+        "iterations": 2000,
+        "depth": 7,
+        "learning_rate": 0.04,
+        "l2_leaf_reg": 5,
+        "loss_function": "MultiClass",
+        "early_stopping_rounds": 100
+      },
+      "seconds_at10800": 648
+    },
+    {
+      "stage": "source_search",
+      "family": "tabnet",
+      "fraction_of_total_budget": 0.25,
+      "params": {
+        "n_d": 64,
+        "n_a": 64,
+        "n_steps": 5,
+        "n_independent": 2,
+        "n_shared": 2,
+        "gamma": 1.5,
+        "learning_rate": 0.02,
+        "scheduler_step": 10,
+        "scheduler_gamma": 0.9,
+        "maximum_epochs": 100,
+        "patience": 10,
+        "batch_size": 1024,
+        "virtual_batch_size": 128
+      },
+      "seconds_at10800": 2700
+    },
+    {
+      "stage": "source_search",
+      "family": "cnn_bilstm",
+      "fraction_of_total_budget": 0.25,
+      "params": {
+        "conv_filters": 64,
+        "conv_kernel": 3,
+        "bilstm_units": [
+          64,
+          128
+        ],
+        "dropout": 0.6,
+        "learning_rate": 0.001,
+        "maximum_epochs": 100,
+        "patience": 10,
+        "batch_size": 32
+      },
+      "seconds_at10800": 2700
+    },
+    {
+      "stage": "locked_confirmation",
+      "seconds_maximum": 120,
+      "comparison": "highest-primary-macro-F1 completed recipe against fixed CatBoost anchor, exactly once"
+    },
+    {
+      "stage": "full_refit_and_publish",
+      "reserve_fraction_at_search_admission": 0.35,
+      "rule": "All remaining time minus20s publication margin; all allowed training rows; exact selected checkpoint epoch/tree count"
+    }
+  ],
+  "budget_note": "Search fit gets stage budget minus20s for loading/prediction/publication; hard subprocess deadline includes full stage. Deadline-truncated search accepts only a previously completed validation checkpoint. Incomplete final refit cannot publish.",
+  "family_order": [
+    "anchor_catboost",
+    "tabnet",
+    "cnn_bilstm"
+  ],
+  "tie_rule": "First family in fixed order",
+  "selection_rule": "Highest primary macro-F1, then one locked confirmation nonworse guard against fixed anchor; no tuning after confirmation",
+  "external_read_barrier": "Managed by common supervisor: 2V36 +2manual terminal receipts and all registered process trees retired before outer labels/prediction scoring",
+  "launch_prerequisite": "Exact V36 verify(full_runtime=True) and completed() under approved CPU interpreter; no fit while V36 active",
+  "outputs": [
+    "result.json",
+    "predictions.npy",
+    "classes.json",
+    "locked_choice.json",
+    "confirmation/result.json",
+    "final_refit/result.json",
+    "per-family search result/model"
+  ],
+  "result_contract": {
+    "status": "PASS",
+    "fit.full_refit_completed": true,
+    "output_kind": "probabilities",
+    "classes": "Ordered original class labels; required",
+    "prediction_sha256": "SHA256 of published NPY",
+    "external_labels_read": false
+  },
+  "classification": "manual_development_diagnostic",
+  "original_paper_score_reproduced": false,
+  "no_retry": true,
+  "no_resume": true,
+  "source_sha256": {
+    "source_adapter.py": "beddcea94b6d801c4d83590c9b1285be7729953673f23e341f6cfe3a7fb6f1e0",
+    "reproduce.py": "394fea118967da55b0c8d5f311c4a355a95d12a95ebe383f8fe293cc88da8dbb",
+    "test_source_adapter.py": "e75be15cfefe5bbcd980471e6131ce8b5debd00bfcd9170564c2fb0586648c07",
+    "synthetic_fit_check.py": "1ea62710d2f383b26d82ac0487930f4df0255bed81cfa6416a43205081ed208e",
+    "vendor_manifest.json": "73a0f5e6f0587b14af809fe51c9d844ad6ab7e7239c864870e5ae02026a0590b",
+    "source_provenance.json": "1fba904f39ffcd1b07ee93194cdfd5eee4326a8228024ad875acef777b8e6cc2",
+    "sample_success_result.json": "1eee33ee34d1d4e3030acfae5652cda8b82acf460ed15015b2543fdf18264a79",
+    "input_request_template.json": "fb2661d690a56666ebc6569b0b7c9d30869977a941bf07d257c04b606f59f49c"
+  },
+  "budget_revision": "Before freeze, expanded classification to3h on explicit parent instruction; existing first-cycle absolute deadline unchanged; recipes and splits unchanged."
+}

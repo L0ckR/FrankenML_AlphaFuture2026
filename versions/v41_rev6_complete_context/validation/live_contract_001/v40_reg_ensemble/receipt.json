@@ -1,0 +1,261 @@
+{
+  "case": "v40_reg_ensemble",
+  "source": {
+    "logs": {
+      "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v40_three_hour_20261024/comparison_three_hour/runs/s20261028/v40/original_regression/task/frankenml_runs/20261024T204114_36c88d6c57d1440bb7907919b89e0625/llm_events.jsonl",
+      "sha256": "7e91ef6fb0f4d419f0908573693be14dc91edbe123fba36d4c275119e320b4c8"
+    },
+    "events": {
+      "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v40_three_hour_20261024/comparison_three_hour/runs/s20261028/v40/original_regression/task/frankenml_runs/20261024T204114_36c88d6c57d1440bb7907919b89e0625/events.jsonl",
+      "sha256": "79f1b7be5d1d9c8cae86107a29da1447765a1f6f2717c7ddc26ce8cdcfbf1110"
+    },
+    "trials": {
+      "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v40_three_hour_20261024/comparison_three_hour/runs/s20261028/v40/original_regression/task/frankenml_runs/20261024T204114_36c88d6c57d1440bb7907919b89e0625/trials.json",
+      "sha256": "d7da6c2d4052e549fc01b768458a05262102e0841b7e1b8e25e3890ae1d3194a"
+    },
+    "profile": {
+      "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v40_three_hour_20261024/comparison_three_hour/runs/s20261028/v40/original_regression/task/frankenml_runs/20261024T204114_36c88d6c57d1440bb7907919b89e0625/profile.json",
+      "sha256": "9ad777eea381686bb3336588d0b2bc52adad23f2accec00b15cbe6260701a20f"
+    },
+    "call": 31,
+    "captured_time": 1792877397.0742917,
+    "all_history_completed_before_request": true,
+    "captured_payload_sha256": "4afa194485de5ccb7957246c31f8496a3d42e3c66b12494c9a7951f0f5f83a87"
+  },
+  "native_body": {
+    "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/versions/v41_rev6_complete_context/validation/live_contract_001/v40_reg_ensemble/native_body.json",
+    "sha256": "3ae1b4182144c2436bbbb271f2c075b9cd56bbb129b0549b807d06bcbea8e058"
+  },
+  "native_body_sha256": "0f6bf45fede71b52a568896ff784845f86c12b5464a0371ebc6c6b93fe0e1e42",
+  "payload": {
+    "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/versions/v41_rev6_complete_context/validation/live_contract_001/v40_reg_ensemble/payload.json",
+    "sha256": "d31980f0ed710de0da71f50f33a3c5043d563694d5068b69f13acd8fce4a57ad"
+  },
+  "actual_live_calls": 1,
+  "sdk_retries": 0,
+  "absolute_timeout_seconds": 120,
+  "fits": 0,
+  "outer_data_read": false,
+  "passed": false,
+  "stop_reason": "stop",
+  "input_tokens": 33869,
+  "output_tokens": 205,
+  "reasoning_tokens": 0,
+  "response_model": "mimo-v2.6-flash",
+  "visible_response": "{\"candidates\":[{\"parent_id\":\"t036_5a67f2be\",\"overrides\":{\"features\":{\"log_skew\":true}},\"hypothesis\":\"Add train-skew-triggered log transforms to the strongest xgboost recipe; cold-history rows carry 61.7% of its squared error and heavy-tailed numerics (floor_area, energy_star_rating) plausibly hurt cold-row fits. Refuted if primary RMSE does not improve over 30.336 on the same split.\",\"evidence_claims\":[{\"fact_id\":\"t036_5a67f2be:score\",\"value\":30.335913079281568},{\"fact_id\":\"t036_5a67f2be:temporal_history.key.0.cold.squared_error_fraction\",\"value\":0.6174024545005699}]}]}",
+  "accepted": [
+    {
+      "family": "xgboost",
+      "params": {
+        "n_estimators": 1200,
+        "learning_rate": 0.05,
+        "max_depth": 6,
+        "subsample": 0.8,
+        "colsample_bytree": 0.9,
+        "reg_alpha": 0.05,
+        "reg_lambda": 5.0,
+        "min_child_weight": 5,
+        "early_stopping_rounds": 75
+      },
+      "features": {
+        "temporal_history": {
+          "time_column": "Year_Factor",
+          "keys": [
+            [
+              "floor_area",
+              "building_class",
+              "State_Factor",
+              "facility_type",
+              "year_built"
+            ]
+          ],
+          "smoothing": 2.0,
+          "residual_baseline": "last_mean"
+        },
+        "domain_weighting": "none",
+        "frequency_encoding": false,
+        "row_aggregates": false,
+        "drop_constant": true,
+        "numeric_coercion": true,
+        "parse_datetimes": false,
+        "missing_count": true,
+        "missing_indicators": true,
+        "numeric_coercion_threshold": 0.98,
+        "max_categories": 4096,
+        "min_category_count": 1,
+        "log_skew": true,
+        "category_interactions": [
+          [
+            "State_Factor",
+            "building_class"
+          ]
+        ],
+        "pairwise": {
+          "top_n": 4,
+          "ops": [
+            "ratio",
+            "product"
+          ]
+        }
+      },
+      "target_transform": "none",
+      "class_weight_power": 0.0,
+      "hypothesis": "Add train-skew-triggered log transforms to the strongest xgboost recipe; cold-history rows carry 61.7% of its squared error and heavy-tailed numerics (floor_area, energy_star_rating) plausibly hurt cold-row fits. Refuted if primary RMSE does not improve over 30.336 on the same split.",
+      "parent_id": "t036_5a67f2be",
+      "reference_ids": [],
+      "origin": "llm",
+      "evidence_claims": [
+        {
+          "fact_id": "t036_5a67f2be:score",
+          "value": 30.335913079281568
+        },
+        {
+          "fact_id": "t036_5a67f2be:temporal_history.key.0.cold.squared_error_fraction",
+          "value": 0.6174024545005699
+        }
+      ],
+      "column_validation": {
+        "status": "deferred",
+        "reason": "requires_actual_temporal_representation"
+      },
+      "evidence_audit": {
+        "status": "passed",
+        "passed": true,
+        "checks": [
+          {
+            "claim_index": 0,
+            "passed": true,
+            "fact_id": "t036_5a67f2be:score",
+            "observed_value": 30.335913079281568,
+            "claimed_value": 30.335913079281568
+          },
+          {
+            "claim_index": 1,
+            "passed": true,
+            "fact_id": "t036_5a67f2be:temporal_history.key.0.cold.squared_error_fraction",
+            "observed_value": 0.6174024545005699,
+            "claimed_value": 0.6174024545005699
+          }
+        ],
+        "errors": [],
+        "claims_checked": 2,
+        "facts_available": 136,
+        "claim_requirement_active": true,
+        "scope": "Structured observed-fact citations only; free-form reasoning and causal claims are not verified.",
+        "call": 1,
+        "request_sha256": "08a05072bf1ef7867b80637ab429b8f28761134053f0cbc0caeb3d6d9642e1c6",
+        "observed_facts_sha256": "ef6862306a2e2f728c50b8dc96ffb1e28ccdc15c336806c44aebc64e24b76fb6"
+      },
+      "effective_config": {
+        "family": "xgboost",
+        "params": {
+          "n_estimators": 1200,
+          "max_depth": 6,
+          "learning_rate": 0.05,
+          "min_child_weight": 5.0,
+          "subsample": 0.8,
+          "colsample_bytree": 0.9,
+          "reg_alpha": 0.05,
+          "reg_lambda": 5.0,
+          "max_bin": 256,
+          "early_stopping_rounds": 75
+        },
+        "features": {
+          "temporal_history": {
+            "time_column": "Year_Factor",
+            "keys": [
+              [
+                "floor_area",
+                "building_class",
+                "State_Factor",
+                "facility_type",
+                "year_built"
+              ]
+            ],
+            "smoothing": 2.0,
+            "residual_baseline": "last_mean"
+          },
+          "domain_weighting": "none",
+          "frequency_encoding": false,
+          "row_aggregates": false,
+          "drop_constant": true,
+          "numeric_coercion": true,
+          "parse_datetimes": false,
+          "missing_count": true,
+          "missing_indicators": true,
+          "numeric_coercion_threshold": 0.98,
+          "max_categories": 4096,
+          "min_category_count": 1,
+          "log_skew": true,
+          "category_interactions": [
+            [
+              "State_Factor",
+              "building_class"
+            ]
+          ],
+          "pairwise": {
+            "top_n": 4,
+            "ops": [
+              "ratio",
+              "product"
+            ]
+          },
+          "log_skew_threshold": 1.0,
+          "max_log_features": 24,
+          "max_category_interactions": 6,
+          "interaction_max_cardinality": 4096,
+          "max_pairwise_features": 12
+        },
+        "target_transform": "none"
+      },
+      "proposal_parent_diff": {
+        "semantic_change": true,
+        "changes": [
+          {
+            "path": "features.log_skew",
+            "before": false,
+            "after": true
+          },
+          {
+            "path": "features.log_skew_threshold",
+            "before_present": false,
+            "after": 1.0
+          },
+          {
+            "path": "features.max_log_features",
+            "before_present": false,
+            "after": 24
+          }
+        ],
+        "candidate_fingerprint": "acf1f188346b0686",
+        "parent_fingerprint": "fa64c4da9554545b"
+      },
+      "proposal_provenance": {
+        "schema_version": 1,
+        "stage": "planner_acceptance_before_queue",
+        "raw_proposal_sha256": "194197b9f3219aef8b4aa094cf3c188724a52c103a3fd32f3a04224447f305f9",
+        "resolved_recipe_sha256": "c827dc229b4f4179ba8b6cfd7ea6b79fa72511d844b1b97cf77c0bb947a91b7a",
+        "normalized_recipe_sha256": "c827dc229b4f4179ba8b6cfd7ea6b79fa72511d844b1b97cf77c0bb947a91b7a",
+        "raw_parent_id": "t036_5a67f2be",
+        "proposal_index": 0,
+        "call": 1,
+        "request_sha256": "08a05072bf1ef7867b80637ab429b8f28761134053f0cbc0caeb3d6d9642e1c6",
+        "documented_normalizations": []
+      }
+    }
+  ],
+  "actions": [],
+  "rejections": [],
+  "raw_rejections": 0,
+  "max_batch_obeyed": true,
+  "citations_bound": true,
+  "accepted_fingerprints": [
+    "acf1f188346b0686"
+  ],
+  "pending_semantic_fingerprints": [],
+  "delivered_pending_semantic_fingerprints": [],
+  "no_pending_duplicates": true,
+  "no_measured_duplicates": false,
+  "wall_seconds": 6.296459232005873,
+  "completed_utc": "2026-10-24T23:35:29.747596+00:00"
+}

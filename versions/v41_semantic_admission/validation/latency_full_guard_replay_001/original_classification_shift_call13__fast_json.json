@@ -1,0 +1,534 @@
+{
+  "schema": "v41_latency_full_production_guard_replay_v1",
+  "case": "original_classification_shift_call13",
+  "policy": "fast_json",
+  "raw_receipt": {
+    "path": "versions/v41_semantic_admission/validation/latency_paired_002/original_classification_shift_call13__fast_json/receipt.json",
+    "sha256": "28c34c09beb10f365baa49523c56e1d78beb4d1d7d0c31131b366694155071ae"
+  },
+  "payload": {
+    "path": "versions/v41_semantic_admission/validation/latency_paired_002/original_classification_shift_call13__fast_json/payload.json",
+    "sha256": "734abe599fba32b6216276a0bb7ba29d748af1fd1913bcf692334ae9489de5e7"
+  },
+  "raw_helper_passed": true,
+  "wall_seconds": 10.75691891000315,
+  "reasoning_tokens": 0,
+  "api_calls": 0,
+  "model_fits": 0,
+  "external_data_read": false,
+  "passed": true,
+  "quality_claim": false,
+  "history_proof": {
+    "path": "versions/v41_semantic_admission/validation/latency_full_guard_replay_001/original_classification_shift_call13_history.json",
+    "sha256": "9c9a88976f95c31d94b31d1d549ebcf7eb427f5de0564bba2099bc47a2160099"
+  },
+  "status": "accepted",
+  "accepted": [
+    {
+      "family": "lightgbm",
+      "params": {
+        "n_estimators": 1500,
+        "num_leaves": 63,
+        "learning_rate": 0.04,
+        "min_child_samples": 15,
+        "reg_lambda": 5.0,
+        "colsample_bytree": 0.9
+      },
+      "features": {
+        "fitted_transforms": {
+          "numeric": [
+            {
+              "column": "dload",
+              "kind": "quantile_normal",
+              "n_quantiles": 128
+            },
+            {
+              "column": "dur",
+              "kind": "quantile_normal",
+              "n_quantiles": 128
+            },
+            {
+              "column": "sload",
+              "kind": "quantile_normal",
+              "n_quantiles": 128
+            }
+          ],
+          "groups": []
+        }
+      },
+      "target_transform": "none",
+      "class_weight_power": 0.5,
+      "hypothesis": "All three tree families show elevated loss on the proto='unas' slice (loss ratio ~3.2). Monotone-safe quantile normalization of the three heavy-tailed volume/rate columns may sharpen splits in those mixed-protocol rows; refuted if primary macro-F1 <= 0.6282.",
+      "parent_id": "t017_91213ad7",
+      "reference_ids": [],
+      "origin": "llm",
+      "evidence_claims": [
+        {
+          "fact_id": "t017_91213ad7:score",
+          "value": 0.6281560418659722
+        },
+        {
+          "fact_id": "research_004:ensemble_inspection.member.0.score",
+          "value": 0.6281560418659722
+        }
+      ],
+      "column_validation": {
+        "status": "deferred",
+        "reason": "complete_raw_schema_not_supplied"
+      },
+      "evidence_audit": {
+        "status": "passed",
+        "passed": true,
+        "checks": [
+          {
+            "claim_index": 0,
+            "passed": true,
+            "fact_id": "t017_91213ad7:score",
+            "observed_value": 0.6281560418659722,
+            "claimed_value": 0.6281560418659722
+          },
+          {
+            "claim_index": 1,
+            "passed": true,
+            "fact_id": "research_004:ensemble_inspection.member.0.score",
+            "observed_value": 0.6281560418659722,
+            "claimed_value": 0.6281560418659722
+          }
+        ],
+        "errors": [],
+        "claims_checked": 2,
+        "facts_available": 54,
+        "claim_requirement_active": true,
+        "scope": "Structured observed-fact citations only; free-form reasoning and causal claims are not verified.",
+        "call": 1,
+        "request_sha256": "4f52b1a697e551702f4b10268beafcd85e3603cb859d6dded38ac205cdfe3353",
+        "observed_facts_sha256": "1ed6925d9c93e4dada03986a5e74285fccccc9a4b8e475ea89147c0329c3ea94"
+      },
+      "effective_config": {
+        "family": "lightgbm",
+        "params": {
+          "n_estimators": 1500,
+          "learning_rate": 0.04,
+          "num_leaves": 63,
+          "min_child_samples": 15,
+          "colsample_bytree": 0.9,
+          "subsample": 0.85,
+          "subsample_freq": 1,
+          "reg_alpha": 0.05,
+          "reg_lambda": 5.0,
+          "max_bin": 255,
+          "max_depth": -1,
+          "min_child_weight": 0.001,
+          "min_split_gain": 0.0,
+          "early_stopping_rounds": 75,
+          "residual_loss": "squared"
+        },
+        "features": {
+          "fitted_transforms": {
+            "numeric": [
+              {
+                "column": "dload",
+                "kind": "quantile_normal",
+                "n_quantiles": 128
+              },
+              {
+                "column": "dur",
+                "kind": "quantile_normal",
+                "n_quantiles": 128
+              },
+              {
+                "column": "sload",
+                "kind": "quantile_normal",
+                "n_quantiles": 128
+              }
+            ],
+            "groups": []
+          },
+          "domain_weighting": "none",
+          "frequency_encoding": false,
+          "row_aggregates": false,
+          "drop_constant": true,
+          "numeric_coercion": true,
+          "parse_datetimes": false,
+          "missing_count": false,
+          "missing_indicators": false,
+          "numeric_coercion_threshold": 0.98,
+          "max_categories": 4096,
+          "min_category_count": 1,
+          "log_skew": false,
+          "category_interactions": false,
+          "pairwise": []
+        },
+        "target_transform": "none",
+        "class_weight_power": 0.5,
+        "max_class_weight": 100.0
+      },
+      "proposal_parent_diff": {
+        "semantic_change": true,
+        "changes": [
+          {
+            "path": "features.fitted_transforms",
+            "before_present": false,
+            "after": {
+              "numeric": [
+                {
+                  "column": "dload",
+                  "kind": "quantile_normal",
+                  "n_quantiles": 128
+                },
+                {
+                  "column": "dur",
+                  "kind": "quantile_normal",
+                  "n_quantiles": 128
+                },
+                {
+                  "column": "sload",
+                  "kind": "quantile_normal",
+                  "n_quantiles": 128
+                }
+              ],
+              "groups": []
+            }
+          }
+        ],
+        "candidate_fingerprint": "53a65c3886bc4722",
+        "parent_fingerprint": "004e48bd26d34a2b"
+      },
+      "proposal_provenance": {
+        "schema_version": 1,
+        "stage": "planner_acceptance_before_queue",
+        "raw_proposal_sha256": "7455a047614ad1c9421d7cecc44c9e8871208937e3f0cdb7367ab0b27854c8ff",
+        "resolved_recipe_sha256": "6f6cb1bf6be82855d40966b25521773c9c19dab6449afe7cc092b1e334f2b987",
+        "normalized_recipe_sha256": "c8e1b42c681a184b35a0d315e8329559478c7511b5d0670578d08dcff5aec436",
+        "raw_parent_id": "t017_91213ad7",
+        "proposal_index": 0,
+        "call": 1,
+        "request_sha256": "4f52b1a697e551702f4b10268beafcd85e3603cb859d6dded38ac205cdfe3353",
+        "documented_normalizations": []
+      }
+    },
+    {
+      "family": "lightgbm",
+      "params": {
+        "n_estimators": 1500,
+        "num_leaves": 63,
+        "learning_rate": 0.04,
+        "min_child_samples": 15,
+        "reg_lambda": 5.0,
+        "colsample_bytree": 0.9
+      },
+      "features": {
+        "pairwise": [
+          {
+            "left": "sbytes",
+            "right": "dbytes",
+            "op": "ratio"
+          },
+          {
+            "left": "spkts",
+            "right": "dpkts",
+            "op": "ratio"
+          },
+          {
+            "left": "sload",
+            "right": "dload",
+            "op": "ratio"
+          },
+          {
+            "left": "smean",
+            "right": "dmean",
+            "op": "ratio"
+          },
+          {
+            "left": "sloss",
+            "right": "dloss",
+            "op": "ratio"
+          },
+          {
+            "left": "sttl",
+            "right": "dttl",
+            "op": "difference"
+          },
+          {
+            "left": "swin",
+            "right": "dwin",
+            "op": "difference"
+          },
+          {
+            "left": "sbytes",
+            "right": "spkts",
+            "op": "ratio"
+          },
+          {
+            "left": "dbytes",
+            "right": "dpkts",
+            "op": "ratio"
+          },
+          {
+            "left": "tcprtt",
+            "right": "synack",
+            "op": "difference"
+          },
+          {
+            "left": "sinpkt",
+            "right": "dinpkt",
+            "op": "ratio"
+          },
+          {
+            "left": "stcpb",
+            "right": "dtcpb",
+            "op": "difference"
+          }
+        ],
+        "max_pairwise_features": 12
+      },
+      "target_transform": "none",
+      "class_weight_power": 0.5,
+      "hypothesis": "The DoS-vs-Exploits confusion (hundreds of rows, largest confusion slice in t017/t031) likely separates on traffic direction asymmetry that raw byte/packet counts encode only implicitly; explicit direction ratios/differences may help, refuted if primary macro-F1 <= 0.6282.",
+      "parent_id": "t017_91213ad7",
+      "reference_ids": [],
+      "origin": "llm",
+      "evidence_claims": [
+        {
+          "fact_id": "t017_91213ad7:score",
+          "value": 0.6281560418659722
+        },
+        {
+          "fact_id": "t031_cb96e881:score",
+          "value": 0.6297501348000888
+        }
+      ],
+      "column_validation": {
+        "status": "deferred",
+        "reason": "complete_raw_schema_not_supplied"
+      },
+      "evidence_audit": {
+        "status": "passed",
+        "passed": true,
+        "checks": [
+          {
+            "claim_index": 0,
+            "passed": true,
+            "fact_id": "t017_91213ad7:score",
+            "observed_value": 0.6281560418659722,
+            "claimed_value": 0.6281560418659722
+          },
+          {
+            "claim_index": 1,
+            "passed": true,
+            "fact_id": "t031_cb96e881:score",
+            "observed_value": 0.6297501348000888,
+            "claimed_value": 0.6297501348000888
+          }
+        ],
+        "errors": [],
+        "claims_checked": 2,
+        "facts_available": 54,
+        "claim_requirement_active": true,
+        "scope": "Structured observed-fact citations only; free-form reasoning and causal claims are not verified.",
+        "call": 1,
+        "request_sha256": "4f52b1a697e551702f4b10268beafcd85e3603cb859d6dded38ac205cdfe3353",
+        "observed_facts_sha256": "1ed6925d9c93e4dada03986a5e74285fccccc9a4b8e475ea89147c0329c3ea94"
+      },
+      "effective_config": {
+        "family": "lightgbm",
+        "params": {
+          "n_estimators": 1500,
+          "learning_rate": 0.04,
+          "num_leaves": 63,
+          "min_child_samples": 15,
+          "colsample_bytree": 0.9,
+          "subsample": 0.85,
+          "subsample_freq": 1,
+          "reg_alpha": 0.05,
+          "reg_lambda": 5.0,
+          "max_bin": 255,
+          "max_depth": -1,
+          "min_child_weight": 0.001,
+          "min_split_gain": 0.0,
+          "early_stopping_rounds": 75,
+          "residual_loss": "squared"
+        },
+        "features": {
+          "pairwise": [
+            {
+              "left": "sbytes",
+              "right": "dbytes",
+              "op": "ratio"
+            },
+            {
+              "left": "spkts",
+              "right": "dpkts",
+              "op": "ratio"
+            },
+            {
+              "left": "sload",
+              "right": "dload",
+              "op": "ratio"
+            },
+            {
+              "left": "smean",
+              "right": "dmean",
+              "op": "ratio"
+            },
+            {
+              "left": "sloss",
+              "right": "dloss",
+              "op": "ratio"
+            },
+            {
+              "left": "sttl",
+              "right": "dttl",
+              "op": "difference"
+            },
+            {
+              "left": "swin",
+              "right": "dwin",
+              "op": "difference"
+            },
+            {
+              "left": "sbytes",
+              "right": "spkts",
+              "op": "ratio"
+            },
+            {
+              "left": "dbytes",
+              "right": "dpkts",
+              "op": "ratio"
+            },
+            {
+              "left": "tcprtt",
+              "right": "synack",
+              "op": "difference"
+            },
+            {
+              "left": "sinpkt",
+              "right": "dinpkt",
+              "op": "ratio"
+            },
+            {
+              "left": "stcpb",
+              "right": "dtcpb",
+              "op": "difference"
+            }
+          ],
+          "max_pairwise_features": 12,
+          "domain_weighting": "none",
+          "frequency_encoding": false,
+          "row_aggregates": false,
+          "drop_constant": true,
+          "numeric_coercion": true,
+          "parse_datetimes": false,
+          "missing_count": false,
+          "missing_indicators": false,
+          "numeric_coercion_threshold": 0.98,
+          "max_categories": 4096,
+          "min_category_count": 1,
+          "log_skew": false,
+          "category_interactions": false
+        },
+        "target_transform": "none",
+        "class_weight_power": 0.5,
+        "max_class_weight": 100.0
+      },
+      "proposal_parent_diff": {
+        "semantic_change": true,
+        "changes": [
+          {
+            "path": "features.max_pairwise_features",
+            "before_present": false,
+            "after": 12
+          },
+          {
+            "path": "features.pairwise",
+            "before": [],
+            "after": [
+              {
+                "left": "sbytes",
+                "right": "dbytes",
+                "op": "ratio"
+              },
+              {
+                "left": "spkts",
+                "right": "dpkts",
+                "op": "ratio"
+              },
+              {
+                "left": "sload",
+                "right": "dload",
+                "op": "ratio"
+              },
+              {
+                "left": "smean",
+                "right": "dmean",
+                "op": "ratio"
+              },
+              {
+                "left": "sloss",
+                "right": "dloss",
+                "op": "ratio"
+              },
+              {
+                "left": "sttl",
+                "right": "dttl",
+                "op": "difference"
+              },
+              {
+                "left": "swin",
+                "right": "dwin",
+                "op": "difference"
+              },
+              {
+                "left": "sbytes",
+                "right": "spkts",
+                "op": "ratio"
+              },
+              {
+                "left": "dbytes",
+                "right": "dpkts",
+                "op": "ratio"
+              },
+              {
+                "left": "tcprtt",
+                "right": "synack",
+                "op": "difference"
+              },
+              {
+                "left": "sinpkt",
+                "right": "dinpkt",
+                "op": "ratio"
+              },
+              {
+                "left": "stcpb",
+                "right": "dtcpb",
+                "op": "difference"
+              }
+            ]
+          }
+        ],
+        "candidate_fingerprint": "c393f08b6daad1bc",
+        "parent_fingerprint": "004e48bd26d34a2b"
+      },
+      "proposal_provenance": {
+        "schema_version": 1,
+        "stage": "planner_acceptance_before_queue",
+        "raw_proposal_sha256": "df2a4596eb65bee009b2ecb040dc607361cfe681592579b5745e0bcea8f74c92",
+        "resolved_recipe_sha256": "8a1d18034b06fc63217d839c588afc8ad7d4a63621fc66b0cb9a29efca0be371",
+        "normalized_recipe_sha256": "8a1d18034b06fc63217d839c588afc8ad7d4a63621fc66b0cb9a29efca0be371",
+        "raw_parent_id": "t017_91213ad7",
+        "proposal_index": 1,
+        "call": 1,
+        "request_sha256": "4f52b1a697e551702f4b10268beafcd85e3603cb859d6dded38ac205cdfe3353",
+        "documented_normalizations": []
+      }
+    }
+  ],
+  "actions": [],
+  "rejections": [],
+  "citations_passed_and_bound": true,
+  "ordinary_provenance_bound": true,
+  "reconstructed_production_request_sha256": "4f52b1a697e551702f4b10268beafcd85e3603cb859d6dded38ac205cdfe3353",
+  "native_wire_sha256_matches_live": true,
+  "delivered_payload_unchanged": true,
+  "observed_facts_sha256": "1ed6925d9c93e4dada03986a5e74285fccccc9a4b8e475ea89147c0329c3ea94"
+}

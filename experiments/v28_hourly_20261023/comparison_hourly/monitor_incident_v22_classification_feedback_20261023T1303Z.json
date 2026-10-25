@@ -1,0 +1,72 @@
+{
+  "schema_version": 1,
+  "observed_utc": "2026-10-23T13:11:33.821161+00:00",
+  "scope": "Read-only diagnosis of frozen V28 versus V22 hourly run; separate incident only",
+  "case": "original_classification_shift",
+  "arm": "v22",
+  "trial_id": "t031_c557437e",
+  "review_call": 29,
+  "plan_sha256": "c54e046c2cc93f30cae3b283207f7049b9e45cee2884a71825a5ab89fd88cdfa",
+  "archive_sha256": "ea042b34314b010f1a8d7f8241155468fb9ecf8fee90a885c578c7e4500b235a",
+  "receipt_path": "experiments/v28_hourly_20261023/comparison_hourly/runs/v22/original_classification_shift/harness_receipt.json",
+  "receipt_sha256": "7e8c753544612635d5921d4bb439fef57f290cf20e569e1f15f00ae50569b285",
+  "evidence_path": "experiments/v28_hourly_20261023/comparison_hourly/runs/v22/original_classification_shift/evidence.json",
+  "evidence_sha256": "d068cb1b840e5d35d40f81143ac2508ef871aab4ec8ead5d88f3a9adccbbfbda",
+  "original_failed_check": "llm_evidence_integrity",
+  "original_feedback_mismatches": [
+    {
+      "call": 29,
+      "reason": "error_mismatch",
+      "trial_id": "t031_c557437e"
+    }
+  ],
+  "classification": "audit_false_positive_due_to_supported_context_error_truncation",
+  "actual_worker_failure": {
+    "stage": "fit",
+    "exception": "LightGBMError",
+    "assertion": "best_split_info.left_count > 0",
+    "source": "serial_tree_learner.cpp:852",
+    "quality_measured": false
+  },
+  "diagnosis": {
+    "raw_error_characters": 3852,
+    "delivered_error_characters": 240,
+    "exact_transform": "raw_trial_error[-240:]",
+    "transform_verified": true,
+    "delivered_error_sha256": "293db14909ed1a614c9f88becd5540992cdca4468c47cbc96f82c953e107421f",
+    "request_sha256": "60887defd9ba1b8336e6aab3c083ce3fc6963fa7ea702adb40bc25bf9ea2978f",
+    "payload_sha256": "77e21355a4de7724f91821809a94ae8628d1c0d0b558e0a09c490faf1c593466",
+    "request_context_hash_verified": true,
+    "successful_response_bound_to_request": true,
+    "source_matches_frozen_archive": true,
+    "error_compaction_source": "frankenml_context.py:375-376",
+    "request_error_hash_source": "frankenml_llm.py:565-566",
+    "legacy_auditor_source": "scripts/run_v15_llm_benchmark.py:135-140",
+    "legacy_allowed_error_forms": [
+      "raw",
+      "raw[-1200:]",
+      "raw[-2500:]"
+    ],
+    "conclusion": "The feedback preserved the exact legitimate 240-character error tail. The frozen auditor does not accept that form; this incident does not demonstrate changed or fabricated error evidence."
+  },
+  "live_llm": {
+    "real_responses": 24,
+    "trained_llm_trials": 8,
+    "verified_evidence_claims_trained_trials": 8,
+    "selected_llm_weight": 0
+  },
+  "other_checks": {
+    "exit_zero": true,
+    "prediction_contract": true,
+    "trained_publication_provenance": true,
+    "aggregate_rss": true,
+    "shared_deadline": true
+  },
+  "wall_seconds_including_audit": 2837.399058433999,
+  "terminal_receipts_observed": 4,
+  "expected_terminal_receipts": 8,
+  "outer_labels_or_evaluation_predictions_opened": false,
+  "frozen_receipt_and_audit_unchanged": true,
+  "retry_or_resume_performed": false,
+  "disposition": "Retain original FAIL and frozen selection rules. Keep diagnostic explanation separate; continue remaining registered jobs without mutation."
+}

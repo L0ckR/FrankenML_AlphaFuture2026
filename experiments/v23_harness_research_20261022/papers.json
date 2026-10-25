@@ -1,0 +1,281 @@
+{
+  "schema_version": 1,
+  "researched_at": "2026-10-22",
+  "purpose": "Primary-source research for a bounded ML-agent harness; design recommendations, not measured implementation results.",
+  "restrictions": {
+    "production_changed": false,
+    "packages_installed": false,
+    "model_fits": 0,
+    "provider_calls": 0,
+    "benchmark_labels_or_predictions_read": false,
+    "copied_source_code": false
+  },
+  "evidence_scope": "Papers and official code were freshly browsed. Current repository code can postdate the paper and is identified separately. Author-reported evaluations are not results of FrankenML. No numerical benchmark comparison is made.",
+  "sources": [
+    {
+      "id": "aide",
+      "title": "AIDE: AI-Driven Exploration in the Space of Code",
+      "paper_url": "https://arxiv.org/abs/2502.13138v1",
+      "paper_version": "v1, 2025-02-18",
+      "paper_method": "Represent scripts as nodes with parent edges; draft, debug or improve a selected node using an experiment summary.",
+      "paper_evaluation_scope": "Author evaluations on Weco Kaggle, MLE-bench and RE-bench; not our task or budget.",
+      "repository": "https://github.com/WecoAI/aideml",
+      "commit": "ad73d227af481bea3de06f884f41b2993dd6453a",
+      "commit_date": "2026-10-16T14:33:37Z",
+      "license": "MIT",
+      "license_url": "https://github.com/WecoAI/aideml/blob/ad73d227af481bea3de06f884f41b2993dd6453a/LICENSE",
+      "attribution": "Copyright (c) 2024 Weco AI Ltd; retain copyright and permission notice for copied substantial source.",
+      "implementation": [
+        {
+          "path": "aide/agent.py",
+          "lines": "161-192;375-439",
+          "url": "https://github.com/WecoAI/aideml/blob/ad73d227af481bea3de06f884f41b2993dd6453a/aide/agent.py",
+          "observed": "Draft quota, stochastic bounded-depth repair, then best-node improvement. Execution callback is synchronous. Metric is extracted by an LLM review of execution output."
+        },
+        {
+          "path": "aide/journal.py",
+          "lines": "229-239",
+          "url": "https://github.com/WecoAI/aideml/blob/ad73d227af481bea3de06f884f41b2993dd6453a/aide/journal.py",
+          "observed": "The summary iterates good_nodes; failed nodes are not included in this shared summary."
+        },
+        {
+          "path": "aide/interpreter.py",
+          "lines": "146-297",
+          "url": "https://github.com/WecoAI/aideml/blob/ad73d227af481bea3de06f884f41b2993dd6453a/aide/interpreter.py",
+          "observed": "Separate code/output/event queues; child liveness polling and interrupt/kill escalation enforce per-execution timeout. Output is collected after finished; this is not live LLM monitoring."
+        },
+        {
+          "path": "aide/utils/config.yaml",
+          "lines": "21-25;37-41;67-71",
+          "url": "https://github.com/WecoAI/aideml/blob/ad73d227af481bea3de06f884f41b2993dd6453a/aide/utils/config.yaml",
+          "observed": "Config separately bounds step count, execution timeout and repair depth. A configured fold count is a code-generation instruction, not a mechanical fixed-fold scorer."
+        }
+      ],
+      "transfer_boundary": "Borrow explicit node states and bounded repairs; keep our trusted metric computation, frozen splits, negative evidence and global budget. Do not import AIDE wholesale or treat extracted stdout metrics as trusted."
+    },
+    {
+      "id": "mle_star",
+      "title": "MLE-STAR: Machine Learning Engineering Agent via Search and Targeted Refinement",
+      "paper_url": "https://arxiv.org/abs/2506.15692v3",
+      "paper_version": "v3, 2025-08-28",
+      "publication_url": "https://proceedings.neurips.cc/paper_files/paper/2025/hash/a9619dd0f0d54a5cf7734add1dc38cd1-Abstract-Conference.html",
+      "author_blog": "https://research.google/blog/mle-star-a-state-of-the-art-machine-learning-engineering-agents/",
+      "paper_method": "Use component ablation to choose a code block, then refine that block through measured inner-loop attempts; retain the incumbent when none improves it.",
+      "paper_evaluation_scope": "Paper experiments include MLE-bench Lite with a much longer budget and different models; not evidence of performance here.",
+      "repository": "https://github.com/google/adk-recipes",
+      "commit": "7d187b6f97522915a153b1cdc30a8f4a164c7b5a",
+      "repository_status": "Historical official ADK sample. Deprecation/removal commit 63bfb33c4df5d00b6ef9e2e0e864fbcb01e37645 (2026-07-23) has this snapshot as parent; the sample directory returns 404 at that removal commit. Do not describe it as current maintained sample.",
+      "license": "Apache-2.0",
+      "license_url": "https://github.com/google/adk-recipes/blob/7d187b6f97522915a153b1cdc30a8f4a164c7b5a/LICENSE",
+      "attribution": "If copying: include Apache-2.0 license, preserve applicable attribution/notices and mark modifications. This research copies no code.",
+      "implementation": [
+        {
+          "path": "python/agents/machine-learning-engineering/machine_learning_engineering/sub_agents/refinement/agent.py",
+          "lines": "31-94;117-179;182-219",
+          "url": "https://github.com/google/adk-recipes/blob/7d187b6f97522915a153b1cdc30a8f4a164c7b5a/python/agents/machine-learning-engineering/machine_learning_engineering/sub_agents/refinement/agent.py",
+          "observed": "Outer update retains prior code if best improvement is nonpositive. Previous ablations and refined blocks are stored. Inner-plan prompt keeps the top plans by improvement, with execution time, rather than all negative evidence."
+        },
+        {
+          "path": "python/agents/machine-learning-engineering/machine_learning_engineering/shared_libraries/code_util.py",
+          "lines": "18-58;248-263",
+          "url": "https://github.com/google/adk-recipes/blob/7d187b6f97522915a153b1cdc30a8f4a164c7b5a/python/agents/machine-learning-engineering/machine_learning_engineering/shared_libraries/code_util.py",
+          "observed": "Subprocess execution has per-run timeout; validation performance is parsed from generated stdout."
+        }
+      ],
+      "transfer_boundary": "Implement registered component toggles and exact matched experiments using existing worker/scorer. Prompt-only leakage checks and arbitrary full-script replacement must not replace train-only transforms or sealed confirmation. ADK/GCP integration is unnecessary."
+    },
+    {
+      "id": "ds_star",
+      "title": "DS-STAR: Data Science Agent for Solving Diverse Tasks across Heterogeneous Formats and Open-Ended Queries",
+      "paper_url": "https://arxiv.org/abs/2509.21825v4",
+      "paper_version": "v4, 2026-02-24",
+      "paper_method": "Run file analyzers, then an execute/verify/router loop. Router either appends a step or removes an incorrect plan suffix before replanning.",
+      "paper_evaluation_scope": "DABStep, DABStep-Research, KramaBench and DA-Code emphasize heterogeneous analysis and open-ended answers. An LLM sufficiency judgment is not a supervised validation metric.",
+      "repository": "https://github.com/google-research/ds-star",
+      "commit": "6c05b01e30f01489af12708e99eda932e44d10ba",
+      "commit_date": "2026-07-09T17:08:20Z",
+      "license": "Apache-2.0",
+      "license_url": "https://github.com/google-research/ds-star/blob/6c05b01e30f01489af12708e99eda932e44d10ba/LICENSE",
+      "attribution": "Copyright 2026 Google LLC in inspected Python files. Preserve license/notices and mark modifications if copying; no code is copied here.",
+      "implementation": [
+        {
+          "path": "agents/analyzer.py",
+          "lines": "34-56",
+          "url": "https://github.com/google-research/ds-star/blob/6c05b01e30f01489af12708e99eda932e44d10ba/agents/analyzer.py",
+          "observed": "File-specific execution summaries are persisted. ThreadPoolExecutor bounds parallel analyzers by max_workers, but each analyzer has an outer while True."
+        },
+        {
+          "path": "agents/ds_star.py",
+          "lines": "40-50;75-119",
+          "url": "https://github.com/google-research/ds-star/blob/6c05b01e30f01489af12708e99eda932e44d10ba/agents/ds_star.py",
+          "observed": "Verifier receives actual execution output. Router can truncate plans at a selected step. Refinement count is bounded, but coder/router retry loops have unbounded paths."
+        },
+        {
+          "path": "tools/utils.py",
+          "lines": "29-45",
+          "url": "https://github.com/google-research/ds-star/blob/6c05b01e30f01489af12708e99eda932e44d10ba/tools/utils.py",
+          "observed": "subprocess.run has no timeout argument; exceptions trigger recursive rerun."
+        }
+      ],
+      "transfer_boundary": "Reuse the separation of observation, verification and next action; enforce typed citations and bounded retries. Do not copy the unbounded executor or allow a verbal sufficient judgment to promote a model."
+    },
+    {
+      "id": "rd_agent",
+      "title": "R&D-Agent: An LLM-Agent Framework Towards Autonomous Data Science",
+      "paper_url": "https://arxiv.org/abs/2505.14738v2",
+      "paper_version": "v2, 2025-10-01",
+      "paper_method": "Separate research decisions from development/execution and memory feedback; formulate total solution-generation time as a constrained resource.",
+      "paper_evaluation_scope": "Author MLE-bench evaluation uses different backends/resources and does not establish a result on this repository's tasks.",
+      "repository": "https://github.com/microsoft/RD-Agent",
+      "commit": "484776c211e4fbbeef03e0ec00d6bbee7362a4f4",
+      "commit_date": "2026-09-23T11:05:10Z",
+      "license": "MIT",
+      "license_url": "https://github.com/microsoft/RD-Agent/blob/484776c211e4fbbeef03e0ec00d6bbee7362a4f4/LICENSE",
+      "attribution": "Copyright (c) Microsoft Corporation; retain MIT copyright/permission notice for copied substantial source.",
+      "implementation": [
+        {
+          "path": "rdagent/scenarios/data_science/proposal/exp_gen/trace_scheduler.py",
+          "lines": "50-99;102-129;201-214",
+          "url": "https://github.com/microsoft/RD-Agent/blob/484776c211e4fbbeef03e0ec00d6bbee7362a4f4/rdagent/scenarios/data_science/proposal/exp_gen/trace_scheduler.py",
+          "observed": "Base scheduler records uncommitted selections, incorporates committed results, and waits when no branch is eligible. RoundRobin and probabilistic variants exclude branches already expanding."
+        },
+        {
+          "path": "rdagent/scenarios/data_science/proposal/exp_gen/trace_scheduler.py",
+          "lines": "316-443",
+          "url": "https://github.com/microsoft/RD-Agent/blob/484776c211e4fbbeef03e0ec00d6bbee7362a4f4/rdagent/scenarios/data_science/proposal/exp_gen/trace_scheduler.py",
+          "observed": "Current code also contains a PUCT-like MCTS scheduler and commit-based reward propagation. Its candidate set at line 365 is all history indices; do not assume the other variants' in-flight exclusion holds here."
+        },
+        {
+          "path": "rdagent/scenarios/data_science/proposal/exp_gen/proposal.py",
+          "lines": "790-825",
+          "url": "https://github.com/microsoft/RD-Agent/blob/484776c211e4fbbeef03e0ec00d6bbee7362a4f4/rdagent/scenarios/data_science/proposal/exp_gen/proposal.py",
+          "observed": "Critique/rewrite receives hypothesis, component, reason, critique and remaining-time status when configured."
+        },
+        {
+          "path": "rdagent/scenarios/data_science/loop.py",
+          "lines": "353-356",
+          "url": "https://github.com/microsoft/RD-Agent/blob/484776c211e4fbbeef03e0ec00d6bbee7362a4f4/rdagent/scenarios/data_science/loop.py",
+          "observed": "Step-boundary exit checks explicitly bypass running and feedback steps. A hard outer deadline is still needed."
+        }
+      ],
+      "transfer_boundary": "Reuse atomic pending/completed bookkeeping and component-specific critique. Prefer a simple auditable scheduler before implementing MCTS; do not copy model-specific reward scaling, whole framework or relaxed deadline behavior."
+    }
+  ],
+  "proposed_mechanisms": [
+    {
+      "id": "journalled_search",
+      "priority": 1,
+      "name": "Typed experiment graph with bounded repair",
+      "inspired_by": [
+        "aide",
+        "rd_agent"
+      ],
+      "proposal": "Represent each attempt by immutable parent IDs, exact recipe/code hashes, split/seed/resource identity, reason and lifecycle state. Choose draft, repair, refine, compare or finalize explicitly. Separate operational failure from a valid negative result. Retry depth and repeated semantic recipes are capped.",
+      "reuse": "Existing recipe_lineage, effective configurations, research_memory_archive and proposal rejection evidence.",
+      "tests": [
+        "Failed nodes and their exact errors remain retrievable after context pressure.",
+        "Two pending attempts cannot acquire the same experiment identity.",
+        "Repair changes code ancestry but cannot fabricate a score or erase an earlier negative comparison."
+      ]
+    },
+    {
+      "id": "experiment_handles",
+      "priority": 1,
+      "name": "Launch, observe and collect experiments separately",
+      "inspired_by": [
+        "aide",
+        "rd_agent"
+      ],
+      "proposal": "Wrap existing isolated workers in bounded launch_experiment/status/read_log_tail/collect_result actions. Return an experiment handle immediately; status contains process liveness, elapsed time, phase and measured resource use. Log tails are capped/redacted and marked untrusted. Collect commits a result exactly once; running status never counts as success.",
+      "inference_boundary": "This asynchronous LLM action interface is our proposed adaptation. AIDE's inspected callback waits for completion; its queues alone do not demonstrate an LLM observing training live.",
+      "budget": "Admission uses free worker slots and aggregate resource limits; observation has a minimum interval and no automatic LLM call for unchanged status. Start with one training worker; independent cheap analysis may proceed only inside remaining resources.",
+      "tests": [
+        "Process ends between status and collect without losing receipt.",
+        "Timeout and partial output remain failed/incomplete.",
+        "Duplicate collect is idempotent; cancellation affects only the owned process group.",
+        "No pending fit can consume protected final validation/refit budget."
+      ]
+    },
+    {
+      "id": "targeted_ablation",
+      "priority": 1,
+      "name": "Component-directed refinement with locked paired comparisons",
+      "inspired_by": [
+        "mle_star"
+      ],
+      "proposal": "Register individually togglable feature/transform/cleaning/model components. Use a measured error/distribution observation to choose one component, predeclare expected effect, and change it alone. Matched arms use identical split/seed/resources and differ only in that component. Keep every result, including harms and inconclusive tests.",
+      "reuse": "Existing ablate_feature_code and v22 mandatory exact-recipe code ablation, decision receipts and sealed final comparison.",
+      "new_scope": "Generalize whole generated-code ablation to registered component IDs and scope-limited patches; do not permit arbitrary split/metric replacement.",
+      "tests": [
+        "A multi-component edit fails a single-component comparison claim.",
+        "Unequal execution budgets or incomplete folds yield inconclusive, never positive evidence.",
+        "A changed descendant needs its own exact-recipe evidence.",
+        "Code with positive primary score but harmful matched ablation stays ineligible."
+      ]
+    },
+    {
+      "id": "evidence_router",
+      "priority": 2,
+      "name": "Observation-to-action checkpoint with negative memory",
+      "inspired_by": [
+        "ds_star",
+        "rd_agent"
+      ],
+      "proposal": "After collecting a tool/fit result, route explicitly to inspect, repair, retract, refine another component or stop. Require actual delivered fact IDs and link the next action to a measured criterion; retain latest failure plus relevant negative secondary evidence even when top candidates crowd the context.",
+      "reuse": "make_observed_facts, validate_evidence_claims, research memory, rejection feedback and decision_options.",
+      "boundary": "The LLM may judge whether enough information exists for the next experiment, but cannot override numeric validation, leakage checks or sealed selection.",
+      "tests": [
+        "Contrary evidence must be cited or the route is rejected as unsupported.",
+        "Unknown fact IDs fail distinctly from context omissions.",
+        "Changing a plan does not delete its measured predecessor.",
+        "8k/18k payload pressure preserves exact-or-missing recipe/code and negative evidence."
+      ]
+    },
+    {
+      "id": "cost_aware_admission",
+      "priority": 1,
+      "name": "Unified wall/API/fit budget with terminal reserve",
+      "inspired_by": [
+        "aide",
+        "mle_star",
+        "rd_agent"
+      ],
+      "proposal": "Expose estimated duration and remaining wall/API/output budget per action, but enforce admission outside the LLM. Estimate call deadlines from observed latency with a conservative cold-start rule; reserve time for result feedback, one useful follow-up, final verification and locked refit. Timeout is infrastructure evidence, not failed scientific reasoning.",
+      "reuse": "Engine _search_reserve/_review_wall_reserve and existing bounded workers; stdlib time/subprocess plus installed psutil.",
+      "boundary": "Paper iteration caps and per-script timeouts do not substitute for this end-to-end bound. Improving scheduling cannot guarantee outer quality or make a slow provider fast.",
+      "tests": [
+        "Synthetic clock: latency spike does not consume final protected call.",
+        "No retry bypasses API/output charge or wall admission.",
+        "Every physical paired fit is charged; cache hits are not invented fits.",
+        "Exhaustion preserves a valid baseline artifact and reports the exact unavailable action."
+      ]
+    }
+  ],
+  "implementation_policy": {
+    "dependencies": "Use stdlib dataclasses/asyncio/subprocess/json/hashlib/time and already allowed psutil/numpy/sklearn; no new agent framework dependency is needed.",
+    "copy_decision": "Prefer original small implementations of the mechanisms. No third-party source fragment has been copied. If future work copies source, pin these commits and include the indicated license/attribution; inspect any deeper file-specific notices first.",
+    "validation": "Train-only experiments and fixed inner split. Sealed confirmation labels never enter LLM/tool context; final one-shot comparison remains separate. No claimed outer improvement before a separately frozen evaluation.",
+    "minimal_order": [
+      "typed handles and immutable journal",
+      "bounded scheduler/admission",
+      "collect-result evidence checkpoint",
+      "registered component comparisons"
+    ],
+    "not_recommended": [
+      "Whole-framework import or installation",
+      "LLM-extracted stdout as authoritative metric",
+      "Unbounded provider/code retries",
+      "MCTS reward based on raw metrics across task types",
+      "Treating author benchmark percentages as our capability"
+    ]
+  },
+  "local_anchors": [
+    "src/frankenml_engine.py:702",
+    "src/frankenml_engine.py:1014",
+    "src/frankenml_engine.py:1095",
+    "src/frankenml_decisions.py:195",
+    "src/frankenml_confirmation.py:49",
+    "src/frankenml_evidence_memory.py:133",
+    "src/frankenml_research.py:83"
+  ]
+}

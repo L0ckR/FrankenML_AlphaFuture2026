@@ -1,0 +1,196 @@
+{
+  "weights": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+  ],
+  "score": 0.04985695728320895,
+  "single_best_score": 0.04985695728320895,
+  "single_best_trial": "t005_291fb19c",
+  "postprocess": {
+    "kind": "identity"
+  },
+  "selection_guard": {
+    "kind": "single_reserved_supervised_confirmation",
+    "baseline_members": [
+      {
+        "trial_id": "t000_8a6b350c",
+        "weight": 1.0
+      }
+    ],
+    "proposal_members": [
+      {
+        "trial_id": "t005_291fb19c",
+        "weight": 1.0
+      }
+    ],
+    "baseline_postprocess": {
+      "kind": "identity"
+    },
+    "proposal_postprocess": {
+      "kind": "identity"
+    },
+    "baseline_search_score": 1.4806172229359518,
+    "proposal_search_score": 0.04985695728320895,
+    "eligible_trial_ids": [
+      "t000_8a6b350c",
+      "t001_4f74885a",
+      "t002_9a8bc140",
+      "t004_e74af5b3",
+      "t005_291fb19c"
+    ],
+    "excluded_llm_candidates": [
+      {
+        "trial_id": "t003_f0cff62e",
+        "recipe_fingerprint": "2e4087d07309c0c0",
+        "state": "primary_only",
+        "reason_codes": [],
+        "code_ablation_state": "not_required",
+        "missing_evidence": [],
+        "negative_ancestor_refs": []
+      }
+    ],
+    "generated_code_policy": "positive_exact_recipe_matched_ablation_then_locked_pool_comparison",
+    "independent_confirmation_available": true,
+    "confirmation_used_for_search": false,
+    "baseline_scope": "pure builtin ancestry within this run, not an independent offline run",
+    "decision": {
+      "kind": "single_reserved_supervised_confirmation",
+      "accepted": true,
+      "comparison_count": 1,
+      "scope": "supplied_training_confirmation_only",
+      "metric": "rmse",
+      "direction": "minimize",
+      "rows": 120,
+      "unit_kind": "iid_rows",
+      "units": 120,
+      "minimum_units": 20,
+      "method": "paired_whole_unit_percentile_bootstrap_of_raw_metric_utility_delta",
+      "bootstrap_seed": 20261028,
+      "requested_bootstrap_draws": 200,
+      "valid_bootstrap_draws": 200,
+      "invalid_bootstrap_draws": 0,
+      "bootstrap_row_evaluations": 48000,
+      "confidence": 0.9,
+      "bootstrap_prediction_cells": 48000,
+      "minimum_gain": 0.0,
+      "utility_delta_interval": [
+        1.3913964643012056,
+        1.6784822695513213
+      ],
+      "limitations": [
+        "Conditional stability diagnostic, not guaranteed confidence coverage or an external test.",
+        "Group exchangeability/block length and selection/refit shift remain assumptions.",
+        "A builtin pool in this run is not a separately budgeted offline counterfactual."
+      ],
+      "challenger_score": 0.05058154556998004,
+      "baseline_score": 1.5944688568122118,
+      "utility_delta": 1.5438873112422318,
+      "reason": "locked_challenger_passed_single_comparison"
+    }
+  },
+  "members": [
+    {
+      "trial_id": "t005_291fb19c",
+      "weight": 1.0,
+      "candidate": {
+        "family": "llm_ensemble",
+        "params": {},
+        "features": {},
+        "target_transform": "none",
+        "class_weight_power": 0.0,
+        "ensemble": {
+          "method": "stack",
+          "members": [
+            {
+              "trial_id": "t001_4f74885a",
+              "recipe": {
+                "family": "linear",
+                "params": {
+                  "alpha": 0.2
+                },
+                "features": {
+                  "drop_columns": [
+                    "left",
+                    "noise"
+                  ]
+                },
+                "class_weight_power": 0.0,
+                "target_transform": "none"
+              }
+            },
+            {
+              "trial_id": "t000_8a6b350c",
+              "recipe": {
+                "family": "linear",
+                "params": {
+                  "alpha": 0.2
+                },
+                "features": {
+                  "drop_columns": [
+                    "right",
+                    "noise"
+                  ]
+                },
+                "class_weight_power": 0.0,
+                "target_transform": "none"
+              }
+            }
+          ],
+          "folds": 2,
+          "meta": {
+            "kind": "ridge",
+            "alpha": 0.01
+          }
+        },
+        "parent_id": "t001_4f74885a",
+        "reference_ids": [
+          "t000_8a6b350c"
+        ],
+        "hypothesis": "Synthetic typed tool execution contract",
+        "origin": "llm",
+        "changed_component": "ensemble_composition",
+        "evidence_claims": [
+          {
+            "fact_id": "research_001:status",
+            "value": "compiled"
+          }
+        ],
+        "evidence_audit": {
+          "status": "passed",
+          "passed": true,
+          "checks": [
+            {
+              "claim_index": 0,
+              "passed": true,
+              "fact_id": "research_001:status",
+              "observed_value": "compiled",
+              "claimed_value": "compiled"
+            }
+          ],
+          "errors": [],
+          "claims_checked": 1,
+          "facts_available": 60,
+          "claim_requirement_active": true,
+          "scope": "Structured observed-fact citations only; free-form reasoning and causal claims are not verified.",
+          "call": 4,
+          "request_id": "offline_fake_004"
+        }
+      },
+      "best_iteration": 2,
+      "trial_seconds": 1.0496160710026743
+    }
+  ],
+  "pre_refit_score": 0.04985695728320895,
+  "score_scope": "inner_predictions_of_original_fits_not_full_refit_quality",
+  "refit_selection": {
+    "complete": true,
+    "members_changed": false,
+    "original_trial_ids": [
+      "t005_291fb19c"
+    ]
+  }
+}

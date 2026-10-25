@@ -1,0 +1,187 @@
+{
+  "schema_version": 1,
+  "created_utc": "2026-10-22T18:34:51.782775+00:00",
+  "status": "awaiting_generic_fix_archive_and_real_engine_integration_tests",
+  "planned_protocol_directory": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v25_subset_20261022/comparison_screening_lifecycle_fixed",
+  "baseline_archive": {
+    "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v25_subset_20261022/baseline_v24_flat.zip",
+    "sha256": "95998dc258f791a9be2f985f86fc28aa3e61fbb80bdd119dca14058da5b8c447"
+  },
+  "previous_candidate_archive": {
+    "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v25_subset_20261022/candidate_v25_flat.zip",
+    "sha256": "b800eb9d2e1e390acf73e5b6a106a0220e8517349a3ae27e55cb76c7fc2008d3"
+  },
+  "new_candidate_archive": null,
+  "settings": {
+    "budget_mode": "time",
+    "execution": "async",
+    "llm_context_chars": 18000,
+    "llm_max_calls": 1000,
+    "llm_max_tokens": 16000000,
+    "memory_mb": 24576,
+    "policy": "portfolio",
+    "refit": true,
+    "secondary_fits": 40000,
+    "seconds": 3600,
+    "seed": 20261028,
+    "threads": 8,
+    "trial_seconds": 720,
+    "trials": 10000
+  },
+  "schedule": [
+    {
+      "arm": "baseline_v24",
+      "batch": 0,
+      "case": "original_regression",
+      "cpus": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "seed": 20261028
+    },
+    {
+      "arm": "subset_v25",
+      "batch": 0,
+      "case": "original_classification_shift",
+      "cpus": [
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ],
+      "seed": 20261028
+    },
+    {
+      "arm": "subset_v25",
+      "batch": 1,
+      "case": "original_regression",
+      "cpus": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "seed": 20261028
+    },
+    {
+      "arm": "baseline_v24",
+      "batch": 1,
+      "case": "original_classification_shift",
+      "cpus": [
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ],
+      "seed": 20261028
+    },
+    {
+      "arm": "baseline_v24",
+      "batch": 2,
+      "case": "protein_rmsd",
+      "cpus": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "seed": 20261028
+    },
+    {
+      "arm": "subset_v25",
+      "batch": 2,
+      "case": "trec_question_text",
+      "cpus": [
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ],
+      "seed": 20261028
+    },
+    {
+      "arm": "subset_v25",
+      "batch": 3,
+      "case": "protein_rmsd",
+      "cpus": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "seed": 20261028
+    },
+    {
+      "arm": "baseline_v24",
+      "batch": 3,
+      "case": "trec_question_text",
+      "cpus": [
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ],
+      "seed": 20261028
+    }
+  ],
+  "provider": {
+    "api_format": "chat_completions",
+    "base_url_sha256": "86fc50313b2ee511ada941f33302d9eb2ea377f18e12f13b4a9a1f6c66655aef",
+    "model": "mimo-v2.6-flash",
+    "provider_headers": "opencode_go"
+  },
+  "manifest": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v25_subset_20261022/data_manifest.json",
+  "manifest_sha256": "ad17e019d788a0a5a9c04d52fb85df6ccc1f326a1feb5d95fda2f5ad6bffc919",
+  "runtime_seal": {
+    "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v21_rev1_runtime/runtime_seal.json",
+    "sha256": "fec67ab9eaa200ae59f02c64c10dab9b4ea6914086e352c968142004701fd74f"
+  },
+  "runner_sha256": "aeebe0dcb424061c96c14121897f8e9a5cfa8dfae85635855f70c759c4b30ad3",
+  "test_sha256": "a1e4f42ee9020d71b02a48e49aef7dde6c5372b5c6c8e6f1a4298377b39b80c0",
+  "previous_abort_inventory": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v25_subset_20261022/technical_abort_inventory.json",
+  "rationale": "Generic lifecycle API compatibility: screening supplies purpose, whereas HarnessJournal.start allows phase. The failure occurs before subset worker dispatch and causes a full-training fallback. No task quality or outer score motivated the correction.",
+  "preconditions": [
+    "Root confirms production tests and real Engine screening integration passed",
+    "Root supplies new immutable candidate archive SHA",
+    "Baseline, data, resources, provider, seed and schedule remain byte-equivalent to previous plan",
+    "All eight attempts are rerun; incomplete runs retained without selective reuse",
+    "Outer evaluation only after all eight new receipts"
+  ],
+  "quality_values_read": false,
+  "fits_started": false,
+  "provider_calls": 0
+}

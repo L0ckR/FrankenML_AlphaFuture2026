@@ -1,0 +1,59 @@
+{
+  "schema_version": 1,
+  "scope": "Independent read-only review of V31 plus separately implemented V32 changes; no frozen artifacts modified",
+  "baseline": "versions/v31_research_tools",
+  "findings": [
+    {
+      "priority": "P1",
+      "source": "src/frankenml_search.py:945",
+      "problem": "Portfolio mutations exhaust only top-five recipes before considering other observed families. A top family can continually generate new descendants, indefinitely postponing cross-family expansion.",
+      "fix": "V32 dedicates one of three autonomous mutation admissions to a least-explored family/representation branch; explicit LLM queue and initial controls preserve priority.",
+      "limits": "Scheduling diversity does not guarantee improved held-out quality."
+    },
+    {
+      "priority": "P1",
+      "source": "src/frankenml_engine.py:764",
+      "problem": "Mutation parent admission uses eligible_for_final_comparison, conflating safely measured exploratory sources with publishable recipes.",
+      "owner": "root engine patch; final quality guards must remain separate."
+    },
+    {
+      "priority": "P1",
+      "source": "src/frankenml_engine.py:1912",
+      "problem": "Every queued hypothesis blocks new planning even when none fits the current allowance; four expensive hypotheses also fill the old queue capacity.",
+      "fix": "Read-only pending affordability metadata and separate affordable-cap4/deferred-metadata-cap32; root planner can reason over deferred proposals without claiming training."
+    },
+    {
+      "priority": "P1",
+      "source": "src/frankenml_sequential.py:174",
+      "problem": "Automatic coding hypothesis precedes ordinary measured LLM planning after warm-up; coding is prioritized whether or not it resolves the observed weakness.",
+      "fix": "Adaptive search requests ordinary planning first. Features remain available through explicit LLM feature_request and existing isolated code execution; no mandatory coding-first phase."
+    },
+    {
+      "priority": "P2",
+      "source": "src/frankenml_search.py:614",
+      "problem": "Family last-three wall average merges different representations and pre-training errors; cheap import/schema failures or simple representations can make expensive followups appear affordable.",
+      "fix": "Use same-representation measurements when available, prior floor for unseen representations, ignore pre-training failures, retain recent incomplete fits as conservative lower bounds."
+    },
+    {
+      "priority": "P2",
+      "source": "src/frankenml_llm.py:1902",
+      "problem": "Two top exact parent recipes plus four recent records can hide underexplored measured family/representation alternatives.",
+      "fix": "Graph exploration_frontier supplies best overall plus representative actual measured branches; root and LLM context own rendering.",
+      "limits": "Frontier is diagnostic, not finalist admission."
+    },
+    {
+      "priority": "P2",
+      "source": "src/frankenml_engine.py:1807",
+      "problem": "Identical paired fits cannot reuse cache when floating time caps differ, duplicating expensive anchor fits.",
+      "owner": "validation agent/root semantic cache patch; completed worker evidence must remain immutable."
+    }
+  ],
+  "implemented_files": [
+    "src/frankenml_search.py",
+    "src/frankenml_sequential.py",
+    "tests/test_search_rebalance_v32.py",
+    "tests/test_tabm_search_v30_rev1.py"
+  ],
+  "validation_artifact": "validation/search_rebalance_checks.json",
+  "no_quality_claim": true
+}

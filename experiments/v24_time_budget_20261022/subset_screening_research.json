@@ -1,0 +1,220 @@
+{
+  "schema": 1,
+  "created_at_utc": "2026-10-22T17:06:51.683643+00:00",
+  "status": "RESEARCH_AND_PROPOSAL_ONLY",
+  "production_changed": false,
+  "api_calls": 0,
+  "model_fits": 0,
+  "outer_data_accessed": false,
+  "answer_ru": "Да, дешёвое сравнение на подвыборках имеет сильное исследовательское основание. Нет, заранее вычислить универсальное минимальное число строк, достаточное для качества и выбора победителя на произвольной задаче, нельзя. Практический объект — минимальная пока полезная fidelity для screening, с проверкой на растущих объёмах и обязательным полным этапом.",
+  "sources": [
+    {
+      "id": "successive_halving",
+      "kind": "primary_paper",
+      "title": "Non-stochastic Best Arm Identification and Hyperparameter Optimization",
+      "url": "https://proceedings.mlr.press/v51/jamieson16.html",
+      "year": 2016,
+      "finding": "Successive Halving progressively spends more resources on surviving configurations. Its resource-allocation analysis is not a universal statistical sample-size guarantee for an arbitrary task or dataset."
+    },
+    {
+      "id": "hyperband",
+      "kind": "primary_paper",
+      "title": "Hyperband: A Novel Bandit-Based Approach to Hyperparameter Optimization",
+      "url": "https://www.jmlr.org/papers/volume18/16-558/16-558.pdf",
+      "year": 2018,
+      "sections": "3.1–3.2; discussion of different convergence rates",
+      "finding": "Several brackets trade initial breadth against resources per configuration. The paper explicitly identifies a risk when slowly improving configurations ultimately outperform early leaders; different model families can converge at different rates. A single aggressively small starting budget is not generally reliable."
+    },
+    {
+      "id": "bohb",
+      "kind": "primary_paper",
+      "title": "BOHB: Robust and Efficient Hyperparameter Optimization at Scale",
+      "url": "https://proceedings.mlr.press/v80/falkner18a/falkner18a.pdf",
+      "year": 2018,
+      "sections": "3; Algorithm2",
+      "finding": "BOHB uses Hyperband resource allocation with density-based configuration proposals. It uses the largest budget with enough observations for its model and retains random exploration, including full-resource evaluations. These mechanisms address misleading low-fidelity rankings; they do not guarantee the best configuration under every finite wall budget."
+    },
+    {
+      "id": "fabolas",
+      "kind": "primary_paper",
+      "title": "Fast Bayesian Optimization of Machine Learning Hyperparameters on Large Datasets",
+      "url": "https://proceedings.mlr.press/v54/klein17a/klein17a.pdf",
+      "year": 2017,
+      "sections": "3–3.3",
+      "finding": "FABOLAS jointly models validation loss and training cost versus hyperparameters and training sample fraction, optimizing expected information about the full-data optimum per time. It relies on structured surrogate assumptions. The paper includes optimizer overhead in wall time and reports overhead on the order of minutes: a literal port is unattractive when individual local fits take seconds."
+    },
+    {
+      "id": "lccv",
+      "kind": "primary_paper",
+      "title": "Fast and Informative Model Selection using Learning Curve Cross-Validation",
+      "url": "https://arxiv.org/html/2111.13914",
+      "year": 2021,
+      "sections": "II; IV-B; VI; AppendixE",
+      "finding": "LCCV estimates observation-based learning curves with repeated measurements and confidence bounds, pruning under a convexity assumption. The authors acknowledge that not all learning curves are convex and check compatibility with observed intervals. They explicitly note that the best learner on less data need not remain best with more data. This is conditional evidence, not a general proof that a small n suffices."
+    },
+    {
+      "id": "domhan",
+      "kind": "primary_paper",
+      "title": "Speeding up Automatic Hyperparameter Optimization of Deep Neural Networks by Extrapolation of Learning Curves",
+      "url": "https://www.ijcai.org/Proceedings/15/Papers/487.pdf",
+      "year": 2015,
+      "sections": "3",
+      "finding": "This probabilistic extrapolation models validation accuracy over SGD training steps for deep neural networks. Its empirical results do not establish that row-subsampling curves of arbitrary tabular models or macro-F1/NDCG/silhouette obey the same model."
+    },
+    {
+      "id": "flaml_paper",
+      "kind": "primary_paper",
+      "title": "FLAML: A Fast and Lightweight AutoML Library",
+      "url": "https://www.microsoft.com/en-us/research/wp-content/uploads/2021/03/MLSys21FLAML.pdf",
+      "year": 2021,
+      "sections": "3.2;4.2",
+      "finding": "FLAML jointly allocates learner, parameters, sample size and resampling. It compares estimated cost of searching versus increasing sample size; after reaching full size it keeps searching there, reducing premature-pruning risk. The paper notes that high-complexity configurations need larger samples and advocates giving learners another chance. These are design guidelines rather than a universal minimal n theorem."
+    },
+    {
+      "id": "flaml_pinned",
+      "kind": "official_source",
+      "title": "FLAML v2.3.6 AutoML implementation",
+      "url": "https://github.com/microsoft/FLAML/blob/v2.3.6/flaml/automl/automl.py",
+      "finding": "Pinned allowed version exposes sample, min_sample_size, time_budget, max_iter and retrain_full. min_sample_size is a search control, not a certificate of generalization. Current online docs may describe later behavior; the pinned source is the implementation reference."
+    },
+    {
+      "id": "sklearn_halving",
+      "kind": "official_docs",
+      "title": "scikit-learn1.5 successive-halving guide",
+      "url": "https://scikit-learn.org/1.5/modules/grid_search.html#successive-halving-user-guide",
+      "finding": "The official guide says min_resources depends on whether small-resource scores can discriminate candidates. It also shows that halving may terminate before using all available samples. A separate full-development promotion is therefore necessary for our final-selection contract."
+    },
+    {
+      "id": "optuna_hyperband",
+      "kind": "official_docs",
+      "title": "Optuna4.2.1 HyperbandPruner",
+      "url": "https://optuna.readthedocs.io/en/v4.2.1/reference/generated/optuna.pruners.HyperbandPruner.html",
+      "finding": "HyperbandPruner is available within requirements. Its documentation warns that TPE startup is needed per bracket, so small trial budgets can remain startup-heavy. Using TPE plus this pruner should not be advertised as a faithful implementation of BOHB."
+    },
+    {
+      "id": "split_docs",
+      "kind": "official_docs",
+      "title": "scikit-learn1.5 cross-validation",
+      "url": "https://scikit-learn.org/1.5/modules/cross_validation.html",
+      "finding": "IID, grouped and time-dependent data require different split semantics. Randomly mixing correlated groups or time periods can produce misleading generalization estimates. These constraints must apply to screening as well as full training."
+    },
+    {
+      "id": "text_docs",
+      "kind": "official_docs",
+      "title": "scikit-learn1.5 TfidfVectorizer",
+      "url": "https://scikit-learn.org/1.5/modules/generated/sklearn.feature_extraction.text.TfidfVectorizer.html",
+      "finding": "Vocabulary, document-frequency cutoffs and IDF are learned from training documents. Changing the training subset changes the representation as well as the fitted classifier."
+    },
+    {
+      "id": "cluster_docs",
+      "kind": "official_docs",
+      "title": "scikit-learn1.5 silhouette_score",
+      "url": "https://scikit-learn.org/1.5/modules/generated/sklearn.metrics.silhouette_score.html",
+      "finding": "Silhouette is a geometry-based average with an optional randomly sampled evaluation subset; it requires at least two labels and fewer labels than samples. It is not an external-label generalization metric."
+    },
+    {
+      "id": "ranking_docs",
+      "kind": "official_docs",
+      "title": "LightGBM4.6.0 LGBMRanker",
+      "url": "https://lightgbm.readthedocs.io/en/v4.6.0/pythonapi/lightgbm.LGBMRanker.html",
+      "finding": "Training and evaluation accept query-group sizes whose sum equals the corresponding row count. Ranking groups are semantically meaningful units, so a row-wise subset is not interchangeable with a query subset."
+    }
+  ],
+  "independent_reasoning_not_paper_claims": [
+    "Even for IID data, a rare population segment with probability p is absent from n draws with probability (1-p)^n. Without assumptions on p, acceptable error/confidence and hypothesis class, any fixed n can miss relevant behavior. This elementary counterexample rules out an unconditional universal minimum; it is not a new experiment.",
+    "Rank stability among a few measured models at two small sample sizes is evidence for those recipes and splits only. It does not certify unseen feature programs, model families or later distribution shifts.",
+    "More elapsed-time capacity does not imply more useful search if proposing, code generation, pairing, feedback and final refitting have already lost their reserved resources."
+  ],
+  "task_specific_caveats_proposed": [
+    {
+      "scope": "classification/rare classes",
+      "rule": "Keep the global development class mapping and original validation distribution. Sampling must preserve all feasible classes and sufficient training support for the intended estimator/split; counts sufficient for execution do not establish reliable macro-F1/AUC. If support is infeasible, bypass row screening rather than silently dropping classes.",
+      "basis": [
+        "split_docs"
+      ],
+      "inference": true
+    },
+    {
+      "scope": "regression",
+      "rule": "Small subsets can omit tails, heteroscedastic regions and rare interactions; repeated subset comparisons remain noisy and cannot be interpreted as population confidence guarantees. Record tail/coverage diagnostics without tuning on final labels.",
+      "basis": [
+        "hyperband",
+        "lccv"
+      ],
+      "inference": true
+    },
+    {
+      "scope": "groups/duplicates",
+      "rule": "Sample complete dependency components using the already fixed group/duplicate contract; keep validation component-disjoint. Log numbers of independent groups as well as rows. If complete groups make small fidelity impossible, use a larger rung or disable screening.",
+      "basis": [
+        "split_docs"
+      ],
+      "inference": true
+    },
+    {
+      "scope": "temporal",
+      "rule": "Never randomize future rows into an earlier training window. Preserve gaps and group purge. A shorter history can change season coverage and regime mix; there is no generic monotone learning-curve guarantee. Prefer full-row iteration budgets initially, or use explicitly defined nested earlier windows.",
+      "basis": [
+        "split_docs",
+        "lccv"
+      ],
+      "inference": true
+    },
+    {
+      "scope": "text in tables",
+      "rule": "Fit vocabulary/IDF/imputation/encoders on each rung training data only. Log learned dimension and coverage; the same nominal recipe can change representation across n. If using a cached full-development feature matrix to tune fewer estimator rows, label this a different fidelity contract, not pure pipeline row subsampling.",
+      "basis": [
+        "text_docs"
+      ],
+      "inference": true
+    },
+    {
+      "scope": "clustering",
+      "rule": "Do not equate sampled silhouette with true clustering accuracy or use hidden labels. Freeze metric geometry and evaluation sample; monitor cluster support/stability. Generic supervised promotion thresholds do not transfer. Initially retain full-row native mini-batch/iteration paths.",
+      "basis": [
+        "cluster_docs"
+      ],
+      "inference": true
+    },
+    {
+      "scope": "anomaly detection",
+      "rule": "Subsampling can remove anomalies or change local density/contamination. A stable unsupervised proxy does not demonstrate anomaly recall. Keep label-free task-specific diagnostics and avoid supervised pass claims.",
+      "basis": [],
+      "inference": true
+    },
+    {
+      "scope": "ranking",
+      "rule": "Sample whole queries with their documents and preserve the fixed disjoint validation queries, gain convention and macro query aggregation. Keep query-level uncertainty/coverage; do not apply ordinary random-row HalvingSearchCV blindly.",
+      "basis": [
+        "ranking_docs",
+        "split_docs"
+      ],
+      "inference": true
+    }
+  ],
+  "minimal_generic_design_proposed_not_implemented": [
+    "1. Keep an actually trained full-development automatic anchor; reserve final confirmation/refit/publication plus the entire LLM→optional coder→experiment→matched check→feedback cycle before spending spare screening time.",
+    "2. Start with supervised IID/group-safe cases. Choose an initial rung from legal coverage and measured end-to-end cost, not a dataset-name table or a claimed universal n. Use a deterministic nested ladder ending at all eligible development-training rows. Small/cheap tasks can skip screening entirely.",
+    "3. Freeze a development validation partition and compare parent/candidate on the same rung rows, split, metric and seed. Fit all training-derived transforms inside that rung. Confirmation/evaluator rows and labels remain outside the screen.",
+    "4. Journal screening as a separate purpose. Cache identity includes exact recipe/code, row/component hash, validation hash, fidelity definition, seed and execution cap. Do not mark the full-data recipe seen merely because its reduced-data version ran; do not mix low/full-data scores as exchangeable TPE observations.",
+    "5. Promote promising candidates, uncertain ties and at least a protected diversity/exploration path. Examine rank reversals across rungs; when rankings are unstable, increase minimum resource or disable pruning. A cheap failure at small n is not a permanent ban on a model family or code idea.",
+    "6. Mandatory promotion retrains the exact finalist on all eligible primary training rows. Only this full-fidelity primary result and existing matched secondary/ablation checks can feed current trusted decision/selection logic. Reduced-data success cannot grant secondary_confirmed or overwrite the full-data anchor.",
+    "7. Charge preprocessing, vectorization, serialization, worker startup, all promoted refits, validation prediction, reasoning/API latency and scheduler overhead to the same wall budget. Update conservative cost estimates from completed runs; reserve full promotion before starting a screen whose result would otherwise be unusable.",
+    "8. First implementation can be a small stdlib/NumPy scheduler reusing existing workers, split helpers and journals. sklearn1.5/Optuna4.2.1 primitives are allowed but should not bypass exact split/resource accounting. No FABOLAS/LCCV/RoBO package, external learned curve predictor, hub weights or runtime Internet download is required."
+  ],
+  "implementation_invariants_and_future_tests": [
+    "Subset indices are deterministic, nested and confined to primary training rows; no validation/confirmation intersection; group/query/time constraints survive each rung.",
+    "All class/output mappings remain aligned; infeasible rare-class/group coverage returns unavailable with an explicit reason.",
+    "Cache and dedup distinguish screening fidelity from full-data promotion; representation/preprocessing is train-fitted and cannot reuse a broader-data fit under a narrower-data identity.",
+    "A synthetic rank-reversal example retains an exploration/full-fidelity path; ties or invalid curve assumptions do not become confident rejection.",
+    "No screen-only record enters final ensemble or trusted confirmation; model/coder/secondary/API failures consume actual budgets and cannot be relabelled quality passes.",
+    "Cancellation and forecast error preserve an existing trained anchor plus final publication time. Report actual wall, physical fits by purpose, promoted/discarded counts and final fidelity.",
+    "Evaluate the optional scheduler against identical source without screening at matched total wall/CPU/RAM/provider budgets on predeclared new tasks. Freeze all variants before outer evaluation; measure full-data winner regret/rank reversals and failures, not just number of cheap fits."
+  ],
+  "limitations": [
+    "No benchmark was run; no speedup or quality gain is established for this agent.",
+    "Paper results concern their own tasks, budgets and assumptions; they are not SOTA or expected-gain claims for this repository.",
+    "Reviewed online docs can differ from installed versions; pinned references are given for FLAML2.3.6, Optuna4.2.1, sklearn1.5 and LightGBM4.6.0.",
+    "Research browsing is development activity. The proposed submitted runtime continues to use local inputs and only the configured organizer LLM API."
+  ]
+}

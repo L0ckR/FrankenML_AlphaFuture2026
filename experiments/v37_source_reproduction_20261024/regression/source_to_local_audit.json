@@ -1,0 +1,167 @@
+{
+  "schema_version": 1,
+  "created_utc": "2026-10-24T19:09:22.550078+00:00",
+  "status": "prepared_not_original_task_trained",
+  "source": {
+    "repository": "https://github.com/nd265/wids-2022-datathon",
+    "commit": "8fc75689f06f0348a6c80a5bc73bd02ddc867332",
+    "readme": "https://raw.githubusercontent.com/nd265/wids-2022-datathon/8fc75689f06f0348a6c80a5bc73bd02ddc867332/README.md",
+    "notebook": "https://github.com/nd265/wids-2022-datathon/blob/8fc75689f06f0348a6c80a5bc73bd02ddc867332/src/wids-2022-datathon-imputers.ipynb",
+    "notebook_sha256": "9fb619c91b49ac16c111d44eac7fa401f5db2f1a8158ade3f161077ba6a48d8a",
+    "license": null,
+    "license_check": "Pinned recursive Git tree contains no license/copying file; no source code vendored or copied",
+    "author_reported_rank": 16,
+    "author_reported_rmse": 19.425,
+    "rank_verified_independently": false,
+    "score_reproduced": false
+  },
+  "prior_work_gaps": [
+    {
+      "component": "Feature schema/PCA",
+      "previous": "Generic correlated-group PCA retained all raw features",
+      "prepared": "Exact two named six-column weather groups; two PCs per group; exact11-feature source input"
+    },
+    {
+      "component": "Imputation",
+      "previous": "Bounded24-tree,2-iteration generic raw-X imputation inV34; target-derived encoded inputs excluded",
+      "prepared": "Source ExtraTrees200-tree IterativeImputer,10maxiterations, all11named transformed features; cachefit-only"
+    },
+    {
+      "component": "Neural model",
+      "previous": "GPU manual adaptation used different boundedTorchMLP; V34 source research omittedMLP",
+      "prepared": "Original sklearnMLP200x200 ReLU/Adam lr.013, max10000, sourceinternalearlystop; fixedobservedepochs fullrefit"
+    },
+    {
+      "component": "Family model capacity",
+      "previous": "Matched bounded CPU recipes changedsourcecapacity",
+      "prepared": "Source5000round CatBoost/XGB/LightGBM hyperparameters; GPUCat/XGB,explicitCPULGB"
+    },
+    {
+      "component": "Ensemble",
+      "previous": "Several manuallyadapted votes/ablations; none proven exact publishedpipeline",
+      "prepared": "Fixedequalweights.25 overallspecified4families; missingfamily failscompletevote"
+    }
+  ],
+  "faithfulness_and_safety_deviations": [
+    {
+      "source": "Targetmeans computed overfulltrain before5fold shuffledstate-stratifiedCV",
+      "local": "Means for eachrow use strictpastfitperiods. All transformations fit inside suppliedV36fitpartition. Validationlabelsneverfitfeatures/models. Do not recreateleakyCV."
+    },
+    {
+      "source": "PCA fittedonce onalltrain beforeCV",
+      "local": "PCA/scales/missingmedians fitonlycurrentfitpartition; noquerydistribution"
+    },
+    {
+      "source": "SourceExtraTreesimputer takes category/entitytargetmeanfeatures",
+      "local": "Retainthissourceinput. Imputer learns fromall currentfitonly transformedrows; targetmeanstageiscausal, but finalimputed trainingmatrix is not claimed to be fully causal/OOF. The later temporal validation stayslabelheldout."
+    },
+    {
+      "source": "NamedState_6 deletion andyear1845..2016 restrictions",
+      "local": "Retainedasexplicitmanualsource-reproductionpolicyonfitrows only; neverremove scoredvalidation/queryrows. Recordcount. Not a genericagenttool."
+    },
+    {
+      "source": "FivefoldrandomCV",
+      "local": "Exact suppliedV36fit/validindices, strict chronological; optionalearlierwindowdiagnostic cannot selectweights or replaceprimary."
+    },
+    {
+      "source": "GPU LightGBM andobsoleteXGBoostgpu_hist parameter",
+      "local": "InstalledLightGBMexplicitCPUanchor; XGBoosthist+devicecuda modernAPI; samealgorithmfamily/hyperparameters butcompute differs"
+    },
+    {
+      "source": "MLP internalrandomholdoutearlystopalsoin final sourcefit",
+      "local": "Primarypreservessourcefit-onlyinternalearlystop; finalrefituses observedn_iter_ withoutinternalholdout soallretainedtrainingrowslearned"
+    },
+    {
+      "source": "Modelseed1",
+      "local": "Controllerdefaults20261028 matchingcurrentresearchseed; recordedexplicitly; exactsource seed1 selectablebutnoimplicitseedsearch"
+    },
+    {
+      "source": "Unboundedfits",
+      "local": "Hardwall/RSS ceilings; anypartial/timeoutneverqualifies; noautomaticretry"
+    },
+    {
+      "source": "Default IterativeImputer; entirely empty columns are not specified by original source",
+      "local": "Explicit fit-empty column zero placeholders preserve exact 11-column schema; default keep_empty_features=False avoids installed-runtime bug. Actual learned estimators verified in synthetic primary and refit."
+    }
+  ],
+  "comparison_limits": [
+    "Published19.425 used a different Kaggleexternaltestdistribution; cannot compare directly to the existing experimentheldout or claimSOTA.",
+    "V36exact temporalfit/validmembership ispreserved beforeexplicit sourcetrainingrowfilters; manualGPU55min vsagentCPU3h isresourceunmatched.",
+    "Alloriginaltasksandhistoricalouterresultsarepreviouslyexposeddevelopmentdiagnostics.",
+    "No publictargets orsourcepredictionfilesread.",
+    "No originaltaskrows/fits or externalresultsread duringpreparation.",
+    "Componentcoverage doesnotestablishsourceperformance; fourfamily realGPU/CPUstudy deferred untilV36retired."
+  ],
+  "prepared_controller": {
+    "script": "run_reproduction.py",
+    "input_request_fields": [
+      "train_csv",
+      "test_features_csv",
+      "split_json",
+      "target",
+      "time_column",
+      "execution_device",
+      "expected_train_sha256",
+      "expected_split_sha256",
+      "expected_test_features_sha256"
+    ],
+    "split_keys": [
+      "train_indices",
+      "valid_indices",
+      "confirmation_indices",
+      "excluded_indices"
+    ],
+    "model_runtime": "/home/lockr/.cache/frankenml_manual_gpu_runtime_20261024/bin/python",
+    "command_template": "python run_reproduction.py --input-request REQUEST.json --output-dir NEW_DIRECTORY --seconds 3300 --threads 8 --seed 20261028",
+    "outputs": [
+      "result.json",
+      "predictions.npy",
+      "locked_before_earlier_and_refit.json",
+      "primary_*/receipt.json",
+      "refit_*/receipt.json",
+      "refit_*/model.pkl"
+    ],
+    "external_evaluation": "Parentcontrolleronlyafterallbarriers; thiscontrollerneverreadslabelsorcomparison"
+  },
+  "budget": {
+    "recommended_seconds": 3300,
+    "absolute_max_seconds": 3600,
+    "primary_model_caps_seconds": [
+      450,
+      300,
+      300,
+      300
+    ],
+    "optional_earlier_caps_seconds": [
+      150,
+      150,
+      150,
+      150
+    ],
+    "refit_caps_seconds": [
+      450,
+      250,
+      250,
+      250
+    ],
+    "reserved_refit_seconds": 1350,
+    "overhead_reserve_seconds": 150,
+    "maximum_primary_fits": 4,
+    "maximum_earlier_fits": 4,
+    "maximum_full_refits": 4,
+    "preprocessing_cached_by": "Exactfitframe+labels+roworder+dtypes+seed+implementation+preprocessingparameters",
+    "fit_timeout_policy": "No retries,no dropping sourcefamily,no substitutevote",
+    "minimum_runtime_note": "Ceilings notpromisedruntime; finishwhenfixedsourceworkcomplete"
+  },
+  "implementation_files": {
+    "adapter.py": "666f1724501ae186ffb641ad486205ce6c1ad657c6b36d3ab57c1e73ec1a3b56",
+    "run_reproduction.py": "04c3a7c46b5d19e353b6f33b7f8f8222ecf78ce169c3370368a4f77fdf822597",
+    "test_adapter.py": "424b732e6c29569a69eda9a6ca842b2c950d8830a67bade417e14562652f02e8",
+    "validate_worker_synthetic.py": "f74ff447cccbddb977104122a472a246f501e13be7b5b7ac27a2cbb46b9dbabc"
+  },
+  "preparation_validation": {
+    "tests_passed": 9,
+    "latest_exact_code_worker_proof": "synthetic_worker_003/summary.json",
+    "preparation_only": true
+  }
+}

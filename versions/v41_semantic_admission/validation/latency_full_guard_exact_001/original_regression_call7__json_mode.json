@@ -1,0 +1,270 @@
+{
+  "schema": "v41_latency_full_production_guard_replay_v1",
+  "case": "original_regression_call7",
+  "policy": "json_mode",
+  "raw_receipt": {
+    "path": "versions/v41_semantic_admission/validation/latency_paired_003/original_regression_call7__json_mode/receipt.json",
+    "sha256": "e0a9e2e45d0b6ead1161eaace507d0f6e139dcc8a15583b220b5eb4d14761f3d"
+  },
+  "payload": {
+    "path": "versions/v41_semantic_admission/validation/latency_paired_003/original_regression_call7__json_mode/payload.json",
+    "sha256": "a3c65cd5182c2000556b08eb02e85529e81d0aea38d3f3d0e0f0752fa0a33b18"
+  },
+  "raw_helper_passed": false,
+  "wall_seconds": 51.06058236100944,
+  "reasoning_tokens": 2519,
+  "api_calls": 0,
+  "model_fits": 0,
+  "external_data_read": false,
+  "passed": false,
+  "quality_claim": false,
+  "history_proof": {
+    "path": "versions/v41_semantic_admission/validation/latency_full_guard_exact_001/original_regression_call7_history.json",
+    "sha256": "8d617c0587b187792451c39c10a95ed96014d78017cde678f073703aea008ae3"
+  },
+  "status": "semantic_rejected",
+  "accepted": [
+    {
+      "family": "xgboost",
+      "params": {
+        "n_estimators": 1200,
+        "learning_rate": 0.05,
+        "max_depth": 6,
+        "subsample": 0.8,
+        "colsample_bytree": 0.9,
+        "reg_alpha": 0.05,
+        "reg_lambda": 5.0,
+        "min_child_weight": 5,
+        "early_stopping_rounds": 75
+      },
+      "features": {
+        "temporal_history": {
+          "time_column": "Year_Factor",
+          "keys": [
+            [
+              "floor_area",
+              "building_class",
+              "State_Factor",
+              "facility_type",
+              "year_built"
+            ]
+          ],
+          "smoothing": 2.0,
+          "residual_baseline": "last_mean"
+        },
+        "domain_weighting": "none",
+        "frequency_encoding": false,
+        "row_aggregates": false,
+        "drop_constant": true,
+        "numeric_coercion": true,
+        "parse_datetimes": false,
+        "missing_count": true,
+        "missing_indicators": true,
+        "numeric_coercion_threshold": 0.98,
+        "max_categories": 4096,
+        "min_category_count": 1,
+        "log_skew": false,
+        "category_interactions": [
+          [
+            "building_class",
+            "facility_type"
+          ]
+        ],
+        "pairwise": []
+      },
+      "target_transform": "none",
+      "class_weight_power": 0.0,
+      "hypothesis": "Cold rows (2821 of 12946, squared-error fraction 0.62) lack a historical baseline and show +4.85 overprediction; a building_class x facility_type cross lets the tree split on building-type-specific energy levels the 5-column history key cannot express. Refuted if primary RMSE does not improve over 30.37 or cold-row bias grows.",
+      "parent_id": "t018_4770b5e0",
+      "reference_ids": [],
+      "origin": "llm",
+      "evidence_claims": [
+        {
+          "fact_id": "t018_4770b5e0:score",
+          "value": 30.367121446214266
+        },
+        {
+          "fact_id": "t018_4770b5e0:temporal_history.key.0.cold.squared_error_fraction",
+          "value": 0.6207128964678982
+        },
+        {
+          "fact_id": "t018_4770b5e0:temporal_history.key.0.cold_rows",
+          "value": 2821
+        }
+      ],
+      "column_validation": {
+        "status": "deferred",
+        "reason": "requires_actual_temporal_representation"
+      },
+      "evidence_audit": {
+        "status": "passed",
+        "passed": true,
+        "checks": [
+          {
+            "claim_index": 0,
+            "passed": true,
+            "fact_id": "t018_4770b5e0:score",
+            "observed_value": 30.367121446214266,
+            "claimed_value": 30.367121446214266
+          },
+          {
+            "claim_index": 1,
+            "passed": true,
+            "fact_id": "t018_4770b5e0:temporal_history.key.0.cold.squared_error_fraction",
+            "observed_value": 0.6207128964678982,
+            "claimed_value": 0.6207128964678982
+          },
+          {
+            "claim_index": 2,
+            "passed": true,
+            "fact_id": "t018_4770b5e0:temporal_history.key.0.cold_rows",
+            "observed_value": 2821,
+            "claimed_value": 2821
+          }
+        ],
+        "errors": [],
+        "claims_checked": 3,
+        "facts_available": 128,
+        "claim_requirement_active": true,
+        "scope": "Structured observed-fact citations only; free-form reasoning and causal claims are not verified.",
+        "call": 1,
+        "request_sha256": "3262e1125942076b2bb4829634a023c7a44783711eaf67fb242fa67558f3e381",
+        "observed_facts_sha256": "e2da0ba17f0a8e735451b30ad217ecaebb6e8d2dd6993f6a59271472065f4b2a"
+      },
+      "effective_config": {
+        "family": "xgboost",
+        "params": {
+          "n_estimators": 1200,
+          "max_depth": 6,
+          "learning_rate": 0.05,
+          "min_child_weight": 5.0,
+          "subsample": 0.8,
+          "colsample_bytree": 0.9,
+          "reg_alpha": 0.05,
+          "reg_lambda": 5.0,
+          "max_bin": 256,
+          "early_stopping_rounds": 75
+        },
+        "features": {
+          "temporal_history": {
+            "time_column": "Year_Factor",
+            "keys": [
+              [
+                "floor_area",
+                "building_class",
+                "State_Factor",
+                "facility_type",
+                "year_built"
+              ]
+            ],
+            "smoothing": 2.0,
+            "residual_baseline": "last_mean"
+          },
+          "domain_weighting": "none",
+          "frequency_encoding": false,
+          "row_aggregates": false,
+          "drop_constant": true,
+          "numeric_coercion": true,
+          "parse_datetimes": false,
+          "missing_count": true,
+          "missing_indicators": true,
+          "numeric_coercion_threshold": 0.98,
+          "max_categories": 4096,
+          "min_category_count": 1,
+          "log_skew": false,
+          "category_interactions": [
+            [
+              "building_class",
+              "facility_type"
+            ]
+          ],
+          "pairwise": [],
+          "max_category_interactions": 6,
+          "interaction_max_cardinality": 4096
+        },
+        "target_transform": "none"
+      },
+      "proposal_parent_diff": {
+        "semantic_change": true,
+        "changes": [
+          {
+            "path": "features.category_interactions",
+            "before": false,
+            "after": [
+              [
+                "building_class",
+                "facility_type"
+              ]
+            ]
+          },
+          {
+            "path": "features.interaction_max_cardinality",
+            "before_present": false,
+            "after": 4096
+          },
+          {
+            "path": "features.max_category_interactions",
+            "before_present": false,
+            "after": 6
+          }
+        ],
+        "candidate_fingerprint": "f9a932e5b39b8bc0",
+        "parent_fingerprint": "57ae6eb43e1db992"
+      },
+      "proposal_provenance": {
+        "schema_version": 1,
+        "stage": "planner_acceptance_before_queue",
+        "raw_proposal_sha256": "48e3a6911535d5e65c9a8d9bd5477af1c21b4417ef013fdf003fce6250a04558",
+        "resolved_recipe_sha256": "048cd52fa2c1e6aac8cfc89f0881bfeca71102f6272da7ea3b0d61dfce10c3ea",
+        "normalized_recipe_sha256": "048cd52fa2c1e6aac8cfc89f0881bfeca71102f6272da7ea3b0d61dfce10c3ea",
+        "raw_parent_id": "t018_4770b5e0",
+        "proposal_index": 1,
+        "call": 1,
+        "request_sha256": "3262e1125942076b2bb4829634a023c7a44783711eaf67fb242fa67558f3e381",
+        "documented_normalizations": []
+      }
+    }
+  ],
+  "actions": [],
+  "rejections": [
+    {
+      "stage": "parser",
+      "reason": "incompatible_recipe_semantics",
+      "rejection_index": 0,
+      "fingerprint": null,
+      "parent_id": "t018_4770b5e0",
+      "proposal_call": 1,
+      "request_sha256": "3262e1125942076b2bb4829634a023c7a44783711eaf67fb242fa67558f3e381",
+      "proposal_sha256": "c34818b2e99b20d61c2bab5304bd1ae9c2031632cc4adb12e72b785bcfb9c54d",
+      "intent": {
+        "source": "requested_recipe",
+        "changes": [
+          {
+            "path": "family",
+            "requested": "xgboost"
+          },
+          {
+            "path": "params.n_estimators",
+            "requested": 1200
+          },
+          {
+            "path": "params.learning_rate",
+            "requested": 0.05
+          }
+        ],
+        "omitted_changes": 27,
+        "identity_sha256": "4fc5591cc91d953becde6ef6e397c4c29f79a95d245630975058993805653e93"
+      },
+      "error": "Historical residuals require rmse/mae regression with target_transform=none; explicitly disable the inherited residual_baseline before changing target space",
+      "error_truncated": false,
+      "error_sha256": "8cad8bdd60742e7b3e24075095eaa258849df8e88469d336556e5feadd7fc007",
+      "record_id": "c401a167f859ae4ca0432b3881c7bab9c36b57a059800e48526ab5a4cdfbbfbc"
+    }
+  ],
+  "citations_passed_and_bound": true,
+  "ordinary_provenance_bound": true,
+  "reconstructed_production_request_sha256": "3262e1125942076b2bb4829634a023c7a44783711eaf67fb242fa67558f3e381",
+  "native_wire_sha256_matches_live": true,
+  "delivered_payload_unchanged": true,
+  "observed_facts_sha256": "e2da0ba17f0a8e735451b30ad217ecaebb6e8d2dd6993f6a59271472065f4b2a"
+}

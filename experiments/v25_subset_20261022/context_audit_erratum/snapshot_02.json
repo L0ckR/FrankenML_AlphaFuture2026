@@ -1,0 +1,213 @@
+{
+  "schema_version": 1,
+  "erratum_id": "v25_initial_configuration_has_no_context_budget_v1",
+  "protocol": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v25_subset_20261022/comparison_context64k_integrated/comparison_plan.json",
+  "plan_sha256": "805096c380099d4f1404b5d1c95f015db399becfc6756d5856a3b3b078c161df",
+  "candidate_binding_sha256": "965c1b4d42a215f71dca18ee6e34ea847046d592aaed174db3ae7ce1add53ca9",
+  "candidate_archive_sha256": "014cc23f80b512a08aac0c7abea0a5bb707664768ef9624601307cd71b5c4b16",
+  "verifier_sha256": "aeca35d0c8b429a15e5bdcf65b1da22ac944dac4101cf1924c0f634253338d2a",
+  "tests_sha256": "7eeb72690333787554107601abf216fe4dfebd60a537b15da1eb16d08970afb3",
+  "reason": "Frozen audit wrongly requires context_budget in the initial configuration event. The bound source emits this budget in report usage and each request, not that initial event.",
+  "valid_contract": "Exact arm environment, sealed usage summary and every request admission remain mandatory. Only an absent initial-event budget supported by the exact source schema is exempted; present invalid configuration budgets and every other failed gate remain failures.",
+  "scope": "Context-only receipt hashes and counters, no independent prompt retokenization or MiMo-native tokenizer claim. Raw receipts, the frozen runner, archives and all other gates remain unchanged.",
+  "scores_read_or_calculated": false,
+  "prediction_or_outer_arrays_opened": false,
+  "fits_or_api_calls": 0,
+  "original_artifacts_modified": false,
+  "attempts": [
+    {
+      "case": "original_classification_shift",
+      "arm": "subset_v25",
+      "status": "verified",
+      "receipt_path": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v25_subset_20261022/comparison_context64k_integrated/runs/subset_v25/original_classification_shift/harness_receipt.json",
+      "receipt_sha256": "97e99dd00b9e85a479654351e69936fd36686149bdd1fb0d0c82bc3b024a5d22",
+      "verified_context_artifact_sha256": {
+        "environment.json": "d2b5d1dfe02b85c0b9ba52ff9f281bd118a8bcafcf814b18618f937e4f78f8a5",
+        "evidence.json": "ae874b8ea7b87d2c44d7e8e82927b358a3cc7ebd81b739ed2b7d6ce60161fe01",
+        "task/frankenml_report.json": "4369e4cf85400b7e2bb92b0d4cdac35fc8e9c27b157d3d4cc8483eeb90a8ddb5",
+        "task/frankenml_runs/20261022T191921_08137fbcd58941c59b2f16d33f59fa74/llm_events.jsonl": "1ea0a883841927772d391ff0917a41a28728c3b9315f2069da11d426ed05e542"
+      },
+      "raw_technical_pass": false,
+      "raw_context_pass": false,
+      "raw_context_errors": [
+        {
+          "reason": "qwen_reference_context_configuration"
+        }
+      ],
+      "raw_technical_checks": {
+        "aggregate_rss": true,
+        "all_audits_completed": true,
+        "asynchronous_execution": true,
+        "cpu_affinity": true,
+        "emergency_api_guards": true,
+        "emergency_fit_guards": true,
+        "exact_common_partitions": true,
+        "exit_zero": true,
+        "full_refit_complete": true,
+        "input_exact_manifest": true,
+        "internal_memory_hint_within_external_limit": true,
+        "llm_evidence_integrity": true,
+        "offline_zero_provider_activity": true,
+        "planner_configuration": true,
+        "portfolio_policy": true,
+        "prediction_contract": true,
+        "primary_trial_limit": true,
+        "release_context_policy": false,
+        "report_exists": true,
+        "requested_budget": true,
+        "requested_internal_memory_limit": true,
+        "requested_threads": true,
+        "research_evidence_integrity": true,
+        "resources_enforced": true,
+        "runtime_affinity": true,
+        "runtime_exists": true,
+        "runtime_prediction_hash": true,
+        "secondary_fit_cap": true,
+        "shared_deadline": true,
+        "source_exact_archive": true,
+        "submission_verified": true,
+        "subset_screening_integrity": true,
+        "time_budget_mode": true
+      },
+      "raw_technical_check_counts": {
+        "total": 33,
+        "passed": 32,
+        "failed": 1
+      },
+      "raw_failed_checks": [
+        "release_context_policy"
+      ],
+      "erratum_applied": true,
+      "source_contract": {
+        "source_sha256": "4c505f9f1a292440c05b10e091181521e96000f72899ddd08a0b7b122413ee74",
+        "literal_fields": [
+          "api_format",
+          "api_limit_source",
+          "budget_mode",
+          "cap_sources",
+          "configured",
+          "enabled",
+          "features_enabled",
+          "invalid_budget_settings",
+          "loop",
+          "max_calls",
+          "max_output_tokens",
+          "missing",
+          "model",
+          "output_limit_source",
+          "proxy_enabled",
+          "sdk",
+          "server_output_token_limit_overridden",
+          "session_id",
+          "thinking_mode",
+          "thinking_override_applied",
+          "toolkit_enabled"
+        ],
+        "contains_context_budget": false
+      },
+      "absent_initial_budget_allowed": true,
+      "initial_configuration_count": 1,
+      "initial_configuration_budget_absent": true,
+      "corrected_context_audit": {
+        "passed": true,
+        "errors": [],
+        "policy": {
+          "kind": "qwen_reference_token_admission",
+          "environment": {
+            "FRANKEN_LLM_CONTEXT_TOKENS": "65536",
+            "FRANKEN_LLM_REPLY_RESERVE_TOKENS": "8192"
+          },
+          "unset_environment": [
+            "FRANKEN_LLM_CONTEXT_CHARS"
+          ],
+          "payload_character_cap": null,
+          "window_tokens": 65536,
+          "reply_reserve_tokens": 8192,
+          "template_overhead_reserved_tokens": 1024,
+          "tokenizer_reference": "Qwen/Qwen3.8-27B",
+          "provider_native_token_count_verified": false
+        },
+        "provider_model": "mimo-v2.6-flash",
+        "provider_native_token_count_verified": false,
+        "request_count": 19,
+        "reference_token_count_methods": {
+          "qwen3.8_reference_bpe": 19
+        },
+        "max_observed_input_characters": 96655,
+        "max_observed_reference_input_tokens": 47642,
+        "max_observed_reference_total_with_reply_tokens": 55834,
+        "context_rejections": 0,
+        "configured_budget": {
+          "window_tokens": 65536,
+          "reply_reserve_tokens": 8192,
+          "template_overhead_reserved_tokens": 1024,
+          "explicit_payload_char_cap": null,
+          "tokenizer_reference": "Qwen/Qwen3.8-27B",
+          "runtime_downloads": false,
+          "server_output_limit_set": false,
+          "scope": "Client admission in Qwen-reference tokens; hosting template/output and other model tokenizers may differ."
+        },
+        "scope": "Saved admission counters, typed configuration and sealed source; raw prompts are not independently retokenized and MiMo native tokenizer/template are not verified."
+      },
+      "technical_status_with_context_erratum": {
+        "passed": true,
+        "checks": {
+          "aggregate_rss": true,
+          "all_audits_completed": true,
+          "asynchronous_execution": true,
+          "cpu_affinity": true,
+          "emergency_api_guards": true,
+          "emergency_fit_guards": true,
+          "exact_common_partitions": true,
+          "exit_zero": true,
+          "full_refit_complete": true,
+          "input_exact_manifest": true,
+          "internal_memory_hint_within_external_limit": true,
+          "llm_evidence_integrity": true,
+          "offline_zero_provider_activity": true,
+          "planner_configuration": true,
+          "portfolio_policy": true,
+          "prediction_contract": true,
+          "primary_trial_limit": true,
+          "release_context_policy": true,
+          "report_exists": true,
+          "requested_budget": true,
+          "requested_internal_memory_limit": true,
+          "requested_threads": true,
+          "research_evidence_integrity": true,
+          "resources_enforced": true,
+          "runtime_affinity": true,
+          "runtime_exists": true,
+          "runtime_prediction_hash": true,
+          "secondary_fit_cap": true,
+          "shared_deadline": true,
+          "source_exact_archive": true,
+          "submission_verified": true,
+          "subset_screening_integrity": true,
+          "time_budget_mode": true
+        },
+        "check_counts": {
+          "total": 33,
+          "passed": 33,
+          "failed": 0
+        },
+        "failed_checks": []
+      }
+    },
+    {
+      "case": "original_regression",
+      "arm": "subset_v25",
+      "status": "pending_receipt"
+    },
+    {
+      "case": "trec_question_text",
+      "arm": "subset_v25",
+      "status": "pending_receipt"
+    },
+    {
+      "case": "protein_rmsd",
+      "arm": "subset_v25",
+      "status": "pending_receipt"
+    }
+  ]
+}

@@ -1,0 +1,200 @@
+{
+  "case": "rev1_repair",
+  "source": {
+    "logs": {
+      "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v41_rev1_three_hour_20261024/comparison_three_hour/runs/s20261028/v41/original_regression/task/frankenml_runs/20261024T231455_a71f0ccfbad2456a97cb63b6251a7518/llm_events.jsonl",
+      "sha256": "5c85125d46eb53b8762d67519e8a38b641ef700dc3d452e4911aa19795cca052"
+    },
+    "events": {
+      "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v41_rev1_three_hour_20261024/comparison_three_hour/runs/s20261028/v41/original_regression/task/frankenml_runs/20261024T231455_a71f0ccfbad2456a97cb63b6251a7518/events.jsonl",
+      "sha256": "7be71405cd39dcccc38638bbedd5870f049a4e1f95ace72138e96349ff864c59"
+    },
+    "trials": {
+      "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v41_rev1_three_hour_20261024/comparison_three_hour/runs/s20261028/v41/original_regression/task/frankenml_runs/20261024T231455_a71f0ccfbad2456a97cb63b6251a7518/trials.json",
+      "sha256": "82cde90fec1609ebfc179d55e0ad7724cd63422803090152cf35e5aca1e812f8"
+    },
+    "profile": {
+      "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v41_rev1_three_hour_20261024/comparison_three_hour/runs/s20261028/v41/original_regression/task/frankenml_runs/20261024T231455_a71f0ccfbad2456a97cb63b6251a7518/profile.json",
+      "sha256": "9ad777eea381686bb3336588d0b2bc52adad23f2accec00b15cbe6260701a20f"
+    },
+    "call": 2,
+    "captured_time": 1792883737.192131,
+    "all_history_completed_before_request": true,
+    "captured_payload_sha256": "ba12816eca7efe8f76d71e91ddc93a04b2a603c11866f1b73abc3ee180f8add0"
+  },
+  "native_body": {
+    "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/versions/v41_rev2_contract/validation/live_contract_001/rev1_repair/native_body.json",
+    "sha256": "c17ac12f022a2d81c5d8680f37a5aef495379b6026c0abcafe0b79736f2d43f3"
+  },
+  "native_body_sha256": "9644e93cf234f5e07121d4e2e7c4e902e9d783514393f5b06b527147104f9185",
+  "payload": {
+    "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/versions/v41_rev2_contract/validation/live_contract_001/rev1_repair/payload.json",
+    "sha256": "d5a43cd890e38ecce2e2163fd67f30ca0f770636a417bd84655cd29e9e7fdba5"
+  },
+  "actual_live_calls": 1,
+  "sdk_retries": 0,
+  "absolute_timeout_seconds": 120,
+  "fits": 0,
+  "outer_data_read": false,
+  "passed": true,
+  "stop_reason": "stop",
+  "input_tokens": 30249,
+  "output_tokens": 247,
+  "reasoning_tokens": 0,
+  "response_model": "mimo-v2.6-flash",
+  "visible_response": "{\"candidates\":[{\"parent_id\":\"t006_8c73230e\",\"overrides\":{\"target_transform\":\"log1p\"},\"hypothesis\":\"Both tree models overpredict the lowest-target decile (t006 decile-0 bias +15.75, RMSE 29.48 vs overall 33.86) while cold-history rows already overpredict (bias +6.93). Training on log1p compresses this heavy right-skewed target (mean 85.2, max 993.4) and should reduce low-end overprediction; refuted if log1p child RMSE exceeds 33.863 on the same split.\",\"evidence_claims\":[{\"fact_id\":\"t006_8c73230e:score\",\"value\":33.862973292156845},{\"fact_id\":\"t006_8c73230e:temporal_history.key.0.cold.bias\",\"value\":6.931472808901885}]}]}",
+  "accepted": [
+    {
+      "family": "catboost",
+      "params": {
+        "iterations": 1200,
+        "depth": 6,
+        "learning_rate": 0.055,
+        "l2_leaf_reg": 5.0,
+        "border_count": 128
+      },
+      "features": {
+        "temporal_history": {
+          "time_column": "Year_Factor",
+          "keys": [
+            [
+              "floor_area",
+              "building_class",
+              "State_Factor",
+              "facility_type",
+              "year_built"
+            ]
+          ],
+          "smoothing": 2.0
+        }
+      },
+      "target_transform": "log1p",
+      "class_weight_power": 0.0,
+      "hypothesis": "Both tree models overpredict the lowest-target decile (t006 decile-0 bias +15.75, RMSE 29.48 vs overall 33.86) while cold-history rows already overpredict (bias +6.93). Training on log1p compresses this heavy right-skewed target (mean 85.2, max 993.4) and should reduce low-end overprediction; refuted if log1p child RMSE exceeds 33.863 on the same split.",
+      "parent_id": "t006_8c73230e",
+      "reference_ids": [],
+      "origin": "llm",
+      "evidence_claims": [
+        {
+          "fact_id": "t006_8c73230e:score",
+          "value": 33.862973292156845
+        },
+        {
+          "fact_id": "t006_8c73230e:temporal_history.key.0.cold.bias",
+          "value": 6.931472808901885
+        }
+      ],
+      "column_validation": {
+        "status": "deferred",
+        "reason": "requires_actual_temporal_representation"
+      },
+      "evidence_audit": {
+        "status": "passed",
+        "passed": true,
+        "checks": [
+          {
+            "claim_index": 0,
+            "passed": true,
+            "fact_id": "t006_8c73230e:score",
+            "observed_value": 33.862973292156845,
+            "claimed_value": 33.862973292156845
+          },
+          {
+            "claim_index": 1,
+            "passed": true,
+            "fact_id": "t006_8c73230e:temporal_history.key.0.cold.bias",
+            "observed_value": 6.931472808901885,
+            "claimed_value": 6.931472808901885
+          }
+        ],
+        "errors": [],
+        "claims_checked": 2,
+        "facts_available": 144,
+        "claim_requirement_active": true,
+        "scope": "Structured observed-fact citations only; free-form reasoning and causal claims are not verified.",
+        "call": 1,
+        "request_sha256": "328b24bfa189e8f6eeebd5b4aaadb83527566b1e027655bef00cfb889bad23a1",
+        "observed_facts_sha256": "81c30bcdf1fd3ef86af79f470290644c5abecfd9c73e36fd76e9c7f8060bfb05"
+      },
+      "effective_config": {
+        "family": "catboost",
+        "params": {
+          "iterations": 1200,
+          "depth": 6,
+          "learning_rate": 0.055,
+          "l2_leaf_reg": 5.0,
+          "random_strength": 0.5,
+          "border_count": 128,
+          "early_stopping_rounds": 75
+        },
+        "features": {
+          "temporal_history": {
+            "time_column": "Year_Factor",
+            "keys": [
+              [
+                "floor_area",
+                "building_class",
+                "State_Factor",
+                "facility_type",
+                "year_built"
+              ]
+            ],
+            "smoothing": 2.0
+          },
+          "domain_weighting": "none",
+          "frequency_encoding": false,
+          "row_aggregates": false,
+          "drop_constant": true,
+          "numeric_coercion": true,
+          "parse_datetimes": false,
+          "missing_count": false,
+          "missing_indicators": false,
+          "numeric_coercion_threshold": 0.98,
+          "max_categories": 4096,
+          "min_category_count": 1,
+          "log_skew": false,
+          "category_interactions": false,
+          "pairwise": []
+        },
+        "target_transform": "log1p"
+      },
+      "proposal_parent_diff": {
+        "semantic_change": true,
+        "changes": [
+          {
+            "path": "target_transform",
+            "before": "none",
+            "after": "log1p"
+          }
+        ],
+        "candidate_fingerprint": "ccc283dd16b22978",
+        "parent_fingerprint": "7af5ad2756be7769"
+      },
+      "proposal_provenance": {
+        "schema_version": 1,
+        "stage": "planner_acceptance_before_queue",
+        "raw_proposal_sha256": "0c94d23d69a445ca79c24a6b0b6c1e332960145e9f7a32a25e279a36c0933046",
+        "resolved_recipe_sha256": "01d6ac5dfeca2919277558ccd02f7b9b60eecfadcd76eb198e9c86466a482261",
+        "normalized_recipe_sha256": "01d6ac5dfeca2919277558ccd02f7b9b60eecfadcd76eb198e9c86466a482261",
+        "raw_parent_id": "t006_8c73230e",
+        "proposal_index": 0,
+        "call": 1,
+        "request_sha256": "328b24bfa189e8f6eeebd5b4aaadb83527566b1e027655bef00cfb889bad23a1",
+        "documented_normalizations": []
+      }
+    }
+  ],
+  "actions": [],
+  "rejections": [],
+  "raw_rejections": 0,
+  "max_batch_obeyed": true,
+  "citations_bound": true,
+  "accepted_fingerprints": [
+    "ccc283dd16b22978"
+  ],
+  "pending_semantic_fingerprints": [],
+  "delivered_pending_semantic_fingerprints": [],
+  "no_pending_duplicates": true,
+  "wall_seconds": 7.300480610996601,
+  "completed_utc": "2026-10-24T23:21:14.295914+00:00"
+}

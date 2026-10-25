@@ -1,0 +1,501 @@
+{
+  "schema_version": 1,
+  "status": "REVIEW_COMPLETE_CONFIRMED_ARCHITECTURAL_DEFECT",
+  "created_utc": "2026-10-24T19:51:59.396539+00:00",
+  "scope": "Exact V37 history/residual source audit and already recorded internal metadata; transformation-only synthetic check; no changes to frozen/live code/results, no learned model fits/API/prediction reads.",
+  "candidate_archive": {
+    "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/submissions/frankenml_solution_v37_structured_transport_candidate_flat.zip",
+    "sha256": "08fde29c40282d601238ac8984ffae0d2b18ecbfba072f4a6b77849cab68488c"
+  },
+  "sources": [
+    {
+      "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/versions/v37_structured_transport/src/frankenml_supervised_features.py",
+      "sha256": "1f6b98d6172c43a0ad37fd8ce98f3a2eda8446f9d264b5cd35a6c230ad6a127a"
+    },
+    {
+      "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/versions/v37_structured_transport/src/frankenml_features.py",
+      "sha256": "815736775a7f0de885d8801e3b3117bc4485a280798c280d3bfa9ab3a5df75e9"
+    },
+    {
+      "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/versions/v37_structured_transport/src/frankenml_models.py",
+      "sha256": "499759e7284cc0c091e864eb286aa44032ae8f33f304d5f8957038be4c2a6db5"
+    }
+  ],
+  "metadata_sources": [
+    {
+      "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v37_three_hour_20261024/internal_snapshot_20261024T194520Z/original_regression/trials.json",
+      "sha256": "86da323a536cee13fd08b67296d676f2c6a250459d0776d32ebde754fb4b60d9"
+    },
+    {
+      "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v37_three_hour_20261024/internal_snapshot_20261024T194520Z/original_regression/research_results.json",
+      "sha256": "fea19743c6db942b653f7465eba183d76a512b7ff29ec1edd37edea9b0388a1e"
+    },
+    {
+      "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v37_three_hour_20261024/internal_snapshot_20261024T194520Z/original_regression/selection.json",
+      "sha256": "339d41bb05a3c3676849e727e99a8252133a08e29f68ce80c2de914b748f3074"
+    }
+  ],
+  "synthetic_transform_proof": {
+    "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v37_temporal_diagnosis_20261024/history_transform_only_proof.json",
+    "sha256": "ea39f6001232081e627afaabe8c5cf851a96328b5f9687e65463c984fb9a247e"
+  },
+  "finding": {
+    "id": "residual_activation_without_warm_training_support",
+    "classification": "Missing fit-time applicability/fallback contract, manifested by distribution support mismatch; not target leakage or a subtraction/addition alignment error.",
+    "mechanism": [
+      "A one-period fit has no strictly earlier labels for any training row. All five historical features are constant and the residual baseline on every training row is zero.",
+      "The default FeatureBuilder drops all five constant historical columns, including cold_start. The estimator therefore receives ordinary features and raw target values, not a learned warm-history residual problem.",
+      "For a later query of a previously seen entity, TemporalHistoryEncoder produces a positive last_mean offset from training labels. That offset is added unconditionally although the fitted learner never observed a nonzero offset target or a warm-history indicator.",
+      "The resulting prediction can count the ordinary target level and historical target level together. This is a code-level unsupported residual activation mechanism. Its exact contribution to overall RMSE has not been isolated by a model counterfactual in this audit."
+    ],
+    "source_locations": [
+      {
+        "file": "frankenml_supervised_features.py",
+        "lines": [
+          139,
+          158,
+          166,
+          228,
+          242
+        ],
+        "reason": "Training-only cumulative tables; backward merge_asof with allow_exact_matches=False for both global prior and entity history."
+      },
+      {
+        "file": "frankenml_supervised_features.py",
+        "lines": [
+          233,
+          234,
+          250,
+          251,
+          252,
+          255,
+          256,
+          281,
+          282,
+          284,
+          292,
+          295
+        ],
+        "reason": "Cold count/mean/last_mean are zero; nonempty mean is smoothed, last_mean is unsmoothed; baseline uses the first declared entity key."
+      },
+      {
+        "file": "frankenml_features.py",
+        "lines": [
+          177,
+          178,
+          292,
+          294
+        ],
+        "reason": "Constant original or generated input columns are removed from the learner representation."
+      },
+      {
+        "file": "frankenml_models.py",
+        "lines": [
+          630,
+          632,
+          637,
+          644,
+          645,
+          649,
+          650,
+          660,
+          666,
+          669,
+          670
+        ],
+        "reason": "Residual mode validation checks task/metric/transform/statistic, but not warm training support; offsets derived before feature builder and subtracted from labels."
+      },
+      {
+        "file": "frankenml_models.py",
+        "lines": [
+          428,
+          433,
+          448,
+          449,
+          450,
+          451,
+          452
+        ],
+        "reason": "All prediction and saved-bundle reload paths add the active historical baseline, including queries outside observed training support."
+      }
+    ],
+    "actual_observation": {
+      "candidate_trial": "t019_4fe7f219",
+      "primary_rmse": 30.7722830381656,
+      "primary_training_periods": 3,
+      "snapshot_selected_trial": "t002_bd7d5b2a",
+      "snapshot_selected_rmse": 43.98716696842748,
+      "secondary_01_training_rows": 2117,
+      "secondary_01_training_periods": 1,
+      "secondary_01_all_five_history_columns_dropped": true,
+      "secondary_01_candidate_rmse": 58.404253494766586,
+      "secondary_01_anchor_rmse": 48.65210568025324,
+      "secondary_01_warm_rows": 1641,
+      "secondary_01_warm_bias": 87.07623656136654,
+      "secondary_01_warm_rmse": 92.60036854399151,
+      "secondary_01_cold_rows": 7417,
+      "secondary_01_cold_bias": -1.0999379974661698,
+      "secondary_02_training_rows": 11175,
+      "secondary_02_training_periods": 2,
+      "secondary_02_history_columns_retained": true,
+      "secondary_02_candidate_rmse": 47.887798259582475,
+      "secondary_02_anchor_rmse": 55.708343472929656,
+      "secondary_02_warm_bias": -7.4126530983899075,
+      "secondary_02_warm_rmse": 21.413441527735586
+    },
+    "actual_fit_evidence": [
+      {
+        "evidence": {
+          "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v37_three_hour_20261024/comparison_three_hour/runs/s20261028/v37/original_regression/task/frankenml_runs/20261024T193348_670005cc05e340e195f5ae08e729c500/research_fits/research_004_f0_candidate/evidence.json",
+          "sha256": "bc6e144c9c29d395f631859ac5db139c6c2dc713111046b8d9371734787fa205"
+        },
+        "trial_id": "research_004_f0_candidate",
+        "training_rows": 2117,
+        "validation_rows": 9058,
+        "training_periods": 1,
+        "target_baseline": "last_mean",
+        "fair_c": 26.11097773000001,
+        "dropped_columns": [
+          "Year_Factor",
+          "days_below_minus18C",
+          "days_above_43C",
+          "__history_0_mean",
+          "__history_0_std",
+          "__history_0_count",
+          "__history_0_last_mean",
+          "__history_0_cold_start"
+        ],
+        "fit_status": "ok",
+        "training_completed": true,
+        "history_validation_diagnostics": {
+          "status": "ok",
+          "scope": "validation_only_descriptive_not_selection_evidence",
+          "strictly_earlier_periods_only": true,
+          "training_tables_only": true,
+          "rows": 9058,
+          "invalid_time_rows": 0,
+          "missing_times_are_cold": true,
+          "per_key_groups_overlap": true,
+          "period_depth_definition": "distinct_strictly_earlier_training_periods_for_entity",
+          "keys": [
+            {
+              "key_index": 0,
+              "columns": [
+                "floor_area",
+                "building_class",
+                "State_Factor",
+                "facility_type",
+                "year_built"
+              ],
+              "cold_rows": 7417,
+              "warm_rows": 1641,
+              "history_available_fraction": 0.18116582026937514,
+              "prior_training_rows": {
+                "min": 0,
+                "mean": 0.1820490174431442,
+                "median": 0.0,
+                "p90": 1.0,
+                "max": 2
+              },
+              "prior_period_depth": {
+                "min": 0,
+                "mean": 0.18116582026937514,
+                "median": 0.0,
+                "p90": 1.0,
+                "max": 1
+              },
+              "period_depth_rows": {
+                "0": 7417,
+                "1": 1641,
+                "2": 0,
+                "3_plus": 0
+              },
+              "errors": {
+                "cold": {
+                  "rows": 7417,
+                  "rmse": 47.62961505330717,
+                  "mae": 25.88119000159567,
+                  "bias": -1.0999379974661698,
+                  "squared_error_fraction": 0.544579327314765,
+                  "mse_contribution": 1857.5910318885196
+                },
+                "warm": {
+                  "rows": 1641,
+                  "rmse": 92.60036854399151,
+                  "mae": 87.07623656136654,
+                  "bias": 87.07623656136654,
+                  "squared_error_fraction": 0.4554206726852352,
+                  "mse_contribution": 1553.465794392436
+                }
+              }
+            }
+          ],
+          "errors": {
+            "status": "ok",
+            "scale": "original_target",
+            "bias_definition": "mean_prediction_minus_target",
+            "squared_error_fraction_denominator": "all_validation_rows",
+            "zero_total_squared_error_fraction": 0.0,
+            "predictions_recomputed": false,
+            "diagnostic_updates_fitted_state": false,
+            "overall": {
+              "rows": 9058,
+              "rmse": 58.40425349476659,
+              "mae": 36.96764080801916,
+              "bias": 14.874570994700363,
+              "squared_error_fraction": 1.0,
+              "mse_contribution": 3411.0568262809556
+            }
+          }
+        }
+      },
+      {
+        "evidence": {
+          "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v37_three_hour_20261024/comparison_three_hour/runs/s20261028/v37/original_regression/task/frankenml_runs/20261024T193348_670005cc05e340e195f5ae08e729c500/research_fits/research_004_f1_candidate/evidence.json",
+          "sha256": "9dbaa056e7bc294ddf9a1a10e789af4ff56f5a68ce58166f8a863a07bcde1ac5"
+        },
+        "trial_id": "research_004_f1_candidate",
+        "training_rows": 11175,
+        "validation_rows": 10879,
+        "training_periods": 2,
+        "target_baseline": "last_mean",
+        "fair_c": 22.38431011,
+        "dropped_columns": [
+          "days_below_minus18C"
+        ],
+        "fit_status": "ok",
+        "training_completed": true,
+        "history_validation_diagnostics": {
+          "status": "ok",
+          "scope": "validation_only_descriptive_not_selection_evidence",
+          "strictly_earlier_periods_only": true,
+          "training_tables_only": true,
+          "rows": 10879,
+          "invalid_time_rows": 0,
+          "missing_times_are_cold": true,
+          "per_key_groups_overlap": true,
+          "period_depth_definition": "distinct_strictly_earlier_training_periods_for_entity",
+          "keys": [
+            {
+              "key_index": 0,
+              "columns": [
+                "floor_area",
+                "building_class",
+                "State_Factor",
+                "facility_type",
+                "year_built"
+              ],
+              "cold_rows": 3653,
+              "warm_rows": 7226,
+              "history_available_fraction": 0.6642154609798695,
+              "prior_training_rows": {
+                "min": 0,
+                "mean": 0.8092655574960934,
+                "median": 1.0,
+                "p90": 2.0,
+                "max": 6
+              },
+              "prior_period_depth": {
+                "min": 0,
+                "mean": 0.776358121150841,
+                "median": 1.0,
+                "p90": 2.0,
+                "max": 2
+              },
+              "period_depth_rows": {
+                "0": 3653,
+                "1": 6006,
+                "2": 1220,
+                "3_plus": 0
+              },
+              "errors": {
+                "cold": {
+                  "rows": 3653,
+                  "rmse": 76.95760525188382,
+                  "mae": 38.88885407215598,
+                  "bias": -11.784355496290216,
+                  "squared_error_fraction": 0.8671895695077355,
+                  "mse_contribution": 1988.6748682140592
+                },
+                "warm": {
+                  "rows": 7226,
+                  "rmse": 21.413441527735586,
+                  "mae": 13.936487344477976,
+                  "bias": -7.4126530983899075,
+                  "squared_error_fraction": 0.1328104304922645,
+                  "mse_contribution": 304.5663539364107
+                }
+              }
+            }
+          ],
+          "errors": {
+            "status": "ok",
+            "scale": "original_target",
+            "bias_definition": "mean_prediction_minus_target",
+            "squared_error_fraction_denominator": "all_validation_rows",
+            "zero_total_squared_error_fraction": 0.0,
+            "predictions_recomputed": false,
+            "diagnostic_updates_fitted_state": false,
+            "overall": {
+              "rows": 10879,
+              "rmse": 47.887798259582475,
+              "mae": 22.315106303592582,
+              "bias": -8.880603172802061,
+              "squared_error_fraction": 1.0,
+              "mse_contribution": 2293.24122215047
+            }
+          }
+        }
+      },
+      {
+        "evidence": {
+          "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v37_three_hour_20261024/comparison_three_hour/runs/s20261028/v37/original_regression/task/frankenml_runs/20261024T193348_670005cc05e340e195f5ae08e729c500/research_fits/research_000_f0_candidate/evidence.json",
+          "sha256": "513645e3d2edb4f19c411d4ebae936550988893ff1da1ba574b64cb0e334d1c7"
+        },
+        "trial_id": "research_000_f0_candidate",
+        "training_rows": 2117,
+        "validation_rows": 9058,
+        "training_periods": 1,
+        "target_baseline": "last_mean",
+        "fair_c": null,
+        "dropped_columns": [
+          "Year_Factor",
+          "days_below_minus18C",
+          "days_above_43C",
+          "__history_0_mean",
+          "__history_0_std",
+          "__history_0_count",
+          "__history_0_last_mean",
+          "__history_0_cold_start"
+        ],
+        "fit_status": "ok",
+        "training_completed": true,
+        "history_validation_diagnostics": {
+          "status": "ok",
+          "scope": "validation_only_descriptive_not_selection_evidence",
+          "strictly_earlier_periods_only": true,
+          "training_tables_only": true,
+          "rows": 9058,
+          "invalid_time_rows": 0,
+          "missing_times_are_cold": true,
+          "per_key_groups_overlap": true,
+          "period_depth_definition": "distinct_strictly_earlier_training_periods_for_entity",
+          "keys": [
+            {
+              "key_index": 0,
+              "columns": [
+                "floor_area",
+                "building_class",
+                "State_Factor",
+                "facility_type"
+              ],
+              "cold_rows": 7286,
+              "warm_rows": 1772,
+              "history_available_fraction": 0.19562817398984322,
+              "prior_training_rows": {
+                "min": 0,
+                "mean": 0.2104217266504747,
+                "median": 0.0,
+                "p90": 1.0,
+                "max": 5
+              },
+              "prior_period_depth": {
+                "min": 0,
+                "mean": 0.19562817398984322,
+                "median": 0.0,
+                "p90": 1.0,
+                "max": 1
+              },
+              "period_depth_rows": {
+                "0": 7286,
+                "1": 1772,
+                "2": 0,
+                "3_plus": 0
+              },
+              "errors": {
+                "cold": {
+                  "rows": 7286,
+                  "rmse": 47.34025849612904,
+                  "mae": 26.384229454059827,
+                  "bias": 3.455459458658119,
+                  "squared_error_fraction": 0.48983485596286236,
+                  "mse_contribution": 1802.6777591812313
+                },
+                "warm": {
+                  "rows": 1772,
+                  "rmse": 97.96566669440666,
+                  "mae": 91.61022963446442,
+                  "bias": 90.3996088076177,
+                  "squared_error_fraction": 0.5101651440371378,
+                  "mse_contribution": 1877.4967674716952
+                }
+              }
+            }
+          ],
+          "errors": {
+            "status": "ok",
+            "scale": "original_target",
+            "bias_definition": "mean_prediction_minus_target",
+            "squared_error_fraction_denominator": "all_validation_rows",
+            "zero_total_squared_error_fraction": 0.0,
+            "predictions_recomputed": false,
+            "diagnostic_updates_fitted_state": false,
+            "overall": {
+              "rows": 9058,
+              "rmse": 60.664442028695255,
+              "mae": 39.144272766013565,
+              "bias": 20.4641846348953,
+              "squared_error_fraction": 1.0,
+              "mse_contribution": 3680.1745266529265
+            }
+          }
+        }
+      }
+    ]
+  },
+  "other_checked_contracts": {
+    "strictly_earlier_target_history": "Source and synthetic tests confirm same-time/future labels are excluded; no evidence of target leakage. Tables contain only the supplied fit labels.",
+    "row_alignment": "Offsets are computed on encoded train/valid/test frames before feature building; prediction accepts aligned one-dimensional finite offsets; no sign or row-alignment defect found.",
+    "residual_metric_translation": "For an aligned fixed offset, subtracting it from truth and adding it to prediction preserves RMSE/MAE; the algebra is correct.",
+    "cold_fallback": "Zero historical baseline means cold rows use the learned residual/raw model output. It is not a global-mean fallback and is unsafe to assume a warm residual model exists when fit had only cold rows.",
+    "smoothing": "smoothing affects mean only for nonempty histories; last_mean remains the unsmoothed most recent per-period entity mean. Increasing smoothing does not directly regularize the active last_mean residual offset.",
+    "fair_loss": "fair_c is recomputed from fit-only residual MAD. With all-zero fit offsets it is the MAD of raw training target; no validation dependence found.",
+    "history_keys": "Composite keys use explicit canonical components, numeric normalization and length-prefix encoding; the first key defines residual offset. Coarse entity-key collisions are a modeling risk, not a hash collision."
+  },
+  "future_corrections_not_applied": [
+    {
+      "priority": "P1",
+      "change": "Fit-time whole-recipe fallback when there are zero warm training rows",
+      "details": "Before fitting, measure usable historical support with training rows only. If no warm training support exists, select and record an explicit nonresidual recipe for this entire fitted bundle; subtract zero at fit and add zero at every predict/reload. Persist requested versus effective recipe and fallback reason in provenance. Use no validation labels to choose the branch.",
+      "caveat": "Simply retaining constant history columns or zeroing offsets only at training does not solve the mismatch. This must be tested in a separate revision against the same earliest fold, not used to relabel existing FAIL evidence."
+    },
+    {
+      "priority": "P2",
+      "change": "Explicit generic cold/warm model composition",
+      "details": "Train a cold-start raw-target expert and, only with sufficient warm training examples, a residual expert using causal history; use a fit-defined coverage/depth rule to dispatch. If warm expert is unavailable, the raw expert handles all queries. Budget and full refit/reload ancestry must cover both.",
+      "caveat": "No per-dataset/ID hardcode; complexity and duplicated fit cost need a whole-recipe comparison and guard. Query availability alone is insufficient evidence for enabling a learned residual expert."
+    },
+    {
+      "priority": "P2",
+      "change": "Predeclared temporal validation with warmup and separately reported cold-start stress",
+      "details": "For a future protocol, require history-bearing train periods before measuring the warm residual branch, while retaining the earliest cold-start stress fold to evaluate the whole fallback recipe. Report cold/warm coverage and horizon separately, and keep original temporal direction.",
+      "caveat": "Do not remove or downweight the failing fold after seeing this result, alter frozen V37 splits, or claim later-fold gains alone qualify the current recipe."
+    },
+    {
+      "priority": "P1",
+      "change": "Expose history support to planner and runtime metadata before spending fit budget",
+      "details": "Record training warm/cold rows, nonzero-baseline support, retained history columns and active effective residual mode. Give these facts to MiMo so smoothing or capacity edits cannot be mistaken for a fix to an unsupported offset contract."
+    }
+  ],
+  "limits": [
+    "Actual saved metrics show the pathology and support mismatch; no new model fit or prediction counterfactual was run, so the fraction of the RMSE failure caused by this mechanism is not numerically isolated.",
+    "General temporal/entity distribution shift and changed cold-start prevalence also exist; this finding does not justify discarding validation guards.",
+    "Primary30.77 and selected43.99 are internal development values, not external quality."
+  ],
+  "model_fits": 0,
+  "provider_calls": 0,
+  "original_train_csv_read": false,
+  "external_labels_read": false,
+  "prediction_contents_read": false,
+  "frozen_files_modified": false
+}

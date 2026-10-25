@@ -1,0 +1,167 @@
+{
+  "source": "experiments/v22_full_budget_20261022/comparison.json",
+  "all_four_attempts_completed_before_labels": true,
+  "passed_attempts": 4,
+  "cases": [
+    {
+      "case": "original_classification_shift",
+      "metric": "macro_f1",
+      "arms": {
+        "current_llm": {
+          "passed": true,
+          "outer_metrics": {
+            "accuracy": 0.7897576172023403,
+            "macro_f1": 0.6604102132851293,
+            "weighted_f1": 0.7970655391348064
+          },
+          "resource_usage": {
+            "affinity_verified": true,
+            "cpu_seconds_lower_bound": 7599.15,
+            "deadline_exceeded": false,
+            "log_reader_finished": true,
+            "memory_exceeded": false,
+            "peak_rss_mb": 1728.844,
+            "resource_violation": null,
+            "returncode": 0,
+            "rss_scope": "sum_of_sampled_descendant_process_RSS_including_separate_sessions",
+            "sample_interval_seconds": 0.25,
+            "samples": 9992,
+            "supervised_wall_seconds": 2530.185,
+            "termination_grace_seconds": 0.25
+          },
+          "model_requested": "minimax-m3.1-flash-free",
+          "response_models_observed": [
+            "minimax-m3.1-flash-free"
+          ],
+          "api_attempts": 12,
+          "valid_llm_responses": 10,
+          "primary_attempts": 72,
+          "new_llm_candidates_trained": 3,
+          "selected_llm_provenance_weight": 0.0
+        },
+        "previous_v21_llm": {
+          "passed": true,
+          "outer_metrics": {
+            "accuracy": 0.7947724337056454,
+            "macro_f1": 0.6575758102476581,
+            "weighted_f1": 0.8000571981029395
+          },
+          "resource_usage": {
+            "affinity_verified": true,
+            "cpu_seconds_lower_bound": 23465.08,
+            "deadline_exceeded": false,
+            "log_reader_finished": true,
+            "memory_exceeded": false,
+            "peak_rss_mb": 1607.758,
+            "resource_violation": null,
+            "returncode": 0,
+            "rss_scope": "sum_of_sampled_descendant_process_RSS_including_separate_sessions",
+            "sample_interval_seconds": 0.25,
+            "samples": 14492,
+            "supervised_wall_seconds": 3711.021,
+            "termination_grace_seconds": 0.25
+          },
+          "model_requested": "minimax-m3.1-flash-free",
+          "response_models_observed": [],
+          "api_attempts": 4,
+          "valid_llm_responses": 0,
+          "primary_attempts": 72,
+          "new_llm_candidates_trained": 0,
+          "selected_llm_provenance_weight": 0.0
+        }
+      },
+      "both_arms_trained_llm_comparison": {
+        "available": false,
+        "outcome": "unavailable_without_both_arms_novel_llm_training",
+        "quality_gain": null
+      }
+    },
+    {
+      "case": "waveform_v1",
+      "metric": "macro_f1",
+      "arms": {
+        "current_llm": {
+          "passed": true,
+          "outer_metrics": {
+            "accuracy": 0.868,
+            "macro_f1": 0.8681388088832679,
+            "weighted_f1": 0.8678080161330898
+          },
+          "resource_usage": {
+            "affinity_verified": true,
+            "cpu_seconds_lower_bound": 276.64,
+            "deadline_exceeded": false,
+            "log_reader_finished": true,
+            "memory_exceeded": false,
+            "peak_rss_mb": 481.512,
+            "resource_violation": null,
+            "returncode": 0,
+            "rss_scope": "sum_of_sampled_descendant_process_RSS_including_separate_sessions",
+            "sample_interval_seconds": 0.25,
+            "samples": 4388,
+            "supervised_wall_seconds": 1111.948,
+            "termination_grace_seconds": 0.25
+          },
+          "model_requested": "minimax-m3.1-flash-free",
+          "response_models_observed": [
+            "minimax-m3.1-flash-free"
+          ],
+          "api_attempts": 11,
+          "valid_llm_responses": 8,
+          "primary_attempts": 72,
+          "new_llm_candidates_trained": 2,
+          "selected_llm_provenance_weight": 0.0
+        },
+        "previous_v21_llm": {
+          "passed": true,
+          "outer_metrics": {
+            "accuracy": 0.868,
+            "macro_f1": 0.8681388088832679,
+            "weighted_f1": 0.8678080161330898
+          },
+          "resource_usage": {
+            "affinity_verified": true,
+            "cpu_seconds_lower_bound": 1958.64,
+            "deadline_exceeded": false,
+            "log_reader_finished": true,
+            "memory_exceeded": false,
+            "peak_rss_mb": 519.496,
+            "resource_violation": null,
+            "returncode": 0,
+            "rss_scope": "sum_of_sampled_descendant_process_RSS_including_separate_sessions",
+            "sample_interval_seconds": 0.25,
+            "samples": 3191,
+            "supervised_wall_seconds": 823.229,
+            "termination_grace_seconds": 0.25
+          },
+          "model_requested": "minimax-m3.1-flash-free",
+          "response_models_observed": [
+            "minimax-m3.1-flash-free"
+          ],
+          "api_attempts": 9,
+          "valid_llm_responses": 5,
+          "primary_attempts": 72,
+          "new_llm_candidates_trained": 4,
+          "selected_llm_provenance_weight": 0.0
+        }
+      },
+      "both_arms_trained_llm_comparison": {
+        "available": true,
+        "outcome": "tie",
+        "quality_gain": 0.0
+      }
+    }
+  ],
+  "limitations": [
+    "Both original classification and Waveform outer splits were exposed in the sealed quick comparison. This is a diagnostic followup, not a fresh holdout or SOTA benchmark.",
+    "Both arms enable the same MiniMax free route and generated features. There is no offline arm or automatic model/provider fallback.",
+    "10620 seconds (2h57m) is a per-attempt ceiling including startup, imports, API time, search, refits and prediction. The submit-default portfolio and 72 primary trials are retained; the agent may stop early. No artificial waiting or automatic retry is used.",
+    "One seed, two datasets and one outer split per dataset cannot establish robust superiority. LLM responses are stochastic and provider availability can differ between attempts.",
+    "Two simultaneous jobs use disjoint eight-CPU pools. Each process tree has a 32768 MiB sampled RSS ceiling; two dedicated 32-GiB reservations are not provided on the roughly 60824-MiB shared host.",
+    "The sealed V21 source/native/distribution runtime is reused; both release archives and executor dependencies are separately hashed. Excluded bytecode is not fully sealed.",
+    "Technical pass, successful responses, novel LLM candidates actually trained, generated-code execution and selected lineage/code weight are separate outcomes. Both arms must have successful novel LLM training for a treated comparison; zero final LLM weight is legitimate.",
+    "Selected ancestry and same-recipe inner ablations are evidence of execution and selection, not proof of causal outer improvement. Whole-mode differences include API delays, search ordering and early stopping.",
+    "All four final attempts, including failures, must complete before the single external evaluation. An interrupted attempt without its receipt is not silently retried or counted as passed."
+  ],
+  "interpretation": "Completed historical V22/V21 benchmark. Original V21 had no successful provider response; no reliable two-live-agent comparison. No selected LLM lineage in either task/arm. This is not a V23 harness quality evaluation."
+}

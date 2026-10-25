@@ -1,0 +1,390 @@
+{
+  "trial_id": "temporal_01_candidate",
+  "candidate": {
+    "family": "lightgbm",
+    "params": {
+      "n_estimators": 1500,
+      "num_leaves": 63,
+      "learning_rate": 0.04,
+      "min_child_samples": 35,
+      "reg_lambda": 5.0,
+      "colsample_bytree": 0.9
+    },
+    "features": {
+      "temporal_history": {
+        "time_column": "Year_Factor",
+        "keys": [
+          [
+            "floor_area",
+            "building_class",
+            "State_Factor",
+            "facility_type",
+            "year_built"
+          ]
+        ],
+        "smoothing": 2.0,
+        "residual_baseline": "last_mean"
+      }
+    },
+    "class_weight_power": 0.0,
+    "target_transform": "none",
+    "origin": "builtin",
+    "parent_origin": "builtin",
+    "parent_id": "t002_bd7d5b2a",
+    "reference_ids": [],
+    "changed_component": "historical_residual",
+    "hypothesis": "Repeated entities span multiple periods: test strictly past-only target history while excluding the query period; learn a residual correction to the latest known entity target",
+    "history_parent_binding": {
+      "policy": "completed_bootstrap_same_family_v39",
+      "status": "materialized",
+      "parent_trial_id": "t002_bd7d5b2a",
+      "parent_primary_utility": -43.98716696842748
+    }
+  },
+  "purpose": "secondary_validation",
+  "status": "ok",
+  "score": 48.65210568025324,
+  "utility": -48.65210568025324,
+  "split_hash": "658c272b1c94658a2baf6d578a80c10f9ae4202522b54f0c57dcd71f7abc28b3",
+  "metadata": {
+    "family": "lightgbm",
+    "training_input_rows": 2117,
+    "training_effective_rows": 2117,
+    "training_cleaning": {
+      "schema_version": 1,
+      "config": {
+        "method": "none"
+      },
+      "scope": "supplied_training_rows_only",
+      "detector_uses_target": false,
+      "target_used_only_for_class_retention_guard": false,
+      "input_rows": 2117,
+      "method": "none",
+      "seed": 20261028,
+      "actual_detector_fits": 0,
+      "detector_instances": 0,
+      "detector_fit_count_semantics": "physical_sklearn_fit_calls_in_warm_start_chunks",
+      "fit_rows": 0,
+      "scored_rows": 0,
+      "selected_columns": [],
+      "tie_policy": "descending_X_only_score_then_ascending_original_position",
+      "input_frames_mutated": false,
+      "validation_or_test_rows_filtered": false,
+      "status": "disabled",
+      "reason": "cleaning_disabled",
+      "kept_rows": 2117,
+      "affected_rows": 0,
+      "removed_rows": 0,
+      "elapsed_seconds": 4.597900260705501e-05,
+      "retained_positions_sha256": "a022773e5e4791e9205108dc29cc019e7704a825928361c00e9492e2ed10d36a",
+      "weights_sha256": "3c7ee55b4fab708e5bafe79aba9cd4289b47efbab56c8dca1ce904a193f24378"
+    },
+    "target_transform": "none",
+    "target_baseline": null,
+    "requested_target_baseline": "last_mean",
+    "history_support": {
+      "policy": "fit_defined_history_support_v38",
+      "scope": "supplied_fit_rows_only",
+      "key_index": 0,
+      "training_rows": 2117,
+      "training_periods": 1,
+      "warm_training_rows": 0,
+      "cold_training_rows": 2117,
+      "warm_training_fraction": 0.0,
+      "nonzero_training_baseline_rows": 0,
+      "requested_baseline": "last_mean",
+      "effective_baseline": "none",
+      "fallback_applied": true,
+      "reason": "no_warm_training_rows",
+      "validation_labels_used": false,
+      "query_rows_used": false,
+      "recomputed_for_each_fit": true,
+      "requested_residual_loss": "squared",
+      "effective_loss": "squared",
+      "training_target_scale": "original_target",
+      "fair_c_source": "not_applicable"
+    },
+    "residual_loss": "squared",
+    "training_target_scale": "original_target",
+    "residual_loss_scope": "raw_target_fallback",
+    "fair_c": null,
+    "fair_c_source": null,
+    "class_weight_power": 0.0,
+    "domain_weighting": {
+      "requested": false,
+      "applied": false
+    },
+    "ignored_parameters": [],
+    "feature_seconds": 0.45529141000588425,
+    "validation_rows_with_unseen_training_class": 0,
+    "classes_seen": [],
+    "selection_metric": "rmse",
+    "selection_scale": "original_target",
+    "features": {
+      "n_input_features": 67,
+      "n_output_features": 59,
+      "n_categorical_features": 3,
+      "dropped_columns": [
+        "Year_Factor",
+        "days_below_minus18C",
+        "days_above_43C",
+        "__history_0_mean",
+        "__history_0_std",
+        "__history_0_count",
+        "__history_0_last_mean",
+        "__history_0_cold_start"
+      ],
+      "dropped_generated_columns": [],
+      "log_columns": [],
+      "category_interactions": [],
+      "numeric_interactions": [],
+      "category_cardinalities": {
+        "State_Factor": 6,
+        "building_class": 5,
+        "facility_type": 47
+      }
+    },
+    "temporal_history": {
+      "enabled": true,
+      "time_column": "Year_Factor",
+      "time_kind": "numeric",
+      "keys": [
+        [
+          "floor_area",
+          "building_class",
+          "State_Factor",
+          "facility_type",
+          "year_built"
+        ]
+      ],
+      "smoothing": 2.0,
+      "residual_baseline": "last_mean",
+      "effective_residual_baseline": "none",
+      "training_support": {
+        "policy": "fit_defined_history_support_v38",
+        "scope": "supplied_fit_rows_only",
+        "key_index": 0,
+        "training_rows": 2117,
+        "training_periods": 1,
+        "warm_training_rows": 0,
+        "cold_training_rows": 2117,
+        "warm_training_fraction": 0.0,
+        "nonzero_training_baseline_rows": 0,
+        "requested_baseline": "last_mean",
+        "effective_baseline": "none",
+        "fallback_applied": true,
+        "reason": "no_warm_training_rows",
+        "validation_labels_used": false,
+        "query_rows_used": false,
+        "recomputed_for_each_fit": true,
+        "requested_residual_loss": "squared",
+        "effective_loss": "squared",
+        "training_target_scale": "original_target",
+        "fair_c_source": "not_applicable"
+      },
+      "training_rows": 2117,
+      "training_rows_with_time": 2117,
+      "n_periods": 1,
+      "n_features": 5,
+      "lag_columns": [],
+      "lag_selection": [],
+      "lag_scale": {},
+      "include_time_gap": false,
+      "include_target_trend": false,
+      "strictly_earlier_periods_only": true,
+      "validation_diagnostics": {
+        "status": "ok",
+        "scope": "validation_only_descriptive_not_selection_evidence",
+        "strictly_earlier_periods_only": true,
+        "training_tables_only": true,
+        "rows": 9058,
+        "invalid_time_rows": 0,
+        "missing_times_are_cold": true,
+        "per_key_groups_overlap": true,
+        "period_depth_definition": "distinct_strictly_earlier_training_periods_for_entity",
+        "keys": [
+          {
+            "key_index": 0,
+            "columns": [
+              "floor_area",
+              "building_class",
+              "State_Factor",
+              "facility_type",
+              "year_built"
+            ],
+            "cold_rows": 7417,
+            "warm_rows": 1641,
+            "history_available_fraction": 0.18116582026937514,
+            "prior_training_rows": {
+              "min": 0,
+              "mean": 0.1820490174431442,
+              "median": 0.0,
+              "p90": 1.0,
+              "max": 2
+            },
+            "prior_period_depth": {
+              "min": 0,
+              "mean": 0.18116582026937514,
+              "median": 0.0,
+              "p90": 1.0,
+              "max": 1
+            },
+            "period_depth_rows": {
+              "0": 7417,
+              "1": 1641,
+              "2": 0,
+              "3_plus": 0
+            },
+            "errors": {
+              "cold": {
+                "rows": 7417,
+                "rmse": 47.523124747653945,
+                "mae": 26.643182735808626,
+                "bias": -0.13618811204529552,
+                "squared_error_fraction": 0.781272714739863,
+                "mse_contribution": 1849.2939126008237
+              },
+              "warm": {
+                "rows": 1641,
+                "rmse": 53.458281114854344,
+                "mae": 27.557803089863526,
+                "bias": -0.45934805915075305,
+                "squared_error_fraction": 0.21872728526013696,
+                "mse_contribution": 517.7334745217062
+              }
+            }
+          }
+        ],
+        "training_support": {
+          "policy": "fit_defined_history_support_v38",
+          "scope": "supplied_fit_rows_only",
+          "key_index": 0,
+          "training_rows": 2117,
+          "training_periods": 1,
+          "warm_training_rows": 0,
+          "cold_training_rows": 2117,
+          "warm_training_fraction": 0.0,
+          "nonzero_training_baseline_rows": 0,
+          "requested_baseline": "last_mean",
+          "effective_baseline": "none",
+          "fallback_applied": true,
+          "reason": "no_warm_training_rows",
+          "validation_labels_used": false,
+          "query_rows_used": false,
+          "recomputed_for_each_fit": true,
+          "requested_residual_loss": "squared",
+          "effective_loss": "squared",
+          "training_target_scale": "original_target",
+          "fair_c_source": "not_applicable"
+        },
+        "errors": {
+          "status": "ok",
+          "scale": "original_target",
+          "bias_definition": "mean_prediction_minus_target",
+          "squared_error_fraction_denominator": "all_validation_rows",
+          "zero_total_squared_error_fraction": 0.0,
+          "predictions_recomputed": false,
+          "diagnostic_updates_fitted_state": false,
+          "overall": {
+            "rows": 9058,
+            "rmse": 48.65210568025324,
+            "mae": 26.80888068248605,
+            "bias": -0.19473364894086292,
+            "squared_error_fraction": 1.0,
+            "mse_contribution": 2367.02738712253
+          }
+        }
+      }
+    },
+    "training_objective": "regression",
+    "early_stopping_metric": "unweighted_rmse",
+    "cooperative_deadline_reached": false,
+    "full_fit_natural_convergence": false,
+    "total_seconds": 0.7629624950059224,
+    "requested_max_seconds": 39.992253849995905,
+    "threads": 1
+  },
+  "worker_isolation": {
+    "sandboxed": true,
+    "filesystem_isolated": true,
+    "network_isolated": true,
+    "reason": "",
+    "landlock_abi": 7
+  },
+  "worker_started": true,
+  "training_started": true,
+  "training_completed": true,
+  "execution": {
+    "status": "ok",
+    "returncode": 0
+  },
+  "actual_training_rows": 2117,
+  "elapsed_seconds": 1.324086617998546,
+  "best_iteration": 61,
+  "effective_config": {
+    "family": "lightgbm",
+    "params": {
+      "n_estimators": 1500,
+      "learning_rate": 0.04,
+      "num_leaves": 63,
+      "min_child_samples": 35,
+      "colsample_bytree": 0.9,
+      "subsample": 0.85,
+      "subsample_freq": 1,
+      "reg_alpha": 0.05,
+      "reg_lambda": 5.0,
+      "max_bin": 255,
+      "max_depth": -1,
+      "min_child_weight": 0.001,
+      "min_split_gain": 0.0,
+      "early_stopping_rounds": 75,
+      "residual_loss": "squared"
+    },
+    "features": {
+      "temporal_history": {
+        "time_column": "Year_Factor",
+        "keys": [
+          [
+            "floor_area",
+            "building_class",
+            "State_Factor",
+            "facility_type",
+            "year_built"
+          ]
+        ],
+        "smoothing": 2.0,
+        "residual_baseline": "last_mean"
+      },
+      "domain_weighting": "none",
+      "frequency_encoding": false,
+      "row_aggregates": false,
+      "drop_constant": true,
+      "numeric_coercion": true,
+      "parse_datetimes": false,
+      "missing_count": false,
+      "missing_indicators": false,
+      "numeric_coercion_threshold": 0.98,
+      "max_categories": 4096,
+      "min_category_count": 1,
+      "log_skew": false,
+      "category_interactions": false,
+      "pairwise": []
+    },
+    "target_transform": "none"
+  },
+  "execution_settings": {
+    "seed": 20261028,
+    "threads": 1,
+    "memory_mb": 8192,
+    "time_cap_seconds": 40
+  },
+  "physical_result_evidence": {
+    "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/versions/v41_semantic_admission/validation/rev4_actual_001/materialized_exactzip_001/temporal_01_candidate/result.json",
+    "sha256": "32feef030abfbf2999940ba5a1e63600e0519cfbe2e707f2a0e7c06fd0688403"
+  },
+  "physical_request_evidence": {
+    "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/versions/v41_semantic_admission/validation/rev4_actual_001/materialized_exactzip_001/temporal_01_candidate/request.json",
+    "sha256": "c19c91aff5ffd904908b87c06e46fa18a0131e6f2ac4cce0e855759e0c1fd842"
+  },
+  "scope": "separate bounded prelaunch validation; not a live LLM run"
+}

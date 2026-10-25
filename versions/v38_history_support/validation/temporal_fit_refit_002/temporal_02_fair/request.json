@@ -1,0 +1,127 @@
+{
+  "work_dir": "/home/lockr/projects/FrankenML_AlphaFuture2026/versions/v38_history_support/validation/temporal_fit_refit_002/temporal_02_fair",
+  "package_root": "/home/lockr/projects/FrankenML_AlphaFuture2026/versions/v38_history_support/validation/temporal_fit_refit_002/exact_zip",
+  "task_type": "regression",
+  "metric": "rmse",
+  "n_classes": 0,
+  "candidate": {
+    "family": "lightgbm",
+    "params": {
+      "n_estimators": 1200,
+      "num_leaves": 31,
+      "learning_rate": 0.05,
+      "min_child_samples": 25,
+      "reg_lambda": 2.0,
+      "max_bin": 127,
+      "residual_loss": "fair"
+    },
+    "features": {
+      "temporal_history": {
+        "time_column": "Year_Factor",
+        "keys": [
+          [
+            "floor_area",
+            "building_class",
+            "State_Factor",
+            "facility_type",
+            "year_built"
+          ]
+        ],
+        "smoothing": 2.0,
+        "residual_baseline": "last_mean"
+      },
+      "missing_count": true
+    },
+    "target_transform": "none",
+    "class_weight_power": 0.0,
+    "hypothesis": "t017 overpredicts the lowest-target decile by +14.31 and its cold-history rows carry 0.636 of squared error, so a fair (robust) training loss that downweights large residuals while keeping rmse scoring and the last_mean baseline may reduce that bias; refuted if the child's inner rmse is not below 31.506.",
+    "parent_id": "t017_a8104809",
+    "reference_ids": [],
+    "origin": "llm",
+    "evidence_claims": [
+      {
+        "fact_id": "t017_a8104809:score",
+        "value": 31.50643221568573
+      },
+      {
+        "fact_id": "t017_a8104809:temporal_history.key.0.cold.squared_error_fraction",
+        "value": 0.636029830421921
+      },
+      {
+        "fact_id": "t017_a8104809:temporal_history.key.0.cold.bias",
+        "value": 8.962225954284392
+      }
+    ],
+    "column_validation": {
+      "status": "deferred",
+      "reason": "requires_actual_temporal_representation"
+    },
+    "evidence_audit": {
+      "status": "passed",
+      "passed": true,
+      "checks": [
+        {
+          "claim_index": 0,
+          "passed": true,
+          "fact_id": "t017_a8104809:score",
+          "observed_value": 31.50643221568573,
+          "claimed_value": 31.50643221568573
+        },
+        {
+          "claim_index": 1,
+          "passed": true,
+          "fact_id": "t017_a8104809:temporal_history.key.0.cold.squared_error_fraction",
+          "observed_value": 0.636029830421921,
+          "claimed_value": 0.636029830421921
+        },
+        {
+          "claim_index": 2,
+          "passed": true,
+          "fact_id": "t017_a8104809:temporal_history.key.0.cold.bias",
+          "observed_value": 8.962225954284392,
+          "claimed_value": 8.962225954284392
+        }
+      ],
+      "errors": [],
+      "claims_checked": 3,
+      "facts_available": 126,
+      "claim_requirement_active": true,
+      "scope": "Structured observed-fact citations only; free-form reasoning and causal claims are not verified.",
+      "call": 7,
+      "request_sha256": "80e1f9548ae17a00b23376594c4db499c2badb3dec616f5cc5be209905e97fa8",
+      "observed_facts_sha256": "544f6488827dc71af89c16d3925b02051b352c6dfcca0cbdbaf2f7bfbaf16ae9"
+    },
+    "proposal_parent_diff": {
+      "semantic_change": true,
+      "changes": [
+        {
+          "path": "params.residual_loss",
+          "before": "squared",
+          "after": "fair"
+        }
+      ],
+      "candidate_fingerprint": "d5b88bccf57aa510",
+      "parent_fingerprint": "e79182629cf08054"
+    },
+    "proposal_provenance": {
+      "schema_version": 1,
+      "stage": "planner_acceptance_before_queue",
+      "raw_proposal_sha256": "7852e8689914e029ddee9a0ee76f08ad6441c0068ab21726386c083bdb549966",
+      "resolved_recipe_sha256": "4fe7f219ac2201e6802a56f571399097847e26593d775af9fd554a75f4197c18",
+      "normalized_recipe_sha256": "4fe7f219ac2201e6802a56f571399097847e26593d775af9fd554a75f4197c18",
+      "raw_parent_id": "t017_a8104809",
+      "proposal_index": 0,
+      "call": 7,
+      "request_sha256": "80e1f9548ae17a00b23376594c4db499c2badb3dec616f5cc5be209905e97fa8",
+      "documented_normalizations": []
+    }
+  },
+  "seed": 20261028,
+  "threads": 8,
+  "max_seconds": 40,
+  "save_model": true,
+  "toolkit_enabled": true,
+  "task_metadata": {
+    "text_columns": []
+  }
+}

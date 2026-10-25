@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "created_at_utc": "2026-10-24T14:47:42.447238+00:00",
+  "scope": "Tiny synthetic CPU1 tests and read-only controller interface review; no actual-task fits, provider calls, external labels or predictions",
+  "test_command": "PYTHONDONTWRITEBYTECODE=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 /home/lockr/.cache/frankenml_v29_validation_runtime_20261023/bin/python -m unittest discover -s experiments/v34_source_research_20261024/code/classification -p test_*.py -q",
+  "tests": 21,
+  "passed": true,
+  "wall_seconds": 4.393,
+  "source_sha256": {
+    "experiments/v34_source_research_20261024/code/classification/research.py": "07f847001f0b991b3ee9bb558d092736801703fd681269face36fd66976f277b",
+    "experiments/v34_source_research_20261024/code/classification/research_notes.json": "31f692989010ddf4d62a31331d42a70eaa7071d0b498c85c432787973938fd0e",
+    "experiments/v34_source_research_20261024/code/classification/study_design.json": "2a725db5644f435875f6476829bcf3fc7e462349970ea81fc20a26024f6a3afc",
+    "experiments/v34_source_research_20261024/code/classification/test_legacy_preprocessing.py": "e2a71c46d87408d8bac761dbffea681956c70ca1f85548e4a3f71780c3819fcd",
+    "experiments/v34_source_research_20261024/code/classification/test_study_adapter.py": "3364db8f015b3dbcfa7dc861898384ca3ca8a44f900502a9474593951858cd69"
+  },
+  "controller_review": {
+    "path": "experiments/v34_source_research_20261024/code/study.py",
+    "sha256_at_review": "71e392b4a1234872f734163e15f76b580cc3fa43bbfaaa358658d41130a8cdba",
+    "original_base_recipe_for_oof": true,
+    "locked_bias_and_rounds_for_refit": true,
+    "tree_lock_before_neural": true,
+    "fixed_neural_addition_weight": 0.1,
+    "confirmation_locked_before_single_read": true,
+    "no_fit_or_runtime_mutation": true
+  },
+  "remaining_limitations": [
+    "No claimed compatible ten-class public solution meeting .68 was independently verified; nine-class and binary claims rejected.",
+    "Source-study 7200s versus live-agent 3600s is not equal compute even when both use CPU8.",
+    "Grouped OOF requires every fixed fit/stop/held fold to contain every class; unsupported sparse layouts fail terminally, with no seed or split search.",
+    "OOF bias fitting score is a calibration-training diagnostic; outer development/one-shot confirmation are reported separately.",
+    "Native adapters use cooperative time bounds and parent hard timeout; candidate deadline failure does not trigger retry."
+  ]
+}

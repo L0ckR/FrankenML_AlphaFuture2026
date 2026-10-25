@@ -1,0 +1,136 @@
+{
+  "schema": "v41_rev8_independent_winsor_default_diagnosis_v1",
+  "status": "CONFIRMED_OBSERVER_FALSE_POSITIVE",
+  "archive_sha256": "cd505d5f49312aecacb42e94b33d4a73ddede34839b9289425aaa90b66cfa197",
+  "trial_id": "t008_f857000a",
+  "wire": {
+    "call": 5,
+    "request_sha256": "de199ab2bff7c93ec6382269a4d105f61301308e53eaa91b668c4a3e57854c6c",
+    "payload_sha256": "451cf8ef34974fb6b680f8f1a43443ee4897e6b986df29c02297f20dbc751ee7",
+    "response_model": "mimo-v2.6-flash",
+    "response_text_sha256": "8f61aa1bdc7f186ff91237e192145f20a48cac1f99a2ae7f0715f90eff825726",
+    "observed_facts_sha256": "ce26036c74f7add0af663dc61c95e6dbf97f2998d78d2fe8fb9610673bf14236"
+  },
+  "current_adapter_result": {
+    "passed": false,
+    "reason": "transform_change_outside_order_or_empty_numeric"
+  },
+  "raw_fitted_transforms": {
+    "numeric": [
+      {
+        "column": "smean",
+        "kind": "winsorize"
+      },
+      {
+        "column": "dmean",
+        "kind": "winsorize"
+      }
+    ]
+  },
+  "production_normalized_fitted_transforms": {
+    "numeric": [
+      {
+        "column": "dmean",
+        "kind": "winsorize",
+        "lower": 0.01,
+        "upper": 0.99
+      },
+      {
+        "column": "smean",
+        "kind": "winsorize",
+        "lower": 0.01,
+        "upper": 0.99
+      }
+    ],
+    "groups": []
+  },
+  "independently_projected_recipe_equals_accepted": true,
+  "exact_zip_validator_reproduces_projection": true,
+  "exact_zip_resolver_sanitizer_reproduces_accepted_recipe": true,
+  "all_three_provenance_hashes_verified": true,
+  "unique_matching_normalization_event": true,
+  "evidence_citations_verified": true,
+  "inserted_defaults": [
+    {
+      "column": "smean",
+      "path": "lower",
+      "source": "absent",
+      "default": 0.01
+    },
+    {
+      "column": "smean",
+      "path": "upper",
+      "source": "absent",
+      "default": 0.99
+    },
+    {
+      "column": "dmean",
+      "path": "lower",
+      "source": "absent",
+      "default": 0.01
+    },
+    {
+      "column": "dmean",
+      "path": "upper",
+      "source": "absent",
+      "default": 0.99
+    }
+  ],
+  "negative_tests": [
+    {
+      "case": "changed_bound",
+      "rejected": true
+    },
+    {
+      "case": "changed_parameter",
+      "rejected": true
+    },
+    {
+      "case": "changed_column",
+      "rejected": true
+    },
+    {
+      "case": "explicit_requested_bound_preserved",
+      "passed": true
+    }
+  ],
+  "recommended_scope": "A new source-bound observer may recognize absent winsorize lower=.01 and upper=.99 plus existing ordering/empty-list rules. Do not allow arbitrary changed values, explicit bound replacement, ancestry or provenance omission.",
+  "evidence_files": [
+    {
+      "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v41_rev8_normalization_diagnosis_20261025/verify_fitted_defaults.py",
+      "sha256": "f7f0f3e4547d25cccb24d65a2c298a3c3e985027e5fc6f63f2c696fab2a87b03"
+    },
+    {
+      "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/scripts/audit_v41_rev3_tools.py",
+      "sha256": "ad2b2679e5141025ec24157a06fb08cf9bfc5fb922ffc4636fc009ee7662a2bb"
+    },
+    {
+      "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/submissions/frankenml_solution_v41_rev8_temporal_admission_candidate_flat.zip",
+      "sha256": "cd505d5f49312aecacb42e94b33d4a73ddede34839b9289425aaa90b66cfa197"
+    },
+    {
+      "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/versions/v41_rev8_temporal_admission/src/frankenml_fitted_transforms.py",
+      "sha256": "0b12a799eba84aa83691e029edd25b63c2d02b8c0971b9d380b68bbd2d99eb3b"
+    },
+    {
+      "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/versions/v41_rev8_temporal_admission/src/frankenml_candidates.py",
+      "sha256": "321310a82a2c7fcf6f2f405044ec630ed8b3c6372cf01a7443a91d1e2b56cf0b"
+    },
+    {
+      "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v41_rev3_three_hour_20261024/comparison_three_hour/runs/s20261028/v41/original_classification_shift/task/frankenml_runs/20261024T235634_ef2cb815d7e845d8bacdc8defc6d828c/llm_events.jsonl",
+      "sha256": "6b2abc38c4039d93c12e39e2ed8f32dd435bfe3d0536abc2d7427fb2aefabab0"
+    },
+    {
+      "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v41_rev3_three_hour_20261024/comparison_three_hour/runs/s20261028/v41/original_classification_shift/task/frankenml_runs/20261024T235634_ef2cb815d7e845d8bacdc8defc6d828c/trials.json",
+      "sha256": "4c10309a878009083f1c4eb2741df89094ae5f15cd0d5a8bf33e68162ed7b25c"
+    },
+    {
+      "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v41_rev3_three_hour_20261024/comparison_three_hour/runs/s20261028/v41/original_classification_shift/task/frankenml_runs/20261024T235634_ef2cb815d7e845d8bacdc8defc6d828c/trials/t008_f857000a/candidate.json",
+      "sha256": "d41068b7bd67d7c7a925bf508812af7234d93d1eced421c43ba58b77aafa0df0"
+    }
+  ],
+  "api_calls": 0,
+  "fits": 0,
+  "external_data_read": false,
+  "frozen_files_modified": false
+}

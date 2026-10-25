@@ -1,0 +1,1 @@
+Task type: classification. Primary metric: Macro F1. Predict target for test.csv. Train: train.csv. Data dictionary: data_dictionary.csv. Sample: sample_submission.csv. Save predictions to submission.csv.

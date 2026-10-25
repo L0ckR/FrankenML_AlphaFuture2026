@@ -1,0 +1,414 @@
+{
+  "schema": "v37_structured_transport_implementation_review_v3",
+  "created_utc": "2026-10-24T19:13:48.043096+00:00",
+  "status": "implemented_offline_verified_quality_unmeasured",
+  "files": [
+    {
+      "path": "versions/v37_structured_transport/src/frankenml_providers.py",
+      "sha256": "7284216f558e3ed1479df0f439abf2309cbc5fc216eeec6fbeec39c78991c9a8"
+    },
+    {
+      "path": "versions/v37_structured_transport/src/frankenml_llm.py",
+      "sha256": "0b77b7070cdc215ee7a6b4c099761441d11cb9337217545a4be022487d0870e3"
+    },
+    {
+      "path": "versions/v37_structured_transport/tests/test_structured_transport.py",
+      "sha256": "53e8720b4ae363bf0acf3b815f589d70af39ef2cb1957e5ca7aae47b346a1d02"
+    }
+  ],
+  "policy": {
+    "environment": "FRANKEN_LLM_WIRE_POLICY",
+    "default": "auto",
+    "known_exact_mimo_flash_auto": "json_mode",
+    "unknown_provider_auto": "baseline_unchanged",
+    "thinking_default": "provider_default_even_on_schema_retry",
+    "fast_json": "explicit_opt_in_only; thinking.type disabled",
+    "unsupported_explicit_policy": "fail_before_network",
+    "unsupported_json_schema_or_graded_reasoning": "not_implemented"
+  },
+  "sdk_boundary": {
+    "flat_native_body": "hashed before dispatch",
+    "thinking_mapping": "SDK extra_body only; actual MockTransport body is top-level thinking",
+    "request_sha256": "existing snapshot serialization digest preserved",
+    "wire_body_sha256": "additional canonical JSON sorted-keys compact UTF-8 semantic digest, verified before SDK construction and against actual SDK body in offline tests",
+    "no_secret_or_header_output": true
+  },
+  "guard_contracts": [
+    "Complete JSON only, duplicate/nonfinite/trailing content rejected",
+    "Exact typed citations and observed-fact binding unchanged",
+    "Recipe inheritance, preflight columns, effective parameters and proposal provenance unchanged",
+    "SDK retries zero, absolute request/role/global deadlines and failure accounting unchanged",
+    "No automatic fast recovery or provider/model fallback"
+  ],
+  "tests": [
+    {
+      "suite": "versions/v37_structured_transport/tests/test_structured_transport.py",
+      "tests": 18,
+      "passed": true,
+      "scope": "Offline actual SDK MockTransport, native body/digest, known/unknown routes, all five saved V36 incidents, all nine saved live outputs through unchanged production guards. Configuration/request/summary flags match actual bodies for auto, baseline, json_mode, fast_json and unknown endpoint."
+    },
+    {
+      "suite": "versions/v36_component_quality/tests/test_llm_components.py",
+      "source_override": "V37",
+      "tests": 14,
+      "passed": true
+    },
+    {
+      "suite": "versions/v35_three_hour_search/tests/test_request_policy_v35.py",
+      "source_preloaded": "V37",
+      "tests": 11,
+      "passed": true
+    }
+  ],
+  "tests_total": 43,
+  "live_response_production_replays": [
+    {
+      "case": "original_classification_shift_call5__baseline",
+      "profile": "baseline",
+      "live_receipt": "experiments/v37_transport_research_20261024/real_cases_001/original_classification_shift_call5__baseline.json",
+      "live_receipt_sha256": "344bab4c1d945e4be01d373a2612b45ea1dcd47803b40fae8fee5c7a4f490525",
+      "incident_fixture_sha256": "0b552a510d36565a2193ad69b8a989b7216e26f520443e442acd9cd4ad1d54c8",
+      "raw_basic_probe_passed": true,
+      "full_proposal_guard_verdict": "PASS",
+      "proposed_candidates": 2,
+      "accepted_count": 2,
+      "accepted_families": [
+        "lightgbm",
+        "histgb"
+      ],
+      "actions": 0,
+      "rejections": [],
+      "citation_verdicts": [
+        true,
+        true
+      ],
+      "proposal_provenance_present": [
+        true,
+        true
+      ],
+      "original_batch_limit": 2,
+      "all_evidence_recipes_complete": true,
+      "observed_facts_sha256": "cdb085520d39caf12e211a64abb61145e5f78716defa1f1dcb339229b3b577bc",
+      "actual_live_latency_seconds": 40.638495936000254,
+      "actual_live_reasoning_tokens": 2053,
+      "context_source": "Exact captured internal V36 payload; complete evidence recipes form parent/history map. Only context packing and network were substituted. All production Planner.propose guards ran.",
+      "new_api_calls": 0,
+      "new_model_fits": 0
+    },
+    {
+      "case": "original_classification_shift_call5__fast_json",
+      "profile": "fast_json",
+      "live_receipt": "experiments/v37_transport_research_20261024/real_cases_001/original_classification_shift_call5__fast_json.json",
+      "live_receipt_sha256": "e15041447c1740315dcdb086692ad1c99efcd72415274e0ba791c6a9d7ec7b85",
+      "incident_fixture_sha256": "0b552a510d36565a2193ad69b8a989b7216e26f520443e442acd9cd4ad1d54c8",
+      "raw_basic_probe_passed": true,
+      "full_proposal_guard_verdict": "PASS",
+      "proposed_candidates": 2,
+      "accepted_count": 2,
+      "accepted_families": [
+        "lightgbm",
+        "lightgbm"
+      ],
+      "actions": 0,
+      "rejections": [],
+      "citation_verdicts": [
+        true,
+        true
+      ],
+      "proposal_provenance_present": [
+        true,
+        true
+      ],
+      "original_batch_limit": 2,
+      "all_evidence_recipes_complete": true,
+      "observed_facts_sha256": "cdb085520d39caf12e211a64abb61145e5f78716defa1f1dcb339229b3b577bc",
+      "actual_live_latency_seconds": 9.349116091994802,
+      "actual_live_reasoning_tokens": 0,
+      "context_source": "Exact captured internal V36 payload; complete evidence recipes form parent/history map. Only context packing and network were substituted. All production Planner.propose guards ran.",
+      "new_api_calls": 0,
+      "new_model_fits": 0
+    },
+    {
+      "case": "original_classification_shift_call5__json_mode",
+      "profile": "json_mode",
+      "live_receipt": "experiments/v37_transport_research_20261024/real_cases_001/original_classification_shift_call5__json_mode.json",
+      "live_receipt_sha256": "467f0b2e31c6d8056c33002d790750a164aa2d4ef6096b11e847a931df90a1f1",
+      "incident_fixture_sha256": "0b552a510d36565a2193ad69b8a989b7216e26f520443e442acd9cd4ad1d54c8",
+      "raw_basic_probe_passed": true,
+      "full_proposal_guard_verdict": "PASS",
+      "proposed_candidates": 2,
+      "accepted_count": 2,
+      "accepted_families": [
+        "lightgbm",
+        "lightgbm"
+      ],
+      "actions": 0,
+      "rejections": [],
+      "citation_verdicts": [
+        true,
+        true
+      ],
+      "proposal_provenance_present": [
+        true,
+        true
+      ],
+      "original_batch_limit": 2,
+      "all_evidence_recipes_complete": true,
+      "observed_facts_sha256": "cdb085520d39caf12e211a64abb61145e5f78716defa1f1dcb339229b3b577bc",
+      "actual_live_latency_seconds": 48.463682736997725,
+      "actual_live_reasoning_tokens": 1702,
+      "context_source": "Exact captured internal V36 payload; complete evidence recipes form parent/history map. Only context packing and network were substituted. All production Planner.propose guards ran.",
+      "new_api_calls": 0,
+      "new_model_fits": 0
+    },
+    {
+      "case": "original_regression_call10__fast_json",
+      "profile": "fast_json",
+      "live_receipt": "experiments/v37_transport_research_20261024/real_cases_001/original_regression_call10__fast_json.json",
+      "live_receipt_sha256": "8145f0f54fc20c40ea733a752d26d3d29582fc5e2103e15836b8d31ae1aa32b4",
+      "incident_fixture_sha256": "aebea88196968dbd945225a1e441bdf30ef32902b661e29068eb2fb033401f52",
+      "raw_basic_probe_passed": true,
+      "full_proposal_guard_verdict": "PARTIAL",
+      "proposed_candidates": 2,
+      "accepted_count": 1,
+      "accepted_families": [
+        "xgboost"
+      ],
+      "actions": 0,
+      "rejections": [
+        {
+          "reason": "feature_request_schema",
+          "error": "Overrides contain unsupported keys; family cannot change",
+          "citation_issues": null
+        }
+      ],
+      "citation_verdicts": [
+        true
+      ],
+      "proposal_provenance_present": [
+        true
+      ],
+      "original_batch_limit": 2,
+      "all_evidence_recipes_complete": true,
+      "observed_facts_sha256": "44dc6678f974acdef91c6423744ac3742c812ca0efb09cef7b033a194def2555",
+      "actual_live_latency_seconds": 17.859823054008302,
+      "actual_live_reasoning_tokens": 0,
+      "context_source": "Exact captured internal V36 payload; complete evidence recipes form parent/history map. Only context packing and network were substituted. All production Planner.propose guards ran.",
+      "new_api_calls": 0,
+      "new_model_fits": 0
+    },
+    {
+      "case": "original_regression_call11__baseline",
+      "profile": "baseline",
+      "live_receipt": "experiments/v37_transport_research_20261024/real_cases_001/original_regression_call11__baseline.json",
+      "live_receipt_sha256": "414995dc45d6b729d68a80d617da3e2f1ad31342820fe6d19c836f50599e2c20",
+      "incident_fixture_sha256": "4dbca74dab3c201e55ddccbb1185c0de2c8a6550205e3b406c86cb8760e58ad4",
+      "raw_basic_probe_passed": true,
+      "full_proposal_guard_verdict": "PASS",
+      "proposed_candidates": 2,
+      "accepted_count": 2,
+      "accepted_families": [
+        "lightgbm",
+        "histgb"
+      ],
+      "actions": 0,
+      "rejections": [],
+      "citation_verdicts": [
+        true,
+        true
+      ],
+      "proposal_provenance_present": [
+        true,
+        true
+      ],
+      "original_batch_limit": 2,
+      "all_evidence_recipes_complete": true,
+      "observed_facts_sha256": "b951cd7fb8681198f0d687a3503bcd83654765e3123ddf038938ce2daf938778",
+      "actual_live_latency_seconds": 33.10723178800254,
+      "actual_live_reasoning_tokens": 1052,
+      "context_source": "Exact captured internal V36 payload; complete evidence recipes form parent/history map. Only context packing and network were substituted. All production Planner.propose guards ran.",
+      "new_api_calls": 0,
+      "new_model_fits": 0
+    },
+    {
+      "case": "original_regression_call11__fast_json",
+      "profile": "fast_json",
+      "live_receipt": "experiments/v37_transport_research_20261024/real_cases_001/original_regression_call11__fast_json.json",
+      "live_receipt_sha256": "d7ce4bb2a3f911fae0d2c2ce54bcfa88e7c5518071e7c03b983c609b2d6f9668",
+      "incident_fixture_sha256": "4dbca74dab3c201e55ddccbb1185c0de2c8a6550205e3b406c86cb8760e58ad4",
+      "raw_basic_probe_passed": true,
+      "full_proposal_guard_verdict": "FAIL",
+      "proposed_candidates": 1,
+      "accepted_count": 0,
+      "accepted_families": [],
+      "actions": 0,
+      "rejections": [
+        {
+          "reason": "ensemble_requires_tool",
+          "error": "Use propose_blend/propose_stack with observed trial IDs",
+          "citation_issues": null
+        }
+      ],
+      "citation_verdicts": [],
+      "proposal_provenance_present": [],
+      "original_batch_limit": 2,
+      "all_evidence_recipes_complete": true,
+      "observed_facts_sha256": "b951cd7fb8681198f0d687a3503bcd83654765e3123ddf038938ce2daf938778",
+      "actual_live_latency_seconds": 8.994974899003864,
+      "actual_live_reasoning_tokens": 0,
+      "context_source": "Exact captured internal V36 payload; complete evidence recipes form parent/history map. Only context packing and network were substituted. All production Planner.propose guards ran.",
+      "new_api_calls": 0,
+      "new_model_fits": 0
+    },
+    {
+      "case": "original_regression_call11__json_mode",
+      "profile": "json_mode",
+      "live_receipt": "experiments/v37_transport_research_20261024/real_cases_001/original_regression_call11__json_mode.json",
+      "live_receipt_sha256": "9c75cf4e4284b638992e4dc2203768e1364cd19d5eafbf55fb4b267c55f8fc94",
+      "incident_fixture_sha256": "4dbca74dab3c201e55ddccbb1185c0de2c8a6550205e3b406c86cb8760e58ad4",
+      "raw_basic_probe_passed": true,
+      "full_proposal_guard_verdict": "PASS",
+      "proposed_candidates": 2,
+      "accepted_count": 2,
+      "accepted_families": [
+        "histgb",
+        "lightgbm"
+      ],
+      "actions": 0,
+      "rejections": [],
+      "citation_verdicts": [
+        true,
+        true
+      ],
+      "proposal_provenance_present": [
+        true,
+        true
+      ],
+      "original_batch_limit": 2,
+      "all_evidence_recipes_complete": true,
+      "observed_facts_sha256": "b951cd7fb8681198f0d687a3503bcd83654765e3123ddf038938ce2daf938778",
+      "actual_live_latency_seconds": 47.91661912300333,
+      "actual_live_reasoning_tokens": 1648,
+      "context_source": "Exact captured internal V36 payload; complete evidence recipes form parent/history map. Only context packing and network were substituted. All production Planner.propose guards ran.",
+      "new_api_calls": 0,
+      "new_model_fits": 0
+    },
+    {
+      "case": "original_regression_call2__fast_json",
+      "profile": "fast_json",
+      "live_receipt": "experiments/v37_transport_research_20261024/real_cases_001/original_regression_call2__fast_json.json",
+      "live_receipt_sha256": "ade819f72ce8d1cf002b7d72cea1fc533ee152dd9ffa8e1ff8d3ce06e479891b",
+      "incident_fixture_sha256": "9a6d77e85b7d3e863b0eeea5a6f9f7b55a55282d043ea7f09bababaea64cf730",
+      "raw_basic_probe_passed": false,
+      "full_proposal_guard_verdict": "FAIL",
+      "proposed_candidates": 1,
+      "accepted_count": 0,
+      "accepted_families": [],
+      "actions": 0,
+      "rejections": [
+        {
+          "reason": "feature_request_schema",
+          "error": "Overrides contain unsupported keys; family cannot change",
+          "citation_issues": null
+        }
+      ],
+      "citation_verdicts": [],
+      "proposal_provenance_present": [],
+      "original_batch_limit": 2,
+      "all_evidence_recipes_complete": true,
+      "observed_facts_sha256": "59667ea29bd84c9dd541cbdc0cc0be75d8620a98af6ec754d63b2a348b137e0d",
+      "actual_live_latency_seconds": 7.4018793380091665,
+      "actual_live_reasoning_tokens": 0,
+      "context_source": "Exact captured internal V36 payload; complete evidence recipes form parent/history map. Only context packing and network were substituted. All production Planner.propose guards ran.",
+      "new_api_calls": 0,
+      "new_model_fits": 0
+    },
+    {
+      "case": "original_regression_call8__fast_json",
+      "profile": "fast_json",
+      "live_receipt": "experiments/v37_transport_research_20261024/real_cases_001/original_regression_call8__fast_json.json",
+      "live_receipt_sha256": "9f59b4119648a1a675fa1c882b193eeb121fa69ff18d2b2731ab79162add033e",
+      "incident_fixture_sha256": "e7159e6faffa1c646c6a9c5a82a38fb22231ea21953ecded43d1e4792f5e3383",
+      "raw_basic_probe_passed": true,
+      "full_proposal_guard_verdict": "PASS",
+      "proposed_candidates": 2,
+      "accepted_count": 2,
+      "accepted_families": [
+        "xgboost",
+        "xgboost"
+      ],
+      "actions": 0,
+      "rejections": [],
+      "citation_verdicts": [
+        true,
+        true
+      ],
+      "proposal_provenance_present": [
+        true,
+        true
+      ],
+      "original_batch_limit": 2,
+      "all_evidence_recipes_complete": true,
+      "observed_facts_sha256": "7d30a74003c66c61a75e2f629be6a61337fed28f5011a05b397b1282394283a4",
+      "actual_live_latency_seconds": 13.554353357001673,
+      "actual_live_reasoning_tokens": 0,
+      "context_source": "Exact captured internal V36 payload; complete evidence recipes form parent/history map. Only context packing and network were substituted. All production Planner.propose guards ran.",
+      "new_api_calls": 0,
+      "new_model_fits": 0
+    }
+  ],
+  "decision": "auto stays json_mode with default thinking, including schema retries. Fast_json is explicit experimental opt-in only. The fast profile had three semantic rejections across five contexts (two whole-response failures and one partial response); no guard is weakened to accept them. Different small-sample prompts and unpaired timeout cases do not establish a causal quality effect.",
+  "limitations": [
+    "No API calls, model fitting/refitting, outer labels, prediction contents or external comparison reads were made in this review.",
+    "Replayed evidence is already-observed internal development context. Accepted recipes have not been newly trained and acceptance proves no quality gain.",
+    "A timeout replay that returns quickly does not prove the original timeout cause. Gateway/queue/network causes remain unobserved.",
+    "Missing/false citation in call2 is an additional raw-helper failure; full production first rejects its forbidden family override, before citation validation.",
+    "Frozen V36 and all raw live/incident receipts remain untouched."
+  ],
+  "supersedes_observer_report": {
+    "path": "experiments/v37_transport_research_20261024/implementation_review_002.json",
+    "sha256": "f01a6ece4f30d559914d57b3043e6d5949c1a0b2e5ce2ecc81bf617f846f3624",
+    "raw_report_retained": true
+  },
+  "profile_summary": {
+    "baseline": {
+      "responses": 2,
+      "fully_accepted_responses": 2,
+      "partial_responses": 0,
+      "fully_rejected_responses": 0,
+      "proposed_candidates": 4,
+      "accepted_candidates": 4,
+      "semantic_rejections": 0
+    },
+    "json_mode": {
+      "responses": 2,
+      "fully_accepted_responses": 2,
+      "partial_responses": 0,
+      "fully_rejected_responses": 0,
+      "proposed_candidates": 4,
+      "accepted_candidates": 4,
+      "semantic_rejections": 0
+    },
+    "fast_json": {
+      "responses": 5,
+      "fully_accepted_responses": 2,
+      "partial_responses": 1,
+      "fully_rejected_responses": 2,
+      "proposed_candidates": 8,
+      "accepted_candidates": 5,
+      "semantic_rejections": 3
+    }
+  },
+  "final_metadata_correction": {
+    "issue": "Planner.summary previously hardcoded thinking_override_applied=False even under explicit fast_json.",
+    "fix": "Summary derives the flag from resolved wire policy and exposes requested/effective policy and response_format.",
+    "adjacent_flags_reviewed": [
+      "server_output_token_limit_overridden already follows the actual completion-limit capability",
+      "completion_limit_parameter matches the emitted body",
+      "configuration thinking flag already follows the resolved policy",
+      "per-request thinking flag already follows the actual native body",
+      "nonstream transport_mode remains correct; no streaming was introduced"
+    ],
+    "verification": "All 18 current transport tests, 14 current-source V36 component tests and 11 current-source V35 request-policy tests rerun successfully. No API calls/fits."
+  }
+}

@@ -1,0 +1,75 @@
+{
+  "status": "PASS",
+  "scope": "Exact V37 feature transformations only on synthetic rows; no estimator fitting or real dataset reads",
+  "archive_sha256": "08fde29c40282d601238ac8984ffae0d2b18ecbfba072f4a6b77849cab68488c",
+  "source_sha256": {
+    "frankenml_supervised_features.py": "1f6b98d6172c43a0ad37fd8ce98f3a2eda8446f9d264b5cd35a6c230ad6a127a",
+    "frankenml_features.py": "815736775a7f0de885d8801e3b3117bc4485a280798c280d3bfa9ab3a5df75e9",
+    "frankenml_models.py": "499759e7284cc0c091e864eb286aa44032ae8f33f304d5f8957038be4c2a6db5"
+  },
+  "single_period_training": {
+    "periods": 1,
+    "rows": 4,
+    "past_only_offset": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "residual_training_labels": [
+      100.0,
+      100.0,
+      200.0,
+      200.0
+    ],
+    "all_history_columns_dropped": true,
+    "dropped_history_columns": [
+      "__history_0_mean",
+      "__history_0_std",
+      "__history_0_count",
+      "__history_0_last_mean",
+      "__history_0_cold_start"
+    ]
+  },
+  "query": [
+    "period2_A",
+    "period2_B",
+    "period2_newC",
+    "same_period1_A",
+    "before_training0_A"
+  ],
+  "query_offsets": [
+    100.0,
+    200.0,
+    0.0,
+    0.0,
+    0.0
+  ],
+  "smoothing2_mean_offsets": [
+    125.0,
+    175.0,
+    0.0,
+    0.0,
+    0.0
+  ],
+  "smoothing100_mean_offsets": [
+    149.01960784313727,
+    150.98039215686273,
+    0.0,
+    0.0,
+    0.0
+  ],
+  "smoothing_changes_last_mean": false,
+  "same_or_future_targets_do_not_change_current_past_only_offset": true,
+  "training_transform_offsets_with_three_periods": [
+    0.0,
+    10.0,
+    20.0
+  ],
+  "algebraic_implication": "With a single training period, training target equals raw target; query prediction remains learner_output + nonzero history offset despite all history features being absent from learner input. This establishes unsupported residual activation, not a measured counterfactual RMSE.",
+  "elapsed_seconds": 0.0798401210049633,
+  "model_fits": 0,
+  "provider_calls": 0,
+  "original_task_data_read": false,
+  "external_targets_or_prediction_contents_read": false
+}

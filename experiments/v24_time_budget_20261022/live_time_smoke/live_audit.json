@@ -1,0 +1,230 @@
+{
+  "schema_version": 1,
+  "created_at": "2026-10-22T17:31:38.909940+00:00",
+  "status": "passed",
+  "scope": "Independent completed synthetic live smoke runtime/artifact audit only; no score computation, API, model fit or source mutation.",
+  "artifact_sha256": {
+    "source_freeze.json": "284856f96998fa9e233b1d23c365649b504aa4e93812f441fcb3ae2b6fbf8c82",
+    "launch_receipt.json": "b6f9adf060f24856ec4a980d3202cb08fb7c77f662eed4e877481bab068d922e",
+    "frankenml_report.json": "656c1bf7f2164afda223b1bcbb3e507da787c89fd9b0f890414e0cb1cfed3fc7",
+    "submission.csv": "7a818a16dd96e0521a3622fb86a98ddc6ef38a7ab4b5bc2564d68d818d82605c",
+    "frankenml_runs/20261022T172036_03ee5e2f0d81409591edc06238f624c8/trials.json": "443ffa45c3757892eef9c5e27d5c875d18fabb0330b55e82fb9c47436d76cf2f",
+    "frankenml_runs/20261022T172036_03ee5e2f0d81409591edc06238f624c8/research_results.json": "d6e3e6fdad6f0e6bf1448c0246f0ded798cc7a6add7b3d007a4afdb155cfcb30",
+    "frankenml_runs/20261022T172036_03ee5e2f0d81409591edc06238f624c8/harness.json": "241a8de24340664562b70e3aeb02a830114d9f43df59645a0527633bbb263fbe",
+    "frankenml_runs/20261022T172036_03ee5e2f0d81409591edc06238f624c8/llm_final_review.json": "236bd323ce209f4165a198e10ee17e1a710c6be4c28a95c851014cf7e294feef",
+    "frankenml_runs/20261022T172036_03ee5e2f0d81409591edc06238f624c8/selection.json": "ce03eaea8cb359c34d24ceb1357595134b7e16f7ca88ef0555e8cceeeed88eca",
+    "frankenml_runs/20261022T172036_03ee5e2f0d81409591edc06238f624c8/events.jsonl": "f92bfbee380176f70cd2d81b90e2a8299187127fdc1524475af689eebc058a5c",
+    "frankenml_runs/20261022T172036_03ee5e2f0d81409591edc06238f624c8/llm_events.jsonl": "bf1abb4db9eef149afb550472029a6d68ef47e6bcb477b4b30b51d55e223986c"
+  },
+  "checks": {
+    "launcher_passed_runtime": true,
+    "exit_zero": true,
+    "no_watchdog_stop": true,
+    "report_hash_matches": true,
+    "source_freeze_hash_matches": true,
+    "runtime_sources_match_frozen": true,
+    "runtime_sources_report_match_frozen": true,
+    "input_integrity_report_matches_frozen": true,
+    "submission_hash_matches_receipt": true,
+    "submission_hash_matches_trained_provenance": true,
+    "csv_columns_match_sample": true,
+    "csv_rows_match_plan_and_sample": true,
+    "csv_target_nonempty": true,
+    "csv_numeric_labels_finite": true,
+    "selected_members_pure_builtin": true,
+    "review_claims_passed": true,
+    "review_required_evidence_covered": true
+  },
+  "runtime": {
+    "wall_seconds": 497.32916330199805,
+    "wall_ceiling_seconds": 600,
+    "watchdog_seconds": 630,
+    "threads": 1,
+    "peak_launcher_tree_rss_mb": 534.69921875,
+    "primary_attempted": 236,
+    "primary_successful": 236,
+    "exceeds_legacy_72": true,
+    "secondary_attempted": 16,
+    "secondary_from_saved_tools": 16,
+    "secondary_cache_hits": 0,
+    "refit_enabled": false,
+    "refits_successful": 0
+  },
+  "budgets": {
+    "primary_limit": 10000,
+    "primary_limit_source": "emergency",
+    "secondary_limit": 40000,
+    "secondary_limit_source": "emergency",
+    "api_limit": 1000,
+    "output_limit": 16000000,
+    "cap_sources": {
+      "max_calls": "emergency",
+      "max_tokens": "emergency"
+    },
+    "search_stop_reason": "wall_reserve",
+    "search_stop_details": {
+      "remaining_seconds": 151.70660352500272,
+      "finalization_seconds": 15.0,
+      "final_review_seconds": 48.0
+    },
+    "remaining_seconds_at_report": 95.40150460999575,
+    "stop_is_not_api_exhaustion": true
+  },
+  "llm": {
+    "model_observed": "mimo-v2.6-flash",
+    "http_attempted": 8,
+    "http_successful": 8,
+    "json_parsed_calls": 6,
+    "response_status_counts": {
+      "ok": 6,
+      "error": 2
+    },
+    "json_parse_failure_calls": [
+      3,
+      4
+    ],
+    "calls_by_purpose": {
+      "feature_hypothesis": {
+        "attempted": 1,
+        "http_successful": 1,
+        "parsed": 1
+      },
+      "feature_coder": {
+        "attempted": 1,
+        "http_successful": 1,
+        "parsed": 1
+      },
+      "planner": {
+        "attempted": 5,
+        "http_successful": 5,
+        "parsed": 3
+      },
+      "review": {
+        "attempted": 1,
+        "http_successful": 1,
+        "parsed": 1
+      }
+    },
+    "completion_tokens_observed": 11326,
+    "direct_proposals_accepted": 2,
+    "direct_llm_trials_trained": 2,
+    "generated_code_accepted": 1,
+    "proposal_rejections": {
+      "feature_request_schema": 1
+    },
+    "feedback_transport_cycles_completed": 3,
+    "feedback_transport_cycles_failed": 0,
+    "interpretation": "Three closed feedback cycles are not three accepted actions: planner calls3/4 failed JSON parsing, and call7 parsed but its feature request was rejected. Final review is a separate request."
+  },
+  "research": [
+    {
+      "trial_id": "research_000",
+      "tool": "ablate_feature_code",
+      "initiator": "automatic_cycle_check",
+      "status": "ok",
+      "actual_model_fits": 4,
+      "paired_folds": 2,
+      "primary_validation_labels_used": false
+    },
+    {
+      "trial_id": "research_001",
+      "tool": "inspect_trial",
+      "initiator": "llm",
+      "status": "ok",
+      "actual_model_fits": 0,
+      "paired_folds": null,
+      "primary_validation_labels_used": null
+    },
+    {
+      "trial_id": "research_002",
+      "tool": "validate_recipe_pair",
+      "initiator": "automatic_cycle_check",
+      "status": "ok",
+      "actual_model_fits": 4,
+      "paired_folds": 2,
+      "primary_validation_labels_used": false
+    },
+    {
+      "trial_id": "research_003",
+      "tool": "ablate_feature_code",
+      "initiator": "automatic_finalist_check",
+      "status": "ok",
+      "actual_model_fits": 4,
+      "paired_folds": 2,
+      "primary_validation_labels_used": false
+    },
+    {
+      "trial_id": "research_004",
+      "tool": "ablate_feature_code",
+      "initiator": "automatic_finalist_check",
+      "status": "ok",
+      "actual_model_fits": 4,
+      "paired_folds": 2,
+      "primary_validation_labels_used": false
+    }
+  ],
+  "final_review": {
+    "status": "accepted",
+    "claims_checked": 24,
+    "claims_passed": 24,
+    "visible_ids_valid": true,
+    "required_recent_evidence_covered": true,
+    "required_evidence_unavailable": [],
+    "selection_changed": false,
+    "scope": "Structured evidence acceptance does not independently certify every sentence of free-form analysis or any outer quality claim."
+  },
+  "selection": {
+    "decision": {
+      "accepted": false,
+      "reason": "no_eligible_primary_improvement"
+    },
+    "confirmation_used_for_search": false,
+    "members": [
+      {
+        "trial_id": "t119_5241fb7b",
+        "weight": 1.0,
+        "ancestry_origins": [
+          "builtin"
+        ],
+        "unresolved_ancestors": [],
+        "pure_builtin": true
+      }
+    ],
+    "selected_llm_ancestry_weight": 0,
+    "excluded_llm_ancestry_count": 9,
+    "excluded_state_counts": {
+      "rejected": 4,
+      "primary_only": 5
+    },
+    "interpretation": "The guard kept the pure built-in anchor. Four exact checked recipes were rejected; five other descendants lacked required exact-code evidence. No claim about unseen quality or causal benefit follows."
+  },
+  "csv": {
+    "rows": 160,
+    "columns": [
+      "target"
+    ],
+    "identifier_columns": [],
+    "identifier_order_scope": "no_identifier_column_only_shape_checked",
+    "trained_provenance_source": "selected_validation_models",
+    "full_refit_complete": false
+  },
+  "overlap": {
+    "max_http": 1,
+    "max_model_workers": 1,
+    "completed_intervals": 241,
+    "active": [],
+    "http_interval_seconds": 249.66563852298714,
+    "model_interval_seconds": 398.72299924094114,
+    "overlap_seconds": 239.09081271998002,
+    "overlap_scope": "completed_owner_observed_intervals_not_cpu_or_provider_time",
+    "active_intervals_excluded": true,
+    "quality_improvement_established": false
+  },
+  "limitations": [
+    "Synthetic smoke, not an external quality comparison.",
+    "Refit was disabled in the frozen smoke plan; CSV uses selected validation-trained models.",
+    "Overlap is measured owner-observed interval overlap, not CPU savings; final-review HTTP and secondary fits are not all included in those lifecycle intervals.",
+    "The600-second limit is a ceiling. A whole-cycle wall reserve may stop search earlier; the run did not exhaust its API or output cap.",
+    "Input byte-integrity is checked against saved launcher receipts; training/outer arrays were not opened by this audit."
+  ]
+}

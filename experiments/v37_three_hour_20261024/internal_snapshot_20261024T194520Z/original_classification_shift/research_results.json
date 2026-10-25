@@ -1,0 +1,1662 @@
+[
+  {
+    "trial_id": "research_000",
+    "tool": "validate_recipe_pair",
+    "action": {
+      "tool": "validate_recipe_pair",
+      "trial_id": "t006_32a07667",
+      "baseline_trial_id": "t002_bb76a161"
+    },
+    "status": "ok",
+    "score": null,
+    "utility": null,
+    "scope": "adaptive diagnostic on supplied training data; never outer/test labels",
+    "evidence_audit": null,
+    "reason": "Exact contender admission against the frozen anchor; code ablation when applicable",
+    "acceptance_criterion": null,
+    "initiator": "automatic_midsearch_check",
+    "validation_plan": {
+      "available": true,
+      "status": "available",
+      "scope": "primary_training_only",
+      "purpose": "additional_development_diagnostics",
+      "seed": 20261028,
+      "requested_folds": 2,
+      "bounded_max_folds": 2,
+      "primary_training_rows": 47373,
+      "primary_validation_rows_excluded": 11916,
+      "source_signature": "2d427fa2d829f74fc9d2708029ed29d099e3a4c15da21f6affdc7be6cfbcd175",
+      "n_components": 28546,
+      "explicit_groups": false,
+      "primary_validation_labels_used": false,
+      "class_coverage_policy": "every_primary_training_class_on_both_sides",
+      "n_classes": 10,
+      "rejected_folds": [],
+      "limitations": [
+        "Secondary folds reuse primary training data and provide adaptive development evidence, not unseen test evidence.",
+        "Fold scores are correlated; their mean/minimum and sign consistency do not establish statistical significance.",
+        "These splits do not form an OOF feature contract and do not change primary model selection.",
+        "Exact duplicate grouping does not identify every latent entity or near-duplicate; supply known groups when available."
+      ],
+      "cv_requested": false,
+      "full_cv_coverage": false,
+      "validation_scheme": "legacy_additional_holdouts",
+      "kind": "stratified_component_holdout",
+      "independent_components_per_class": [
+        2091,
+        5726,
+        1916,
+        1355,
+        427,
+        4160,
+        14476,
+        447,
+        276,
+        36
+      ],
+      "stratification_n_splits": 5,
+      "folds_created": 2,
+      "validation_coverage": {
+        "rows_covered": 19235,
+        "primary_training_rows": 47373,
+        "fraction": 0.4060329723682266,
+        "rows_validated_more_than_once": 0,
+        "validation_sets_disjoint": true,
+        "every_primary_training_row_exactly_once": false
+      },
+      "requested_folds_complete": true,
+      "plan_identity_sha256": "fde978deaa68cfeaf75562a586b63a52c1ac295f5f14e556e0e7163545608ebd",
+      "reason": null
+    },
+    "wall_reservations": {
+      "feedback_seconds": 0.0,
+      "followup_fit_seconds": 0.0,
+      "refit_and_review_seconds": 237.69100734219768,
+      "tool_budget_seconds": 286.6,
+      "estimated_new_fit_seconds": 166.0,
+      "complete_action_dispatch_seconds": 270.0,
+      "required_new_fits": 4,
+      "configured_per_fit_ceiling_seconds": 720.0,
+      "per_fit_caps_seconds": [
+        151.0,
+        151.0,
+        151.0,
+        151.0
+      ],
+      "cap_policy": "source_bound_shared_pair_ceiling_v33",
+      "planned_cached_fits": 0
+    },
+    "per_fit_time_caps_seconds": [
+      151.0,
+      151.0,
+      151.0,
+      151.0
+    ],
+    "per_fit_time_cap_seconds": 151.0,
+    "evaluations": {
+      "candidate": [
+        {
+          "fold_id": "secondary_01",
+          "fit_trial_id": "research_000_f0_candidate",
+          "split_hash": "d3839bb18a8941709e02939a42e5bd5a9c1b433c163533b266e8ebc86bc250ff",
+          "status": "ok",
+          "metric": "macro_f1",
+          "score": 0.6129666252883494,
+          "worker_isolation": {
+            "sandboxed": true,
+            "filesystem_isolated": true,
+            "network_isolated": true,
+            "reason": "",
+            "landlock_abi": 7
+          },
+          "feature_isolation": null,
+          "temporal_history_diagnostics": null,
+          "time_cap_seconds": 151.0,
+          "cached_fit": false,
+          "cap_evidence": {
+            "policy": "source_bound_measured_ceiling_v33",
+            "base_identity_sha256": "9ae9c40cb9bd228bcb042f5d6798ae4a06efa064b80ba95e828ab4cc023f034c",
+            "configured_ceiling_seconds": 720.0,
+            "frozen_before_dispatch": true,
+            "remaining_time_used": false,
+            "completion_guaranteed": false,
+            "source_kind": "completed_exact_primary_recipe",
+            "source_trial_ids": [
+              "t006_32a07667"
+            ],
+            "source_record_sha256": [
+              "17e9fba01172da835026d03d0c0d238d78c787b026880d3a7a539dded0dd301b"
+            ],
+            "shared_pair_ceiling_seconds": 151.0,
+            "individually_derived_ceiling_seconds": 151,
+            "pair_capacity_policy": "max_frozen_sources_equal_both_sides_and_folds"
+          },
+          "terminal_attempt_reused": false,
+          "source_record_sha256": "67931a47120ba07f9327a37ca6b73feced30b3d4ff782caaf67dd13b69eb4465",
+          "completion_evidence": {
+            "complete": true,
+            "cooperative_deadline_reached": false,
+            "tabm_stop_reason": null
+          },
+          "execution_identity": {
+            "recipe": {
+              "family": "lightgbm",
+              "params": {
+                "n_estimators": 1500,
+                "learning_rate": 0.04,
+                "num_leaves": 95,
+                "min_child_samples": 20,
+                "colsample_bytree": 0.8,
+                "subsample": 0.85,
+                "subsample_freq": 1,
+                "reg_alpha": 0.05,
+                "reg_lambda": 8.0,
+                "max_bin": 255,
+                "max_depth": -1,
+                "min_child_weight": 0.001,
+                "min_split_gain": 0.0,
+                "max_cat_to_onehot": 64,
+                "max_cat_threshold": 64,
+                "early_stopping_rounds": 75,
+                "residual_loss": "squared"
+              },
+              "features": {
+                "domain_weighting": "none",
+                "frequency_encoding": false,
+                "row_aggregates": false,
+                "drop_constant": true,
+                "numeric_coercion": true,
+                "parse_datetimes": false,
+                "missing_count": false,
+                "missing_indicators": false,
+                "numeric_coercion_threshold": 0.98,
+                "max_categories": 4096,
+                "min_category_count": 1,
+                "log_skew": false,
+                "category_interactions": false,
+                "pairwise": []
+              },
+              "target_transform": "none",
+              "class_weight_power": 0.5,
+              "max_class_weight": 100.0
+            },
+            "split_hash": "d3839bb18a8941709e02939a42e5bd5a9c1b433c163533b266e8ebc86bc250ff",
+            "seed": 20261028,
+            "threads": 8,
+            "memory_mb": 24576,
+            "time_cap_seconds": 151.0
+          },
+          "execution_identity_sha256": "5c926a4da77ba60b535725689053b9de3b1972e4e4fda0a99d8eb2c29dcca344"
+        },
+        {
+          "fold_id": "secondary_02",
+          "fit_trial_id": "research_000_f1_candidate",
+          "split_hash": "fab4ceac9a2ab099f83e02b16bcab451e0c3e83f2d192bd03a3cb855a57fe380",
+          "status": "ok",
+          "metric": "macro_f1",
+          "score": 0.6292038595931616,
+          "worker_isolation": {
+            "sandboxed": true,
+            "filesystem_isolated": true,
+            "network_isolated": true,
+            "reason": "",
+            "landlock_abi": 7
+          },
+          "feature_isolation": null,
+          "temporal_history_diagnostics": null,
+          "time_cap_seconds": 151.0,
+          "cached_fit": false,
+          "cap_evidence": {
+            "policy": "source_bound_measured_ceiling_v33",
+            "base_identity_sha256": "1b96c8447fd36ba8fb3d77422b1c4e4d4e7568a6956def5de6e246124cc160a2",
+            "configured_ceiling_seconds": 720.0,
+            "frozen_before_dispatch": true,
+            "remaining_time_used": false,
+            "completion_guaranteed": false,
+            "source_kind": "completed_exact_primary_recipe",
+            "source_trial_ids": [
+              "t006_32a07667"
+            ],
+            "source_record_sha256": [
+              "17e9fba01172da835026d03d0c0d238d78c787b026880d3a7a539dded0dd301b"
+            ],
+            "shared_pair_ceiling_seconds": 151.0,
+            "individually_derived_ceiling_seconds": 151,
+            "pair_capacity_policy": "max_frozen_sources_equal_both_sides_and_folds"
+          },
+          "terminal_attempt_reused": false,
+          "source_record_sha256": "77a758ba086ed2b7bfdac91722de6f9d423bd5bd3dcbcbb2d262bf1d78134946",
+          "completion_evidence": {
+            "complete": true,
+            "cooperative_deadline_reached": false,
+            "tabm_stop_reason": null
+          },
+          "execution_identity": {
+            "recipe": {
+              "family": "lightgbm",
+              "params": {
+                "n_estimators": 1500,
+                "learning_rate": 0.04,
+                "num_leaves": 95,
+                "min_child_samples": 20,
+                "colsample_bytree": 0.8,
+                "subsample": 0.85,
+                "subsample_freq": 1,
+                "reg_alpha": 0.05,
+                "reg_lambda": 8.0,
+                "max_bin": 255,
+                "max_depth": -1,
+                "min_child_weight": 0.001,
+                "min_split_gain": 0.0,
+                "max_cat_to_onehot": 64,
+                "max_cat_threshold": 64,
+                "early_stopping_rounds": 75,
+                "residual_loss": "squared"
+              },
+              "features": {
+                "domain_weighting": "none",
+                "frequency_encoding": false,
+                "row_aggregates": false,
+                "drop_constant": true,
+                "numeric_coercion": true,
+                "parse_datetimes": false,
+                "missing_count": false,
+                "missing_indicators": false,
+                "numeric_coercion_threshold": 0.98,
+                "max_categories": 4096,
+                "min_category_count": 1,
+                "log_skew": false,
+                "category_interactions": false,
+                "pairwise": []
+              },
+              "target_transform": "none",
+              "class_weight_power": 0.5,
+              "max_class_weight": 100.0
+            },
+            "split_hash": "fab4ceac9a2ab099f83e02b16bcab451e0c3e83f2d192bd03a3cb855a57fe380",
+            "seed": 20261028,
+            "threads": 8,
+            "memory_mb": 24576,
+            "time_cap_seconds": 151.0
+          },
+          "execution_identity_sha256": "7f32e59a93aa807596ee3529945d479525353551cab3b3ea33f211d3129ac4d1"
+        }
+      ],
+      "baseline": [
+        {
+          "fold_id": "secondary_01",
+          "fit_trial_id": "research_000_f0_baseline",
+          "split_hash": "d3839bb18a8941709e02939a42e5bd5a9c1b433c163533b266e8ebc86bc250ff",
+          "status": "ok",
+          "metric": "macro_f1",
+          "score": 0.6050176400704125,
+          "worker_isolation": {
+            "sandboxed": true,
+            "filesystem_isolated": true,
+            "network_isolated": true,
+            "reason": "",
+            "landlock_abi": 7
+          },
+          "feature_isolation": null,
+          "temporal_history_diagnostics": null,
+          "time_cap_seconds": 151.0,
+          "cached_fit": false,
+          "cap_evidence": {
+            "policy": "source_bound_measured_ceiling_v33",
+            "base_identity_sha256": "14d944d2f4541c8223da6b06e1a5150a0b7afb7cec3574dff7f774443943532e",
+            "configured_ceiling_seconds": 720.0,
+            "frozen_before_dispatch": true,
+            "remaining_time_used": false,
+            "completion_guaranteed": false,
+            "source_kind": "completed_exact_primary_recipe",
+            "source_trial_ids": [
+              "t002_bb76a161"
+            ],
+            "source_record_sha256": [
+              "c5ee1b3854420c61a75a57449ef895b8292039a785de09a4ce4a0ca5052b1f99"
+            ],
+            "shared_pair_ceiling_seconds": 151.0,
+            "individually_derived_ceiling_seconds": 118,
+            "pair_capacity_policy": "max_frozen_sources_equal_both_sides_and_folds"
+          },
+          "terminal_attempt_reused": false,
+          "source_record_sha256": "1a8f7a356f85d566950264c99b3915fe040a78fb0b2c1b50ba63cb3c5fb23e69",
+          "completion_evidence": {
+            "complete": true,
+            "cooperative_deadline_reached": false,
+            "tabm_stop_reason": null
+          },
+          "execution_identity": {
+            "recipe": {
+              "family": "lightgbm",
+              "params": {
+                "n_estimators": 1500,
+                "learning_rate": 0.04,
+                "num_leaves": 63,
+                "min_child_samples": 35,
+                "colsample_bytree": 0.9,
+                "subsample": 0.85,
+                "subsample_freq": 1,
+                "reg_alpha": 0.05,
+                "reg_lambda": 5.0,
+                "max_bin": 255,
+                "max_depth": -1,
+                "min_child_weight": 0.001,
+                "min_split_gain": 0.0,
+                "early_stopping_rounds": 75,
+                "residual_loss": "squared"
+              },
+              "features": {
+                "domain_weighting": "none",
+                "frequency_encoding": false,
+                "row_aggregates": false,
+                "drop_constant": true,
+                "numeric_coercion": true,
+                "parse_datetimes": false,
+                "missing_count": false,
+                "missing_indicators": false,
+                "numeric_coercion_threshold": 0.98,
+                "max_categories": 4096,
+                "min_category_count": 1,
+                "log_skew": false,
+                "category_interactions": false,
+                "pairwise": []
+              },
+              "target_transform": "none",
+              "class_weight_power": 0.5,
+              "max_class_weight": 100.0
+            },
+            "split_hash": "d3839bb18a8941709e02939a42e5bd5a9c1b433c163533b266e8ebc86bc250ff",
+            "seed": 20261028,
+            "threads": 8,
+            "memory_mb": 24576,
+            "time_cap_seconds": 151.0
+          },
+          "execution_identity_sha256": "db0dc07621b5c5bb11eee3cd72db8cf5fa35390c0cdf8682c4ea4d3d7723dbe5"
+        },
+        {
+          "fold_id": "secondary_02",
+          "fit_trial_id": "research_000_f1_baseline",
+          "split_hash": "fab4ceac9a2ab099f83e02b16bcab451e0c3e83f2d192bd03a3cb855a57fe380",
+          "status": "ok",
+          "metric": "macro_f1",
+          "score": 0.6262578447250562,
+          "worker_isolation": {
+            "sandboxed": true,
+            "filesystem_isolated": true,
+            "network_isolated": true,
+            "reason": "",
+            "landlock_abi": 7
+          },
+          "feature_isolation": null,
+          "temporal_history_diagnostics": null,
+          "time_cap_seconds": 151.0,
+          "cached_fit": false,
+          "cap_evidence": {
+            "policy": "source_bound_measured_ceiling_v33",
+            "base_identity_sha256": "38cdfb277b91bf4476abe1df5afa03af2229fe66b21a91057ee5e62bfd861a98",
+            "configured_ceiling_seconds": 720.0,
+            "frozen_before_dispatch": true,
+            "remaining_time_used": false,
+            "completion_guaranteed": false,
+            "source_kind": "completed_exact_primary_recipe",
+            "source_trial_ids": [
+              "t002_bb76a161"
+            ],
+            "source_record_sha256": [
+              "c5ee1b3854420c61a75a57449ef895b8292039a785de09a4ce4a0ca5052b1f99"
+            ],
+            "shared_pair_ceiling_seconds": 151.0,
+            "individually_derived_ceiling_seconds": 118,
+            "pair_capacity_policy": "max_frozen_sources_equal_both_sides_and_folds"
+          },
+          "terminal_attempt_reused": false,
+          "source_record_sha256": "522dd0a90158251747d42f53d387f319750f605a9b60451e1354475d73e41cb0",
+          "completion_evidence": {
+            "complete": true,
+            "cooperative_deadline_reached": false,
+            "tabm_stop_reason": null
+          },
+          "execution_identity": {
+            "recipe": {
+              "family": "lightgbm",
+              "params": {
+                "n_estimators": 1500,
+                "learning_rate": 0.04,
+                "num_leaves": 63,
+                "min_child_samples": 35,
+                "colsample_bytree": 0.9,
+                "subsample": 0.85,
+                "subsample_freq": 1,
+                "reg_alpha": 0.05,
+                "reg_lambda": 5.0,
+                "max_bin": 255,
+                "max_depth": -1,
+                "min_child_weight": 0.001,
+                "min_split_gain": 0.0,
+                "early_stopping_rounds": 75,
+                "residual_loss": "squared"
+              },
+              "features": {
+                "domain_weighting": "none",
+                "frequency_encoding": false,
+                "row_aggregates": false,
+                "drop_constant": true,
+                "numeric_coercion": true,
+                "parse_datetimes": false,
+                "missing_count": false,
+                "missing_indicators": false,
+                "numeric_coercion_threshold": 0.98,
+                "max_categories": 4096,
+                "min_category_count": 1,
+                "log_skew": false,
+                "category_interactions": false,
+                "pairwise": []
+              },
+              "target_transform": "none",
+              "class_weight_power": 0.5,
+              "max_class_weight": 100.0
+            },
+            "split_hash": "fab4ceac9a2ab099f83e02b16bcab451e0c3e83f2d192bd03a3cb855a57fe380",
+            "seed": 20261028,
+            "threads": 8,
+            "memory_mb": 24576,
+            "time_cap_seconds": 151.0
+          },
+          "execution_identity_sha256": "0fc24a1ba8791762c21314011db1926483567f2aed68c7b84d677b1c953c7e09"
+        }
+      ]
+    },
+    "new_training_performed": true,
+    "actual_model_fits": 4,
+    "reused_model_fits": 0,
+    "diagnostics": {
+      "validation_audit": {
+        "available": true,
+        "scope": "paired_secondary_development_folds",
+        "folds": [
+          {
+            "fold_id": "secondary_01",
+            "split_hash": "d3839bb18a8941709e02939a42e5bd5a9c1b433c163533b266e8ebc86bc250ff",
+            "candidate_status": "ok",
+            "parent_status": "ok",
+            "available": true,
+            "candidate_score": 0.6129666252883494,
+            "parent_score": 0.6050176400704125,
+            "metric": "macro_f1",
+            "candidate_utility": 0.6129666252883494,
+            "parent_utility": 0.6050176400704125,
+            "utility_gain": 0.007948985217936966
+          },
+          {
+            "fold_id": "secondary_02",
+            "split_hash": "fab4ceac9a2ab099f83e02b16bcab451e0c3e83f2d192bd03a3cb855a57fe380",
+            "candidate_status": "ok",
+            "parent_status": "ok",
+            "available": true,
+            "candidate_score": 0.6292038595931616,
+            "parent_score": 0.6262578447250562,
+            "metric": "macro_f1",
+            "candidate_utility": 0.6292038595931616,
+            "parent_utility": 0.6262578447250562,
+            "utility_gain": 0.0029460148681054177
+          }
+        ],
+        "paired_folds": 2,
+        "missing_or_failed_folds": 0,
+        "requested_folds": 2,
+        "unobserved_requested_folds": 0,
+        "complete_requested_folds": true,
+        "validation_scheme": "legacy_additional_holdouts",
+        "full_cv_coverage": false,
+        "mean_utility_gain": 0.005447500043021192,
+        "std_utility_gain": 0.002501485174915774,
+        "std_ddof": 0,
+        "min_utility_gain": 0.0029460148681054177,
+        "max_utility_gain": 0.007948985217936966,
+        "improved_folds": 2,
+        "worsened_folds": 0,
+        "unchanged_folds": 0,
+        "stability": "consistently_improved",
+        "fold_weighting": "equal_successfully_paired_folds",
+        "statistical_significance_established": false,
+        "limitations": [
+          "Secondary folds reuse primary training data and provide adaptive development evidence, not unseen test evidence.",
+          "Fold scores are correlated; their mean/minimum and sign consistency do not establish statistical significance.",
+          "These splits do not form an OOF feature contract and do not change primary model selection.",
+          "Exact duplicate grouping does not identify every latent entity or near-duplicate; supply known groups when available."
+        ]
+      }
+    },
+    "elapsed_seconds": 54.228755438001826
+  },
+  {
+    "trial_id": "research_001",
+    "tool": "propose_blend",
+    "status": "compiled",
+    "score": null,
+    "utility": null,
+    "new_training_performed": false,
+    "scope": "proposal compilation only; no measured ensemble improvement",
+    "evidence_audit": {
+      "status": "passed",
+      "passed": true,
+      "checks": [
+        {
+          "claim_index": 0,
+          "passed": true,
+          "fact_id": "t006_32a07667:score",
+          "observed_value": 0.6301895409980945,
+          "claimed_value": 0.6301895409980945
+        },
+        {
+          "claim_index": 1,
+          "passed": true,
+          "fact_id": "t007_8ae8c5ff:score",
+          "observed_value": 0.6264432601368124,
+          "claimed_value": 0.6264432601368124
+        },
+        {
+          "claim_index": 2,
+          "passed": true,
+          "fact_id": "research_000:validation_audit.mean_utility_gain",
+          "observed_value": 0.005447500043021192,
+          "claimed_value": 0.005447500043021192
+        }
+      ],
+      "errors": [],
+      "claims_checked": 3,
+      "facts_available": 25,
+      "claim_requirement_active": true,
+      "scope": "Structured observed-fact citations only; free-form reasoning and causal claims are not verified.",
+      "call": 4,
+      "request_sha256": "09858a2ba75c1781b78bb1087c73ba1bdaa4b84eeac4e64ac10d1b1584a35c87",
+      "observed_facts_sha256": "6c1a67ec4325fb3c6474e25a56cabe3cb741cce85565e86d5c4a52a86eda1614"
+    },
+    "initiator": "llm",
+    "action": {
+      "tool": "propose_blend",
+      "member_ids": [
+        "t006_32a07667",
+        "t007_8ae8c5ff"
+      ],
+      "reason": "Observed weakness: the best single lightgbm model reaches macro F1 0.6302 but still confuses Exploits/DoS (548 rows) and fails rare classes (Backdoor F1 0.0995, Analysis F1 0.1545). The xgboost model scores 0.6264 with a different confusion profile (672 Exploits->DoS plus 469 Normal->Fuzzers), so a fixed blend may reduce complementary errors; the measured anchor-paired mean gain of 0.00545 supports continued exploration of this branch.",
+      "evidence_claims": [
+        {
+          "fact_id": "t006_32a07667:score",
+          "value": 0.6301895409980945
+        },
+        {
+          "fact_id": "t007_8ae8c5ff:score",
+          "value": 0.6264432601368124
+        },
+        {
+          "fact_id": "research_000:validation_audit.mean_utility_gain",
+          "value": 0.005447500043021192
+        }
+      ],
+      "weights": [
+        0.6,
+        0.4
+      ]
+    },
+    "ensemble_proposal": {
+      "method": "blend",
+      "member_ids": [
+        "t006_32a07667",
+        "t007_8ae8c5ff"
+      ],
+      "expected_primary_seconds": 39.2277689059847,
+      "requires_primary_and_secondary_validation": true,
+      "publication_authorized": false
+    }
+  },
+  {
+    "trial_id": "research_002",
+    "tool": "validate_recipe_pair",
+    "action": {
+      "tool": "validate_recipe_pair",
+      "trial_id": "t007_8ae8c5ff",
+      "baseline_trial_id": "t002_bb76a161"
+    },
+    "status": "ok",
+    "score": null,
+    "utility": null,
+    "scope": "adaptive diagnostic on supplied training data; never outer/test labels",
+    "evidence_audit": null,
+    "reason": "Exact contender admission against the frozen anchor; code ablation when applicable",
+    "acceptance_criterion": null,
+    "initiator": "automatic_midsearch_check",
+    "validation_plan": {
+      "available": true,
+      "status": "available",
+      "scope": "primary_training_only",
+      "purpose": "additional_development_diagnostics",
+      "seed": 20261028,
+      "requested_folds": 2,
+      "bounded_max_folds": 2,
+      "primary_training_rows": 47373,
+      "primary_validation_rows_excluded": 11916,
+      "source_signature": "2d427fa2d829f74fc9d2708029ed29d099e3a4c15da21f6affdc7be6cfbcd175",
+      "n_components": 28546,
+      "explicit_groups": false,
+      "primary_validation_labels_used": false,
+      "class_coverage_policy": "every_primary_training_class_on_both_sides",
+      "n_classes": 10,
+      "rejected_folds": [],
+      "limitations": [
+        "Secondary folds reuse primary training data and provide adaptive development evidence, not unseen test evidence.",
+        "Fold scores are correlated; their mean/minimum and sign consistency do not establish statistical significance.",
+        "These splits do not form an OOF feature contract and do not change primary model selection.",
+        "Exact duplicate grouping does not identify every latent entity or near-duplicate; supply known groups when available."
+      ],
+      "cv_requested": false,
+      "full_cv_coverage": false,
+      "validation_scheme": "legacy_additional_holdouts",
+      "kind": "stratified_component_holdout",
+      "independent_components_per_class": [
+        2091,
+        5726,
+        1916,
+        1355,
+        427,
+        4160,
+        14476,
+        447,
+        276,
+        36
+      ],
+      "stratification_n_splits": 5,
+      "folds_created": 2,
+      "validation_coverage": {
+        "rows_covered": 19235,
+        "primary_training_rows": 47373,
+        "fraction": 0.4060329723682266,
+        "rows_validated_more_than_once": 0,
+        "validation_sets_disjoint": true,
+        "every_primary_training_row_exactly_once": false
+      },
+      "requested_folds_complete": true,
+      "plan_identity_sha256": "fde978deaa68cfeaf75562a586b63a52c1ac295f5f14e556e0e7163545608ebd",
+      "reason": null
+    },
+    "wall_reservations": {
+      "feedback_seconds": 0.0,
+      "followup_fit_seconds": 0.0,
+      "refit_and_review_seconds": 252.10674195982452,
+      "tool_budget_seconds": 220.0,
+      "estimated_new_fit_seconds": 110.0,
+      "complete_action_dispatch_seconds": 209.0,
+      "required_new_fits": 4,
+      "configured_per_fit_ceiling_seconds": 720.0,
+      "per_fit_caps_seconds": [
+        118.0,
+        118.0,
+        118.0,
+        118.0
+      ],
+      "cap_policy": "source_bound_shared_pair_ceiling_v33",
+      "planned_cached_fits": 0
+    },
+    "per_fit_time_caps_seconds": [
+      118.0,
+      118.0,
+      118.0,
+      118.0
+    ],
+    "per_fit_time_cap_seconds": 118.0,
+    "evaluations": {
+      "candidate": [
+        {
+          "fold_id": "secondary_01",
+          "fit_trial_id": "research_002_f0_candidate",
+          "split_hash": "d3839bb18a8941709e02939a42e5bd5a9c1b433c163533b266e8ebc86bc250ff",
+          "status": "ok",
+          "metric": "macro_f1",
+          "score": 0.6049656510384775,
+          "worker_isolation": {
+            "sandboxed": true,
+            "filesystem_isolated": true,
+            "network_isolated": true,
+            "reason": "",
+            "landlock_abi": 7
+          },
+          "feature_isolation": null,
+          "temporal_history_diagnostics": null,
+          "time_cap_seconds": 118.0,
+          "cached_fit": false,
+          "cap_evidence": {
+            "policy": "source_bound_measured_ceiling_v33",
+            "base_identity_sha256": "d488a0754eb23cc00bd4dbe1db93ad2897b14e6094668c117dfcb9f681bb9a2f",
+            "configured_ceiling_seconds": 720.0,
+            "frozen_before_dispatch": true,
+            "remaining_time_used": false,
+            "completion_guaranteed": false,
+            "source_kind": "completed_exact_primary_recipe",
+            "source_trial_ids": [
+              "t007_8ae8c5ff"
+            ],
+            "source_record_sha256": [
+              "6eb3effa23b2a2d02945437c2b938a812a86eea960e3807c127e1833d52235c3"
+            ],
+            "shared_pair_ceiling_seconds": 118.0,
+            "individually_derived_ceiling_seconds": 67,
+            "pair_capacity_policy": "max_frozen_sources_equal_both_sides_and_folds"
+          },
+          "terminal_attempt_reused": false,
+          "source_record_sha256": "8b8bf8f147a4e8ecc1f34a7db3b925d1f117ed68fb4e6c2248b72eaf66286f4a",
+          "completion_evidence": {
+            "complete": true,
+            "cooperative_deadline_reached": false,
+            "tabm_stop_reason": null
+          },
+          "execution_identity": {
+            "recipe": {
+              "family": "xgboost",
+              "params": {
+                "n_estimators": 1200,
+                "max_depth": 8,
+                "learning_rate": 0.05,
+                "min_child_weight": 1.0,
+                "subsample": 0.85,
+                "colsample_bytree": 0.85,
+                "reg_alpha": 0.05,
+                "reg_lambda": 6.0,
+                "max_bin": 255,
+                "early_stopping_rounds": 75
+              },
+              "features": {
+                "domain_weighting": "none",
+                "frequency_encoding": false,
+                "row_aggregates": false,
+                "drop_constant": true,
+                "numeric_coercion": true,
+                "parse_datetimes": false,
+                "missing_count": false,
+                "missing_indicators": false,
+                "numeric_coercion_threshold": 0.98,
+                "max_categories": 4096,
+                "min_category_count": 1,
+                "log_skew": false,
+                "category_interactions": false,
+                "pairwise": []
+              },
+              "target_transform": "none",
+              "class_weight_power": 0.5,
+              "max_class_weight": 100.0
+            },
+            "split_hash": "d3839bb18a8941709e02939a42e5bd5a9c1b433c163533b266e8ebc86bc250ff",
+            "seed": 20261028,
+            "threads": 8,
+            "memory_mb": 24576,
+            "time_cap_seconds": 118.0
+          },
+          "execution_identity_sha256": "0db486f69315e6d163228b8e7e051e99dd7789673dc9f93c65f7ce3b4235ab67"
+        },
+        {
+          "fold_id": "secondary_02",
+          "fit_trial_id": "research_002_f1_candidate",
+          "split_hash": "fab4ceac9a2ab099f83e02b16bcab451e0c3e83f2d192bd03a3cb855a57fe380",
+          "status": "ok",
+          "metric": "macro_f1",
+          "score": 0.6291350987158593,
+          "worker_isolation": {
+            "sandboxed": true,
+            "filesystem_isolated": true,
+            "network_isolated": true,
+            "reason": "",
+            "landlock_abi": 7
+          },
+          "feature_isolation": null,
+          "temporal_history_diagnostics": null,
+          "time_cap_seconds": 118.0,
+          "cached_fit": false,
+          "cap_evidence": {
+            "policy": "source_bound_measured_ceiling_v33",
+            "base_identity_sha256": "b40507e770050431bba182d236b06d71b26cc12ead4b06e3773d28f2f5320f14",
+            "configured_ceiling_seconds": 720.0,
+            "frozen_before_dispatch": true,
+            "remaining_time_used": false,
+            "completion_guaranteed": false,
+            "source_kind": "completed_exact_primary_recipe",
+            "source_trial_ids": [
+              "t007_8ae8c5ff"
+            ],
+            "source_record_sha256": [
+              "6eb3effa23b2a2d02945437c2b938a812a86eea960e3807c127e1833d52235c3"
+            ],
+            "shared_pair_ceiling_seconds": 118.0,
+            "individually_derived_ceiling_seconds": 67,
+            "pair_capacity_policy": "max_frozen_sources_equal_both_sides_and_folds"
+          },
+          "terminal_attempt_reused": false,
+          "source_record_sha256": "52f417468c2e18cc024d66eee1d57c5234c100c6ba6989c11fb6ab963004fbc3",
+          "completion_evidence": {
+            "complete": true,
+            "cooperative_deadline_reached": false,
+            "tabm_stop_reason": null
+          },
+          "execution_identity": {
+            "recipe": {
+              "family": "xgboost",
+              "params": {
+                "n_estimators": 1200,
+                "max_depth": 8,
+                "learning_rate": 0.05,
+                "min_child_weight": 1.0,
+                "subsample": 0.85,
+                "colsample_bytree": 0.85,
+                "reg_alpha": 0.05,
+                "reg_lambda": 6.0,
+                "max_bin": 255,
+                "early_stopping_rounds": 75
+              },
+              "features": {
+                "domain_weighting": "none",
+                "frequency_encoding": false,
+                "row_aggregates": false,
+                "drop_constant": true,
+                "numeric_coercion": true,
+                "parse_datetimes": false,
+                "missing_count": false,
+                "missing_indicators": false,
+                "numeric_coercion_threshold": 0.98,
+                "max_categories": 4096,
+                "min_category_count": 1,
+                "log_skew": false,
+                "category_interactions": false,
+                "pairwise": []
+              },
+              "target_transform": "none",
+              "class_weight_power": 0.5,
+              "max_class_weight": 100.0
+            },
+            "split_hash": "fab4ceac9a2ab099f83e02b16bcab451e0c3e83f2d192bd03a3cb855a57fe380",
+            "seed": 20261028,
+            "threads": 8,
+            "memory_mb": 24576,
+            "time_cap_seconds": 118.0
+          },
+          "execution_identity_sha256": "5f3c007a25adf7a9d4ccaf3b81349fbc86ed80288914b834d4bd512f2c624893"
+        }
+      ],
+      "baseline": [
+        {
+          "fold_id": "secondary_01",
+          "fit_trial_id": "research_002_f0_baseline",
+          "split_hash": "d3839bb18a8941709e02939a42e5bd5a9c1b433c163533b266e8ebc86bc250ff",
+          "status": "ok",
+          "metric": "macro_f1",
+          "score": 0.6050176400704125,
+          "worker_isolation": {
+            "sandboxed": true,
+            "filesystem_isolated": true,
+            "network_isolated": true,
+            "reason": "",
+            "landlock_abi": 7
+          },
+          "feature_isolation": null,
+          "temporal_history_diagnostics": null,
+          "time_cap_seconds": 118.0,
+          "cached_fit": false,
+          "cap_evidence": {
+            "policy": "source_bound_measured_ceiling_v33",
+            "base_identity_sha256": "14d944d2f4541c8223da6b06e1a5150a0b7afb7cec3574dff7f774443943532e",
+            "configured_ceiling_seconds": 720.0,
+            "frozen_before_dispatch": true,
+            "remaining_time_used": false,
+            "completion_guaranteed": false,
+            "source_kind": "completed_exact_primary_recipe",
+            "source_trial_ids": [
+              "t002_bb76a161"
+            ],
+            "source_record_sha256": [
+              "c5ee1b3854420c61a75a57449ef895b8292039a785de09a4ce4a0ca5052b1f99"
+            ],
+            "shared_pair_ceiling_seconds": 118.0,
+            "individually_derived_ceiling_seconds": 118,
+            "pair_capacity_policy": "max_frozen_sources_equal_both_sides_and_folds"
+          },
+          "terminal_attempt_reused": false,
+          "source_record_sha256": "b7b91f029e54b097922024cb6f4209e4ebfdab0202df13c87ff586f6a89d0553",
+          "completion_evidence": {
+            "complete": true,
+            "cooperative_deadline_reached": false,
+            "tabm_stop_reason": null
+          },
+          "execution_identity": {
+            "recipe": {
+              "family": "lightgbm",
+              "params": {
+                "n_estimators": 1500,
+                "learning_rate": 0.04,
+                "num_leaves": 63,
+                "min_child_samples": 35,
+                "colsample_bytree": 0.9,
+                "subsample": 0.85,
+                "subsample_freq": 1,
+                "reg_alpha": 0.05,
+                "reg_lambda": 5.0,
+                "max_bin": 255,
+                "max_depth": -1,
+                "min_child_weight": 0.001,
+                "min_split_gain": 0.0,
+                "early_stopping_rounds": 75,
+                "residual_loss": "squared"
+              },
+              "features": {
+                "domain_weighting": "none",
+                "frequency_encoding": false,
+                "row_aggregates": false,
+                "drop_constant": true,
+                "numeric_coercion": true,
+                "parse_datetimes": false,
+                "missing_count": false,
+                "missing_indicators": false,
+                "numeric_coercion_threshold": 0.98,
+                "max_categories": 4096,
+                "min_category_count": 1,
+                "log_skew": false,
+                "category_interactions": false,
+                "pairwise": []
+              },
+              "target_transform": "none",
+              "class_weight_power": 0.5,
+              "max_class_weight": 100.0
+            },
+            "split_hash": "d3839bb18a8941709e02939a42e5bd5a9c1b433c163533b266e8ebc86bc250ff",
+            "seed": 20261028,
+            "threads": 8,
+            "memory_mb": 24576,
+            "time_cap_seconds": 118.0
+          },
+          "execution_identity_sha256": "f6a01ec2aff15c74851d290b3a23a976fbf2b61719abb57b7d690aa519ecaae7"
+        },
+        {
+          "fold_id": "secondary_02",
+          "fit_trial_id": "research_002_f1_baseline",
+          "split_hash": "fab4ceac9a2ab099f83e02b16bcab451e0c3e83f2d192bd03a3cb855a57fe380",
+          "status": "ok",
+          "metric": "macro_f1",
+          "score": 0.6262578447250562,
+          "worker_isolation": {
+            "sandboxed": true,
+            "filesystem_isolated": true,
+            "network_isolated": true,
+            "reason": "",
+            "landlock_abi": 7
+          },
+          "feature_isolation": null,
+          "temporal_history_diagnostics": null,
+          "time_cap_seconds": 118.0,
+          "cached_fit": false,
+          "cap_evidence": {
+            "policy": "source_bound_measured_ceiling_v33",
+            "base_identity_sha256": "38cdfb277b91bf4476abe1df5afa03af2229fe66b21a91057ee5e62bfd861a98",
+            "configured_ceiling_seconds": 720.0,
+            "frozen_before_dispatch": true,
+            "remaining_time_used": false,
+            "completion_guaranteed": false,
+            "source_kind": "completed_exact_primary_recipe",
+            "source_trial_ids": [
+              "t002_bb76a161"
+            ],
+            "source_record_sha256": [
+              "c5ee1b3854420c61a75a57449ef895b8292039a785de09a4ce4a0ca5052b1f99"
+            ],
+            "shared_pair_ceiling_seconds": 118.0,
+            "individually_derived_ceiling_seconds": 118,
+            "pair_capacity_policy": "max_frozen_sources_equal_both_sides_and_folds"
+          },
+          "terminal_attempt_reused": false,
+          "source_record_sha256": "50d4bf15c7809b6071eadfa35035d09a5a9d5aecaf59947bc49d3ebdf535ce37",
+          "completion_evidence": {
+            "complete": true,
+            "cooperative_deadline_reached": false,
+            "tabm_stop_reason": null
+          },
+          "execution_identity": {
+            "recipe": {
+              "family": "lightgbm",
+              "params": {
+                "n_estimators": 1500,
+                "learning_rate": 0.04,
+                "num_leaves": 63,
+                "min_child_samples": 35,
+                "colsample_bytree": 0.9,
+                "subsample": 0.85,
+                "subsample_freq": 1,
+                "reg_alpha": 0.05,
+                "reg_lambda": 5.0,
+                "max_bin": 255,
+                "max_depth": -1,
+                "min_child_weight": 0.001,
+                "min_split_gain": 0.0,
+                "early_stopping_rounds": 75,
+                "residual_loss": "squared"
+              },
+              "features": {
+                "domain_weighting": "none",
+                "frequency_encoding": false,
+                "row_aggregates": false,
+                "drop_constant": true,
+                "numeric_coercion": true,
+                "parse_datetimes": false,
+                "missing_count": false,
+                "missing_indicators": false,
+                "numeric_coercion_threshold": 0.98,
+                "max_categories": 4096,
+                "min_category_count": 1,
+                "log_skew": false,
+                "category_interactions": false,
+                "pairwise": []
+              },
+              "target_transform": "none",
+              "class_weight_power": 0.5,
+              "max_class_weight": 100.0
+            },
+            "split_hash": "fab4ceac9a2ab099f83e02b16bcab451e0c3e83f2d192bd03a3cb855a57fe380",
+            "seed": 20261028,
+            "threads": 8,
+            "memory_mb": 24576,
+            "time_cap_seconds": 118.0
+          },
+          "execution_identity_sha256": "372c7cf992a830bb370a66b8799814a75b6abb0514d0bcb9b43b455ecb7bd7ce"
+        }
+      ]
+    },
+    "new_training_performed": true,
+    "actual_model_fits": 4,
+    "reused_model_fits": 0,
+    "diagnostics": {
+      "validation_audit": {
+        "available": true,
+        "scope": "paired_secondary_development_folds",
+        "folds": [
+          {
+            "fold_id": "secondary_01",
+            "split_hash": "d3839bb18a8941709e02939a42e5bd5a9c1b433c163533b266e8ebc86bc250ff",
+            "candidate_status": "ok",
+            "parent_status": "ok",
+            "available": true,
+            "candidate_score": 0.6049656510384775,
+            "parent_score": 0.6050176400704125,
+            "metric": "macro_f1",
+            "candidate_utility": 0.6049656510384775,
+            "parent_utility": 0.6050176400704125,
+            "utility_gain": -5.198903193492921e-05
+          },
+          {
+            "fold_id": "secondary_02",
+            "split_hash": "fab4ceac9a2ab099f83e02b16bcab451e0c3e83f2d192bd03a3cb855a57fe380",
+            "candidate_status": "ok",
+            "parent_status": "ok",
+            "available": true,
+            "candidate_score": 0.6291350987158593,
+            "parent_score": 0.6262578447250562,
+            "metric": "macro_f1",
+            "candidate_utility": 0.6291350987158593,
+            "parent_utility": 0.6262578447250562,
+            "utility_gain": 0.0028772539908030748
+          }
+        ],
+        "paired_folds": 2,
+        "missing_or_failed_folds": 0,
+        "requested_folds": 2,
+        "unobserved_requested_folds": 0,
+        "complete_requested_folds": true,
+        "validation_scheme": "legacy_additional_holdouts",
+        "full_cv_coverage": false,
+        "mean_utility_gain": 0.0014126324794340728,
+        "std_utility_gain": 0.001464621511369002,
+        "std_ddof": 0,
+        "min_utility_gain": -5.198903193492921e-05,
+        "max_utility_gain": 0.0028772539908030748,
+        "improved_folds": 1,
+        "worsened_folds": 1,
+        "unchanged_folds": 0,
+        "stability": "mixed",
+        "fold_weighting": "equal_successfully_paired_folds",
+        "statistical_significance_established": false,
+        "limitations": [
+          "Secondary folds reuse primary training data and provide adaptive development evidence, not unseen test evidence.",
+          "Fold scores are correlated; their mean/minimum and sign consistency do not establish statistical significance.",
+          "These splits do not form an OOF feature contract and do not change primary model selection.",
+          "Exact duplicate grouping does not identify every latent entity or near-duplicate; supply known groups when available."
+        ]
+      }
+    },
+    "elapsed_seconds": 56.0524410920043
+  },
+  {
+    "trial_id": "research_003",
+    "tool": "validate_recipe_pair",
+    "action": {
+      "tool": "validate_recipe_pair",
+      "trial_id": "t010_291769c2",
+      "baseline_trial_id": "t002_bb76a161"
+    },
+    "status": "ok",
+    "score": null,
+    "utility": null,
+    "scope": "adaptive diagnostic on supplied training data; never outer/test labels",
+    "evidence_audit": null,
+    "reason": "Exact contender admission against the frozen anchor; code ablation when applicable",
+    "acceptance_criterion": null,
+    "initiator": "automatic_midsearch_check",
+    "validation_plan": {
+      "available": true,
+      "status": "available",
+      "scope": "primary_training_only",
+      "purpose": "additional_development_diagnostics",
+      "seed": 20261028,
+      "requested_folds": 2,
+      "bounded_max_folds": 2,
+      "primary_training_rows": 47373,
+      "primary_validation_rows_excluded": 11916,
+      "source_signature": "2d427fa2d829f74fc9d2708029ed29d099e3a4c15da21f6affdc7be6cfbcd175",
+      "n_components": 28546,
+      "explicit_groups": false,
+      "primary_validation_labels_used": false,
+      "class_coverage_policy": "every_primary_training_class_on_both_sides",
+      "n_classes": 10,
+      "rejected_folds": [],
+      "limitations": [
+        "Secondary folds reuse primary training data and provide adaptive development evidence, not unseen test evidence.",
+        "Fold scores are correlated; their mean/minimum and sign consistency do not establish statistical significance.",
+        "These splits do not form an OOF feature contract and do not change primary model selection.",
+        "Exact duplicate grouping does not identify every latent entity or near-duplicate; supply known groups when available."
+      ],
+      "cv_requested": false,
+      "full_cv_coverage": false,
+      "validation_scheme": "legacy_additional_holdouts",
+      "kind": "stratified_component_holdout",
+      "independent_components_per_class": [
+        2091,
+        5726,
+        1916,
+        1355,
+        427,
+        4160,
+        14476,
+        447,
+        276,
+        36
+      ],
+      "stratification_n_splits": 5,
+      "folds_created": 2,
+      "validation_coverage": {
+        "rows_covered": 19235,
+        "primary_training_rows": 47373,
+        "fraction": 0.4060329723682266,
+        "rows_validated_more_than_once": 0,
+        "validation_sets_disjoint": true,
+        "every_primary_training_row_exactly_once": false
+      },
+      "requested_folds_complete": true,
+      "plan_identity_sha256": "fde978deaa68cfeaf75562a586b63a52c1ac295f5f14e556e0e7163545608ebd",
+      "reason": null
+    },
+    "wall_reservations": {
+      "feedback_seconds": 0.0,
+      "followup_fit_seconds": 0.0,
+      "refit_and_review_seconds": 252.10674195982452,
+      "tool_budget_seconds": 149.2,
+      "estimated_new_fit_seconds": 52.0,
+      "complete_action_dispatch_seconds": 144.0,
+      "required_new_fits": 2,
+      "configured_per_fit_ceiling_seconds": 720.0,
+      "per_fit_caps_seconds": [
+        118.0,
+        118.0,
+        118.0,
+        118.0
+      ],
+      "cap_policy": "source_bound_shared_pair_ceiling_v33",
+      "planned_cached_fits": 2
+    },
+    "per_fit_time_caps_seconds": [
+      118.0,
+      118.0,
+      118.0,
+      118.0
+    ],
+    "per_fit_time_cap_seconds": 118.0,
+    "evaluations": {
+      "candidate": [
+        {
+          "fold_id": "secondary_01",
+          "fit_trial_id": "research_003_f0_candidate",
+          "split_hash": "d3839bb18a8941709e02939a42e5bd5a9c1b433c163533b266e8ebc86bc250ff",
+          "status": "ok",
+          "metric": "macro_f1",
+          "score": 0.614560482218599,
+          "worker_isolation": {
+            "sandboxed": true,
+            "filesystem_isolated": true,
+            "network_isolated": true,
+            "reason": "",
+            "landlock_abi": 7
+          },
+          "feature_isolation": null,
+          "temporal_history_diagnostics": null,
+          "time_cap_seconds": 118.0,
+          "cached_fit": false,
+          "cap_evidence": {
+            "policy": "source_bound_measured_ceiling_v33",
+            "base_identity_sha256": "abf16eafcd809ef8e22b3b6823e1ca785dd77854ee6f9ad709d7d60748b26d6c",
+            "configured_ceiling_seconds": 720.0,
+            "frozen_before_dispatch": true,
+            "remaining_time_used": false,
+            "completion_guaranteed": false,
+            "source_kind": "completed_exact_primary_recipe",
+            "source_trial_ids": [
+              "t010_291769c2"
+            ],
+            "source_record_sha256": [
+              "1af1e619ecc78df6aee48a43d5e21f6a7a59b6a136e20a3c74866c6b71e50b16"
+            ],
+            "shared_pair_ceiling_seconds": 118.0,
+            "individually_derived_ceiling_seconds": 88,
+            "pair_capacity_policy": "max_frozen_sources_equal_both_sides_and_folds"
+          },
+          "terminal_attempt_reused": false,
+          "source_record_sha256": "4df954ad2916e9d227c8c8b0088fec9081729aba28391626ef26e227789efc14",
+          "completion_evidence": {
+            "complete": true,
+            "cooperative_deadline_reached": false,
+            "tabm_stop_reason": null
+          },
+          "execution_identity": {
+            "recipe": {
+              "family": "lightgbm",
+              "params": {
+                "n_estimators": 1500,
+                "learning_rate": 0.04,
+                "num_leaves": 95,
+                "min_child_samples": 20,
+                "colsample_bytree": 0.8,
+                "subsample": 0.85,
+                "subsample_freq": 1,
+                "reg_alpha": 0.05,
+                "reg_lambda": 8.0,
+                "max_bin": 255,
+                "max_depth": -1,
+                "min_child_weight": 0.001,
+                "min_split_gain": 0.0,
+                "max_cat_to_onehot": 64,
+                "max_cat_threshold": 64,
+                "early_stopping_rounds": 75,
+                "residual_loss": "squared"
+              },
+              "features": {
+                "frequency_encoding": true,
+                "domain_weighting": "none",
+                "row_aggregates": false,
+                "drop_constant": true,
+                "numeric_coercion": true,
+                "parse_datetimes": false,
+                "missing_count": false,
+                "missing_indicators": false,
+                "numeric_coercion_threshold": 0.98,
+                "max_categories": 4096,
+                "min_category_count": 1,
+                "log_skew": false,
+                "category_interactions": false,
+                "pairwise": []
+              },
+              "target_transform": "none",
+              "class_weight_power": 0.5,
+              "max_class_weight": 100.0
+            },
+            "split_hash": "d3839bb18a8941709e02939a42e5bd5a9c1b433c163533b266e8ebc86bc250ff",
+            "seed": 20261028,
+            "threads": 8,
+            "memory_mb": 24576,
+            "time_cap_seconds": 118.0
+          },
+          "execution_identity_sha256": "f3eaadb8fda47c75e32eb6c5ac49c92f0772a6ad9336f18992128f8d29cd32d8"
+        },
+        {
+          "fold_id": "secondary_02",
+          "fit_trial_id": "research_003_f1_candidate",
+          "split_hash": "fab4ceac9a2ab099f83e02b16bcab451e0c3e83f2d192bd03a3cb855a57fe380",
+          "status": "ok",
+          "metric": "macro_f1",
+          "score": 0.6215978877089572,
+          "worker_isolation": {
+            "sandboxed": true,
+            "filesystem_isolated": true,
+            "network_isolated": true,
+            "reason": "",
+            "landlock_abi": 7
+          },
+          "feature_isolation": null,
+          "temporal_history_diagnostics": null,
+          "time_cap_seconds": 118.0,
+          "cached_fit": false,
+          "cap_evidence": {
+            "policy": "source_bound_measured_ceiling_v33",
+            "base_identity_sha256": "21eaf3fb1d5cc5e1787d79ac433d6fbd895f7f6a652f8f33e32bbf39fe82d195",
+            "configured_ceiling_seconds": 720.0,
+            "frozen_before_dispatch": true,
+            "remaining_time_used": false,
+            "completion_guaranteed": false,
+            "source_kind": "completed_exact_primary_recipe",
+            "source_trial_ids": [
+              "t010_291769c2"
+            ],
+            "source_record_sha256": [
+              "1af1e619ecc78df6aee48a43d5e21f6a7a59b6a136e20a3c74866c6b71e50b16"
+            ],
+            "shared_pair_ceiling_seconds": 118.0,
+            "individually_derived_ceiling_seconds": 88,
+            "pair_capacity_policy": "max_frozen_sources_equal_both_sides_and_folds"
+          },
+          "terminal_attempt_reused": false,
+          "source_record_sha256": "951c3dc56dd69e94197fe45db91d5cbb441e4df8344cac9f16ad600504252430",
+          "completion_evidence": {
+            "complete": true,
+            "cooperative_deadline_reached": false,
+            "tabm_stop_reason": null
+          },
+          "execution_identity": {
+            "recipe": {
+              "family": "lightgbm",
+              "params": {
+                "n_estimators": 1500,
+                "learning_rate": 0.04,
+                "num_leaves": 95,
+                "min_child_samples": 20,
+                "colsample_bytree": 0.8,
+                "subsample": 0.85,
+                "subsample_freq": 1,
+                "reg_alpha": 0.05,
+                "reg_lambda": 8.0,
+                "max_bin": 255,
+                "max_depth": -1,
+                "min_child_weight": 0.001,
+                "min_split_gain": 0.0,
+                "max_cat_to_onehot": 64,
+                "max_cat_threshold": 64,
+                "early_stopping_rounds": 75,
+                "residual_loss": "squared"
+              },
+              "features": {
+                "frequency_encoding": true,
+                "domain_weighting": "none",
+                "row_aggregates": false,
+                "drop_constant": true,
+                "numeric_coercion": true,
+                "parse_datetimes": false,
+                "missing_count": false,
+                "missing_indicators": false,
+                "numeric_coercion_threshold": 0.98,
+                "max_categories": 4096,
+                "min_category_count": 1,
+                "log_skew": false,
+                "category_interactions": false,
+                "pairwise": []
+              },
+              "target_transform": "none",
+              "class_weight_power": 0.5,
+              "max_class_weight": 100.0
+            },
+            "split_hash": "fab4ceac9a2ab099f83e02b16bcab451e0c3e83f2d192bd03a3cb855a57fe380",
+            "seed": 20261028,
+            "threads": 8,
+            "memory_mb": 24576,
+            "time_cap_seconds": 118.0
+          },
+          "execution_identity_sha256": "5a1b0e97908f92225ee02e6ef74da884ece114bcd005f7dbd97ca3290d2ca30d"
+        }
+      ],
+      "baseline": [
+        {
+          "fold_id": "secondary_01",
+          "fit_trial_id": "research_002_f0_baseline",
+          "split_hash": "d3839bb18a8941709e02939a42e5bd5a9c1b433c163533b266e8ebc86bc250ff",
+          "status": "ok",
+          "metric": "macro_f1",
+          "score": 0.6050176400704125,
+          "worker_isolation": {
+            "sandboxed": true,
+            "filesystem_isolated": true,
+            "network_isolated": true,
+            "reason": "",
+            "landlock_abi": 7
+          },
+          "feature_isolation": null,
+          "temporal_history_diagnostics": null,
+          "time_cap_seconds": 118.0,
+          "cached_fit": true,
+          "cap_evidence": {
+            "policy": "source_bound_measured_ceiling_v33",
+            "base_identity_sha256": "14d944d2f4541c8223da6b06e1a5150a0b7afb7cec3574dff7f774443943532e",
+            "configured_ceiling_seconds": 720.0,
+            "frozen_before_dispatch": true,
+            "remaining_time_used": false,
+            "completion_guaranteed": false,
+            "source_kind": "completed_exact_primary_recipe",
+            "source_trial_ids": [
+              "t002_bb76a161"
+            ],
+            "source_record_sha256": [
+              "c5ee1b3854420c61a75a57449ef895b8292039a785de09a4ce4a0ca5052b1f99"
+            ],
+            "shared_pair_ceiling_seconds": 118.0,
+            "individually_derived_ceiling_seconds": 118,
+            "pair_capacity_policy": "max_frozen_sources_equal_both_sides_and_folds"
+          },
+          "terminal_attempt_reused": false,
+          "source_record_sha256": "b7b91f029e54b097922024cb6f4209e4ebfdab0202df13c87ff586f6a89d0553",
+          "completion_evidence": {
+            "complete": true,
+            "cooperative_deadline_reached": false,
+            "tabm_stop_reason": null
+          },
+          "execution_identity": {
+            "recipe": {
+              "family": "lightgbm",
+              "params": {
+                "n_estimators": 1500,
+                "learning_rate": 0.04,
+                "num_leaves": 63,
+                "min_child_samples": 35,
+                "colsample_bytree": 0.9,
+                "subsample": 0.85,
+                "subsample_freq": 1,
+                "reg_alpha": 0.05,
+                "reg_lambda": 5.0,
+                "max_bin": 255,
+                "max_depth": -1,
+                "min_child_weight": 0.001,
+                "min_split_gain": 0.0,
+                "early_stopping_rounds": 75,
+                "residual_loss": "squared"
+              },
+              "features": {
+                "domain_weighting": "none",
+                "frequency_encoding": false,
+                "row_aggregates": false,
+                "drop_constant": true,
+                "numeric_coercion": true,
+                "parse_datetimes": false,
+                "missing_count": false,
+                "missing_indicators": false,
+                "numeric_coercion_threshold": 0.98,
+                "max_categories": 4096,
+                "min_category_count": 1,
+                "log_skew": false,
+                "category_interactions": false,
+                "pairwise": []
+              },
+              "target_transform": "none",
+              "class_weight_power": 0.5,
+              "max_class_weight": 100.0
+            },
+            "split_hash": "d3839bb18a8941709e02939a42e5bd5a9c1b433c163533b266e8ebc86bc250ff",
+            "seed": 20261028,
+            "threads": 8,
+            "memory_mb": 24576,
+            "time_cap_seconds": 118.0
+          },
+          "execution_identity_sha256": "f6a01ec2aff15c74851d290b3a23a976fbf2b61719abb57b7d690aa519ecaae7"
+        },
+        {
+          "fold_id": "secondary_02",
+          "fit_trial_id": "research_002_f1_baseline",
+          "split_hash": "fab4ceac9a2ab099f83e02b16bcab451e0c3e83f2d192bd03a3cb855a57fe380",
+          "status": "ok",
+          "metric": "macro_f1",
+          "score": 0.6262578447250562,
+          "worker_isolation": {
+            "sandboxed": true,
+            "filesystem_isolated": true,
+            "network_isolated": true,
+            "reason": "",
+            "landlock_abi": 7
+          },
+          "feature_isolation": null,
+          "temporal_history_diagnostics": null,
+          "time_cap_seconds": 118.0,
+          "cached_fit": true,
+          "cap_evidence": {
+            "policy": "source_bound_measured_ceiling_v33",
+            "base_identity_sha256": "38cdfb277b91bf4476abe1df5afa03af2229fe66b21a91057ee5e62bfd861a98",
+            "configured_ceiling_seconds": 720.0,
+            "frozen_before_dispatch": true,
+            "remaining_time_used": false,
+            "completion_guaranteed": false,
+            "source_kind": "completed_exact_primary_recipe",
+            "source_trial_ids": [
+              "t002_bb76a161"
+            ],
+            "source_record_sha256": [
+              "c5ee1b3854420c61a75a57449ef895b8292039a785de09a4ce4a0ca5052b1f99"
+            ],
+            "shared_pair_ceiling_seconds": 118.0,
+            "individually_derived_ceiling_seconds": 118,
+            "pair_capacity_policy": "max_frozen_sources_equal_both_sides_and_folds"
+          },
+          "terminal_attempt_reused": false,
+          "source_record_sha256": "50d4bf15c7809b6071eadfa35035d09a5a9d5aecaf59947bc49d3ebdf535ce37",
+          "completion_evidence": {
+            "complete": true,
+            "cooperative_deadline_reached": false,
+            "tabm_stop_reason": null
+          },
+          "execution_identity": {
+            "recipe": {
+              "family": "lightgbm",
+              "params": {
+                "n_estimators": 1500,
+                "learning_rate": 0.04,
+                "num_leaves": 63,
+                "min_child_samples": 35,
+                "colsample_bytree": 0.9,
+                "subsample": 0.85,
+                "subsample_freq": 1,
+                "reg_alpha": 0.05,
+                "reg_lambda": 5.0,
+                "max_bin": 255,
+                "max_depth": -1,
+                "min_child_weight": 0.001,
+                "min_split_gain": 0.0,
+                "early_stopping_rounds": 75,
+                "residual_loss": "squared"
+              },
+              "features": {
+                "domain_weighting": "none",
+                "frequency_encoding": false,
+                "row_aggregates": false,
+                "drop_constant": true,
+                "numeric_coercion": true,
+                "parse_datetimes": false,
+                "missing_count": false,
+                "missing_indicators": false,
+                "numeric_coercion_threshold": 0.98,
+                "max_categories": 4096,
+                "min_category_count": 1,
+                "log_skew": false,
+                "category_interactions": false,
+                "pairwise": []
+              },
+              "target_transform": "none",
+              "class_weight_power": 0.5,
+              "max_class_weight": 100.0
+            },
+            "split_hash": "fab4ceac9a2ab099f83e02b16bcab451e0c3e83f2d192bd03a3cb855a57fe380",
+            "seed": 20261028,
+            "threads": 8,
+            "memory_mb": 24576,
+            "time_cap_seconds": 118.0
+          },
+          "execution_identity_sha256": "372c7cf992a830bb370a66b8799814a75b6abb0514d0bcb9b43b455ecb7bd7ce"
+        }
+      ]
+    },
+    "new_training_performed": true,
+    "actual_model_fits": 2,
+    "reused_model_fits": 2,
+    "diagnostics": {
+      "validation_audit": {
+        "available": true,
+        "scope": "paired_secondary_development_folds",
+        "folds": [
+          {
+            "fold_id": "secondary_01",
+            "split_hash": "d3839bb18a8941709e02939a42e5bd5a9c1b433c163533b266e8ebc86bc250ff",
+            "candidate_status": "ok",
+            "parent_status": "ok",
+            "available": true,
+            "candidate_score": 0.614560482218599,
+            "parent_score": 0.6050176400704125,
+            "metric": "macro_f1",
+            "candidate_utility": 0.614560482218599,
+            "parent_utility": 0.6050176400704125,
+            "utility_gain": 0.00954284214818657
+          },
+          {
+            "fold_id": "secondary_02",
+            "split_hash": "fab4ceac9a2ab099f83e02b16bcab451e0c3e83f2d192bd03a3cb855a57fe380",
+            "candidate_status": "ok",
+            "parent_status": "ok",
+            "available": true,
+            "candidate_score": 0.6215978877089572,
+            "parent_score": 0.6262578447250562,
+            "metric": "macro_f1",
+            "candidate_utility": 0.6215978877089572,
+            "parent_utility": 0.6262578447250562,
+            "utility_gain": -0.004659957016099003
+          }
+        ],
+        "paired_folds": 2,
+        "missing_or_failed_folds": 0,
+        "requested_folds": 2,
+        "unobserved_requested_folds": 0,
+        "complete_requested_folds": true,
+        "validation_scheme": "legacy_additional_holdouts",
+        "full_cv_coverage": false,
+        "mean_utility_gain": 0.0024414425660437833,
+        "std_utility_gain": 0.007101399582142787,
+        "std_ddof": 0,
+        "min_utility_gain": -0.004659957016099003,
+        "max_utility_gain": 0.00954284214818657,
+        "improved_folds": 1,
+        "worsened_folds": 1,
+        "unchanged_folds": 0,
+        "stability": "mixed",
+        "fold_weighting": "equal_successfully_paired_folds",
+        "statistical_significance_established": false,
+        "limitations": [
+          "Secondary folds reuse primary training data and provide adaptive development evidence, not unseen test evidence.",
+          "Fold scores are correlated; their mean/minimum and sign consistency do not establish statistical significance.",
+          "These splits do not form an OOF feature contract and do not change primary model selection.",
+          "Exact duplicate grouping does not identify every latent entity or near-duplicate; supply known groups when available."
+        ]
+      }
+    },
+    "elapsed_seconds": 29.672709546997794
+  }
+]

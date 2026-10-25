@@ -1,0 +1,41 @@
+{
+  "schema": "v41_independent_monitor_review_v1",
+  "status": "PASS_WITH_TEST_IMPROVEMENT_REQUEST",
+  "created_utc": "2026-10-24T22:51:16.535074+00:00",
+  "source_sha256": {
+    "scripts/v41_monitor_safety.py": "2caf3db594f05b143a111d141e63492f4b82eb9729e1f0c1485ca4c8e0d2c736",
+    "scripts/watch_v41_trace.py": "8e4b3d192f0d8408ce4deb73e776eb9454c4ccce51a992f83c4e23b64fc36f05",
+    "scripts/run_v41_comparison.py": "3fe583fae663baf9e96538c478a90affc5b43c6170f23fdb4b6689da89570efd",
+    "scripts/test_v41_monitor_safety.py": "be11de7c9e0309d19c7018fe3d658add9f5d7b31eb5d44d8278a4c58ca95bdfb",
+    "scripts/test_watch_v41_trace.py": "88153432bc74bb06d9ae527d8288442d14824f8c57b364b2a2e6b84ff12e9d6b"
+  },
+  "checks": {
+    "exact_pidfd_identity_before_signal": true,
+    "registered_roots_bound_to_plan_and_host": true,
+    "watcher_excluded_from_ownership": true,
+    "descendant_closure_frozen_before_kill": true,
+    "poor_quality_semantic_rejections_nonfatal": true,
+    "request_context_worker_error_fail_stop": true,
+    "partial_jsonl_pending": true,
+    "incremental_scanner_independent_of_trace_export": true,
+    "safe_metadata_allowlisting": true,
+    "runner_requires_fresh_armed_monitor_and_pinned_source": true,
+    "terminal_exit_requires_both_receipts_and_no_active_owned_processes": true
+  },
+  "independent_tests": {
+    "monitor_no_signal_cases": 13,
+    "watcher": 23,
+    "all_passed": true,
+    "real_process_signal_tests_not_repeated": true
+  },
+  "test_improvement_requested": "Existing PID-reuse test reaches nonexistent pidfd_open and mocks os.kill instead of pidfd_send_signal. Add mock valid pidfd handle plus stale/exact identity and actual pidfd_send_signal assertions. Source implementation itself validates correctly.",
+  "limits": [
+    "Two-second scheduling interval is nominal, not a hard real-time upper bound.",
+    "Successful request transport does not prove proposal quality or final fit qualification.",
+    "Only previously registered and observed exact process identities are stopped."
+  ],
+  "api_calls": 0,
+  "model_fits": 0,
+  "external_data_read": false,
+  "process_signals": 0
+}

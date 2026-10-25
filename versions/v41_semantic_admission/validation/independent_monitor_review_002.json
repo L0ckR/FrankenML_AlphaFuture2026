@@ -1,0 +1,47 @@
+{
+  "schema": "v41_independent_monitor_review_v1",
+  "status": "PASS",
+  "created_utc": "2026-10-24T22:54:31.524685+00:00",
+  "source_sha256": {
+    "scripts/v41_monitor_safety.py": "64f7bb013d56a34ed0c87bcb1de7ab1d7aba9221e96cb785c155c91860ad5239",
+    "scripts/watch_v41_trace.py": "8e4b3d192f0d8408ce4deb73e776eb9454c4ccce51a992f83c4e23b64fc36f05",
+    "scripts/run_v41_comparison.py": "3192c0954c62167f138af5a06f01c1fc9fe732e818e79695ef1973ff9c11c8cf",
+    "scripts/test_v41_monitor_safety.py": "89f2bfeade50244402ea7892a8666aa3b71b67a9d7be4124b9958ebeaf573426",
+    "scripts/test_watch_v41_trace.py": "88153432bc74bb06d9ae527d8288442d14824f8c57b364b2a2e6b84ff12e9d6b"
+  },
+  "checks": {
+    "exact_pidfd_identity_before_signal": true,
+    "registered_roots_bound_to_plan_and_host": true,
+    "watcher_excluded_from_ownership": true,
+    "descendant_closure_frozen_before_kill": true,
+    "poor_quality_semantic_rejections_nonfatal": true,
+    "request_context_worker_error_fail_stop": true,
+    "partial_jsonl_pending": true,
+    "incremental_scanner_independent_of_trace_export": true,
+    "safe_metadata_allowlisting": true,
+    "runner_requires_fresh_armed_monitor_and_pinned_source": true,
+    "terminal_exit_requires_both_receipts_and_no_active_owned_processes": true
+  },
+  "independent_tests": {
+    "safety_tests": 17,
+    "watcher": 23,
+    "all_passed": true,
+    "controlled_dummy_monitor_retirement_test_included": true,
+    "standalone_dummy_retirement_test_not_repeated": true,
+    "experiment_processes_modified": false
+  },
+  "limits": [
+    "Two-second scheduling interval is nominal, not a hard real-time upper bound.",
+    "Successful request transport does not prove proposal quality or final fit qualification.",
+    "Only previously registered and observed exact process identities are stopped."
+  ],
+  "api_calls": 0,
+  "model_fits": 0,
+  "external_data_read": false,
+  "improvement_verified": "PID-reuse test now mocks pidfd_open/close and asserts no pidfd_send_signal on stale identity; exact identity positive also covered.",
+  "failure_policy": "Every recorded trial_failed/screen_fit_failed and research status error/failed/timeout/cancelled stops this owned run; ordinary rejected/unavailable and poor measured quality do not.",
+  "prior_review": {
+    "path": "versions/v41_semantic_admission/validation/independent_monitor_review_001.json",
+    "sha256": "41d1f510d98a7eae450bd903bbd0fabbe735d51c47a3882dd97b5a39bf02c564"
+  }
+}

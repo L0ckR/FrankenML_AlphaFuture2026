@@ -1,0 +1,201 @@
+{
+  "schema_version": 1,
+  "created_utc": "2026-10-24T12:04:14.908130+00:00",
+  "version": "V33 adaptive evidence",
+  "status": "functionally_verified_candidate_quality_unmeasured",
+  "user_request": "Ревью + критика + улучшение",
+  "summary": "Исправлены подтверждённые ошибки управления поиском, допуска целого ансамбля, происхождения фактов и контракта LLM. Прогностический прирост пока не проверен.",
+  "baseline": "V32 rev1",
+  "findings": [
+    {
+      "priority": "P1",
+      "problem": "Поиск повторял дорогие слабые варианты: в V32 rev1: 19 KNN fits заняли 1407.983 секунды worker-wall без финального вклада.",
+      "change": "Распределение первичного времени учитывает завершённые измерения и повторные неудачи. У явных новых гипотез MiMo отдельный общий бюджет на семью; встроенные неудачи его не поглощают. Слабый компонент не запрещает отдельный ансамбль.",
+      "limitation": "Пороги распределения являются эвристикой, их качество ещё не измерено."
+    },
+    {
+      "priority": "P1",
+      "problem": "Финальные веса создавали новый ансамбль, для которого использовались проверки отдельных компонентов.",
+      "change": "Смесь становится атомарным рецептом с собственным primary fit, одинаковыми paired budgets, confirmation там где она доступна, полным refit и записью происхождения. Неудача сохраняет допустимую отдельную модель. Последний trial-слот и refit резерв защищены.",
+      "limitation": "Свободные posthoc веса и автоматический classification postprocess больше не публикуются без собственной проверки. Это может снизить метрику; интегрированного проверенного calibration-рецепта пока нет."
+    },
+    {
+      "priority": "P1",
+      "problem": "Дешёвые вторичные проверки резервировали глобальный 720-секундный лимит и не запускались в конце бюджета.",
+      "change": "Лимит фиксируется заранее по измеренной стоимости точного рецепта. Обе стороны и folds используют максимум исходных лимитов. Фактический общий cap входит в cache identity; ошибки терминальны, смена comparator не вызывает скрытый retry.",
+      "limitation": "Оценка времени не является гарантией завершения; новый общий cap может потребовать физического повторного fit ранее успешного anchor, это честно учитывается."
+    },
+    {
+      "priority": "P1",
+      "problem": "Вторичные cold/warm факты теряли связь с исходным результатом, физическим обучением и разбиением. Повторная упаковка могла удалить уже привязанные факты.",
+      "change": "Namespace результата, полная цепочка hash/result/source/split/resources и типизированное значение. Целые пропущенные folds явно обозначены. Независимый consumer проверяет физические источники после проверки ancestry. Все 360 прежних occurrences подтверждены новым projector/verifier в offline replay.",
+      "limitation": "Это новое доказательство V33, а не изменение исторических FAIL. Consumer узкий, full live qualification не выполняет; unrelated unknown_recipe_trial остаются ошибками."
+    },
+    {
+      "priority": "P1",
+      "problem": "Тестовый JSON parser был строже рабочего; рабочий принимал частичные документы. Лишние предложения batch молча исчезали.",
+      "change": "Рабочий parser принимает целый JSON или целый JSON fence, отвергает duplicate keys/nonfinite/suffix. Исправление — отдельный ответ MiMo, исходная ошибка сохраняется. Лишние предложения получают явный feedback с точной request identity."
+    },
+    {
+      "priority": "P1",
+      "problem": "Схема молча обрезалась до 100 колонок; token-fit мог скрывать превышение char cap после восстановления схемы.",
+      "change": "Все имена и типы колонок сохраняются. Упаковка измеряет actual compact wire, мягкий working-set target может расшириться до доступного контекста, явный user cap и token window остаются жёсткими. Непомещающийся обязательный контекст отклоняется локально до API.",
+      "limitation": "При искусственно тесном explicit8k cap некоторые старые сценарии остаются недоступны; один residual case может содержать evidence с пустым observed_facts. Default64k-token режим проверен целевыми тестами, общий arbitrary-schema guarantee не заявлен."
+    }
+  ],
+  "validation": {
+    "targeted_unit_tests": 286,
+    "targeted_unit_tests_passed": true,
+    "exact_zip_functional_checks": [
+      {
+        "name": "whole_blend_final",
+        "returncode": 0,
+        "wall_seconds": 15.038723118996131
+      },
+      {
+        "name": "tabm_engine_final",
+        "returncode": 0,
+        "wall_seconds": 9.938713436989929
+      },
+      {
+        "name": "family_transfer_regression_final",
+        "returncode": 0,
+        "wall_seconds": 11.04193045500142
+      },
+      {
+        "name": "family_transfer_classification_final",
+        "returncode": 0,
+        "wall_seconds": 7.738561923004454
+      },
+      {
+        "name": "entrypoint_final",
+        "returncode": 0,
+        "wall_seconds": 51.06886499200482
+      }
+    ],
+    "real_fit_contracts": [
+      "whole blend positive and negative, weak component allowed",
+      "TabM primary training via controlled proposal and real Engine.run; final selected recipe completes refit/publication, selection is not forced to TabM",
+      "family transfer regression and classification",
+      "full entrypoint classification/regression and native-thread fault handling"
+    ],
+    "live_mimo": {
+      "directed_synthetic_only": true,
+      "model_fits": 0,
+      "requests": 3,
+      "first_attempt_valid": true,
+      "cases": [
+        {
+          "case": "child",
+          "passed": true,
+          "wall_seconds": 7.655196995998267
+        },
+        {
+          "case": "standalone",
+          "passed": true,
+          "wall_seconds": 5.650058055995032
+        },
+        {
+          "case": "inspect_ensemble",
+          "passed": true,
+          "wall_seconds": 4.5425917630054755
+        }
+      ],
+      "free_tool_choice_or_quality_proven": false
+    },
+    "entire_inherited_test_suite_claimed_passed": false,
+    "legacy_limitations": "Saved inherited failing fixtures are retained separately: obsolete20% cap/message/mock assumptions, pretty JSON hashes/size, old response envelopes and explicit8k pressure. Production guards were not weakened to make them pass.",
+    "frozen_predecessors_unchanged": true,
+    "tabm_functional_selected_family": "linear"
+  },
+  "quality": {
+    "original_task_v33_metrics": null,
+    "rmse_0_30_target_confirmed": false,
+    "rmse_target_scale_unresolved": true,
+    "macro_f1_0_68_target_confirmed": false,
+    "normalization_changed": false,
+    "new_hourly_quality_series_started": false,
+    "retained_qualified_reference": "V28 from prior frozen rule",
+    "tabm_default_forced": false,
+    "ensemble_choice_forced_in_production": false,
+    "development_tasks_previously_exposed": true
+  },
+  "artifact": {
+    "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/submissions/frankenml_solution_v33_adaptive_evidence_candidate_flat.zip",
+    "sha256": "fe4b910a609af90038b2b9dd16d8c15c1e22bae65524e9fc833a634fb5e01ea0",
+    "flat_python_files": 56,
+    "requirements_unchanged": true,
+    "vendor_license": "Apache-2.0 preserved in.py",
+    "harness_included": false
+  },
+  "evidence": [
+    {
+      "path": "versions/v33_adaptive_evidence/validation/artifact_integrity_final.json",
+      "sha256": "67871825f5eec9807812f29ae6139a57036f3740e4351828a0361682f5538f4e"
+    },
+    {
+      "path": "versions/v33_adaptive_evidence/validation/final_targeted_tests.json",
+      "sha256": "e82b22dbff9a8e2635f794096c011c0c62dead57066ad44bd7d5c3106bb36a3b"
+    },
+    {
+      "path": "versions/v33_adaptive_evidence/validation/final_functional_status.json",
+      "sha256": "7ad551e6625d1502aea4f14b6e36311847eb353d97242f0e3a0b0909b143477c"
+    },
+    {
+      "path": "versions/v33_adaptive_evidence/validation/whole_blend_final/verification.json",
+      "sha256": "9e2d1f6488672a12830d21aa834979df64e09dd29de8b660e0667854ace5d744"
+    },
+    {
+      "path": "versions/v33_adaptive_evidence/validation/tabm_engine_final/verification.json",
+      "sha256": "59245e37e1598347013b2b4edfe02cbf8b794e4ba6f82bfaacacf0e79b62e2c4"
+    },
+    {
+      "path": "versions/v33_adaptive_evidence/validation/family_transfer_regression_final/verification.json",
+      "sha256": "d9048b7c35cbb203e2570a1295e4d375eb4bfab9699d4ea1ea2a6ef967a84783"
+    },
+    {
+      "path": "versions/v33_adaptive_evidence/validation/family_transfer_classification_final/verification.json",
+      "sha256": "623ccea1720d5e889c99f18b8bc8de9a3fef91d8314d65b556bae20eedf07801"
+    },
+    {
+      "path": "versions/v33_adaptive_evidence/validation/entrypoint_final/verification.json",
+      "sha256": "4000415a243a616c3075e09ed5735f2914dc41b675a2265f8316de6e20a7b5e6"
+    },
+    {
+      "path": "versions/v33_adaptive_evidence/validation/live_wire_final/contract_check.json",
+      "sha256": "c4435ca80d1b6e43d0f416c0740c90aec9fcfc44be274a7f5150740c856c238e"
+    },
+    {
+      "path": "versions/v33_adaptive_evidence/validation/search_budget_review.json",
+      "sha256": "96737e1a8c039acb06a033d78544dcee9c1f84dae72beed262ca1ca923a0f843"
+    },
+    {
+      "path": "versions/v33_adaptive_evidence/validation/whole_ensemble_review.json",
+      "sha256": "e90c5737f1ca0915be222b45c11de690cb820c572569ff56c8e4988364fb6ecc"
+    },
+    {
+      "path": "versions/v33_adaptive_evidence/validation/provenance_review_v33.json",
+      "sha256": "7763df5cec968c8acc3ec232ebb9cbd9289794180ccc1224e2c1d7cc5f4cd6c3"
+    },
+    {
+      "path": "versions/v33_adaptive_evidence/validation/secondary_consumer_independent_review.json",
+      "sha256": "e86517bb1e870ad28a8656a626eca162528e96c9298a4be300971597211eeef1"
+    },
+    {
+      "path": "versions/v33_adaptive_evidence/validation/secondary_consumer_exact_zip_saved_replay_final002.json",
+      "sha256": "5ccd56631cba40fe906c0e596ed269a4995329950107adb81adde7a1e82bb828"
+    },
+    {
+      "path": "versions/v33_adaptive_evidence/validation/whole_ensemble_unit_tests.json",
+      "sha256": "02d16378f1454d4c8fb50a12ff40d5371d534355049e437969e7f096e8e5498a"
+    },
+    {
+      "path": "versions/v33_adaptive_evidence/validation/context_review_after_packing.log",
+      "sha256": "b14ac3f811a9653f90131f14019826684578b2cbeb54251ab947e46779e1fb6b"
+    },
+    {
+      "path": "versions/v33_adaptive_evidence/validation/provenance_consumer_and_planner_cross_review_final.json",
+      "sha256": "92d8f055557366f74dbf395a75b75c49ef4cfd2028a0fe51c134676e4efa7ec3"
+    }
+  ]
+}

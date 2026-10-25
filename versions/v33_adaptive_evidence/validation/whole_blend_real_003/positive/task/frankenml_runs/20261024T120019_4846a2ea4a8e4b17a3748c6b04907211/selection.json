@@ -1,0 +1,208 @@
+{
+  "weights": [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+  ],
+  "score": 0.6874646874587664,
+  "single_best_score": 0.6874646874587664,
+  "single_best_trial": "t003_a8549cad",
+  "postprocess": {
+    "kind": "identity"
+  },
+  "selection_guard": {
+    "kind": "single_reserved_supervised_confirmation",
+    "baseline_members": [
+      {
+        "trial_id": "source_1",
+        "weight": 1.0
+      }
+    ],
+    "proposal_members": [
+      {
+        "trial_id": "t003_a8549cad",
+        "weight": 1.0
+      }
+    ],
+    "baseline_postprocess": {
+      "kind": "identity"
+    },
+    "proposal_postprocess": {
+      "kind": "identity"
+    },
+    "baseline_search_score": 0.8851083753945486,
+    "proposal_search_score": 0.6874646874587664,
+    "eligible_trial_ids": [
+      "source_1",
+      "t003_a8549cad"
+    ],
+    "excluded_candidates": [
+      {
+        "trial_id": "source_0",
+        "recipe_fingerprint": "d8ce4ab90b8263ae",
+        "state": "primary_only",
+        "reason_codes": [
+          "anchor_pair"
+        ],
+        "code_ablation_state": "not_required",
+        "missing_evidence": [
+          "anchor_pair"
+        ],
+        "negative_ancestor_refs": []
+      },
+      {
+        "trial_id": "source_2",
+        "recipe_fingerprint": "713b91916c4b2099",
+        "state": "primary_only",
+        "reason_codes": [
+          "anchor_pair"
+        ],
+        "code_ablation_state": "not_required",
+        "missing_evidence": [
+          "anchor_pair"
+        ],
+        "negative_ancestor_refs": []
+      }
+    ],
+    "excluded_llm_candidates": [
+      {
+        "trial_id": "source_0",
+        "recipe_fingerprint": "d8ce4ab90b8263ae",
+        "state": "primary_only",
+        "reason_codes": [
+          "anchor_pair"
+        ],
+        "code_ablation_state": "not_required",
+        "missing_evidence": [
+          "anchor_pair"
+        ],
+        "negative_ancestor_refs": []
+      },
+      {
+        "trial_id": "source_2",
+        "recipe_fingerprint": "713b91916c4b2099",
+        "state": "primary_only",
+        "reason_codes": [
+          "anchor_pair"
+        ],
+        "code_ablation_state": "not_required",
+        "missing_evidence": [
+          "anchor_pair"
+        ],
+        "negative_ancestor_refs": []
+      }
+    ],
+    "generated_code_policy": "positive_exact_recipe_matched_ablation_then_locked_pool_comparison",
+    "independent_confirmation_available": true,
+    "confirmation_used_for_search": false,
+    "selection_contract": "one_measured_atomic_recipe_with_own_exact_secondary_evidence",
+    "baseline_scope": "fixed initial anchor; source-neutral paired admission for every challenger",
+    "decision": {
+      "kind": "single_reserved_supervised_confirmation",
+      "accepted": true,
+      "comparison_count": 1,
+      "scope": "supplied_training_confirmation_only",
+      "metric": "rmse",
+      "direction": "minimize",
+      "rows": 240,
+      "unit_kind": "iid_rows",
+      "units": 240,
+      "minimum_units": 20,
+      "method": "paired_whole_unit_percentile_bootstrap_of_raw_metric_utility_delta",
+      "bootstrap_seed": 2026,
+      "requested_bootstrap_draws": 200,
+      "valid_bootstrap_draws": 200,
+      "invalid_bootstrap_draws": 0,
+      "bootstrap_row_evaluations": 96000,
+      "confidence": 0.9,
+      "bootstrap_prediction_cells": 96000,
+      "minimum_gain": 0.0,
+      "utility_delta_interval": [
+        0.2623881197286212,
+        0.357100157798926
+      ],
+      "limitations": [
+        "Conditional stability diagnostic, not guaranteed confidence coverage or an external test.",
+        "Group exchangeability/block length and selection/refit shift remain assumptions.",
+        "A builtin pool in this run is not a separately budgeted offline counterfactual."
+      ],
+      "challenger_score": 0.7044609273069811,
+      "baseline_score": 1.0131907065189776,
+      "utility_delta": 0.3087297792119965,
+      "reason": "locked_challenger_passed_single_comparison"
+    }
+  },
+  "members": [
+    {
+      "trial_id": "t003_a8549cad",
+      "weight": 1.0,
+      "candidate": {
+        "family": "llm_ensemble",
+        "params": {},
+        "features": {},
+        "target_transform": "none",
+        "class_weight_power": 0.0,
+        "ensemble": {
+          "method": "blend",
+          "members": [
+            {
+              "trial_id": "source_1",
+              "recipe": {
+                "family": "linear",
+                "params": {
+                  "alpha": 0.01
+                },
+                "features": {
+                  "selected_columns": [
+                    "z"
+                  ]
+                },
+                "class_weight_power": 0.0,
+                "target_transform": "none"
+              }
+            },
+            {
+              "trial_id": "source_0",
+              "recipe": {
+                "family": "linear",
+                "params": {
+                  "alpha": 0.01
+                },
+                "features": {
+                  "selected_columns": [
+                    "x"
+                  ]
+                },
+                "class_weight_power": 0.0,
+                "target_transform": "none"
+              }
+            }
+          ],
+          "weights": [
+            0.55,
+            0.45
+          ]
+        },
+        "parent_id": "source_1",
+        "reference_ids": [
+          "source_0"
+        ],
+        "origin": "builtin",
+        "changed_component": "ensemble_composition",
+        "hypothesis": "Automatic fixed blend selected on primary rows; whole-recipe validation required"
+      },
+      "best_iteration": 1,
+      "trial_seconds": 0.6949119600030826
+    }
+  ],
+  "pre_refit_score": 0.6874646874587664,
+  "score_scope": "inner_predictions_of_original_fits_not_full_refit_quality",
+  "refit_selection": {
+    "complete": true,
+    "members_changed": false,
+    "original_trial_ids": [
+      "t003_a8549cad"
+    ]
+  }
+}

@@ -1,0 +1,143 @@
+{
+  "schema_version": 1,
+  "scope": "Training-only manual development research; four predeclared methods, no fits yet; no official test/evaluator/current benchmark scores read.",
+  "dataset_identity": {
+    "name": "UNSW-NB15 supplied hackathon multiclass subset",
+    "evidence": "official/classification_task.md explicitly identifies UNSW-NB15",
+    "target": "attack_cat",
+    "excluded_id": "id",
+    "training_profile": "/tmp/frankenml_manual_classification/training_profile.json",
+    "training_profile_sha256": "640a25774e5d1e342026ee18b0a7053b50a9b39e34d8884a264fc132a2e92479"
+  },
+  "findings": [
+    "87,670 training rows, 42 predictors, 10 classes; Worms has only 65 rows. Report support and uncertainty, not a reliable minority ranking from a handful of confirmation examples.",
+    "54,228 distinct supplied feature vectors; 33,442 excess duplicate rows. Group all identical predictor vectors across fit/early-stop/calibration/dev/confirmation.",
+    "1,458 feature groups contain conflicting labels, affecting 14,829 rows. 7,443 is a deterministic hard-classification in-sample error lower bound for these features, not a MacroF1 ceiling or an external generalization bound.",
+    "No missing or infinite cells were observed; indiscriminate imputation/cleaning/outlier deletion lacks evidence here.",
+    "Existing V28 frankenml_ambiguity.py already provides ambiguity diagnostics. The proposed new action is a tested weighting option after that diagnosis, not another duplicate detector."
+  ],
+  "prior_research_considered": {
+    "paths": [
+      "scripts/research_classification.py",
+      "scripts/research_shift_classification.py",
+      "scripts/research_classification_diversity.py",
+      "docs/LOCAL_V9_RESULTS.md",
+      "experiments/local_v9/classification_diversity/summary.json"
+    ],
+    "do_not_blindly_repeat": [
+      "ordinary unconditional domain weighting",
+      "EM/BBSE label-prior correction",
+      "quantile/PCA kNN",
+      "leaf-neighbor models",
+      "minority binary specialists",
+      "two-stage attack hierarchy"
+    ],
+    "reason": "Prior local development reported rejection or no reliable improvement for these alternatives. This experiment does not reuse official test features to estimate density ratios.",
+    "historical_research_is_not_current_autonomous_agent_evidence": true
+  },
+  "fixed_methods": [
+    {
+      "id": "lgb_reference",
+      "hypothesis": "Fixed native-categorical GBDT with square-root inverse class-frequency weights; reference for the exact same grouped partitions."
+    },
+    {
+      "id": "lgb_groupbalanced",
+      "hypothesis": "Same recipe and per-class total influence; multiply by inverse square-root duplicate-group size and renormalize within each class. All rows and conflicting labels remain."
+    },
+    {
+      "id": "catboost_ordered",
+      "hypothesis": "Ordered boosting/categorical statistics offer a distinct integrated recipe. Compare empirically; no claim that this alone resolves ambiguous labels or distribution shift."
+    },
+    {
+      "id": "tabm",
+      "hypothesis": "CPU parameter-efficient neural ensemble through a sealed external adapter. Fixed k16 recipe is not the paper GPU/HPO protocol or a claimed SOTA result."
+    }
+  ],
+  "protocol": {
+    "seed": 20261029,
+    "worker_limit_seconds_each": 1800,
+    "methods": 4,
+    "cpus": 8,
+    "memory_mb_each": 24576,
+    "partition_rule": "StratifiedGroupKFold(5) reserves confirmation. Remaining development uses fixed SGKF(8) early-stop/calibration/selection folds, remaining rows fit; approximately 50/10/10/10/20 percent.",
+    "class_presence": "All classes required in all five partitions, otherwise fail before fitting; no silent split search.",
+    "calibration": "Single temperature in [0.25,4], selected by calibration NLL only. Argmax and MacroF1 unchanged; log-loss, Brier and ECE reported separately.",
+    "selection": "Highest unweighted dev MacroF1 among the four terminal methods; fixed method-order tie break; no selection on confirmation.",
+    "confirmation": "One-time after all four terminal receipts and immutable selection; report each fixed method, never retrain/select from these outcomes.",
+    "worker_labels": "Only fit and early-stop labels supplied. Query combines calibration/dev/confirmation features; their labels remain observer-private.",
+    "runtime": "TabM isolated CPU Torch tree verified from content inventory and fresh bytecode prefix; no installation/download in worker. Base environment package versions recorded.",
+    "deadline_checkpoint": "LightGBM timeout callback runs after the real early-stopping callback and retains its best completed evaluated iteration.",
+    "limits": [
+      "Prepared public training has already been used historically: development confirmation is not a fresh external benchmark.",
+      "Identical-feature grouping is not session grouping; no session/IP/time identifiers are supplied.",
+      "Grouped random development does not reproduce the official across-capture test shift.",
+      "Worker ceiling includes imports/preprocessing/training/prediction; observer calibration/reporting overhead is timed separately.",
+      "No full refit: predictions from each same fit/early-stop protocol, not equal consumed time."
+    ]
+  },
+  "generalizable_tools": [
+    {
+      "tool": "group-balanced sample weighting",
+      "status": "hypothesis, unmeasured",
+      "integration": "Reuse existing ambiguity diagnostics, expose bounded group-size exponent and within-class normalization as an explicit recipe setting. Fit only on training predictors, preserve conflicting labels. Require confirmation before automatic use."
+    },
+    {
+      "tool": "probability calibration on a distinct partition",
+      "status": "generic method implemented for this study, benefit unmeasured",
+      "integration": "Expose temperature fit/apply with held-out provenance and separate probability metrics; never describe temperature as MacroF1 improvement."
+    },
+    {
+      "tool": "alternative backend TabM",
+      "status": "adapter tested only on synthetic data",
+      "integration": "Treat as a model family with explicit runtime/dependency/deadline constraints, not a special rule for the identified dataset."
+    }
+  ],
+  "primary_sources": [
+    {
+      "url": "https://research.unsw.edu.au/projects/unsw-nb15-dataset",
+      "supports": "Official dataset origin, nine attack types plus normal, original capture/split documentation. Provided hackathon task is authoritative for current subset/columns."
+    },
+    {
+      "url": "https://doi.org/10.1016/j.cose.2022.102867",
+      "title": "Analysis and Detection against Network Attacks in the Overlapping Phenomenon of Behavior Attribute",
+      "supports": "Primary paper abstract reports identical feature patterns with different behavior labels in UNSW-NB15. Our exact counts are independently calculated on supplied training, not imported from its benchmarks.",
+      "access_limit": "Abstract only; no full-text results or implementation reproduced."
+    },
+    {
+      "url": "https://arxiv.org/abs/1706.09516",
+      "title": "CatBoost: unbiased boosting with categorical features",
+      "supports": "Ordered boosting and categorical statistics address prediction shift from target leakage; no task-specific quality guarantee."
+    },
+    {
+      "url": "https://catboost.ai/docs/en/concepts/loss-functions-multiclassification",
+      "supports": "TotalF1 average=Macro and use_weights=false for the unweighted early-stopping metric."
+    },
+    {
+      "url": "https://lightgbm.readthedocs.io/en/v4.6.0/Advanced-Topics.html#categorical-feature-support",
+      "supports": "Official native categorical encoding and missing-value behavior; category levels learned on fit partition."
+    },
+    {
+      "url": "https://proceedings.mlr.press/v70/guo17a.html",
+      "title": "On Calibration of Modern Neural Networks",
+      "supports": "Scalar temperature scaling as a probability-calibration method; hard-decision invariance follows from the common positive scalar."
+    },
+    {
+      "url": "https://arxiv.org/abs/2410.24210",
+      "title": "TabM: Advancing Tabular Deep Learning with Parameter-Efficient Ensembling",
+      "supports": "Primary TabM method; study uses a fixed CPU recipe rather than reproducing paper-wide model-selection resources."
+    },
+    {
+      "url": "https://github.com/yandex-research/tabm",
+      "supports": "Official source, pinned adapter vendor provenance and license retained by the separate adapter package."
+    }
+  ],
+  "verification": {
+    "benchmark_sha256": "20637fcbd479bb37fcceba8c7939b62b93c3b9560a21f0fb495004afb231019b",
+    "tests_sha256": "4a64c9a14ef3d4b48bd6bc771a3ffbca789753962a0582ce39e767cb736c0914",
+    "tests_passed": 10,
+    "test_seconds": 0.689,
+    "actual_training_runs": 0,
+    "test_cpu_count": 1,
+    "api_calls": 0
+  }
+}

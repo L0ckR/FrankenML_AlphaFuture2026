@@ -1,0 +1,2053 @@
+[
+  {
+    "trial_id": "research_000",
+    "tool": "ablate_feature_code",
+    "action": {
+      "tool": "ablate_feature_code",
+      "trial_id": "t004_8328b0ca",
+      "acceptance_criterion": {
+        "minimum_utility_gain": 0.0,
+        "require_all_folds": true
+      }
+    },
+    "status": "error",
+    "score": null,
+    "utility": null,
+    "scope": "adaptive diagnostic on supplied training data; never outer/test labels",
+    "evidence_audit": {
+      "status": "passed",
+      "passed": true,
+      "checks": [
+        {
+          "claim_index": 0,
+          "passed": true,
+          "fact_id": "t004_8328b0ca:parent_comparison.utility_delta",
+          "observed_value": 0.003088839538907151,
+          "claimed_value": 0.003088839538907151
+        },
+        {
+          "claim_index": 1,
+          "passed": true,
+          "fact_id": "t004_8328b0ca:paired_queries.standard_error",
+          "observed_value": 0.00526907217491315,
+          "claimed_value": 0.00526907217491315
+        },
+        {
+          "claim_index": 2,
+          "passed": true,
+          "fact_id": "t004_8328b0ca:paired_queries.improved_queries",
+          "observed_value": 95,
+          "claimed_value": 95
+        },
+        {
+          "claim_index": 3,
+          "passed": true,
+          "fact_id": "t004_8328b0ca:paired_queries.worsened_queries",
+          "observed_value": 90,
+          "claimed_value": 90
+        },
+        {
+          "claim_index": 4,
+          "passed": true,
+          "fact_id": "t004_8328b0ca:effective_parent_diff.semantic_change",
+          "observed_value": true,
+          "claimed_value": true
+        }
+      ],
+      "errors": [],
+      "claims_checked": 5,
+      "facts_available": 28,
+      "claim_requirement_active": true,
+      "scope": "Structured observed-fact citations only; free-form reasoning and causal claims are not verified.",
+      "call": 3,
+      "request_sha256": "10e302e1fceea7b88b1385cd9bf0a2f6f4c7c5ab2939bef9496315c13896af97",
+      "observed_facts_sha256": "d5e77976c75b1877d9aff3db355c1d7ec31f6cf89d925d28f8f92ee766a44003"
+    },
+    "reason": "Observed weakness: the generated-feature child improved its same-split NDCG@10 by only 0.00309, while 90 of 194 queries worsened and the descriptive interval includes zero; this does not establish a robust contribution from the only semantic change. Mechanism to test: the entire generated-code program may add ranking signal beyond the unchanged CatBoost ranker recipe. Ablate that program on matched secondary training-only folds while holding the recipe fixed. The code-helps hypothesis is refuted if any complete fold fails to show a strictly positive code-versus-no-code utility gain; missing or failed folds are insufficient evidence.",
+    "acceptance_criterion": {
+      "minimum_utility_gain": 0.0,
+      "require_all_folds": true
+    },
+    "initiator": "llm",
+    "error": "ValueError: Secondary validation is available for supervised tabular tasks only",
+    "elapsed_seconds": 6.510003004223108e-06
+  },
+  {
+    "trial_id": "research_001",
+    "tool": "inspect_trial",
+    "action": {
+      "tool": "inspect_trial",
+      "trial_id": "t004_8328b0ca",
+      "code_start_line": 1,
+      "code_start_column": 0
+    },
+    "status": "ok",
+    "score": 0.7366899468877319,
+    "utility": 0.7366899468877319,
+    "scope": "adaptive diagnostic on supplied training data; never outer/test labels",
+    "evidence_audit": {
+      "status": "passed",
+      "passed": true,
+      "checks": [
+        {
+          "claim_index": 0,
+          "passed": true,
+          "fact_id": "t004_8328b0ca:paired_queries.mean_delta",
+          "observed_value": 0.003088839538907277,
+          "claimed_value": 0.003088839538907277
+        },
+        {
+          "claim_index": 1,
+          "passed": true,
+          "fact_id": "t004_8328b0ca:paired_queries.standard_error",
+          "observed_value": 0.00526907217491315,
+          "claimed_value": 0.00526907217491315
+        },
+        {
+          "claim_index": 2,
+          "passed": true,
+          "fact_id": "t004_8328b0ca:paired_queries.improved_queries",
+          "observed_value": 95,
+          "claimed_value": 95
+        },
+        {
+          "claim_index": 3,
+          "passed": true,
+          "fact_id": "t004_8328b0ca:paired_queries.worsened_queries",
+          "observed_value": 90,
+          "claimed_value": 90
+        },
+        {
+          "claim_index": 4,
+          "passed": true,
+          "fact_id": "research_000:status",
+          "observed_value": "error",
+          "claimed_value": "error"
+        }
+      ],
+      "errors": [],
+      "claims_checked": 5,
+      "facts_available": 29,
+      "claim_requirement_active": true,
+      "scope": "Structured observed-fact citations only; free-form reasoning and causal claims are not verified.",
+      "call": 4,
+      "request_sha256": "2ebbb2ef8c2981a29332d0302dc728f9e7e7daebbc67f5bc9ffbe74d7d8e28d6",
+      "observed_facts_sha256": "cbaf6bb2b742df6e51b3d46d8c65c1aef0980ea057c33b953cbbeb5e72823403"
+    },
+    "reason": "Observed weakness: the code-bearing child gained only 0.00309 NDCG@10 on the same split (SE 0.00527), with 95 queries improved and 90 worsened; the attempted code/no-code diagnostic errored because secondary validation is unsupported for ranking. Mechanism uncertainty: the supplied record exposes only the code hash, not the transform itself, so it is unknown whether the program contributes meaningful row-wise signals or merely duplicates or destabilizes existing features. Inspect the exact source before revising any component. If the code is schema-consistent and adds nonredundant signals, the redundancy concern is refuted and the small gain should remain treated as inconclusive rather than causal.",
+    "acceptance_criterion": null,
+    "initiator": "llm",
+    "experiment": {
+      "trial_id": "t004_8328b0ca",
+      "status": "ok",
+      "origin": "llm",
+      "score": 0.7366899468877319,
+      "utility": 0.7366899468877319,
+      "elapsed_seconds": 2.9796040459914366,
+      "feature_requested": true,
+      "feature_executed": true,
+      "feature_applied": true,
+      "feature_cached": false,
+      "training_started": true,
+      "training_completed": true,
+      "best_iteration": 139,
+      "semantic_fingerprint": "f6658c429cabc562",
+      "effective_parent_diff": {
+        "semantic_change": true,
+        "changes": [
+          {
+            "path": "feature_code_sha256",
+            "before_present": false,
+            "after": "93a5afa210683080f7536bc51256a950d89ada91b21a2bc90e97061081e552e3"
+          }
+        ],
+        "candidate_fingerprint": "f6658c429cabc562",
+        "parent_fingerprint": "2fd8f593f8e23bb7"
+      },
+      "evidence_audit": {
+        "status": "passed",
+        "passed": true,
+        "checks": [
+          {
+            "claim_index": 0,
+            "passed": true,
+            "fact_id": "t001_2475660d:query_error_summary.mean_ndcg",
+            "observed_value": 0.7336011073488248,
+            "claimed_value": 0.7336011073488248
+          },
+          {
+            "claim_index": 1,
+            "passed": true,
+            "fact_id": "t001_2475660d:query_error_summary.queries",
+            "observed_value": 194,
+            "claimed_value": 194
+          }
+        ],
+        "errors": [],
+        "claims_checked": 2,
+        "facts_available": 5,
+        "claim_requirement_active": true,
+        "scope": "Structured observed-fact citations only; free-form reasoning and causal claims are not verified.",
+        "call": 1,
+        "request_sha256": "9551f0aecebc34fd9fa8562074ed592086d946cd1eb8d4d7a505b2f69ce1a505",
+        "observed_facts_sha256": "18abf7cb601535fcc35203727b710d516511c1468086dabe452c7ec9076d209b"
+      },
+      "candidate": {
+        "family": "catboost_ranker",
+        "params": {
+          "iterations": 700,
+          "depth": 6,
+          "learning_rate": 0.05,
+          "l2_leaf_reg": 5.0,
+          "early_stopping_rounds": 80
+        },
+        "features": {
+          "frequency_encoding": false,
+          "row_aggregates": false,
+          "drop_constant": true,
+          "numeric_coercion": true,
+          "parse_datetimes": false,
+          "missing_count": false,
+          "missing_indicators": false,
+          "numeric_coercion_threshold": 0.98,
+          "max_categories": 4096,
+          "min_category_count": 1,
+          "log_skew": false,
+          "category_interactions": false,
+          "pairwise": []
+        },
+        "target_transform": "none",
+        "feature_code_sha256": "93a5afa210683080f7536bc51256a950d89ada91b21a2bc90e97061081e552e3",
+        "parent_id": "t001_2475660d"
+      },
+      "recipe_complete": true,
+      "recipe_basis": "effective_config",
+      "hypothesis": "Childhood east/west background may condition which sushi style a respondent prefers, so their interaction may contain respondent–item information not explicitly represented by the parent's separate categorical features. The measured parent ",
+      "top_features": {},
+      "diagnostics": {
+        "metric": "ndcg_at_10",
+        "query_error_summary": {
+          "available": true,
+          "scope": "inner_validation_only",
+          "metric": "ndcg_at_10",
+          "queries": 194,
+          "zero_relevance_queries": 0,
+          "mean_ndcg": 0.7366899468877319,
+          "worst_quartile_ndcg": 0.5905184461640072,
+          "by_query_size": [
+            {
+              "query_size": "6..10",
+              "query_count": 194,
+              "mean_ndcg": 0.7366899468877319
+            }
+          ]
+        },
+        "paired_queries": {
+          "available": true,
+          "metric": "ndcg_at_10",
+          "scope": "inner_validation_only",
+          "unit": "whole_query",
+          "candidate_score": 0.7366899468877319,
+          "baseline_score": 0.7336011073488248,
+          "queries": 194,
+          "mean_delta": 0.003088839538907277,
+          "standard_error": 0.00526907217491315,
+          "confidence_level": 0.9,
+          "descriptive_interval": [
+            -0.005619814813246614,
+            0.011797493891061168
+          ],
+          "improved_queries": 95,
+          "worsened_queries": 90,
+          "unchanged_queries": 9,
+          "median_delta": 0.0,
+          "worst_decile_delta": -0.04470956486773818,
+          "informative_queries": 194,
+          "zero_gain_queries": 0,
+          "by_query_size": [
+            {
+              "query_size": "6..10",
+              "queries": 194,
+              "mean_delta": 0.003088839538907277
+            }
+          ],
+          "interpretation": "Paired query variation on reused inner validation; not an independent significance test, causal effect, or outer-quality guarantee."
+        }
+      }
+    },
+    "retrieved_trial_id": "t004_8328b0ca",
+    "new_training_performed": false,
+    "generated_code": {
+      "available": true,
+      "trial_id": "t004_8328b0ca",
+      "source_sha256": "93a5afa210683080f7536bc51256a950d89ada91b21a2bc90e97061081e552e3",
+      "recorded_reference_sha256": null,
+      "reference_matches_source": null,
+      "page_sha256": "93a5afa210683080f7536bc51256a950d89ada91b21a2bc90e97061081e552e3",
+      "source_characters": 282,
+      "total_lines": 8,
+      "start_line": 1,
+      "start_column": 0,
+      "start_offset": 0,
+      "end_offset": 282,
+      "code": "import pandas as pd\n\ndef transform(X):\n    out = X.copy()\n    left = out[\"childhood_east_west\"].astype(\"string\").fillna(\"__MISSING__\")\n    right = out[\"item_style\"].astype(\"string\").fillna(\"__MISSING__\")\n    out[\"regional_style\"] = pd.Categorical(left + \"__\" + right)\n    return out",
+      "truncated": false,
+      "continuation": null,
+      "applied_limits": {
+        "max_lines": 40,
+        "chars": 1600
+      },
+      "feature_delta": {
+        "feature_requested": true,
+        "feature_executed": true,
+        "feature_applied": true,
+        "feature_cached": false,
+        "recorded_delta": {
+          "changed": true,
+          "rows_checked": 2048,
+          "numeric_rtol": 1e-12,
+          "numeric_atol": 1e-14,
+          "columns_before": 17,
+          "columns_after": 18
+        },
+        "recorded_delta_available": true,
+        "scope": "Recorded metadata; input/output counts are not causal feature utility."
+      },
+      "source_reconstructed": false
+    },
+    "parent": {
+      "trial_id": "t001_2475660d",
+      "status": "ok",
+      "origin": "builtin",
+      "score": 0.7336011073488248,
+      "utility": 0.7336011073488248,
+      "elapsed_seconds": 1.674775845996919,
+      "feature_requested": false,
+      "feature_executed": false,
+      "feature_applied": false,
+      "feature_cached": false,
+      "training_started": true,
+      "training_completed": true,
+      "best_iteration": 13,
+      "semantic_fingerprint": "2fd8f593f8e23bb7",
+      "candidate": {
+        "family": "catboost_ranker",
+        "params": {
+          "iterations": 700,
+          "depth": 6,
+          "learning_rate": 0.05,
+          "l2_leaf_reg": 5.0,
+          "early_stopping_rounds": 80
+        },
+        "features": {
+          "frequency_encoding": false,
+          "row_aggregates": false,
+          "drop_constant": true,
+          "numeric_coercion": true,
+          "parse_datetimes": false,
+          "missing_count": false,
+          "missing_indicators": false,
+          "numeric_coercion_threshold": 0.98,
+          "max_categories": 4096,
+          "min_category_count": 1,
+          "log_skew": false,
+          "category_interactions": false,
+          "pairwise": []
+        },
+        "target_transform": "none"
+      },
+      "recipe_complete": true,
+      "recipe_basis": "effective_config",
+      "hypothesis": "Query-aware ranking with categorical features",
+      "top_features": {},
+      "diagnostics": {
+        "metric": "ndcg_at_10",
+        "query_error_summary": {
+          "available": true,
+          "scope": "inner_validation_only",
+          "metric": "ndcg_at_10",
+          "queries": 194,
+          "zero_relevance_queries": 0,
+          "mean_ndcg": 0.7336011073488248,
+          "worst_quartile_ndcg": 0.5810709230394564,
+          "by_query_size": [
+            {
+              "query_size": "6..10",
+              "query_count": 194,
+              "mean_ndcg": 0.7336011073488248
+            }
+          ]
+        }
+      }
+    },
+    "elapsed_seconds": 0.00014887000725138932
+  },
+  {
+    "trial_id": "research_002",
+    "tool": "inspect_data",
+    "action": {
+      "tool": "inspect_data",
+      "trial_id": null,
+      "columns": [
+        "childhood_east_west",
+        "childhood_region",
+        "item_style"
+      ]
+    },
+    "status": "ok",
+    "score": null,
+    "utility": null,
+    "scope": "adaptive diagnostic on supplied training data; never outer/test labels",
+    "evidence_audit": {
+      "status": "passed",
+      "passed": true,
+      "checks": [
+        {
+          "claim_index": 0,
+          "passed": true,
+          "fact_id": "t004_8328b0ca:paired_queries.mean_delta",
+          "observed_value": 0.003088839538907277,
+          "claimed_value": 0.003088839538907277
+        },
+        {
+          "claim_index": 1,
+          "passed": true,
+          "fact_id": "t004_8328b0ca:paired_queries.standard_error",
+          "observed_value": 0.00526907217491315,
+          "claimed_value": 0.00526907217491315
+        },
+        {
+          "claim_index": 2,
+          "passed": true,
+          "fact_id": "t004_8328b0ca:paired_queries.worsened_queries",
+          "observed_value": 90,
+          "claimed_value": 90
+        }
+      ],
+      "errors": [],
+      "claims_checked": 3,
+      "facts_available": 30,
+      "claim_requirement_active": true,
+      "scope": "Structured observed-fact citations only; free-form reasoning and causal claims are not verified.",
+      "call": 5,
+      "request_sha256": "74c3cdee33500496bfca616566ea2eb518b90d2eb59b88e59a0c012ad88fb77a",
+      "observed_facts_sha256": "95789aa626942575aeee1abe30a6ea6cda04e185a99d900c3b2a5904e230051a"
+    },
+    "reason": "The only semantic change was the executed childhood_east_west × item_style categorical cross. It gained only 0.0030888 mean inner NDCG@10 with standard error 0.0052691 and worsened 90 of 194 queries, so its benefit remains tentative. Inspect category cardinality, missingness, and train/validation support for both geographic levels and item_style to determine whether replacing coarse east/west geography with a sufficiently supported childhood_region × item_style cross is a nondegenerate next test. This diagnostic does not establish feature utility.",
+    "acceptance_criterion": null,
+    "initiator": "llm",
+    "inspection": {
+      "available": true,
+      "scope": "feature_only_fit_train_vs_validation_and_unlabelled_test",
+      "labels_used": false,
+      "quality_estimated": false,
+      "seed": 20261026,
+      "max_sample_rows": 4096,
+      "sampling": "independent deterministic uniform row samples; dependent rows are not independent evidence",
+      "rows": {
+        "train": {
+          "total": 6170,
+          "sampled": 4096
+        },
+        "validation": {
+          "total": 1940,
+          "sampled": 1940
+        },
+        "test": {
+          "total": 2340,
+          "sampled": 2340
+        }
+      },
+      "features": [
+        {
+          "feature": "childhood_east_west",
+          "kind": "categorical",
+          "reference_levels": [
+            {
+              "value": "0",
+              "truncated": false
+            },
+            {
+              "value": "1",
+              "truncated": false
+            }
+          ],
+          "level_reference": "sampled_fit_training_features",
+          "splits": {
+            "train": {
+              "rows": 4096,
+              "missing": 0,
+              "unique_in_sample": 2,
+              "level_counts_then_other": [
+                2784,
+                1312,
+                0
+              ]
+            },
+            "validation": {
+              "rows": 1940,
+              "missing": 0,
+              "unique_in_sample": 2,
+              "level_counts_then_other": [
+                1360,
+                580,
+                0
+              ]
+            },
+            "test": {
+              "rows": 2340,
+              "missing": 0,
+              "unique_in_sample": 2,
+              "level_counts_then_other": [
+                1480,
+                860,
+                0
+              ]
+            }
+          },
+          "shift": {
+            "validation": {
+              "available": true,
+              "unseen_in_sampled_train_fraction": 0.0,
+              "top_levels_total_variation": 0.02134343,
+              "labels_used": false
+            },
+            "test": {
+              "available": true,
+              "unseen_in_sampled_train_fraction": 0.0,
+              "top_levels_total_variation": 0.04720887,
+              "labels_used": false
+            }
+          }
+        },
+        {
+          "feature": "childhood_region",
+          "kind": "categorical",
+          "reference_levels": [
+            {
+              "value": "3",
+              "truncated": false
+            },
+            {
+              "value": "6",
+              "truncated": false
+            },
+            {
+              "value": "5",
+              "truncated": false
+            },
+            {
+              "value": "9",
+              "truncated": false
+            },
+            {
+              "value": "1",
+              "truncated": false
+            },
+            {
+              "value": "7",
+              "truncated": false
+            }
+          ],
+          "level_reference": "sampled_fit_training_features",
+          "splits": {
+            "train": {
+              "rows": 4096,
+              "missing": 0,
+              "unique_in_sample": 11,
+              "level_counts_then_other": [
+                1622,
+                760,
+                410,
+                223,
+                209,
+                209,
+                663
+              ]
+            },
+            "validation": {
+              "rows": 1940,
+              "missing": 0,
+              "unique_in_sample": 10,
+              "level_counts_then_other": [
+                850,
+                390,
+                100,
+                80,
+                120,
+                50,
+                350
+              ]
+            },
+            "test": {
+              "rows": 2340,
+              "missing": 0,
+              "unique_in_sample": 10,
+              "level_counts_then_other": [
+                840,
+                510,
+                180,
+                210,
+                160,
+                100,
+                340
+              ]
+            }
+          },
+          "shift": {
+            "validation": {
+              "available": true,
+              "unseen_in_sampled_train_fraction": 0.0,
+              "top_levels_total_variation": 0.08700971,
+              "labels_used": false
+            },
+            "test": {
+              "available": true,
+              "unseen_in_sampled_train_fraction": 0.0,
+              "top_levels_total_variation": 0.08505275,
+              "labels_used": false
+            }
+          }
+        },
+        {
+          "feature": "item_style",
+          "kind": "categorical",
+          "reference_levels": [
+            {
+              "value": "1",
+              "truncated": false
+            },
+            {
+              "value": "0",
+              "truncated": false
+            }
+          ],
+          "level_reference": "sampled_fit_training_features",
+          "splits": {
+            "train": {
+              "rows": 4096,
+              "missing": 0,
+              "unique_in_sample": 2,
+              "level_counts_then_other": [
+                3742,
+                354,
+                0
+              ]
+            },
+            "validation": {
+              "rows": 1940,
+              "missing": 0,
+              "unique_in_sample": 2,
+              "level_counts_then_other": [
+                1787,
+                153,
+                0
+              ]
+            },
+            "test": {
+              "rows": 2340,
+              "missing": 0,
+              "unique_in_sample": 2,
+              "level_counts_then_other": [
+                2132,
+                208,
+                0
+              ]
+            }
+          },
+          "shift": {
+            "validation": {
+              "available": true,
+              "unseen_in_sampled_train_fraction": 0.0,
+              "top_levels_total_variation": 0.007559802,
+              "labels_used": false
+            },
+            "test": {
+              "available": true,
+              "unseen_in_sampled_train_fraction": 0.0,
+              "top_levels_total_variation": 0.002463108,
+              "labels_used": false
+            }
+          }
+        }
+      ],
+      "training_correlations": [],
+      "limitations": "Bins/levels use sampled training features only. Sample novelty can exceed full-data novelty. Shift does not establish target shift, leakage, or predictive usefulness; validate transformations with locked recipes."
+    },
+    "representation": {
+      "representation": "raw_features_after_recorded_row_code",
+      "model_training_performed": false,
+      "transformer_fitted": false
+    },
+    "retrieved_trial_id": null,
+    "new_training_performed": false,
+    "model_training_performed": false,
+    "elapsed_seconds": 0.01418024800659623
+  },
+  {
+    "trial_id": "research_003",
+    "tool": "inspect_data",
+    "action": {
+      "tool": "inspect_data",
+      "trial_id": null,
+      "columns": [
+        "childhood_region",
+        "current_region",
+        "item_style"
+      ]
+    },
+    "status": "ok",
+    "score": null,
+    "utility": null,
+    "scope": "adaptive diagnostic on supplied training data; never outer/test labels",
+    "evidence_audit": {
+      "status": "passed",
+      "passed": true,
+      "checks": [
+        {
+          "claim_index": 0,
+          "passed": true,
+          "fact_id": "t004_8328b0ca:parent_comparison.utility_delta",
+          "observed_value": 0.003088839538907151,
+          "claimed_value": 0.003088839538907151
+        },
+        {
+          "claim_index": 1,
+          "passed": true,
+          "fact_id": "research_002:inspection.1.validation.unseen_in_sampled_train_fraction",
+          "observed_value": 0.0,
+          "claimed_value": 0.0
+        },
+        {
+          "claim_index": 2,
+          "passed": true,
+          "fact_id": "research_002:inspection.1.test.unseen_in_sampled_train_fraction",
+          "observed_value": 0.0,
+          "claimed_value": 0.0
+        },
+        {
+          "claim_index": 3,
+          "passed": true,
+          "fact_id": "research_002:inspection.1.validation.top_levels_total_variation",
+          "observed_value": 0.08700971,
+          "claimed_value": 0.08700971
+        },
+        {
+          "claim_index": 4,
+          "passed": true,
+          "fact_id": "research_002:inspection.1.test.top_levels_total_variation",
+          "observed_value": 0.08505275,
+          "claimed_value": 0.08505275
+        }
+      ],
+      "errors": [],
+      "claims_checked": 5,
+      "facts_available": 33,
+      "claim_requirement_active": true,
+      "scope": "Structured observed-fact citations only; free-form reasoning and causal claims are not verified.",
+      "call": 6,
+      "request_sha256": "784684c5db0ff6f39c522d46d981f0ff685f4117998dad0c759e7ad1a68bb40e",
+      "observed_facts_sha256": "1ec834159fde60e492ab588dd9c249f670894b20af7036a871634e24632a2a2f"
+    },
+    "reason": "The implemented childhood_east_west × item_style cross produced only a tentative +0.00308884 inner NDCG@10 change and worsened 90 of 194 queries. Before choosing a finer region-by-item-style cross, inspect cardinality, missingness, and train-to-validation/test support for both region fields and item_style. A low unseen-level rate and manageable product cardinality would support one follow-up interaction; persistent unseen levels or excessive cardinality would refute that implementation choice.",
+    "acceptance_criterion": null,
+    "initiator": "llm",
+    "inspection": {
+      "available": true,
+      "scope": "feature_only_fit_train_vs_validation_and_unlabelled_test",
+      "labels_used": false,
+      "quality_estimated": false,
+      "seed": 20261026,
+      "max_sample_rows": 4096,
+      "sampling": "independent deterministic uniform row samples; dependent rows are not independent evidence",
+      "rows": {
+        "train": {
+          "total": 6170,
+          "sampled": 4096
+        },
+        "validation": {
+          "total": 1940,
+          "sampled": 1940
+        },
+        "test": {
+          "total": 2340,
+          "sampled": 2340
+        }
+      },
+      "features": [
+        {
+          "feature": "childhood_region",
+          "kind": "categorical",
+          "reference_levels": [
+            {
+              "value": "3",
+              "truncated": false
+            },
+            {
+              "value": "6",
+              "truncated": false
+            },
+            {
+              "value": "5",
+              "truncated": false
+            },
+            {
+              "value": "9",
+              "truncated": false
+            },
+            {
+              "value": "1",
+              "truncated": false
+            },
+            {
+              "value": "7",
+              "truncated": false
+            }
+          ],
+          "level_reference": "sampled_fit_training_features",
+          "splits": {
+            "train": {
+              "rows": 4096,
+              "missing": 0,
+              "unique_in_sample": 11,
+              "level_counts_then_other": [
+                1622,
+                760,
+                410,
+                223,
+                209,
+                209,
+                663
+              ]
+            },
+            "validation": {
+              "rows": 1940,
+              "missing": 0,
+              "unique_in_sample": 10,
+              "level_counts_then_other": [
+                850,
+                390,
+                100,
+                80,
+                120,
+                50,
+                350
+              ]
+            },
+            "test": {
+              "rows": 2340,
+              "missing": 0,
+              "unique_in_sample": 10,
+              "level_counts_then_other": [
+                840,
+                510,
+                180,
+                210,
+                160,
+                100,
+                340
+              ]
+            }
+          },
+          "shift": {
+            "validation": {
+              "available": true,
+              "unseen_in_sampled_train_fraction": 0.0,
+              "top_levels_total_variation": 0.08700971,
+              "labels_used": false
+            },
+            "test": {
+              "available": true,
+              "unseen_in_sampled_train_fraction": 0.0,
+              "top_levels_total_variation": 0.08505275,
+              "labels_used": false
+            }
+          }
+        },
+        {
+          "feature": "current_region",
+          "kind": "categorical",
+          "reference_levels": [
+            {
+              "value": "3",
+              "truncated": false
+            },
+            {
+              "value": "6",
+              "truncated": false
+            },
+            {
+              "value": "5",
+              "truncated": false
+            },
+            {
+              "value": "9",
+              "truncated": false
+            },
+            {
+              "value": "0",
+              "truncated": false
+            },
+            {
+              "value": "7",
+              "truncated": false
+            }
+          ],
+          "level_reference": "sampled_fit_training_features",
+          "splits": {
+            "train": {
+              "rows": 4096,
+              "missing": 0,
+              "unique_in_sample": 11,
+              "level_counts_then_other": [
+                2026,
+                713,
+                360,
+                214,
+                171,
+                167,
+                445
+              ]
+            },
+            "validation": {
+              "rows": 1940,
+              "missing": 0,
+              "unique_in_sample": 10,
+              "level_counts_then_other": [
+                900,
+                390,
+                120,
+                40,
+                110,
+                90,
+                290
+              ]
+            },
+            "test": {
+              "rows": 2340,
+              "missing": 0,
+              "unique_in_sample": 11,
+              "level_counts_then_other": [
+                1130,
+                530,
+                130,
+                80,
+                190,
+                60,
+                220
+              ]
+            }
+          },
+          "shift": {
+            "validation": {
+              "available": true,
+              "unseen_in_sampled_train_fraction": 0.0,
+              "top_levels_total_variation": 0.08837387,
+              "labels_used": false
+            },
+            "test": {
+              "available": true,
+              "unseen_in_sampled_train_fraction": 0.0,
+              "top_levels_total_variation": 0.091872,
+              "labels_used": false
+            }
+          }
+        },
+        {
+          "feature": "item_style",
+          "kind": "categorical",
+          "reference_levels": [
+            {
+              "value": "1",
+              "truncated": false
+            },
+            {
+              "value": "0",
+              "truncated": false
+            }
+          ],
+          "level_reference": "sampled_fit_training_features",
+          "splits": {
+            "train": {
+              "rows": 4096,
+              "missing": 0,
+              "unique_in_sample": 2,
+              "level_counts_then_other": [
+                3742,
+                354,
+                0
+              ]
+            },
+            "validation": {
+              "rows": 1940,
+              "missing": 0,
+              "unique_in_sample": 2,
+              "level_counts_then_other": [
+                1787,
+                153,
+                0
+              ]
+            },
+            "test": {
+              "rows": 2340,
+              "missing": 0,
+              "unique_in_sample": 2,
+              "level_counts_then_other": [
+                2132,
+                208,
+                0
+              ]
+            }
+          },
+          "shift": {
+            "validation": {
+              "available": true,
+              "unseen_in_sampled_train_fraction": 0.0,
+              "top_levels_total_variation": 0.007559802,
+              "labels_used": false
+            },
+            "test": {
+              "available": true,
+              "unseen_in_sampled_train_fraction": 0.0,
+              "top_levels_total_variation": 0.002463108,
+              "labels_used": false
+            }
+          }
+        }
+      ],
+      "training_correlations": [],
+      "limitations": "Bins/levels use sampled training features only. Sample novelty can exceed full-data novelty. Shift does not establish target shift, leakage, or predictive usefulness; validate transformations with locked recipes."
+    },
+    "representation": {
+      "representation": "raw_features_after_recorded_row_code",
+      "model_training_performed": false,
+      "transformer_fitted": false
+    },
+    "retrieved_trial_id": null,
+    "new_training_performed": false,
+    "model_training_performed": false,
+    "elapsed_seconds": 0.013987650003400631
+  },
+  {
+    "trial_id": "research_004",
+    "tool": "inspect_trial",
+    "action": {
+      "tool": "inspect_trial",
+      "trial_id": "t004_8328b0ca"
+    },
+    "status": "ok",
+    "score": 0.7366899468877319,
+    "utility": 0.7366899468877319,
+    "scope": "adaptive diagnostic on supplied training data; never outer/test labels",
+    "evidence_audit": {
+      "status": "passed",
+      "passed": true,
+      "checks": [
+        {
+          "claim_index": 0,
+          "passed": true,
+          "fact_id": "t004_8328b0ca:score",
+          "observed_value": 0.7366899468877319,
+          "claimed_value": 0.7366899468877319
+        },
+        {
+          "claim_index": 1,
+          "passed": true,
+          "fact_id": "t001_2475660d:score",
+          "observed_value": 0.7336011073488248,
+          "claimed_value": 0.7336011073488248
+        },
+        {
+          "claim_index": 2,
+          "passed": true,
+          "fact_id": "t004_8328b0ca:parent_comparison.utility_delta",
+          "observed_value": 0.003088839538907151,
+          "claimed_value": 0.003088839538907151
+        },
+        {
+          "claim_index": 3,
+          "passed": true,
+          "fact_id": "t004_8328b0ca:parent_comparison.parent_id",
+          "observed_value": "t001_2475660d",
+          "claimed_value": "t001_2475660d"
+        }
+      ],
+      "errors": [],
+      "claims_checked": 4,
+      "facts_available": 36,
+      "claim_requirement_active": true,
+      "scope": "Structured observed-fact citations only; free-form reasoning and causal claims are not verified.",
+      "call": 7,
+      "request_sha256": "e431b72327229da041d5da60e9ae9879c5d41d9d6620f663b9fc7a8344fd26ca",
+      "observed_facts_sha256": "ee700027935dbcfe9128bf0b5a4fd3d4ae853cd2eff55c3c574e0e9512591744"
+    },
+    "reason": "The generated-code child scored 0.7366899468877319 versus its CatBoost parent at 0.7336011073488248, but the reported paired-query interval spans zero and the code bytes have not yet been inspected. Retrieve the exact source and fitted representation before deciding whether an ablation or a narrowly targeted revision is warranted.",
+    "acceptance_criterion": null,
+    "initiator": "llm",
+    "experiment": {
+      "trial_id": "t004_8328b0ca",
+      "status": "ok",
+      "origin": "llm",
+      "score": 0.7366899468877319,
+      "utility": 0.7366899468877319,
+      "elapsed_seconds": 2.9796040459914366,
+      "feature_requested": true,
+      "feature_executed": true,
+      "feature_applied": true,
+      "feature_cached": false,
+      "training_started": true,
+      "training_completed": true,
+      "best_iteration": 139,
+      "semantic_fingerprint": "f6658c429cabc562",
+      "effective_parent_diff": {
+        "semantic_change": true,
+        "changes": [
+          {
+            "path": "feature_code_sha256",
+            "before_present": false,
+            "after": "93a5afa210683080f7536bc51256a950d89ada91b21a2bc90e97061081e552e3"
+          }
+        ],
+        "candidate_fingerprint": "f6658c429cabc562",
+        "parent_fingerprint": "2fd8f593f8e23bb7"
+      },
+      "evidence_audit": {
+        "status": "passed",
+        "passed": true,
+        "checks": [
+          {
+            "claim_index": 0,
+            "passed": true,
+            "fact_id": "t001_2475660d:query_error_summary.mean_ndcg",
+            "observed_value": 0.7336011073488248,
+            "claimed_value": 0.7336011073488248
+          },
+          {
+            "claim_index": 1,
+            "passed": true,
+            "fact_id": "t001_2475660d:query_error_summary.queries",
+            "observed_value": 194,
+            "claimed_value": 194
+          }
+        ],
+        "errors": [],
+        "claims_checked": 2,
+        "facts_available": 5,
+        "claim_requirement_active": true,
+        "scope": "Structured observed-fact citations only; free-form reasoning and causal claims are not verified.",
+        "call": 1,
+        "request_sha256": "9551f0aecebc34fd9fa8562074ed592086d946cd1eb8d4d7a505b2f69ce1a505",
+        "observed_facts_sha256": "18abf7cb601535fcc35203727b710d516511c1468086dabe452c7ec9076d209b"
+      },
+      "candidate": {
+        "family": "catboost_ranker",
+        "params": {
+          "iterations": 700,
+          "depth": 6,
+          "learning_rate": 0.05,
+          "l2_leaf_reg": 5.0,
+          "early_stopping_rounds": 80
+        },
+        "features": {
+          "frequency_encoding": false,
+          "row_aggregates": false,
+          "drop_constant": true,
+          "numeric_coercion": true,
+          "parse_datetimes": false,
+          "missing_count": false,
+          "missing_indicators": false,
+          "numeric_coercion_threshold": 0.98,
+          "max_categories": 4096,
+          "min_category_count": 1,
+          "log_skew": false,
+          "category_interactions": false,
+          "pairwise": []
+        },
+        "target_transform": "none",
+        "feature_code_sha256": "93a5afa210683080f7536bc51256a950d89ada91b21a2bc90e97061081e552e3",
+        "parent_id": "t001_2475660d"
+      },
+      "recipe_complete": true,
+      "recipe_basis": "effective_config",
+      "hypothesis": "Childhood east/west background may condition which sushi style a respondent prefers, so their interaction may contain respondent–item information not explicitly represented by the parent's separate categorical features. The measured parent ",
+      "top_features": {},
+      "diagnostics": {
+        "metric": "ndcg_at_10",
+        "query_error_summary": {
+          "available": true,
+          "scope": "inner_validation_only",
+          "metric": "ndcg_at_10",
+          "queries": 194,
+          "zero_relevance_queries": 0,
+          "mean_ndcg": 0.7366899468877319,
+          "worst_quartile_ndcg": 0.5905184461640072,
+          "by_query_size": [
+            {
+              "query_size": "6..10",
+              "query_count": 194,
+              "mean_ndcg": 0.7366899468877319
+            }
+          ]
+        },
+        "paired_queries": {
+          "available": true,
+          "metric": "ndcg_at_10",
+          "scope": "inner_validation_only",
+          "unit": "whole_query",
+          "candidate_score": 0.7366899468877319,
+          "baseline_score": 0.7336011073488248,
+          "queries": 194,
+          "mean_delta": 0.003088839538907277,
+          "standard_error": 0.00526907217491315,
+          "confidence_level": 0.9,
+          "descriptive_interval": [
+            -0.005619814813246614,
+            0.011797493891061168
+          ],
+          "improved_queries": 95,
+          "worsened_queries": 90,
+          "unchanged_queries": 9,
+          "median_delta": 0.0,
+          "worst_decile_delta": -0.04470956486773818,
+          "informative_queries": 194,
+          "zero_gain_queries": 0,
+          "by_query_size": [
+            {
+              "query_size": "6..10",
+              "queries": 194,
+              "mean_delta": 0.003088839538907277
+            }
+          ],
+          "interpretation": "Paired query variation on reused inner validation; not an independent significance test, causal effect, or outer-quality guarantee."
+        }
+      }
+    },
+    "retrieved_trial_id": "t004_8328b0ca",
+    "new_training_performed": false,
+    "generated_code": {
+      "available": true,
+      "trial_id": "t004_8328b0ca",
+      "source_sha256": "93a5afa210683080f7536bc51256a950d89ada91b21a2bc90e97061081e552e3",
+      "recorded_reference_sha256": null,
+      "reference_matches_source": null,
+      "page_sha256": "93a5afa210683080f7536bc51256a950d89ada91b21a2bc90e97061081e552e3",
+      "source_characters": 282,
+      "total_lines": 8,
+      "start_line": 1,
+      "start_column": 0,
+      "start_offset": 0,
+      "end_offset": 282,
+      "code": "import pandas as pd\n\ndef transform(X):\n    out = X.copy()\n    left = out[\"childhood_east_west\"].astype(\"string\").fillna(\"__MISSING__\")\n    right = out[\"item_style\"].astype(\"string\").fillna(\"__MISSING__\")\n    out[\"regional_style\"] = pd.Categorical(left + \"__\" + right)\n    return out",
+      "truncated": false,
+      "continuation": null,
+      "applied_limits": {
+        "max_lines": 40,
+        "chars": 1600
+      },
+      "feature_delta": {
+        "feature_requested": true,
+        "feature_executed": true,
+        "feature_applied": true,
+        "feature_cached": false,
+        "recorded_delta": {
+          "changed": true,
+          "rows_checked": 2048,
+          "numeric_rtol": 1e-12,
+          "numeric_atol": 1e-14,
+          "columns_before": 17,
+          "columns_after": 18
+        },
+        "recorded_delta_available": true,
+        "scope": "Recorded metadata; input/output counts are not causal feature utility."
+      },
+      "source_reconstructed": false
+    },
+    "parent": {
+      "trial_id": "t001_2475660d",
+      "status": "ok",
+      "origin": "builtin",
+      "score": 0.7336011073488248,
+      "utility": 0.7336011073488248,
+      "elapsed_seconds": 1.674775845996919,
+      "feature_requested": false,
+      "feature_executed": false,
+      "feature_applied": false,
+      "feature_cached": false,
+      "training_started": true,
+      "training_completed": true,
+      "best_iteration": 13,
+      "semantic_fingerprint": "2fd8f593f8e23bb7",
+      "candidate": {
+        "family": "catboost_ranker",
+        "params": {
+          "iterations": 700,
+          "depth": 6,
+          "learning_rate": 0.05,
+          "l2_leaf_reg": 5.0,
+          "early_stopping_rounds": 80
+        },
+        "features": {
+          "frequency_encoding": false,
+          "row_aggregates": false,
+          "drop_constant": true,
+          "numeric_coercion": true,
+          "parse_datetimes": false,
+          "missing_count": false,
+          "missing_indicators": false,
+          "numeric_coercion_threshold": 0.98,
+          "max_categories": 4096,
+          "min_category_count": 1,
+          "log_skew": false,
+          "category_interactions": false,
+          "pairwise": []
+        },
+        "target_transform": "none"
+      },
+      "recipe_complete": true,
+      "recipe_basis": "effective_config",
+      "hypothesis": "Query-aware ranking with categorical features",
+      "top_features": {},
+      "diagnostics": {
+        "metric": "ndcg_at_10",
+        "query_error_summary": {
+          "available": true,
+          "scope": "inner_validation_only",
+          "metric": "ndcg_at_10",
+          "queries": 194,
+          "zero_relevance_queries": 0,
+          "mean_ndcg": 0.7336011073488248,
+          "worst_quartile_ndcg": 0.5810709230394564,
+          "by_query_size": [
+            {
+              "query_size": "6..10",
+              "query_count": 194,
+              "mean_ndcg": 0.7336011073488248
+            }
+          ]
+        }
+      }
+    },
+    "elapsed_seconds": 0.00012083999172318727
+  },
+  {
+    "trial_id": "research_005",
+    "tool": "ablate_feature_code",
+    "action": {
+      "tool": "ablate_feature_code",
+      "trial_id": "t004_8328b0ca",
+      "acceptance_criterion": {
+        "minimum_utility_gain": 0.0,
+        "require_all_folds": true
+      }
+    },
+    "status": "error",
+    "score": null,
+    "utility": null,
+    "scope": "adaptive diagnostic on supplied training data; never outer/test labels",
+    "evidence_audit": {
+      "status": "passed",
+      "passed": true,
+      "checks": [
+        {
+          "claim_index": 0,
+          "passed": true,
+          "fact_id": "t004_8328b0ca:parent_comparison.utility_delta",
+          "observed_value": 0.003088839538907151,
+          "claimed_value": 0.003088839538907151
+        },
+        {
+          "claim_index": 1,
+          "passed": true,
+          "fact_id": "t004_8328b0ca:paired_queries.standard_error",
+          "observed_value": 0.00526907217491315,
+          "claimed_value": 0.00526907217491315
+        },
+        {
+          "claim_index": 2,
+          "passed": true,
+          "fact_id": "t004_8328b0ca:paired_queries.improved_queries",
+          "observed_value": 95,
+          "claimed_value": 95
+        },
+        {
+          "claim_index": 3,
+          "passed": true,
+          "fact_id": "t004_8328b0ca:paired_queries.worsened_queries",
+          "observed_value": 90,
+          "claimed_value": 90
+        },
+        {
+          "claim_index": 4,
+          "passed": true,
+          "fact_id": "t004_8328b0ca:effective_parent_diff.semantic_change",
+          "observed_value": true,
+          "claimed_value": true
+        }
+      ],
+      "errors": [],
+      "claims_checked": 5,
+      "facts_available": 28,
+      "claim_requirement_active": true,
+      "scope": "Structured observed-fact citations only; free-form reasoning and causal claims are not verified.",
+      "call": 3,
+      "request_sha256": "10e302e1fceea7b88b1385cd9bf0a2f6f4c7c5ab2939bef9496315c13896af97",
+      "observed_facts_sha256": "d5e77976c75b1877d9aff3db355c1d7ec31f6cf89d925d28f8f92ee766a44003"
+    },
+    "reason": "Observed weakness: the generated-feature child improved its same-split NDCG@10 by only 0.00309, while 90 of 194 queries worsened and the descriptive interval includes zero; this does not establish a robust contribution from the only semantic change. Mechanism to test: the entire generated-code program may add ranking signal beyond the unchanged CatBoost ranker recipe. Ablate that program on matched secondary training-only folds while holding the recipe fixed. The code-helps hypothesis is refuted if any complete fold fails to show a strictly positive code-versus-no-code utility gain; missing or failed folds are insufficient evidence.",
+    "acceptance_criterion": {
+      "minimum_utility_gain": 0.0,
+      "require_all_folds": true
+    },
+    "initiator": "llm",
+    "error": "ValueError: Secondary validation is available for supervised tabular tasks only",
+    "elapsed_seconds": 0.0,
+    "cached_from": "research_000",
+    "new_training_performed": false
+  },
+  {
+    "trial_id": "research_006",
+    "tool": "inspect_data",
+    "action": {
+      "tool": "inspect_data",
+      "trial_id": "t004_8328b0ca",
+      "columns": [
+        "childhood_region",
+        "item_style",
+        "current_region"
+      ]
+    },
+    "status": "ok",
+    "score": null,
+    "utility": null,
+    "scope": "adaptive diagnostic on supplied training data; never outer/test labels",
+    "evidence_audit": {
+      "status": "passed",
+      "passed": true,
+      "checks": [
+        {
+          "claim_index": 0,
+          "passed": true,
+          "fact_id": "t004_8328b0ca:paired_queries.mean_delta",
+          "observed_value": 0.003088839538907277,
+          "claimed_value": 0.003088839538907277
+        },
+        {
+          "claim_index": 1,
+          "passed": true,
+          "fact_id": "t004_8328b0ca:paired_queries.worsened_queries",
+          "observed_value": 90,
+          "claimed_value": 90
+        },
+        {
+          "claim_index": 2,
+          "passed": true,
+          "fact_id": "t004_8328b0ca:score",
+          "observed_value": 0.7366899468877319,
+          "claimed_value": 0.7366899468877319
+        },
+        {
+          "claim_index": 3,
+          "passed": true,
+          "fact_id": "t001_2475660d:score",
+          "observed_value": 0.7336011073488248,
+          "claimed_value": 0.7336011073488248
+        },
+        {
+          "claim_index": 4,
+          "passed": true,
+          "fact_id": "research_005:status",
+          "observed_value": "error",
+          "claimed_value": "error"
+        }
+      ],
+      "errors": [],
+      "claims_checked": 5,
+      "facts_available": 30,
+      "claim_requirement_active": true,
+      "scope": "Structured observed-fact citations only; free-form reasoning and causal claims are not verified.",
+      "call": 9,
+      "request_sha256": "b34d6e6ae4629c9c084111f4ca902a3312390874999fdcd93b732c7b72ef2f43",
+      "observed_facts_sha256": "c5c9d4e8da18a898540caccd03acaef9d01a14ebbe56159ed7409d1691d01e82"
+    },
+    "reason": "The exact t004 code adds one broad childhood_east_west-by-item_style categorical feature. Its same-split gain over t001 was only 0.00309 NDCG@10 and 90 of 194 queries worsened, while the ranking ablation tool was unavailable. Inspect category cardinality, missingness, and train/validation/test support for childhood_region, item_style, and current_region before refining the geography-style interaction. This will reject a finer cross if its components are too sparse or unsupported and can guide whether childhood or current geography is the safer refinement; no model fit is performed.",
+    "acceptance_criterion": null,
+    "initiator": "llm",
+    "inspection": {
+      "available": true,
+      "scope": "feature_only_fit_train_vs_validation_and_unlabelled_test",
+      "labels_used": false,
+      "quality_estimated": false,
+      "seed": 20261026,
+      "max_sample_rows": 4096,
+      "sampling": "independent deterministic uniform row samples; dependent rows are not independent evidence",
+      "rows": {
+        "train": {
+          "total": 6170,
+          "sampled": 4096
+        },
+        "validation": {
+          "total": 1940,
+          "sampled": 1940
+        },
+        "test": {
+          "total": 2340,
+          "sampled": 2340
+        }
+      },
+      "features": [
+        {
+          "feature": "childhood_region",
+          "kind": "categorical",
+          "reference_levels": [
+            {
+              "value": "3",
+              "truncated": false
+            },
+            {
+              "value": "6",
+              "truncated": false
+            },
+            {
+              "value": "5",
+              "truncated": false
+            },
+            {
+              "value": "9",
+              "truncated": false
+            },
+            {
+              "value": "1",
+              "truncated": false
+            },
+            {
+              "value": "7",
+              "truncated": false
+            }
+          ],
+          "level_reference": "sampled_fit_training_features",
+          "splits": {
+            "train": {
+              "rows": 4096,
+              "missing": 0,
+              "unique_in_sample": 11,
+              "level_counts_then_other": [
+                1622,
+                760,
+                410,
+                223,
+                209,
+                209,
+                663
+              ]
+            },
+            "validation": {
+              "rows": 1940,
+              "missing": 0,
+              "unique_in_sample": 10,
+              "level_counts_then_other": [
+                850,
+                390,
+                100,
+                80,
+                120,
+                50,
+                350
+              ]
+            },
+            "test": {
+              "rows": 2340,
+              "missing": 0,
+              "unique_in_sample": 10,
+              "level_counts_then_other": [
+                840,
+                510,
+                180,
+                210,
+                160,
+                100,
+                340
+              ]
+            }
+          },
+          "shift": {
+            "validation": {
+              "available": true,
+              "unseen_in_sampled_train_fraction": 0.0,
+              "top_levels_total_variation": 0.08700971,
+              "labels_used": false
+            },
+            "test": {
+              "available": true,
+              "unseen_in_sampled_train_fraction": 0.0,
+              "top_levels_total_variation": 0.08505275,
+              "labels_used": false
+            }
+          }
+        },
+        {
+          "feature": "item_style",
+          "kind": "categorical",
+          "reference_levels": [
+            {
+              "value": "1",
+              "truncated": false
+            },
+            {
+              "value": "0",
+              "truncated": false
+            }
+          ],
+          "level_reference": "sampled_fit_training_features",
+          "splits": {
+            "train": {
+              "rows": 4096,
+              "missing": 0,
+              "unique_in_sample": 2,
+              "level_counts_then_other": [
+                3742,
+                354,
+                0
+              ]
+            },
+            "validation": {
+              "rows": 1940,
+              "missing": 0,
+              "unique_in_sample": 2,
+              "level_counts_then_other": [
+                1787,
+                153,
+                0
+              ]
+            },
+            "test": {
+              "rows": 2340,
+              "missing": 0,
+              "unique_in_sample": 2,
+              "level_counts_then_other": [
+                2132,
+                208,
+                0
+              ]
+            }
+          },
+          "shift": {
+            "validation": {
+              "available": true,
+              "unseen_in_sampled_train_fraction": 0.0,
+              "top_levels_total_variation": 0.007559802,
+              "labels_used": false
+            },
+            "test": {
+              "available": true,
+              "unseen_in_sampled_train_fraction": 0.0,
+              "top_levels_total_variation": 0.002463108,
+              "labels_used": false
+            }
+          }
+        },
+        {
+          "feature": "current_region",
+          "kind": "categorical",
+          "reference_levels": [
+            {
+              "value": "3",
+              "truncated": false
+            },
+            {
+              "value": "6",
+              "truncated": false
+            },
+            {
+              "value": "5",
+              "truncated": false
+            },
+            {
+              "value": "9",
+              "truncated": false
+            },
+            {
+              "value": "0",
+              "truncated": false
+            },
+            {
+              "value": "7",
+              "truncated": false
+            }
+          ],
+          "level_reference": "sampled_fit_training_features",
+          "splits": {
+            "train": {
+              "rows": 4096,
+              "missing": 0,
+              "unique_in_sample": 11,
+              "level_counts_then_other": [
+                2026,
+                713,
+                360,
+                214,
+                171,
+                167,
+                445
+              ]
+            },
+            "validation": {
+              "rows": 1940,
+              "missing": 0,
+              "unique_in_sample": 10,
+              "level_counts_then_other": [
+                900,
+                390,
+                120,
+                40,
+                110,
+                90,
+                290
+              ]
+            },
+            "test": {
+              "rows": 2340,
+              "missing": 0,
+              "unique_in_sample": 11,
+              "level_counts_then_other": [
+                1130,
+                530,
+                130,
+                80,
+                190,
+                60,
+                220
+              ]
+            }
+          },
+          "shift": {
+            "validation": {
+              "available": true,
+              "unseen_in_sampled_train_fraction": 0.0,
+              "top_levels_total_variation": 0.08837387,
+              "labels_used": false
+            },
+            "test": {
+              "available": true,
+              "unseen_in_sampled_train_fraction": 0.0,
+              "top_levels_total_variation": 0.091872,
+              "labels_used": false
+            }
+          }
+        }
+      ],
+      "training_correlations": [],
+      "limitations": "Bins/levels use sampled training features only. Sample novelty can exceed full-data novelty. Shift does not establish target shift, leakage, or predictive usefulness; validate transformations with locked recipes."
+    },
+    "representation": {
+      "representation": "raw_features_after_recorded_row_code",
+      "model_training_performed": false,
+      "transformer_fitted": false
+    },
+    "retrieved_trial_id": "t004_8328b0ca",
+    "new_training_performed": false,
+    "model_training_performed": false,
+    "elapsed_seconds": 0.014714302000356838
+  },
+  {
+    "trial_id": "research_007",
+    "tool": "inspect_trial",
+    "action": {
+      "tool": "inspect_trial",
+      "trial_id": "t004_8328b0ca"
+    },
+    "status": "ok",
+    "score": 0.7366899468877319,
+    "utility": 0.7366899468877319,
+    "scope": "adaptive diagnostic on supplied training data; never outer/test labels",
+    "evidence_audit": {
+      "status": "passed",
+      "passed": true,
+      "checks": [
+        {
+          "claim_index": 0,
+          "passed": true,
+          "fact_id": "t004_8328b0ca:score",
+          "observed_value": 0.7366899468877319,
+          "claimed_value": 0.7366899468877319
+        },
+        {
+          "claim_index": 1,
+          "passed": true,
+          "fact_id": "t001_2475660d:score",
+          "observed_value": 0.7336011073488248,
+          "claimed_value": 0.7336011073488248
+        },
+        {
+          "claim_index": 2,
+          "passed": true,
+          "fact_id": "t004_8328b0ca:parent_comparison.utility_delta",
+          "observed_value": 0.003088839538907151,
+          "claimed_value": 0.003088839538907151
+        },
+        {
+          "claim_index": 3,
+          "passed": true,
+          "fact_id": "t004_8328b0ca:parent_comparison.parent_id",
+          "observed_value": "t001_2475660d",
+          "claimed_value": "t001_2475660d"
+        }
+      ],
+      "errors": [],
+      "claims_checked": 4,
+      "facts_available": 36,
+      "claim_requirement_active": true,
+      "scope": "Structured observed-fact citations only; free-form reasoning and causal claims are not verified.",
+      "call": 7,
+      "request_sha256": "e431b72327229da041d5da60e9ae9879c5d41d9d6620f663b9fc7a8344fd26ca",
+      "observed_facts_sha256": "ee700027935dbcfe9128bf0b5a4fd3d4ae853cd2eff55c3c574e0e9512591744"
+    },
+    "reason": "The generated-code child scored 0.7366899468877319 versus its CatBoost parent at 0.7336011073488248, but the reported paired-query interval spans zero and the code bytes have not yet been inspected. Retrieve the exact source and fitted representation before deciding whether an ablation or a narrowly targeted revision is warranted.",
+    "acceptance_criterion": null,
+    "initiator": "llm",
+    "experiment": {
+      "trial_id": "t004_8328b0ca",
+      "status": "ok",
+      "origin": "llm",
+      "score": 0.7366899468877319,
+      "utility": 0.7366899468877319,
+      "elapsed_seconds": 2.9796040459914366,
+      "feature_requested": true,
+      "feature_executed": true,
+      "feature_applied": true,
+      "feature_cached": false,
+      "training_started": true,
+      "training_completed": true,
+      "best_iteration": 139,
+      "semantic_fingerprint": "f6658c429cabc562",
+      "effective_parent_diff": {
+        "semantic_change": true,
+        "changes": [
+          {
+            "path": "feature_code_sha256",
+            "before_present": false,
+            "after": "93a5afa210683080f7536bc51256a950d89ada91b21a2bc90e97061081e552e3"
+          }
+        ],
+        "candidate_fingerprint": "f6658c429cabc562",
+        "parent_fingerprint": "2fd8f593f8e23bb7"
+      },
+      "evidence_audit": {
+        "status": "passed",
+        "passed": true,
+        "checks": [
+          {
+            "claim_index": 0,
+            "passed": true,
+            "fact_id": "t001_2475660d:query_error_summary.mean_ndcg",
+            "observed_value": 0.7336011073488248,
+            "claimed_value": 0.7336011073488248
+          },
+          {
+            "claim_index": 1,
+            "passed": true,
+            "fact_id": "t001_2475660d:query_error_summary.queries",
+            "observed_value": 194,
+            "claimed_value": 194
+          }
+        ],
+        "errors": [],
+        "claims_checked": 2,
+        "facts_available": 5,
+        "claim_requirement_active": true,
+        "scope": "Structured observed-fact citations only; free-form reasoning and causal claims are not verified.",
+        "call": 1,
+        "request_sha256": "9551f0aecebc34fd9fa8562074ed592086d946cd1eb8d4d7a505b2f69ce1a505",
+        "observed_facts_sha256": "18abf7cb601535fcc35203727b710d516511c1468086dabe452c7ec9076d209b"
+      },
+      "candidate": {
+        "family": "catboost_ranker",
+        "params": {
+          "iterations": 700,
+          "depth": 6,
+          "learning_rate": 0.05,
+          "l2_leaf_reg": 5.0,
+          "early_stopping_rounds": 80
+        },
+        "features": {
+          "frequency_encoding": false,
+          "row_aggregates": false,
+          "drop_constant": true,
+          "numeric_coercion": true,
+          "parse_datetimes": false,
+          "missing_count": false,
+          "missing_indicators": false,
+          "numeric_coercion_threshold": 0.98,
+          "max_categories": 4096,
+          "min_category_count": 1,
+          "log_skew": false,
+          "category_interactions": false,
+          "pairwise": []
+        },
+        "target_transform": "none",
+        "feature_code_sha256": "93a5afa210683080f7536bc51256a950d89ada91b21a2bc90e97061081e552e3",
+        "parent_id": "t001_2475660d"
+      },
+      "recipe_complete": true,
+      "recipe_basis": "effective_config",
+      "hypothesis": "Childhood east/west background may condition which sushi style a respondent prefers, so their interaction may contain respondent–item information not explicitly represented by the parent's separate categorical features. The measured parent ",
+      "top_features": {},
+      "diagnostics": {
+        "metric": "ndcg_at_10",
+        "query_error_summary": {
+          "available": true,
+          "scope": "inner_validation_only",
+          "metric": "ndcg_at_10",
+          "queries": 194,
+          "zero_relevance_queries": 0,
+          "mean_ndcg": 0.7366899468877319,
+          "worst_quartile_ndcg": 0.5905184461640072,
+          "by_query_size": [
+            {
+              "query_size": "6..10",
+              "query_count": 194,
+              "mean_ndcg": 0.7366899468877319
+            }
+          ]
+        },
+        "paired_queries": {
+          "available": true,
+          "metric": "ndcg_at_10",
+          "scope": "inner_validation_only",
+          "unit": "whole_query",
+          "candidate_score": 0.7366899468877319,
+          "baseline_score": 0.7336011073488248,
+          "queries": 194,
+          "mean_delta": 0.003088839538907277,
+          "standard_error": 0.00526907217491315,
+          "confidence_level": 0.9,
+          "descriptive_interval": [
+            -0.005619814813246614,
+            0.011797493891061168
+          ],
+          "improved_queries": 95,
+          "worsened_queries": 90,
+          "unchanged_queries": 9,
+          "median_delta": 0.0,
+          "worst_decile_delta": -0.04470956486773818,
+          "informative_queries": 194,
+          "zero_gain_queries": 0,
+          "by_query_size": [
+            {
+              "query_size": "6..10",
+              "queries": 194,
+              "mean_delta": 0.003088839538907277
+            }
+          ],
+          "interpretation": "Paired query variation on reused inner validation; not an independent significance test, causal effect, or outer-quality guarantee."
+        }
+      }
+    },
+    "retrieved_trial_id": "t004_8328b0ca",
+    "new_training_performed": false,
+    "generated_code": {
+      "available": true,
+      "trial_id": "t004_8328b0ca",
+      "source_sha256": "93a5afa210683080f7536bc51256a950d89ada91b21a2bc90e97061081e552e3",
+      "recorded_reference_sha256": null,
+      "reference_matches_source": null,
+      "page_sha256": "93a5afa210683080f7536bc51256a950d89ada91b21a2bc90e97061081e552e3",
+      "source_characters": 282,
+      "total_lines": 8,
+      "start_line": 1,
+      "start_column": 0,
+      "start_offset": 0,
+      "end_offset": 282,
+      "code": "import pandas as pd\n\ndef transform(X):\n    out = X.copy()\n    left = out[\"childhood_east_west\"].astype(\"string\").fillna(\"__MISSING__\")\n    right = out[\"item_style\"].astype(\"string\").fillna(\"__MISSING__\")\n    out[\"regional_style\"] = pd.Categorical(left + \"__\" + right)\n    return out",
+      "truncated": false,
+      "continuation": null,
+      "applied_limits": {
+        "max_lines": 40,
+        "chars": 1600
+      },
+      "feature_delta": {
+        "feature_requested": true,
+        "feature_executed": true,
+        "feature_applied": true,
+        "feature_cached": false,
+        "recorded_delta": {
+          "changed": true,
+          "rows_checked": 2048,
+          "numeric_rtol": 1e-12,
+          "numeric_atol": 1e-14,
+          "columns_before": 17,
+          "columns_after": 18
+        },
+        "recorded_delta_available": true,
+        "scope": "Recorded metadata; input/output counts are not causal feature utility."
+      },
+      "source_reconstructed": false
+    },
+    "parent": {
+      "trial_id": "t001_2475660d",
+      "status": "ok",
+      "origin": "builtin",
+      "score": 0.7336011073488248,
+      "utility": 0.7336011073488248,
+      "elapsed_seconds": 1.674775845996919,
+      "feature_requested": false,
+      "feature_executed": false,
+      "feature_applied": false,
+      "feature_cached": false,
+      "training_started": true,
+      "training_completed": true,
+      "best_iteration": 13,
+      "semantic_fingerprint": "2fd8f593f8e23bb7",
+      "candidate": {
+        "family": "catboost_ranker",
+        "params": {
+          "iterations": 700,
+          "depth": 6,
+          "learning_rate": 0.05,
+          "l2_leaf_reg": 5.0,
+          "early_stopping_rounds": 80
+        },
+        "features": {
+          "frequency_encoding": false,
+          "row_aggregates": false,
+          "drop_constant": true,
+          "numeric_coercion": true,
+          "parse_datetimes": false,
+          "missing_count": false,
+          "missing_indicators": false,
+          "numeric_coercion_threshold": 0.98,
+          "max_categories": 4096,
+          "min_category_count": 1,
+          "log_skew": false,
+          "category_interactions": false,
+          "pairwise": []
+        },
+        "target_transform": "none"
+      },
+      "recipe_complete": true,
+      "recipe_basis": "effective_config",
+      "hypothesis": "Query-aware ranking with categorical features",
+      "top_features": {},
+      "diagnostics": {
+        "metric": "ndcg_at_10",
+        "query_error_summary": {
+          "available": true,
+          "scope": "inner_validation_only",
+          "metric": "ndcg_at_10",
+          "queries": 194,
+          "zero_relevance_queries": 0,
+          "mean_ndcg": 0.7336011073488248,
+          "worst_quartile_ndcg": 0.5810709230394564,
+          "by_query_size": [
+            {
+              "query_size": "6..10",
+              "query_count": 194,
+              "mean_ndcg": 0.7336011073488248
+            }
+          ]
+        }
+      }
+    },
+    "elapsed_seconds": 0.0,
+    "cached_from": "research_004"
+  }
+]

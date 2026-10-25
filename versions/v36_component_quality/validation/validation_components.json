@@ -1,0 +1,157 @@
+{
+  "schema_version": 1,
+  "status": "PASS",
+  "recorded_at_utc": "2026-10-24T18:16:27.209392+00:00",
+  "scope": "Synthetic/mocked component contracts, not live predictive quality qualification",
+  "tests": {
+    "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/versions/v36_component_quality/tests/test_validation_components.py",
+    "sha256": "2d41c871d5d6729403e0e1051bcf5d3849e67112a6e42bd4fcde482208cc7c00",
+    "passed": 30,
+    "failed": 0,
+    "wall_reported_seconds": 0.609,
+    "exit_code": 0,
+    "command": "taskset -c 15 nice -n 19 env OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 /home/lockr/.cache/frankenml_v29_validation_runtime_20261023/bin/python versions/v36_component_quality/tests/test_validation_components.py",
+    "output_summary": "Ran 30 tests in 0.609s; OK"
+  },
+  "production_changes": [
+    {
+      "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/versions/v36_component_quality/src/frankenml_engine.py",
+      "sha256": "06e54ea48f59f5707aff910e7be9f4467220ad97bf741be2409fe3a859f97cc6",
+      "frozen_v35_sha256": "2c5f95f29aac9c3d050c0f379250f232436d92a6caa21dda04ae0cee94c51de1"
+    },
+    {
+      "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/versions/v36_component_quality/src/frankenml_submission_state.py",
+      "sha256": "42b183e9296d0f7c5f24be542f9384b94808d9d7153ad55dfa8e066df6a9c553",
+      "frozen_v35_sha256": "b8aa54ea84ba06b555f719dde5616509fab88ef127bee1f6f9cf3dbbcb69090e"
+    },
+    {
+      "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/versions/v36_component_quality/src/frankenml_decisions.py",
+      "sha256": "5322e56fb9fd53c2e94ecf3f2cdccb42abde711a17ce6af9107b00256d56b87c",
+      "frozen_v35_sha256": "5983dd7aed2d248e4f6f917444a7987c0423aa2273d56546125de19ccec274ed"
+    }
+  ],
+  "criteria": [
+    {
+      "component": "publication worker/source identity",
+      "status": "PASS",
+      "reproduced_defect": "V35 inspector accepts status ok plus training_completed despite absent/false physical worker execution, wrong purpose, source/refit mismatch, or absent/false full-refit proof. Writer preferred any present refit record for a validation source.",
+      "fix": "Shared worker/provenance validation; source-specific lookup; exact saved-record digest before publication.",
+      "tests": "PublicationComponents: old V35 reproducer accepts negatives and V36 rejects; actual saved synthetic V35 worker/refit positives pass."
+    },
+    {
+      "component": "locked composition and artifact identity",
+      "status": "PASS",
+      "reproduced_defect": "Boolean weights/counts passed numeric validation; invalid composition could reach writer before final inspector.",
+      "fix": "Distinct bounded IDs, finite positive numeric weights and unit sum before overwrite; strict flags/counts; preserve task/run/CSV/evidence hashes.",
+      "tests": "PublicationComponents: changed hashes, Boolean weights/counts, source and saved-evidence mismatch; mocked writer stays uncalled on invalid proof."
+    },
+    {
+      "component": "full refit completion",
+      "status": "PASS",
+      "reproduced_defect": "Iteration count could override explicit capacity/deadline failure, including nested child metadata.",
+      "fix": "Explicit failure overrides count/natural-convergence success; incomplete joint refit preserves checkpoint.",
+      "tests": "RefitComponents: old V35 finalize publishes three contradictory mocked cases, V36 does not; failed joint-refit checkpoint hashes preserved."
+    },
+    {
+      "component": "explicit execution validity",
+      "status": "PASS",
+      "reproduced_defect": "Publication accepted explicit validity/leakage failures; central predicate omitted actual worker_isolation field.",
+      "fix": "Reuse execution_validity_issues at publication; add worker_isolation to existing isolation field tuple.",
+      "tests": "PublicationComponents: top-level/nested invalid validity, outer-label leakage, failed worker isolation and feature label access reject; actual synthetic proof remains accepted. Scheduler covers secondary cache."
+    },
+    {
+      "component": "fit-only data/transforms",
+      "status": "PASS",
+      "production_algorithm_changed": false,
+      "tests": [
+        "FeatureBuilder train medians/categories immutable under extreme/unseen inference; batch independence and serialization.",
+        "Numeric quantile/winsor/group aggregates fitted on training only; batch-independent inference and serialization.",
+        "Temporal history excludes same/future target periods; altered future labels cannot affect earlier query; cold/missing-time handling.",
+        "MAD row cleaning target-free, capped, aligned iloc, no input mutation or validation/test filtering.",
+        "Class-retention veto preserves all rows instead of choosing alternative removals."
+      ]
+    },
+    {
+      "component": "split and metric identity",
+      "status": "PASS",
+      "production_algorithm_changed": false,
+      "tests": [
+        "Transitive groups/duplicates stay disjoint and complete CV covers each validation row once.",
+        "Secondary temporal folds strictly past and within primary training; invalid time cannot fall back to random.",
+        "Primary-validation target sentinel cannot change secondary split.",
+        "Overlap/duplicate/Boolean row indices reject.",
+        "RMSE minimize direction, metric/hash identity and finite numeric controls; missing folds cannot establish strong claim."
+      ]
+    },
+    {
+      "component": "confirmation and selection",
+      "status": "PASS",
+      "production_algorithm_changed": false,
+      "tests": [
+        "Reserve group/duplicate disjointness and row permutation stability.",
+        "Optimized macro-F1 bootstrap equals explicit row expansion for fixed draws.",
+        "A bad future period rejects aggregate improvement.",
+        "Insufficient classes/compute do not retry or reseed confirmation.",
+        "Retention rejects wrong chronology/duplicate crossing.",
+        "Consumed confirmation locks fits, LLM actions and reselection.",
+        "Unmeasured multi-recipe mix rejects."
+      ]
+    }
+  ],
+  "unchanged_component_coverage": [
+    {
+      "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/versions/v36_component_quality/src/frankenml_validation.py",
+      "sha256": "5d005345a434669b11cd70235da1342223171726d125d0a759c41765744251ae",
+      "matches_frozen_v35": true
+    },
+    {
+      "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/versions/v36_component_quality/src/frankenml_confirmation.py",
+      "sha256": "629bd34364f7f24241c7349bd278aed9fab0b95c496579c496d5adb2e3a72c61",
+      "matches_frozen_v35": true
+    },
+    {
+      "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/versions/v36_component_quality/src/frankenml_sequential_validation.py",
+      "sha256": "e5a7e38c78a4c470f4a7791fcf39bf790a904e7c6399c0189230efb32c68bbb2",
+      "matches_frozen_v35": true
+    },
+    {
+      "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/versions/v36_component_quality/src/frankenml_features.py",
+      "sha256": "815736775a7f0de885d8801e3b3117bc4485a280798c280d3bfa9ab3a5df75e9",
+      "matches_frozen_v35": true
+    },
+    {
+      "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/versions/v36_component_quality/src/frankenml_fitted_transforms.py",
+      "sha256": "0b12a799eba84aa83691e029edd25b63c2d02b8c0971b9d380b68bbd2d99eb3b",
+      "matches_frozen_v35": true
+    },
+    {
+      "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/versions/v36_component_quality/src/frankenml_supervised_features.py",
+      "sha256": "1f6b98d6172c43a0ad37fd8ce98f3a2eda8446f9d264b5cd35a6c230ad6a127a",
+      "matches_frozen_v35": true
+    },
+    {
+      "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/versions/v36_component_quality/src/frankenml_cleaning.py",
+      "sha256": "4a24361b266e058f26602b9196b57ba7cadc3ca11d40b32be6a05300ddaf76bc",
+      "matches_frozen_v35": true
+    }
+  ],
+  "real_shaped_positive_metadata": [
+    {
+      "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/versions/v35_three_hour_search/validation/exact_zip_whole_blend_001/positive/task/frankenml_runs/20261024T174552_ed83064b4e2341118c870a1735e72ea1/trials/t003_a8549cad/evidence.json",
+      "sha256": "0511878360d236d53f972f6256b2bcef3325798a156fc9473157a39706f95bad",
+      "prediction_contents_read": false
+    },
+    {
+      "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/versions/v35_three_hour_search/validation/exact_zip_whole_blend_001/positive/task/frankenml_runs/20261024T174552_ed83064b4e2341118c870a1735e72ea1/refits/refit_t003_a8549cad/evidence.json",
+      "sha256": "1be860306bc932a222a49a6c0136f095b00378eeee2ad98389185600f553d143",
+      "prediction_contents_read": false
+    }
+  ],
+  "limits": [
+    "No API calls, predictive model training, original task fits, external labels/comparisons or saved prediction contents were used.",
+    "Saved positive worker/refit evidence is synthetic V35 metadata. No claim that active V35 encountered these defects.",
+    "Old methods are used only for mocked negative reproducers; all frozen sources/artifacts/audits/receipts remain unchanged.",
+    "Contracts do not establish RMSE/F1 gain or broad statistical calibration.",
+    "No justified algorithm change in split, confirmation or fitted-transform components."
+  ]
+}

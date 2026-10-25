@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "researched_at": "2026-10-22",
+  "status": "research_and_isolated_prototype_only",
+  "production_or_submission_changed": false,
+  "new_dependencies": [],
+  "additional_primary_sources": [
+    {
+      "id": "aira2",
+      "title": "AIRA2: Overcoming Bottlenecks in AI Research Agents",
+      "paper": "https://arxiv.org/html/2603.26499v2",
+      "version_date": "2026-04-13",
+      "author_page": "https://ai.meta.com/research/publications/aira-overcoming-bottlenecks-in-ai-research-agents/",
+      "sections_read": ["3.2", "3.3", "3.4", "4.1"],
+      "observed": "An asynchronous orchestrator dispatches ReAct workers without generation barriers. Workers inspect data, execute experiments and debug with persistent tools. A trusted evaluator scores candidates. Fixed train/search/final-selection partitions separate iterative feedback from final selection; the final test does not guide either. Main experiments use eight H200 workers, each with 12 CPU cores and 120 GB RAM, and three seeds. Reported results cannot be transferred to our eight-CPU, 32-GiB, 177-minute budget.",
+      "adaptation": "Overlap one HTTP request with one existing fit, with immutable observations and bounded action handles. Keep current split and confirmation machinery; do not blindly replace group/time-aware splits with the paper's random 80/10/10 split. General code tools must not let the model rewrite the evaluator or install packages.",
+      "code_boundary": "The separately inspected facebookresearch/aira-dojo repository belongs to the earlier AIRA work; it is not evidence that AIRA2's full implementation is available. No source was copied."
+    },
+    {
+      "id": "fml_bench_2026",
+      "title": "FML-bench: A Controlled Study of AI Research Agent Strategies from the Perspective of Search Dynamics",
+      "paper": "https://arxiv.org/html/2605.17373v2",
+      "version_date": "2026-05-29",
+      "repository": "https://github.com/qrzou/FML-bench",
+      "sections_read": ["Abstract", "Appendix C", "Appendix D", "Appendix E"],
+      "observed": "The controlled study separates search strategy from shared execution infrastructure. Its adaptive strategy starts greedily, then broadens into separate mechanism-level branches after stalled validation improvement. Complexity alone did not ensure better performance. The appendix's richer stagnation diagnostics use GraphCodeBERT and per-task calibration from other benchmark runs.",
+      "adaptation": "First measure completed feedback-to-experiment cycles, failure rate, latency and best-validation trajectories. Test a simple scheduler before adding MCTS. Distinct hypothesis mechanisms are more useful than parameter-only duplicate branches. Do not import the paper's task-calibrated thresholds or GraphCodeBERT diagnostics: they conflict with our transfer objective and dependency constraint.",
+      "boundary": "These are research hypotheses for a future frozen comparison, not evidence that the proposed harness improves FrankenML. The repository's legacy paper is a different, older experiment. No code was copied."
+    }
+  ],
+  "local_evidence": {
+    "source": "experiments/v22_llm_selection_20261022/quick/comparison.json",
+    "source_sha256": "2b6a8438751efa63a76586c8c2d0ad547f010c96d038411a3d2072fbf0b01c68",
+    "v22_original_classification": {
+      "api_wall_seconds": 255.176,
+      "calls_attempted": 4,
+      "valid_calls": 3,
+      "primary_attempts": 5,
+      "novel_llm_candidates_trained": 1,
+      "selected_llm_weight": 0
+    },
+    "interpretation": "API delay is large enough to justify an overlap experiment. An eligible generated feature still did not beat the built-in ensemble. Neither observation proves that asynchronous execution will improve quality."
+  },
+  "decisions_for_next_experiment": [
+    "Only compare configurations with LLM enabled, per the user's explicit correction.",
+    "First compare synchronous and asynchronous execution with identical provider, model, action vocabulary, budgets, splits and selection rules; keep search-policy changes for a separate experiment.",
+    "Use API response, valid proposal, actually trained novel candidate, paired result and selected contribution as separate counters.",
+    "Include exact rejection reasons, negative matched comparisons, elapsed time and remaining reserved budget in the next observation.",
+    "A running fit has operational status but no trusted final quality until its result has been collected and scored.",
+    "Use event-triggered observations with bounded log tails; unchanged process status must not burn a new LLM call.",
+    "Reserve the whole useful cycle: hypothesis, optional code, fit, paired verification, feedback, plus final refit/prediction. Reserving only the next API call is insufficient.",
+    "Do not change the V21/V22 sources, archives, frozen runner dependencies or long-run settings while the current comparison is executing."
+  ]
+}

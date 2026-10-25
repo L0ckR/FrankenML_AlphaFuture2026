@@ -1,0 +1,370 @@
+{
+  "task": {
+    "task_type": "classification",
+    "metric": "f1_macro",
+    "research_contract": "verified_evidence_v1",
+    "description": ""
+  },
+  "profile": {
+    "n_features": 4,
+    "schema": [
+      {
+        "name": "value",
+        "dtype": "float"
+      }
+    ],
+    "id_columns": [],
+    "shift": {},
+    "temporal_signals": [],
+    "feature_sample_records": [],
+    "dictionary": []
+  },
+  "parent_ids": [
+    "synthetic_a",
+    "synthetic_b"
+  ],
+  "recent_ids": [
+    "synthetic_a",
+    "synthetic_b"
+  ],
+  "evidence": [
+    {
+      "trial_id": "synthetic_a",
+      "status": "ok",
+      "origin": "builtin",
+      "score": 0.61,
+      "utility": 0.61,
+      "candidate": {
+        "family": "lightgbm",
+        "params": {
+          "n_estimators": 100,
+          "num_leaves": 15
+        },
+        "features": {},
+        "target_transform": "none",
+        "class_weight_power": 0.0
+      },
+      "recipe_complete": true,
+      "recipe_basis": "requested_candidate",
+      "hypothesis": "",
+      "top_features": {},
+      "diagnostics": {}
+    },
+    {
+      "trial_id": "synthetic_b",
+      "status": "ok",
+      "origin": "builtin",
+      "score": 0.62,
+      "utility": 0.62,
+      "candidate": {
+        "family": "lightgbm",
+        "params": {
+          "n_estimators": 150,
+          "num_leaves": 23
+        },
+        "features": {},
+        "target_transform": "none",
+        "class_weight_power": 0.0
+      },
+      "recipe_complete": true,
+      "recipe_basis": "requested_candidate",
+      "hypothesis": "",
+      "top_features": {},
+      "diagnostics": {}
+    }
+  ],
+  "budget": {
+    "max_new_candidates": 1
+  },
+  "llm_budget": {
+    "calls_remaining": 9223372036854775807,
+    "output_tokens_remaining": 9223372036854775807,
+    "calls_unlimited": true,
+    "output_tokens_unlimited": true,
+    "calls_reserved_for_review": 1,
+    "output_tokens_reserved_for_review": 3200,
+    "additional_reserved_calls": 0,
+    "review_due": false,
+    "can_start_research": true,
+    "can_start_codegen": true,
+    "soft_token_reserve": true,
+    "largest_observed_output_charge": 3200,
+    "final_review_attempted": false
+  },
+  "research_skills": [
+    {
+      "id": "hypothesis_validation",
+      "procedure": [
+        "State an observed weakness, a proposed mechanism and an observable refutation separately.",
+        "Read decision_options and selection_policy. Primary gains alone cannot promote supervised LLM recipes: validate exact promising changes, revise rejected ones, or retain the automatic anchor. Changed descendants do not inherit confirmation; spend the finite secondary-fit budget on a few falsifiable hypotheses.",
+        "Feature importance measures model usage, not missing causal signal: a low value does not establish that a feature is underused. One-dimensional error slices do not establish an interaction. Test those explanations as hypotheses.",
+        "After a fit, compare the stated refutation criterion with the actual score and affected slices. Report partial support when overall quality improves but a predicted slice correction does not occur; one split does not prove the mechanism.",
+        "Change one component; preserve generated code explicitly with its exact parent SHA unless testing its removal.",
+        "Use inspect_trial to retrieve forgotten outcomes. Use validate_recipe_pair for promising or contradictory supervised changes before spending the remaining budget on refinement.",
+        "Supported additional folds use primary training rows only. They are adaptive development diagnostics, not an untouched test or proof of causality. Compare the same metrics and slices.",
+        "For validate_recipe_pair or ablate_feature_code, optional folds=2..4 requests a complete group-aware CV partition, or strictly earlier expanding windows for temporal data. Omitting folds preserves the legacy two additional holdouts; do not describe those as full CV. Four paired folds can consume all eight allowed secondary fits. Check requested versus completed folds, coverage, per-fold gains and descriptive standard deviation; missing folds invalidate full-request confirmation, even when the available mean is positive."
+      ],
+      "tools": [
+        "inspect_trial",
+        "validate_recipe_pair"
+      ],
+      "sha256": "31f0b855e8e4d36d79387d9193a1b08cbb474efa94cad67fed8e0d0254350c34"
+    },
+    {
+      "id": "semantic_feature_ablation",
+      "procedure": [
+        "Use dictionary descriptions, units and observed error slices to choose a small feature hypothesis. Column spelling or importance alone does not establish a physical relationship.",
+        "For comparable directional quantities consider a dimensionless asymmetry or nonnegative log difference; for a count and its exposure consider a rate. Handle zero, missing and nonfinite values explicitly; choose an epsilon consistent with units. Preserve original columns.",
+        "A numeric code may also deserve a prefixed nominal copy only if the dictionary supports that interpretation. Never encode row IDs or infer meaning solely from cardinality.",
+        "Implement at most 24 new row-local X-only columns using feature_request. Do not fit aggregates, use labels or depend on row order in generated code. A new feature_request replaces generated code; compare against a parent without generated code for a clean additive ablation. When changing model settings, retain the exact parent's feature_code_sha256.",
+        "Ablate one representation with the same parent model, seed, split and weights. Check its own metric and marginal ensemble value; an adaptive blend gain or an uncertainty interval covering zero is a promising hypothesis, not proof of improvement.",
+        "Generated code requires a complete positive ablate_feature_code result for the exact recipe before final eligibility. A stronger model versus another baseline does not prove the code helps. After changing model settings, repeat this matched ablation; negative or incomplete evidence cannot authorize publication."
+      ],
+      "tools": [
+        "feature_request",
+        "inspect_trial",
+        "ablate_feature_code",
+        "validate_recipe_pair"
+      ],
+      "sha256": "d824b9f9276ad3f8e4a9d7b4833a60641cd405be8921948083b897885a93428e"
+    },
+    {
+      "id": "imbalanced_classification",
+      "procedure": [
+        "For macro F1 inspect every class's support, precision, recall and confusions; overall accuracy can hide failure.",
+        "Check training-label ambiguity before trying to fit contradictory identical features. Empirical bounds describe supplied training rows, never future-test ceilings.",
+        "Separate probability estimation from the class decision. Compare class_weight_power and feature changes on the declared metric. The executor has a fixed guarded prior correction, not an arbitrary class-threshold tool; a decision gain does not imply better calibrated probabilities.",
+        "A very early best_iteration may reflect a noisy rare-class metric. Inspect learning curves and repeat a locked recipe across group-disjoint splits before concluding that more trees overfit."
+      ],
+      "tools": [
+        "inspect_trial",
+        "validate_recipe_pair",
+        "class_weight_power"
+      ],
+      "sha256": "079cefaa87eaa2bff682411d918b2364c7d586a2a44bf43547b22a8127c54673"
+    },
+    {
+      "id": "inspect_before_transform",
+      "procedure": [
+        "Use inspect_data for one to three schema-derived columns: train/validation/test distributions, train-defined bins, missingness, tails, new categories, and text length. Test features reveal support, never test accuracy or labels.",
+        "A distribution shift or skew is an observation, not a proof that normalization improves prediction. State the expected model benefit and a numerical rejection criterion.",
+        "Use inspect_errors on an existing supervised trial to locate concentrated validation loss in named features, including generated features. These adaptively chosen slices are descriptive; classification slices use log loss even when the task metric is F1/AUC.",
+        "Use exact parent overrides for one change. Opt-in fitted_transforms learn quantiles, clipping and group covariate statistics on training X only. No target encoding; never fit generated row-wise code across rows.",
+        "Inspect generated code with inspect_trial and its page continuation before attributing a gain to a formula. For a clean entire-program ablation use ablate_feature_code; it locks model and structured settings on identical secondary training splits.",
+        "Read negative and mixed secondary outcomes in research_memory. Declare acceptance_criterion before validation and follow its machine evaluation; accurate citations alone do not validate your interpretation."
+      ],
+      "tools": [
+        "inspect_data",
+        "inspect_trial",
+        "inspect_errors",
+        "ablate_feature_code",
+        "fitted_transforms"
+      ],
+      "sha256": "6ab1edcdbaa2c64e80ee2f9fa87d66a8169421a4c68791f5ac6bee392fec3bef"
+    },
+    {
+      "id": "representation_family_transfer",
+      "procedure": [
+        "Check the full experiment ledger for underexplored families before repeatedly tuning the same branch. A successful representation may need a different learner; family diversity is a hypothesis, never a quota or proof of gain.",
+        "Use propose_family_transfer with source_trial_id, a different catboost/lightgbm/xgboost family, a complete new params object, reason and grounded evidence_claims. The executor preserves features, history/residual baseline, target transform, cleaning, weights and verified generated code. It does not copy source iteration counts or family-specific parameters.",
+        "The transfer keeps source ancestry but inherits no quality approval. Family-specific preprocessing can differ. Inspect its measured result, compare the whole recipe on matched secondary splits and retain negative feedback; generated code still needs its own exact-recipe ablation.",
+        "Inspect temporal_history_diagnostics for each fitted window: available earlier history, cold/warm support and group errors. Earlier-window deterioration is real evidence; support differences do not authorize skipping the guard or claiming a future-period improvement.",
+        "Reserve time for the new model, paired checks, feedback and full refit. Do not force a family, ensemble or TabM into the final output when its own checks fail."
+      ],
+      "tools": [
+        "propose_family_transfer",
+        "inspect_trial",
+        "validate_recipe_pair"
+      ],
+      "sha256": "c01a5550e4fdb8147fa0144500fb47813ceb3522c1f5730a3b01094db9acfb1c"
+    },
+    {
+      "id": "explicit_ensemble_hypothesis",
+      "procedure": [
+        "Choose two to five successful ordinary primary models with complementary measured errors. inspect_ensemble compares their aligned cached validation predictions under your fixed positive weights (equal if omitted), with residual/probability correlations and utility gain. This is adaptive primary evidence, not OOF training data or independent confirmation; it never optimizes weights or trains a model.",
+        "propose_blend uses fixed positive weights by default, or weight_mode=oof with those weights as seeds and folds=2..4(default3). propose_stack uses folds=2..4 and ridge/logistic meta. Learned blend weights and the meta learner must train on complete train-only OOF predictions, never training or validation predictions. Use only observed member_ids, never arbitrary recipes, recursive ensembles or downloads. These tools queue an atomic hypothesis for normal primary/secondary/confirmation/refit guards.",
+        "A learned blend fits convex weights for the declared metric; a stack fits its meta learner. Both use inner out-of-fold predictions from training rows only, never training predictions or primary validation predictions. Seed weights are not the learned weights; read actual OOF optimization metadata and do not claim the OOF training score as independent confirmation. All requested folds, row/class axes and group/time safeguards must pass; incomplete OOF is failure, not a partial stack. Each fold fits preprocessing, cleaning and supervised history only on its own training rows. Generated-code and conditional-domain-weight members are currently unsupported for OOF blending and stacking; fixed blends can reuse their verified representations.",
+        "Account for roughly members*(folds+1) base fits per OOF blend or stack, plus weight/meta fitting, and repeat nested OOF inside every secondary validation, confirmation and full refit. A fixed blend retrains each member once. Reserve sufficient wall time; do not treat a stack as one cheap estimator or assume outer validation is an OOF fold.",
+        "A proposal returns candidate_queued, not a gain. Read its later real primary-fit result, then validate the whole atomic ensemble against the observed parent on matched secondary folds; confirmation and publication guards still apply. A fixed-weight or OOF hypothesis is not a guaranteed improvement. Preserve negative evidence and never tune against outer targets."
+      ],
+      "tools": [
+        "inspect_ensemble",
+        "propose_blend",
+        "propose_stack",
+        "validate_recipe_pair"
+      ],
+      "sha256": "23bd6bd3cc21e501b455c630ac4035d03eea1ab16365d8b8de31ce2e1446fdfe"
+    },
+    {
+      "id": "training_row_cleaning",
+      "procedure": [
+        "Start with inspect_data and inspect_errors on an existing parent. A long feature tail, rare category or large residual is not evidence of a bad row; legitimate extremes may dominate the task loss. State a falsifiable reason before changing training rows.",
+        "Use the optional candidate cleaning object only on training X: method=iqr, mad or isolation_forest; action=downweight or drop. Never remove validation/test rows or fit the detector on them. Keep max_fraction at most0.10 and inspect actual affected rows, retained support and min_per_class safeguards; labels may veto unsafe removal, never choose the detector's outliers.",
+        "Prefer a small downweighting hypothesis when corruption is uncertain; compare it against cleaning=none with the exact parent model, features, seed, split and untouched validation rows. Dropping rows, loss changes and model-family changes are separate experiments.",
+        "Inspect training_cleaning metadata: selected columns, thresholds, affected counts, fallback reason and retained rows. A request that hit a safeguard or changed zero rows did not test the intended intervention. Numeric tails and category-frequency rarity are training-only signals, not verified errors.",
+        "If primary gain survives tail/rare-class diagnostics, compare the exact cleaned and uncleaned recipes with validate_recipe_pair on matched group/time folds. Require all requested folds, retain negative results and account for detector time and final-refit cleaning; do not tune against outer labels."
+      ],
+      "tools": [
+        "inspect_data",
+        "inspect_errors",
+        "inspect_trial",
+        "validate_recipe_pair",
+        "cleaning"
+      ],
+      "sha256": "ac3673679b08dd12c518c0a51030676f8f4bce89d19f21518ba34c65ad67eea2"
+    },
+    {
+      "id": "model_family_comparison",
+      "procedure": [
+        "Inspect distributions and the existing parent's errors before choosing a family. Compare a measured tree/linear anchor with one different inductive assumption on the same validation rows; preserve its features, cleaning, target transform and weighting unless a documented family constraint requires a separate stated change.",
+        "Candidate family=gaussian_nb models class-conditional Gaussian features with conditional independence; correlated features and skewed tails can violate it. family=knn assumes useful local distances; irrelevant dimensions can destroy neighborhoods. family=linear_svm tests a regularized linear margin. Its normalized sigmoid/softmax margins are not calibrated probabilities, so inspect probability loss separately from Macro-F1.",
+        "These classical backends fit numeric median imputation and standard scaling, plus categorical one-hot encoding, on training X only. Inspect classical_preprocessing and actual encoded dimension; never claim the backend uses unscaled distances or silently change the validation representation. Scaling is essential for interpreting distance and regularization choices.",
+        "For gaussian_nb or linear_svm classification, params.multiclass_strategy accepts native, ovr or ovo. Explicit OvR requests K binary problems and OvO K*(K-1)/2; count base_model_fits and binary_problems separately, including native LinearSVC's internal OvR. The current caps are32 classes and45 OvO models; do not assume one outer trial costs one binary fit. Normalized binary probability votes remain uncalibrated and a timed-out partial decomposition cannot be published.",
+        "Keep family comparisons separate from parameter tuning. Validate a promising exact recipe against its measured parent with paired CV, inspect per-fold mean/minimum/standard deviation and total elapsed cost, and preserve failures and negative outcomes. A different family is an experiment, not a guaranteed ensemble improvement."
+      ],
+      "tools": [
+        "inspect_data",
+        "inspect_errors",
+        "inspect_trial",
+        "validate_recipe_pair",
+        "family",
+        "params"
+      ],
+      "sha256": "77797222f45f9b7d21245ebec5989e6fb2b18845145c49aeb70ef61273f3f79b"
+    }
+  ],
+  "experiment_ledger": {
+    "scope": "all attempted trials in this run, summarized; no cross-task learned weights",
+    "total_trials": 2,
+    "family_count": 1,
+    "adverse_comparisons_total": 0,
+    "failures_total": 0,
+    "best_by_family": [
+      {
+        "trial_id": "synthetic_b",
+        "family": "lightgbm",
+        "score": 0.62,
+        "utility": 0.62,
+        "semantic_fingerprint": null
+      }
+    ],
+    "adverse_parent_comparisons": [],
+    "failed_trials": [],
+    "omitted_adverse_comparisons": 0,
+    "omitted_failures": 0,
+    "retrieval": "inspect_trial returns the exact saved recipe/outcome for an observed trial_id",
+    "omitted_family_bests": 0
+  },
+  "research_results": [],
+  "parent_comparisons": [],
+  "recent_proposal_rejections": [],
+  "llm_time_allowance_seconds": 9000,
+  "request": "Protocol exercise: request exactly one inspect_ensemble research action, member_ids [\"synthetic_a\",\"synthetic_b\"], weights [0.5,0.5], reason and at least one actual observed fact as evidence. No candidates.",
+  "research_memory": {
+    "schema_version": 1,
+    "archive_sha256": "f9fb2f9e6224f70d1c60d47736d69f47ff733b999447b5d64774d1af8da80f3d",
+    "history_sha256": "000d7113be02497d53311c262bc55306c5803bf9c42e592f5278734bacd43923",
+    "research_results_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "scope": "Adaptive development only; ancestry is structural, not causal.",
+    "latest_llm_parent_comparison": null,
+    "negative_secondary_comparisons": [],
+    "secondary_comparisons_total": 0,
+    "adverse_comparisons_total": 0,
+    "adverse_comparisons_visible": 0,
+    "all_adverse_comparisons_visible": true,
+    "omitted_adverse": {
+      "count": 0,
+      "identity_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "retrieval": "Persisted archive secondary_comparisons; no omitted outcome is assumed positive.",
+      "identities": []
+    },
+    "visible_comparisons_with_fold_details_omitted": 0,
+    "archive_file": "research_memory_f9fb2f9e6224f70d1c60d47736d69f47ff733b999447b5d64774d1af8da80f3d.json",
+    "archive_persisted": true
+  },
+  "observed_facts": [
+    {
+      "fact_id": "synthetic_a:score",
+      "value": 0.61
+    },
+    {
+      "fact_id": "synthetic_a:status",
+      "value": "ok"
+    },
+    {
+      "fact_id": "synthetic_a:utility",
+      "value": 0.61
+    },
+    {
+      "fact_id": "synthetic_b:score",
+      "value": 0.62
+    },
+    {
+      "fact_id": "synthetic_b:status",
+      "value": "ok"
+    },
+    {
+      "fact_id": "synthetic_b:utility",
+      "value": 0.62
+    }
+  ],
+  "decision_options": {
+    "items": [
+      {
+        "recipe_fingerprint": "6a09178ddcb2ca51",
+        "state": "primary_only",
+        "requires_code_ablation": false,
+        "code_ablation_state": "not_required",
+        "missing_evidence": [
+          "admission_context"
+        ],
+        "trial_ids": [
+          "synthetic_a"
+        ],
+        "omitted_trial_ids": 0,
+        "research_ids": [],
+        "options": [
+          "inspect",
+          "validate",
+          "retain_baseline"
+        ],
+        "delivered_fact_ids": [
+          "synthetic_a:score"
+        ],
+        "omitted_fact_ids": 2,
+        "evidence_available": true,
+        "eligible_for_final_comparison": false,
+        "publication_authorized": false
+      },
+      {
+        "recipe_fingerprint": "80e0551d59847c33",
+        "state": "primary_only",
+        "requires_code_ablation": false,
+        "code_ablation_state": "not_required",
+        "missing_evidence": [
+          "admission_context"
+        ],
+        "trial_ids": [
+          "synthetic_b"
+        ],
+        "omitted_trial_ids": 0,
+        "research_ids": [],
+        "options": [
+          "inspect",
+          "validate",
+          "retain_baseline"
+        ],
+        "delivered_fact_ids": [
+          "synthetic_b:score"
+        ],
+        "omitted_fact_ids": 2,
+        "evidence_available": true,
+        "eligible_for_final_comparison": false,
+        "publication_authorized": false
+      }
+    ],
+    "omitted_count": 0,
+    "source_sha256": "5b658d9b1d3283eecbc6e7a5dc6646173b3ebf0a6bef5745815128d1da357c0c",
+    "scope": "Options are not decisions; valid citations cannot promote a recipe."
+  }
+}

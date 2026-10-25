@@ -1,0 +1,56 @@
+V41 rev9: OpenRouter / Qwen3.8-27B transport candidate
+
+The testing platform supplies OPENAI_API_KEY, OPENAI_BASE_URL and OPENAI_MODEL.
+The candidate never replaces these values or downloads model weights.
+The documented capability is deliberately exact:
+  OPENAI_BASE_URL=https://openrouter.ai/api/v1
+  OPENAI_MODEL=qwen/qwen3.8-27b
+
+With FRANKEN_LLM_WIRE_POLICY unset or auto, that exact route uses qwen_medium.
+Explicit choices are qwen_low, qwen_medium and qwen_xhigh. All retain reasoning.
+medium is a provisional starting configuration, not a measured optimum.
+Use qwen_low only after evaluating complete accepted decisions, including
+application validation and the time spent on errors and corrections.
+
+The native request includes:
+  reasoning: {effort: medium, enabled: true, exclude: true}
+  response_format: {type: json_object}
+  provider: {require_parameters: true}
+  max_tokens: 8192 (or less when the remaining explicit output budget is lower)
+
+exclude hides reasoning content; it does not disable thinking or save its
+compute. The completion cap is shared between reasoning and visible JSON.
+There is no claimed hard reasoning-token allocation. A length-limited response
+is rejected even if its visible prefix looks like usable JSON. JSON-object mode
+does not enforce the full recipe schema: production envelope, evidence,
+inheritance, feasibility, temporal checks and recipe guards still run.
+No additional reasoning_effort field, enable_thinking flag or MiMo thinking
+field is sent alongside the OpenRouter reasoning object.
+
+The existing 120-second absolute request ceiling, SDK retries=0 and bounded
+application correction policy remain unchanged. Corrections retain the same
+reasoning policy; they never switch to none/disabled or another model.
+Unknown routes retain the baseline contract. Existing MiMo settings are
+unchanged. Route detection deliberately does not guess for a hidden proxy.
+
+Before claiming low is faster without hurting decision quality, run the paired
+comparison prepared under experiments/qwen38_reasoning_research_20261025.
+It fixes six saved internal contexts, one explicitly selected provider and
+low/medium order before twelve calls. It checks real production acceptance,
+counts failures, timing, output and reasoning tokens, and preserves failed
+receipts. It performs no fitting and reads no external evaluation data.
+Provider pinning belongs to this comparison; production routing remains with
+the platform among endpoints that support the supplied parameters.
+
+Validation status: offline transport/SDK/planner checks only. No local
+OpenRouter credential is available, so no live speed, correctness, training
+quality or optimality result is claimed. The separate candidate is not a
+promoted submission and is not qualified by old MiMo-specific auditors.
+The stopped V41 rev3 experiment remains canceled and cannot be evaluated.
+
+Primary references checked 2026-10-25:
+https://huggingface.co/Qwen/Qwen3.8-27B
+https://openrouter.ai/docs/guides/best-practices/reasoning-tokens
+https://openrouter.ai/docs/guides/features/structured-outputs
+https://openrouter.ai/docs/guides/routing/provider-selection
+https://openrouter.ai/api/v1/models/qwen/qwen3.8-27b/endpoints

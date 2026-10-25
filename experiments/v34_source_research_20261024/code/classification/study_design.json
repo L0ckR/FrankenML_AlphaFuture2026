@@ -1,0 +1,175 @@
+{
+  "schema_version": 1,
+  "task": "classification",
+  "seconds": 7200,
+  "threads": 8,
+  "metric": "macro_f1",
+  "target_is_goal_not_guarantee": 0.68,
+  "anchors": [
+    {
+      "family": "lightgbm",
+      "class_weight_power": 0.5,
+      "duplicate_weight_power": 0.0,
+      "features": {},
+      "patience": 100,
+      "params": {
+        "objective": "multiclass",
+        "num_leaves": 63,
+        "min_child_samples": 35,
+        "learning_rate": 0.05,
+        "n_estimators": 4000,
+        "reg_lambda": 5.0,
+        "reg_alpha": 0.05,
+        "colsample_bytree": 0.9,
+        "subsample": 0.85,
+        "max_bin": 127
+      },
+      "name": "lgb_reference"
+    },
+    {
+      "family": "lightgbm",
+      "class_weight_power": 1.0,
+      "duplicate_weight_power": 0.0,
+      "features": {},
+      "patience": 100,
+      "params": {
+        "objective": "multiclass",
+        "num_leaves": 31,
+        "min_child_samples": 35,
+        "learning_rate": 0.05,
+        "n_estimators": 4000,
+        "reg_lambda": 5.0,
+        "reg_alpha": 0.05,
+        "colsample_bytree": 0.9,
+        "subsample": 0.85,
+        "max_bin": 127
+      },
+      "name": "lgb_balanced"
+    },
+    {
+      "family": "lightgbm",
+      "class_weight_power": 0.5,
+      "duplicate_weight_power": 0.0,
+      "features": {},
+      "patience": 100,
+      "params": {
+        "objective": "multiclassova",
+        "num_leaves": 63,
+        "min_child_samples": 35,
+        "learning_rate": 0.05,
+        "n_estimators": 4000,
+        "reg_lambda": 5.0,
+        "reg_alpha": 0.05,
+        "colsample_bytree": 0.9,
+        "subsample": 0.85,
+        "max_bin": 127
+      },
+      "name": "lgb_ova"
+    },
+    {
+      "family": "lightgbm",
+      "class_weight_power": 1.0,
+      "duplicate_weight_power": 0.0,
+      "features": {},
+      "patience": 100,
+      "params": {
+        "objective": "multiclassova",
+        "num_leaves": 31,
+        "min_child_samples": 35,
+        "learning_rate": 0.05,
+        "n_estimators": 4000,
+        "reg_lambda": 5.0,
+        "reg_alpha": 0.05,
+        "colsample_bytree": 0.9,
+        "subsample": 0.85,
+        "max_bin": 127
+      },
+      "name": "lgb_ova_balanced"
+    },
+    {
+      "name": "cat_plain_diversity",
+      "family": "catboost",
+      "class_weight_power": 0.5,
+      "features": {},
+      "patience": 80,
+      "params": {
+        "loss_function": "MultiClass",
+        "boosting_type": "Plain",
+        "depth": 6,
+        "iterations": 3500,
+        "learning_rate": 0.06,
+        "l2_leaf_reg": 8.0,
+        "random_strength": 0.5,
+        "border_count": 128
+      }
+    },
+    {
+      "name": "xgb_hist_diversity",
+      "family": "xgboost",
+      "class_weight_power": 0.5,
+      "features": {},
+      "patience": 80,
+      "params": {
+        "max_depth": 5,
+        "n_estimators": 3500,
+        "learning_rate": 0.06,
+        "min_child_weight": 5.0,
+        "reg_lambda": 8.0,
+        "reg_alpha": 0.05,
+        "subsample": 0.85,
+        "colsample_bytree": 0.85,
+        "max_bin": 128
+      }
+    }
+  ],
+  "anchor_max_seconds": 180,
+  "hpo_slots": [
+    "lightgbm",
+    "lightgbm_ova",
+    "xgboost",
+    "catboost",
+    "lightgbm",
+    "lightgbm_ova",
+    "xgboost",
+    "catboost",
+    "lightgbm",
+    "lightgbm_ova"
+  ],
+  "hpo_max_seconds": 180,
+  "hpo_sampler": "seeded Optuna TPE, one study per slot family",
+  "bias_stage": {
+    "slots": 1,
+    "max_seconds": 650,
+    "base": "best successful non-neural single on development",
+    "decision_rule": "grouped_oof_bias",
+    "outer_folds": 3,
+    "nested_stop_folds": 3,
+    "max_factor": 2.0,
+    "rounds": 2,
+    "min_support": 20,
+    "label_scope": "fit_only"
+  },
+  "neural_stage": {
+    "slots": 1,
+    "max_seconds": 340,
+    "family": "tabm",
+    "aggregate_seconds_including_refit": 720,
+    "aggregate_fraction": 0.1,
+    "search_forbidden": true,
+    "add_to_frozen_tree_blend_weights": [
+      0.0,
+      0.05,
+      0.1,
+      0.2
+    ]
+  },
+  "selection_and_integrity_seconds": 120,
+  "refit_confirmation_reserve_seconds": 1800,
+  "unallocated_guard_seconds": 1410,
+  "selection": "whole tree mixture on development; freeze tree mixture before optional bias/TabM; one locked confirmation comparison; no auto retry",
+  "same_split": "controller supplies exact fit/valid/confirmation arrays; no replacement outer split",
+  "no_public_targets": true,
+  "downloads_inside_fit": false,
+  "resource_matched_to_cpu_agent": false,
+  "resource_note": "Same8CPU hardware ceiling; manual7200s versus hourly agent3600s is not equal compute"
+}

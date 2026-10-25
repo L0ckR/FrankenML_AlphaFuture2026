@@ -1,0 +1,461 @@
+"""Owner-thread search coordinator; only HTTP and model processes overlap.
+
+This module schedules development work. Final eligibility, sealed confirmation,
+refitting and publication remain exclusively in Engine's existing evaluator.
+"""
+from __future__ import annotations
+
+import copy
+import json
+import time
+
+from frankenml_harness import (CycleCost, LiveBudget, HarnessJournal,
+    RecipeRegistry, freeze_observation, reserve_cycle, revalidate_reply, revalidate_action)
+from frankenml_journal import atomic_json, fingerprint
+from frankenml_search import sanitize
+from frankenml_skills import experiment_ledger
+
+
+class AsyncSearch:
+    def __init__(self, engine):
+        self.e = engine
+        self.p = engine.planner
+        self.lifecycle = HarnessJournal(engine.journal.emit)
+        self.registry = RecipeRegistry()
+        self.lease = None
+        self.observation = None
+        self.ready = None
+        self.flight = None
+        self.completion = None
+        self.serial = 0
+        self.closed = False
+        self.last_evidence = -1
+        self.receipts = []
+        self.rejections = {}
+        self.worker = None
+        self.last_worker_event = 0.
+        self.completed_feedback = 0
+        self.failed_feedback = 0
+        self._reply_request = None
+        self._proposal_candidate = None
+
+    def _context(self):
+        e = self.e
+        return dict(task_type=e.task.task_type, metric=e.task.metric,
+                    task_metadata=e.task.task_metadata)
+
+    def _snapshot(self, candidate=None):
+        e = self.e
+        parents = e.graph.ranked()[:3]
+        if candidate and candidate.get("parent_id") not in {r["trial_id"] for r in parents}:
+            parent = next((r for r in e.records if r["trial_id"] == candidate.get("parent_id")), None)
+            if parent is not None:
+                parents = [parent, *parents[:2]]
+        return freeze_observation(e.task.profile, e.records, parents,
+            e.research_results, split_hash=e.split_hash, **self._context())
+
+    def _phase(self, name):
+        return next((p for p in self.lease.cost.phases
+                     if p.name == name and name in self.lease.remaining_phases), None) if self.lease else None
+
+    def _held(self):
+        return self.lease.held() if self.lease and not self.lease.closed else {
+            "primary_fits": 0, "secondary_fits": 0, "api_calls": 0,
+            "output_tokens": 0, "wall_seconds": 0.}
+
+    def _reserve(self, *, request_done=False):
+        e = self.e
+        if self.closed or not e.graph.ranked() or not self.p.available:
+            return False
+        status = self.p.budget_status()
+        output = max(128, self.p._review_token_reserve())
+        api_time = min(180., max(60., e.config.seconds * .025))
+        fit_time = min(e.config.trial_seconds, max(15., 2 * e._followup_fit_reserve()))
+        cost = CycleCost.for_task(e.task.task_type, request_tokens=output,
+            request_seconds=api_time, fit_seconds=fit_time,
+            secondary_fit_seconds=fit_time,
+            coder_tokens=output if e.config.llm_features else 0,
+            coder_seconds=api_time if e.config.llm_features else 0,
+            feedback_tokens=output, feedback_seconds=api_time)
+        if request_done:
+            cost = CycleCost(tuple(p for p in cost.phases if p.name != "request"))
+        self.serial += 1
+        live = LiveBudget(e.config.max_trials - len(e.records),
+            max(0, e.max_secondary_fits - e.secondary_fits_attempted),
+            status["calls_remaining"], status["output_tokens_remaining"], max(0., e.remaining()),
+            finalization_seconds=e.reserve() + 8., final_review_seconds=e._review_wall_reserve(),
+            final_review_calls=status["calls_reserved_for_review"],
+            final_review_tokens=status["output_tokens_reserved_for_review"])
+        lease, receipt = reserve_cycle(f"cycle_{self.serial}", cost, live)
+        # Avoid repeating the same unaffordable admission on a busy poll loop.
+        self.receipts.append({"cycle": self.serial, **receipt})
+        e.journal.emit("harness_cycle_reservation", cycle=self.serial, **receipt)
+        if lease is None:
+            return False
+        self.lease = lease
+        self.observation = self._snapshot()
+        return True
+
+    def _skip(self, name, reason):
+        if self._phase(name):
+            self.lease = self.lease.skip(name, reason)
+
+    def _release(self, reason):
+        if self.lease:
+            if not self.lease.closed:
+                self.lease = self.lease.release(reason)
+            self.e.journal.emit("harness_cycle_closed", lease_id=self.lease.lease_id,
+                reason=reason, receipts=[json.loads(v) for v in self.lease.receipts_json])
+        if self.ready:
+            self.registry.finish(self.ready["key"], attempted=False)
+        self.lease = self.observation = self.ready = None
+
+    def _planning_context(self):
+        e = self.e
+        return {"remaining_wall_seconds": round(e.remaining(), 2),
+            "refit_reserve_seconds": round(e.reserve(), 2),
+            "review_reserve_seconds": round(e._review_wall_reserve(), 2),
+            "trial_slots_remaining": max(0, e.config.max_trials-len(e.records)),
+            "max_new_candidates": 1, "pending_candidates": len(self.registry.pending),
+            "research_results": e.research_results,
+            "secondary_fit_slots_remaining": max(0, e.max_secondary_fits-e.secondary_fits_attempted),
+            "remaining_builtin_recipes": e.graph.remaining_builtin_recipes(),
+            "execution_contract": "Immutable development snapshot. Another model may finish while you reason. The coordinator revalidates your proposal; only the trusted evaluator selects or publishes.",
+            "process_observation": self.worker or {"status": "idle"}}
+
+    def _dispatch(self, method, phase, candidate=None):
+        e = self.e
+        item = self._phase(phase)
+        if not item or self.flight or self.closed:
+            return False
+        held = self._held()
+        allowance = min(item.wall_seconds, e.remaining() - e.reserve() - e._review_wall_reserve()
+                        - (held["wall_seconds"]-item.wall_seconds) - 8.)
+        if allowance < 2:
+            return False
+        self.observation = self._snapshot(candidate)
+        self._saved_reserves = (self.p._extra_reserved_calls,
+            getattr(self.p, "_extra_reserved_tokens", 0), getattr(self.p, "_cycle_feedback_reserved", False),
+            getattr(self.p, "_cycle_coder_reserved", False))
+        self.p._extra_reserved_calls += max(0, held["api_calls"]-item.api_calls)
+        self.p._extra_reserved_tokens = self._saved_reserves[1] + max(0, held["output_tokens"]-item.output_tokens)
+        self.p._cycle_feedback_reserved = phase != "feedback" and self._phase("feedback") is not None
+        self.p._cycle_coder_reserved = phase != "coder" and self._phase("coder") is not None
+        identifier = f"llm_{self.serial}_{phase}"
+        before = self.p.budget_tokens
+        before_unknown = getattr(self.p, "unknown_usage_calls", 0)
+        before_calls = self.p.calls
+        before_successful = self.p.successful_calls
+        try:
+            if method == "propose":
+                started = self.p.begin_async(method, e.task.profile, e.records, e.graph.ranked()[:3],
+                    allowance, context=self._planning_context())
+                e._planning_rounds += 1
+            elif method == "propose_code":
+                started = self.p.begin_async(method, e.task.profile, e.graph.ranked()[0], remaining_seconds=allowance)
+                e._coding_phase_attempted = True
+                e._coding_phase_outcome = "proposal_requested_async"
+            else:
+                started = self.p.begin_async(method, candidate, e.task.profile, remaining_seconds=allowance)
+            if not started:
+                self._restore_reserves()
+                return False
+        except BaseException:
+            self._restore_reserves()
+            raise
+        self.flight = {"id": identifier, "phase": phase, "method": method,
+            "before_tokens": before, "observation": self.observation,
+            "before_unknown_usage": before_unknown,
+            "before_successful": before_successful,
+            "interval_started": self.p.calls > before_calls,
+            "candidate": copy.deepcopy(candidate)}
+        if self.flight["interval_started"]:
+            self.lifecycle.start("http", identifier, phase=phase, lease_id=self.lease.lease_id,
+                                 observation_sha256=self.observation.sha256)
+        self.last_evidence = len(e.records) + len(e.research_results)
+        return True
+
+    def _restore_reserves(self):
+        calls, tokens, feedback, coder = self._saved_reserves
+        self.p._extra_reserved_calls = calls
+        self.p._extra_reserved_tokens = tokens
+        self.p._cycle_feedback_reserved = feedback
+        self.p._cycle_coder_reserved = coder
+
+    def _poll(self):
+        if not self.flight or self.completion is not None:
+            return
+        result = self.p.poll_async()
+        if result is None:
+            return
+        self._restore_reserves()
+        result["schema_valid_response"] = self.p.successful_calls > self.flight["before_successful"]
+        terminal = "cancelled" if result["cancelled"] else "failed" if result.get("error") or not result["schema_valid_response"] else "ok"
+        if self.flight["interval_started"]:
+            self.lifecycle.finish("http", self.flight["id"], terminal)
+        self.completion = (self.flight, result)
+        self.flight = None
+
+    def worker_tick(self, status):
+        # Called by run_worker on its owner thread, never by its supervisor.
+        # Do not expose stdout, incomplete scores, targets or task rows to LLM.
+        self.worker = {key: status.get(key) for key in ("pid", "status", "elapsed_seconds", "peak_rss_mb")}
+        self._poll()
+        now = time.monotonic()
+        if now-self.last_worker_event >= 5.:
+            self.e.journal.emit("harness_worker_observed", **self.worker)
+            self.last_worker_event = now
+
+    def _reject(self, reason, **details):
+        self.rejections[reason] = self.rejections.get(reason, 0)+1
+        self.e.journal.emit("harness_proposal_rejected", reason=reason, **details)
+        feedback = getattr(self.p, "record_proposal_rejections", None)
+        if callable(feedback):
+            feedback([{"reason": reason, **details}],
+                [self._proposal_candidate] if self._proposal_candidate else [],
+                request=self._reply_request, stage="async_admission")
+
+    def _admit(self, candidate, observation):
+        e = self.e
+        self._proposal_candidate = candidate
+        try:
+            candidate = sanitize(candidate)
+        except (TypeError, ValueError, OverflowError):
+            self._reject("invalid_candidate")
+            return False
+        receipt = revalidate_reply(observation, candidate, e.records, e.research_results,
+            profile=e.task.profile, split_hash=e.split_hash, **self._context(),
+            seen=getattr(e.graph, "_semantic_seen", set()), pending=self.registry.pending)
+        e.journal.emit("harness_proposal_revalidated", **receipt)
+        if not receipt["accepted"]:
+            self._reject(receipt["reason"])
+            return False
+        if candidate.get("feature_code_rejected"):
+            self._reject("generated_code_rejected")
+            return False
+        if candidate.get("feature_request") and not candidate.get("feature_code"):
+            if not e.config.llm_features or not self._phase("coder"):
+                self._reject("coder_not_reserved")
+                return False
+            return self._dispatch("code_features", "coder", candidate)
+        self._skip("coder", "candidate_needs_no_coder")
+        key = e.graph.semantic_fingerprint(candidate)
+        if key in {e.graph.semantic_fingerprint(row) for row in e.graph.drafts}:
+            self._reject("builtin_duplicate")
+            return False
+        candidate["origin"] = "llm"
+        registered = self.registry.reserve(key, observation.sha256, candidate.get("parent_id"))
+        if not registered["accepted"]:
+            self._reject(registered["reason"])
+            return False
+        self.ready = {"candidate": candidate, "key": key, "observation": observation}
+        e._proposals_enqueued += 1
+        return True
+
+    def _feedback(self):
+        # Close unusable model reservations before interpreting an error/tool.
+        self._skip("coder", "cycle_reached_feedback")
+        self._skip("primary", "no_primary_candidate_executed")
+        self._skip("secondary", "no_secondary_candidate_executed")
+        if not self._dispatch("propose", "feedback"):
+            self.failed_feedback += 1
+            self._release("feedback_unavailable")
+
+    def _consume_reply(self):
+        if self.completion is None:
+            return
+        flight, result = self.completion
+        self.completion = None
+        self._reply_request = copy.deepcopy(getattr(self.p, "_last_successful_request", None))
+        self._proposal_candidate = None
+        phase = flight["phase"]
+        status = "cancelled" if result["cancelled"] else "failed" if result.get("error") or not result["schema_valid_response"] else "ok"
+        self.lease = self.lease.consume(phase,
+            actual_output_tokens=max(0, self.p.budget_tokens-flight["before_tokens"]), status=status,
+            output_usage_known=getattr(self.p, "unknown_usage_calls", 0) == flight["before_unknown_usage"])
+        if status != "ok":
+            if phase == "feedback":
+                self.failed_feedback += 1
+            self._release("request_"+status)
+            return
+        value = result.get("result")
+        actions = copy.deepcopy(getattr(self.p, "pending_research_actions", [])) if flight["method"] == "propose" else []
+        if phase == "feedback":
+            self.completed_feedback += 1
+            self._release("feedback_completed")
+            # The next candidate is a new cycle, with its own fit/check/feedback
+            # reservation. It cannot spend the previous cycle's released hold.
+            if not (value or actions) or not self._reserve(request_done=True):
+                return
+        if actions:
+            self._skip("coder", "research_tool_selected")
+            self._skip("primary", "research_tool_selected")
+            e = self.e
+            receipt = revalidate_action(flight["observation"], actions[0], e.records,
+                profile=e.task.profile, split_hash=e.split_hash, **self._context())
+            e.journal.emit("harness_action_revalidated", **receipt)
+            if receipt["accepted"]:
+                self._run_tool(actions[0])
+            else:
+                self._reject(receipt["reason"], stage="research_admission")
+            self._feedback()
+            return
+        candidate = (value[0] if isinstance(value, list) and value else value if isinstance(value, dict) else None)
+        if candidate and self._admit(candidate, flight["observation"]):
+            return
+        if flight["method"] == "propose_code":
+            self.e._coding_phase_outcome = "no_admitted_hypothesis"
+        self._release("no_admitted_candidate")
+
+    def _run_tool(self, action, *, automatic=False):
+        e = self.e
+        secondary = self._phase("secondary")
+        paired = action.get("tool") in {"ablate_feature_code", "validate_recipe_pair"}
+        if paired and secondary is None:
+            self._reject("secondary_not_reserved")
+            return
+        if paired and action.get("folds", 2) > 2:
+            self._reject("requested_folds_exceed_cycle_reservation")
+            self._skip("secondary", "requested_folds_exceed_cycle_reservation")
+            return
+        # Engine's tool evaluator uses this trusted, internal hold instead of
+        # reserving this same secondary budget for a second time.
+        feedback = self._phase("feedback")
+        e._async_tool_budget = {
+            "feedback_seconds": feedback.wall_seconds if feedback else 0.,
+            "tool_seconds": secondary.wall_seconds if paired else 0.,
+            "per_fit_seconds": secondary.wall_seconds/4 if paired else 0.,
+            "initiator": "automatic_cycle_check" if automatic else "llm"}
+        before = e.secondary_fits_attempted
+        try:
+            e._research_action(action, automatic=automatic)
+        finally:
+            del e._async_tool_budget
+        if secondary:
+            if e.secondary_fits_attempted > before:
+                self.lease = self.lease.consume("secondary", status="ok" if e.secondary_fits_attempted-before == 4 else "partial")
+            else:
+                self._skip("secondary", "secondary_cached_or_not_executed")
+
+    def _run_candidate(self, candidate, allowance, *, proposed=False):
+        e = self.e
+        identifier = f"t{len(e.records):03d}_{fingerprint(candidate)[:8]}"
+        self.lifecycle.start("model", identifier, trial_id=identifier,
+                             semantic_fingerprint=e.graph.semantic_fingerprint(candidate))
+        try:
+            record, valid, test = e.run_trial(candidate, identifier, allowance)
+        finally:
+            self.worker = None
+        self.lifecycle.finish("model", identifier, "ok" if record["status"] == "ok" else "failed")
+        e.records.append(record)
+        e.graph.observe(record)
+        if record["status"] == "ok":
+            e.successes.append((record, valid, test))
+            e.select()
+        atomic_json(e.directory/"trials.json", e.records)
+        atomic_json(e.directory/"experiment_ledger.json", experiment_ledger(e.records))
+        if proposed:
+            self.registry.finish(self.ready["key"], attempted=True)
+            self.ready = None
+            self.lease = self.lease.consume("primary", status="ok" if record["status"] == "ok" else "failed")
+            if record["status"] == "ok" and self._phase("secondary"):
+                builtin = e._builtin_finalists()
+                if candidate.get("feature_code"):
+                    action = {"tool": "ablate_feature_code", "trial_id": identifier,
+                              "reason": "Reserved exact generated-code comparison before LLM feedback"}
+                elif builtin:
+                    action = {"tool": "validate_recipe_pair", "trial_id": identifier,
+                        "baseline_trial_id": e.successes[builtin[0]][0]["trial_id"],
+                        "reason": "Reserved paired development check before LLM feedback"}
+                else:
+                    action = None
+                if action:
+                    self._run_tool(action, automatic=True)
+            self._feedback()
+
+    def _try_cycle(self):
+        e = self.e
+        evidence = len(e.records)+len(e.research_results)
+        if (self.lease or self.closed or not e._baseline_ready()
+                or evidence <= self.last_evidence or not self.p.available):
+            return
+        self.last_evidence = evidence
+        if self._reserve():
+            coding = e.config.llm_features and not e._coding_phase_attempted
+            if not self._dispatch("propose_code" if coding else "propose", "request"):
+                self._release("dispatch_unavailable")
+
+    def run(self):
+        e = self.e
+        try:
+            while not self.closed:
+                self._poll()
+                self._consume_reply()
+                self._try_cycle()
+                if self.ready:
+                    item = self.ready
+                    receipt = revalidate_reply(item["observation"], item["candidate"], e.records,
+                        e.research_results, profile=e.task.profile, split_hash=e.split_hash,
+                        **self._context(), seen=getattr(e.graph, "_semantic_seen", set()))
+                    if not receipt["accepted"]:
+                        self._reject(receipt["reason"], stage="before_fit")
+                        self._release("revalidation_failed")
+                        continue
+                    phase = self._phase("primary")
+                    allowance = min(phase.wall_seconds, e.remaining()-e.reserve()-e._review_wall_reserve()
+                        -(self._held()["wall_seconds"]-phase.wall_seconds)-8.)
+                    if allowance <= 1 or len(e.records) >= e.config.max_trials:
+                        self._release("primary_budget_exhausted")
+                        continue
+                    e.graph.mark_seen(item["candidate"])
+                    self._run_candidate(item["candidate"], allowance, proposed=True)
+                    continue
+                # Independent built-in work may use only unreserved resources.
+                held = self._held()
+                spare_slots = e.config.max_trials-len(e.records)-held["primary_fits"]
+                protection = (e.reserve()+e._review_wall_reserve()+held["wall_seconds"]+8.
+                              if self.lease else e._search_reserve()+8.)
+                allowance = min(e.config.trial_seconds, max(0., e.remaining()-protection))
+                candidate = (e.graph.next(1-e.remaining()/e.config.seconds, allowance)
+                    if spare_slots > 0 and allowance > 1 else None)
+                if candidate is not None:
+                    self._run_candidate(candidate, allowance)
+                    continue
+                if self.flight:
+                    # API transport has a bounded role deadline. While idle,
+                    # poll promptly without busy waiting or inventing new work.
+                    if e.remaining() <= e.reserve()+e._review_wall_reserve()+3.:
+                        break
+                    time.sleep(.05)
+                    continue
+                break
+        finally:
+            self.closed = True
+            if self.flight:
+                self.p.cancel_async("search_closed")
+                deadline = time.monotonic()+min(3., max(0., e.remaining()-e.reserve()))
+                while self.flight and time.monotonic() < deadline:
+                    self._poll()
+                    if self.flight:
+                        time.sleep(.02)
+                if self.flight:
+                    self._restore_reserves()
+                    e.journal.emit("harness_transport_still_draining", final_review_skipped=True)
+            if self.completion:
+                flight, result = self.completion
+                self.completion = None
+                if self._phase(flight["phase"]):
+                    self.lease = self.lease.consume(flight["phase"], status="cancelled",
+                        actual_output_tokens=max(0, self.p.budget_tokens-flight["before_tokens"]),
+                        output_usage_known=getattr(self.p, "unknown_usage_calls", 0) == flight["before_unknown_usage"])
+            self._release("search_closed")
+            atomic_json(e.directory/"harness.json", self.summary())
+
+    def summary(self):
+        return {"enabled": True, "execution": "async", "experimental": True,
+            "concurrency": {"max_http": 1, "max_model_workers": 1, **self.lifecycle.summary()},
+            "cycle_reservations": self.receipts, "proposal_rejections": self.rejections,
+            "feedback_completed": self.completed_feedback, "feedback_failed": self.failed_feedback,
+            "recipes": self.registry.metadata(), "search_closed": self.closed,
+            "transport_drained": not self.p.async_pending,
+            "selection_policy_changed": False, "quality_improvement_established": False}

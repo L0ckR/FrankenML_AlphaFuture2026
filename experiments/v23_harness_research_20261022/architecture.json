@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "status": "ISOLATED_CONTRACT_PROTOTYPE_ONLY_NOT_MEASURED",
+  "scope": "No production, benchmark, dependency changes, API, training or outer data access.",
+  "implemented": {
+    "module": "scripts/harness_lab_v23.py",
+    "sha256": "86ac2e93ad1ea6e2ec4d376e019acf82e1535316e36fc4b9f8be58f78a0f18d6",
+    "contracts": [
+      "Fake-clock single-owner coordinator; one simulated HTTP request and one model worker.",
+      "Immutable metadata snapshot; claims bound to delivered facts; exact parent/split identity and live dedup.",
+      "Unrelated progress permits revalidated proposals; newer relevant adverse evidence requires refresh, also after enqueue.",
+      "Attempt/token accounting, reserved follow-up slot and finalization time; late replies cannot enqueue; one-shot final lock."
+    ],
+    "tests": {
+      "path": "tests/test_harness_lab_v23.py",
+      "sha256": "afd4ebb40ed4955d626060779ea8a051962b298e1e119e8cd2f1251492962c9e",
+      "passed": 19,
+      "independent_root_passed": 19,
+      "real_transport_or_training": false
+    }
+  },
+  "not_implemented": [
+    "Real HTTP/process transport, cancellation/drain, process-tree resource metering and crash recovery.",
+    "Raw response parsing, recipe/code validation and complete 8k/18k payload integration: existing trusted adapters remain required.",
+    "Atomic reservation of a complete hypothesis/coder/fit/paired-secondary/feedback cycle. followup_seconds is only one shared placeholder.",
+    "Actual confirmation access, refit and atomic prediction publication; lock_confirmation models phase ordering only."
+  ],
+  "integration_order": [
+    "Split Planner into owner-only prepare/reserve and parse/admit, plus isolated transport returning immutable envelopes. Do not background the mutable Engine._ask.",
+    "Expose start/poll/collect for existing sandbox worker. Overlap one HTTP with one independent fit; owner alone updates graph, Optuna, budgets and journals. Credentials stay outside model workers.",
+    "Recheck snapshot provenance, current decision state, dedup and budget before enqueue and fit. Add complete-cycle reservations and actionable stale/rejection feedback.",
+    "Drain ordinary requests before fresh final review; preserve sealed split/confirmation rules and task-specific selection guards; only trusted Engine may refit/publish.",
+    "Test mocked subprocess cancellation, resource limits, pressure contexts and publication races before any live study. Then freeze a separate sync-versus-async comparison with LLM enabled in both arms, identical tools/provider/budgets/splits, and an all-attempt evaluation barrier."
+  ],
+  "limits": "Simulated overlap is not speed or quality evidence. No blanket ancestor/family ban or transferred quality evidence across tasks. Output tokens remain a soft ceiling; cancellation does not prove remote provider cancellation.",
+  "research": "See papers.json and additional_research.json for resource/dependency boundaries."
+}

@@ -1,0 +1,873 @@
+{
+  "schema_version": 1,
+  "scope": "Fixed internal development snapshot only; no external labels, prediction contents or comparison read.",
+  "snapshot_utc": "2026-10-24T19:45:20Z",
+  "metric": "macro_f1",
+  "source_files": {
+    "selection.json": "50630174addda2e19ff1d0a4f25d3cc3de77ccad4dddb99a6fb88737189e97f2",
+    "llm_events.jsonl": "760749c599227b5043f07b204ee553c1f558360a01e549159510c80da226de86",
+    "research_results.json": "7db02f98ccf89fcddb7f6948d554ca0ec110599b4c75b6301d9b82bab1050b01",
+    "events.jsonl": "1a1913c4893535b9be0c6fd794cf9d98bc1583fbc85359af1011c26d95f57f12",
+    "trials.json": "69d5248bcd77b0a1675fa4cb9443c06c48a32d72fb16e65030ea5605109e0fa9",
+    "admission_anchor.json": "c4af8b962ec183f1e36b226375bfb8c1c1b655d5aedd116e422250a38001cccf"
+  },
+  "frozen_anchor": {
+    "trial_id": "t002_bb76a161",
+    "policy": "best_success_of_first_three_predeclared_attempts",
+    "frozen_after_primary_attempts": 3,
+    "confirmation_labels_used": false
+  },
+  "best_builtin_primary_macro_f1": 0.625126540123703,
+  "selected": {
+    "trial_id": "t006_32a07667",
+    "weight": 1.0,
+    "primary_macro_f1": 0.6301895409980945,
+    "primary_gain_vs_anchor": 0.005063000874391599,
+    "relative_primary_gain": 0.008099161608767558,
+    "remaining_gap_to_0_68": 0.049810459001905505,
+    "status": "interim_selected_validation_model",
+    "secondary_evidence": "2/2 positive paired development folds; not independent confirmation",
+    "independent_confirmation_completed": false,
+    "final_full_data_refit_completed": false,
+    "last_publication": {
+      "elapsed_seconds": 674.737,
+      "source": "selected_validation_models",
+      "selected_models": 1,
+      "refits_successful": 0,
+      "trained_prediction": true
+    },
+    "terminal_qualification": "pending"
+  },
+  "trials": [
+    {
+      "trial_id": "t000_626acf70",
+      "origin": "builtin",
+      "family": "lightgbm",
+      "status": "ok",
+      "idea": "Diverse initial lightgbm model; native categorical and missing-value handling where supported",
+      "primary_macro_f1": 0.5481252997855843,
+      "parent_id": null,
+      "primary_gain_vs_parent": null,
+      "primary_gain_vs_frozen_builtin_anchor": -0.07700124033811862,
+      "originating_llm_call": null,
+      "params": {
+        "n_estimators": 1200,
+        "num_leaves": 31,
+        "learning_rate": 0.05,
+        "min_child_samples": 25,
+        "reg_lambda": 2.0,
+        "max_bin": 127
+      },
+      "features": {},
+      "class_weight_power": 0.0,
+      "exact_changes": null,
+      "measured_worker_elapsed_seconds": 22.714464028002112,
+      "training_started": true,
+      "training_completed": true,
+      "physical_base_fits": 1,
+      "secondary_research_ids": [],
+      "selected_in_snapshot": false
+    },
+    {
+      "trial_id": "t001_1e7919b1",
+      "origin": "builtin",
+      "family": "catboost",
+      "status": "ok",
+      "idea": "Diverse initial catboost model; native categorical and missing-value handling where supported",
+      "primary_macro_f1": 0.5959963345133762,
+      "parent_id": null,
+      "primary_gain_vs_parent": null,
+      "primary_gain_vs_frozen_builtin_anchor": -0.029130205610326754,
+      "originating_llm_call": null,
+      "params": {
+        "iterations": 1200,
+        "depth": 6,
+        "learning_rate": 0.055,
+        "l2_leaf_reg": 5.0,
+        "border_count": 128
+      },
+      "features": {},
+      "class_weight_power": 0.5,
+      "exact_changes": null,
+      "measured_worker_elapsed_seconds": 37.61984641800518,
+      "training_started": true,
+      "training_completed": true,
+      "physical_base_fits": 1,
+      "secondary_research_ids": [],
+      "selected_in_snapshot": false
+    },
+    {
+      "trial_id": "t002_bb76a161",
+      "origin": "builtin",
+      "family": "lightgbm",
+      "status": "ok",
+      "idea": "Diverse initial lightgbm model; native categorical and missing-value handling where supported",
+      "primary_macro_f1": 0.625126540123703,
+      "parent_id": null,
+      "primary_gain_vs_parent": null,
+      "primary_gain_vs_frozen_builtin_anchor": 0.0,
+      "originating_llm_call": null,
+      "params": {
+        "n_estimators": 1500,
+        "num_leaves": 63,
+        "learning_rate": 0.04,
+        "min_child_samples": 35,
+        "reg_lambda": 5.0,
+        "colsample_bytree": 0.9
+      },
+      "features": {},
+      "class_weight_power": 0.5,
+      "exact_changes": null,
+      "measured_worker_elapsed_seconds": 21.71443547299714,
+      "training_started": true,
+      "training_completed": true,
+      "physical_base_fits": 1,
+      "secondary_research_ids": [],
+      "selected_in_snapshot": false
+    },
+    {
+      "trial_id": "t003_86504fb9",
+      "origin": "llm",
+      "family": "lightgbm",
+      "status": "ok",
+      "idea": "Increase rare-class weight exponent 0.5 to 0.8",
+      "primary_macro_f1": 0.6194511530631187,
+      "parent_id": "t002_bb76a161",
+      "primary_gain_vs_parent": -0.005675387060584236,
+      "primary_gain_vs_frozen_builtin_anchor": -0.005675387060584236,
+      "originating_llm_call": 1,
+      "params": {
+        "n_estimators": 1500,
+        "num_leaves": 63,
+        "learning_rate": 0.04,
+        "min_child_samples": 35,
+        "reg_lambda": 5.0,
+        "colsample_bytree": 0.9
+      },
+      "features": {},
+      "class_weight_power": 0.8,
+      "exact_changes": [
+        {
+          "path": "class_weight_power",
+          "before": 0.5,
+          "after": 0.8
+        }
+      ],
+      "measured_worker_elapsed_seconds": 21.41473535800469,
+      "training_started": true,
+      "training_completed": true,
+      "physical_base_fits": 1,
+      "secondary_research_ids": [],
+      "selected_in_snapshot": false
+    },
+    {
+      "trial_id": "t004_8888a53d",
+      "origin": "llm",
+      "family": "lightgbm",
+      "status": "ok",
+      "idea": "Fit-only skewed numeric log1p features, 24 added columns",
+      "primary_macro_f1": 0.6221959652204669,
+      "parent_id": "t002_bb76a161",
+      "primary_gain_vs_parent": -0.002930574903236005,
+      "primary_gain_vs_frozen_builtin_anchor": -0.002930574903236005,
+      "originating_llm_call": 1,
+      "params": {
+        "n_estimators": 1500,
+        "num_leaves": 63,
+        "learning_rate": 0.04,
+        "min_child_samples": 35,
+        "reg_lambda": 5.0,
+        "colsample_bytree": 0.9
+      },
+      "features": {
+        "log_skew": true
+      },
+      "class_weight_power": 0.5,
+      "exact_changes": [
+        {
+          "path": "features.log_skew",
+          "before": false,
+          "after": true
+        },
+        {
+          "path": "features.log_skew_threshold",
+          "before_present": false,
+          "after": 1.0
+        },
+        {
+          "path": "features.max_log_features",
+          "before_present": false,
+          "after": 24
+        }
+      ],
+      "measured_worker_elapsed_seconds": 19.05233678998775,
+      "training_started": true,
+      "training_completed": true,
+      "physical_base_fits": 1,
+      "secondary_research_ids": [],
+      "selected_in_snapshot": false
+    },
+    {
+      "trial_id": "t005_a73e9e09",
+      "origin": "builtin",
+      "family": "linear",
+      "status": "ok",
+      "idea": "Compare a distinct model family on unchanged validation rows",
+      "primary_macro_f1": 0.3988693262974377,
+      "parent_id": null,
+      "primary_gain_vs_parent": null,
+      "primary_gain_vs_frozen_builtin_anchor": -0.22625721382626524,
+      "originating_llm_call": null,
+      "params": {},
+      "features": {},
+      "class_weight_power": 0.0,
+      "exact_changes": null,
+      "measured_worker_elapsed_seconds": 23.1026770019962,
+      "training_started": true,
+      "training_completed": true,
+      "physical_base_fits": 1,
+      "secondary_research_ids": [],
+      "selected_in_snapshot": false
+    },
+    {
+      "trial_id": "t006_32a07667",
+      "origin": "llm",
+      "family": "lightgbm",
+      "status": "ok",
+      "idea": "Increase LightGBM leaf and categorical split capacity, with stronger regularization",
+      "primary_macro_f1": 0.6301895409980945,
+      "parent_id": "t002_bb76a161",
+      "primary_gain_vs_parent": 0.005063000874391599,
+      "primary_gain_vs_frozen_builtin_anchor": 0.005063000874391599,
+      "originating_llm_call": 2,
+      "params": {
+        "n_estimators": 1500,
+        "num_leaves": 95,
+        "learning_rate": 0.04,
+        "min_child_samples": 20,
+        "reg_lambda": 8.0,
+        "colsample_bytree": 0.8,
+        "max_cat_to_onehot": 64,
+        "max_cat_threshold": 64
+      },
+      "features": {},
+      "class_weight_power": 0.5,
+      "exact_changes": [
+        {
+          "path": "params.colsample_bytree",
+          "before": 0.9,
+          "after": 0.8
+        },
+        {
+          "path": "params.max_cat_threshold",
+          "before_present": false,
+          "after": 64
+        },
+        {
+          "path": "params.max_cat_to_onehot",
+          "before_present": false,
+          "after": 64
+        },
+        {
+          "path": "params.min_child_samples",
+          "before": 35,
+          "after": 20
+        },
+        {
+          "path": "params.num_leaves",
+          "before": 63,
+          "after": 95
+        },
+        {
+          "path": "params.reg_lambda",
+          "before": 5.0,
+          "after": 8.0
+        }
+      ],
+      "measured_worker_elapsed_seconds": 29.046882248992915,
+      "training_started": true,
+      "training_completed": true,
+      "physical_base_fits": 1,
+      "secondary_research_ids": [
+        "research_000"
+      ],
+      "selected_in_snapshot": true
+    },
+    {
+      "trial_id": "t007_8ae8c5ff",
+      "origin": "llm",
+      "family": "xgboost",
+      "status": "ok",
+      "idea": "Try XGBoost depth 8 as a different tree family",
+      "primary_macro_f1": 0.6264432601368124,
+      "parent_id": null,
+      "primary_gain_vs_parent": null,
+      "primary_gain_vs_frozen_builtin_anchor": 0.0013167200131094514,
+      "originating_llm_call": 2,
+      "params": {
+        "n_estimators": 1200,
+        "max_depth": 8,
+        "learning_rate": 0.05,
+        "min_child_weight": 1.0,
+        "subsample": 0.85,
+        "colsample_bytree": 0.85,
+        "reg_alpha": 0.05,
+        "reg_lambda": 6.0,
+        "max_bin": 255,
+        "early_stopping_rounds": 75
+      },
+      "features": {
+        "domain_weighting": "none",
+        "frequency_encoding": false,
+        "row_aggregates": false,
+        "drop_constant": true,
+        "numeric_coercion": true,
+        "parse_datetimes": false,
+        "missing_count": false,
+        "missing_indicators": false,
+        "numeric_coercion_threshold": 0.98,
+        "max_categories": 4096,
+        "min_category_count": 1,
+        "log_skew": false,
+        "category_interactions": false,
+        "pairwise": []
+      },
+      "class_weight_power": 0.5,
+      "exact_changes": null,
+      "measured_worker_elapsed_seconds": 10.180886656991788,
+      "training_started": true,
+      "training_completed": true,
+      "physical_base_fits": 1,
+      "secondary_research_ids": [
+        "research_002"
+      ],
+      "selected_in_snapshot": false
+    },
+    {
+      "trial_id": "t008_517cce7b",
+      "origin": "builtin",
+      "family": "extra_trees",
+      "status": "ok",
+      "idea": "Diverse initial extra_trees model; native categorical and missing-value handling where supported",
+      "primary_macro_f1": 0.612816097781568,
+      "parent_id": null,
+      "primary_gain_vs_parent": null,
+      "primary_gain_vs_frozen_builtin_anchor": -0.012310442342134964,
+      "originating_llm_call": null,
+      "params": {
+        "n_estimators": 400,
+        "min_samples_leaf": 2,
+        "max_features": 0.85
+      },
+      "features": {},
+      "class_weight_power": 0.5,
+      "exact_changes": null,
+      "measured_worker_elapsed_seconds": 29.27888821999659,
+      "training_started": true,
+      "training_completed": true,
+      "physical_base_fits": 1,
+      "secondary_research_ids": [],
+      "selected_in_snapshot": false
+    },
+    {
+      "trial_id": "t009_9db36fa9",
+      "origin": "llm",
+      "family": "llm_ensemble",
+      "status": "ok",
+      "idea": "Fixed 0.6 LightGBM plus 0.4 XGBoost blend",
+      "primary_macro_f1": 0.6154616186853697,
+      "parent_id": "t006_32a07667",
+      "primary_gain_vs_parent": -0.014727922312724795,
+      "primary_gain_vs_frozen_builtin_anchor": -0.009664921438333196,
+      "originating_llm_call": 4,
+      "params": {},
+      "features": {},
+      "class_weight_power": 0.0,
+      "exact_changes": null,
+      "measured_worker_elapsed_seconds": 20.14111995199346,
+      "training_started": true,
+      "training_completed": true,
+      "physical_base_fits": 2,
+      "secondary_research_ids": [],
+      "selected_in_snapshot": false,
+      "ensemble": {
+        "method": "blend",
+        "members": [
+          "t006_32a07667",
+          "t007_8ae8c5ff"
+        ],
+        "weights": [
+          0.6,
+          0.4
+        ]
+      }
+    },
+    {
+      "trial_id": "t010_291769c2",
+      "origin": "llm",
+      "family": "lightgbm",
+      "status": "ok",
+      "idea": "Train-only categorical frequency encoding",
+      "primary_macro_f1": 0.6268256456840795,
+      "parent_id": "t006_32a07667",
+      "primary_gain_vs_parent": -0.003363895314015042,
+      "primary_gain_vs_frozen_builtin_anchor": 0.001699105560376557,
+      "originating_llm_call": 5,
+      "params": {
+        "n_estimators": 1500,
+        "num_leaves": 95,
+        "learning_rate": 0.04,
+        "min_child_samples": 20,
+        "reg_lambda": 8.0,
+        "colsample_bytree": 0.8,
+        "max_cat_to_onehot": 64,
+        "max_cat_threshold": 64
+      },
+      "features": {
+        "frequency_encoding": true
+      },
+      "class_weight_power": 0.5,
+      "exact_changes": [
+        {
+          "path": "features.frequency_encoding",
+          "before": false,
+          "after": true
+        }
+      ],
+      "measured_worker_elapsed_seconds": 15.105259764997754,
+      "training_started": true,
+      "training_completed": true,
+      "physical_base_fits": 1,
+      "secondary_research_ids": [
+        "research_003"
+      ],
+      "selected_in_snapshot": false
+    },
+    {
+      "trial_id": "t011_61d519bc",
+      "origin": "builtin",
+      "family": "gaussian_nb",
+      "status": "error",
+      "idea": "Compare a distinct model family on unchanged validation rows",
+      "primary_macro_f1": null,
+      "parent_id": null,
+      "primary_gain_vs_parent": null,
+      "primary_gain_vs_frozen_builtin_anchor": null,
+      "originating_llm_call": null,
+      "params": {},
+      "features": {},
+      "class_weight_power": 0.0,
+      "exact_changes": null,
+      "measured_worker_elapsed_seconds": 1.964774590000161,
+      "training_started": false,
+      "training_completed": false,
+      "physical_base_fits": 0,
+      "secondary_research_ids": [],
+      "selected_in_snapshot": false
+    },
+    {
+      "trial_id": "t012_d164d736",
+      "origin": "llm",
+      "family": "lightgbm",
+      "status": "ok",
+      "idea": "Fit-only means/std/count grouped by state for TTL/rate variables",
+      "primary_macro_f1": 0.6265693380337634,
+      "parent_id": "t006_32a07667",
+      "primary_gain_vs_parent": -0.0036202029643311873,
+      "primary_gain_vs_frozen_builtin_anchor": 0.0014427979100604116,
+      "originating_llm_call": 5,
+      "params": {
+        "n_estimators": 1500,
+        "num_leaves": 95,
+        "learning_rate": 0.04,
+        "min_child_samples": 20,
+        "reg_lambda": 8.0,
+        "colsample_bytree": 0.8,
+        "max_cat_to_onehot": 64,
+        "max_cat_threshold": 64
+      },
+      "features": {
+        "fitted_transforms": {
+          "numeric": [],
+          "groups": [
+            {
+              "by": [
+                "state"
+              ],
+              "columns": [
+                "ct_state_ttl",
+                "dttl",
+                "rate",
+                "sttl"
+              ],
+              "statistics": [
+                "mean",
+                "std",
+                "count"
+              ]
+            }
+          ]
+        }
+      },
+      "class_weight_power": 0.5,
+      "exact_changes": [
+        {
+          "path": "features.fitted_transforms",
+          "before_present": false,
+          "after": {
+            "numeric": [],
+            "groups": [
+              {
+                "by": [
+                  "state"
+                ],
+                "columns": [
+                  "ct_state_ttl",
+                  "dttl",
+                  "rate",
+                  "sttl"
+                ],
+                "statistics": [
+                  "mean",
+                  "std",
+                  "count"
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "measured_worker_elapsed_seconds": 23.35045870099566,
+      "training_started": true,
+      "training_completed": true,
+      "physical_base_fits": 1,
+      "secondary_research_ids": [],
+      "selected_in_snapshot": false
+    },
+    {
+      "trial_id": "t013_47555ad2",
+      "origin": "llm",
+      "family": "lightgbm",
+      "status": "ok",
+      "idea": "Increase selected LightGBM rare-class weight exponent 0.5 to 0.75",
+      "primary_macro_f1": 0.6088585095088169,
+      "parent_id": "t006_32a07667",
+      "primary_gain_vs_parent": -0.02133103148927762,
+      "primary_gain_vs_frozen_builtin_anchor": -0.01626803061488602,
+      "originating_llm_call": 6,
+      "params": {
+        "n_estimators": 1500,
+        "num_leaves": 95,
+        "learning_rate": 0.04,
+        "min_child_samples": 20,
+        "reg_lambda": 8.0,
+        "colsample_bytree": 0.8,
+        "max_cat_to_onehot": 64,
+        "max_cat_threshold": 64
+      },
+      "features": {},
+      "class_weight_power": 0.75,
+      "exact_changes": [
+        {
+          "path": "class_weight_power",
+          "before": 0.5,
+          "after": 0.75
+        }
+      ],
+      "measured_worker_elapsed_seconds": 5.921504988000379,
+      "training_started": true,
+      "training_completed": true,
+      "physical_base_fits": 1,
+      "secondary_research_ids": [],
+      "selected_in_snapshot": false
+    }
+  ],
+  "secondary_and_tool_actions": [
+    {
+      "research_id": "research_000",
+      "tool": "validate_recipe_pair",
+      "status": "ok",
+      "initiator": "automatic_midsearch_check",
+      "candidate_trial_id": "t006_32a07667",
+      "baseline_trial_id": "t002_bb76a161",
+      "member_ids": null,
+      "weights": null,
+      "scope": "paired_secondary_development_folds",
+      "folds": [
+        {
+          "fold_id": "secondary_01",
+          "candidate_score": 0.6129666252883494,
+          "parent_score": 0.6050176400704125,
+          "utility_gain": 0.007948985217936966,
+          "candidate_status": "ok",
+          "parent_status": "ok"
+        },
+        {
+          "fold_id": "secondary_02",
+          "candidate_score": 0.6292038595931616,
+          "parent_score": 0.6262578447250562,
+          "utility_gain": 0.0029460148681054177,
+          "candidate_status": "ok",
+          "parent_status": "ok"
+        }
+      ],
+      "mean_gain": 0.005447500043021192,
+      "min_gain": 0.0029460148681054177,
+      "improved_folds": 2,
+      "worsened_folds": 0,
+      "new_actual_model_fits": 4,
+      "reused_model_fits": 0,
+      "measured_elapsed_seconds": 54.228755438001826,
+      "independent_confirmation": false
+    },
+    {
+      "research_id": "research_001",
+      "tool": "propose_blend",
+      "status": "compiled",
+      "initiator": "llm",
+      "candidate_trial_id": null,
+      "baseline_trial_id": null,
+      "member_ids": [
+        "t006_32a07667",
+        "t007_8ae8c5ff"
+      ],
+      "weights": [
+        0.6,
+        0.4
+      ],
+      "scope": null,
+      "folds": [],
+      "mean_gain": null,
+      "min_gain": null,
+      "improved_folds": null,
+      "worsened_folds": null,
+      "new_actual_model_fits": 0,
+      "reused_model_fits": 0,
+      "measured_elapsed_seconds": null,
+      "independent_confirmation": false
+    },
+    {
+      "research_id": "research_002",
+      "tool": "validate_recipe_pair",
+      "status": "ok",
+      "initiator": "automatic_midsearch_check",
+      "candidate_trial_id": "t007_8ae8c5ff",
+      "baseline_trial_id": "t002_bb76a161",
+      "member_ids": null,
+      "weights": null,
+      "scope": "paired_secondary_development_folds",
+      "folds": [
+        {
+          "fold_id": "secondary_01",
+          "candidate_score": 0.6049656510384775,
+          "parent_score": 0.6050176400704125,
+          "utility_gain": -5.198903193492921e-05,
+          "candidate_status": "ok",
+          "parent_status": "ok"
+        },
+        {
+          "fold_id": "secondary_02",
+          "candidate_score": 0.6291350987158593,
+          "parent_score": 0.6262578447250562,
+          "utility_gain": 0.0028772539908030748,
+          "candidate_status": "ok",
+          "parent_status": "ok"
+        }
+      ],
+      "mean_gain": 0.0014126324794340728,
+      "min_gain": -5.198903193492921e-05,
+      "improved_folds": 1,
+      "worsened_folds": 1,
+      "new_actual_model_fits": 4,
+      "reused_model_fits": 0,
+      "measured_elapsed_seconds": 56.0524410920043,
+      "independent_confirmation": false
+    },
+    {
+      "research_id": "research_003",
+      "tool": "validate_recipe_pair",
+      "status": "ok",
+      "initiator": "automatic_midsearch_check",
+      "candidate_trial_id": "t010_291769c2",
+      "baseline_trial_id": "t002_bb76a161",
+      "member_ids": null,
+      "weights": null,
+      "scope": "paired_secondary_development_folds",
+      "folds": [
+        {
+          "fold_id": "secondary_01",
+          "candidate_score": 0.614560482218599,
+          "parent_score": 0.6050176400704125,
+          "utility_gain": 0.00954284214818657,
+          "candidate_status": "ok",
+          "parent_status": "ok"
+        },
+        {
+          "fold_id": "secondary_02",
+          "candidate_score": 0.6215978877089572,
+          "parent_score": 0.6262578447250562,
+          "utility_gain": -0.004659957016099003,
+          "candidate_status": "ok",
+          "parent_status": "ok"
+        }
+      ],
+      "mean_gain": 0.0024414425660437833,
+      "min_gain": -0.004659957016099003,
+      "improved_folds": 1,
+      "worsened_folds": 1,
+      "new_actual_model_fits": 2,
+      "reused_model_fits": 2,
+      "measured_elapsed_seconds": 29.672709546997794,
+      "independent_confirmation": false
+    }
+  ],
+  "llm_calls_once_each": [
+    {
+      "call": 1,
+      "purpose": "planner",
+      "status": "ok",
+      "stop_reason": "stop",
+      "elapsed_seconds": 20.04540345699934,
+      "trial_ids": [
+        "t003_86504fb9",
+        "t004_8888a53d"
+      ],
+      "error": null,
+      "exception_type": null,
+      "http_status": null
+    },
+    {
+      "call": 2,
+      "purpose": "planner",
+      "status": "ok",
+      "stop_reason": "stop",
+      "elapsed_seconds": 18.334991831012303,
+      "trial_ids": [
+        "t006_32a07667",
+        "t007_8ae8c5ff"
+      ],
+      "error": null,
+      "exception_type": null,
+      "http_status": null
+    },
+    {
+      "call": 3,
+      "purpose": "planner",
+      "status": "error",
+      "stop_reason": "stop",
+      "elapsed_seconds": 40.40718356599973,
+      "trial_ids": [],
+      "error": "Duplicate JSON key: parent_id",
+      "exception_type": "ValueError",
+      "http_status": null
+    },
+    {
+      "call": 4,
+      "purpose": "planner",
+      "status": "ok",
+      "stop_reason": "stop",
+      "elapsed_seconds": 9.667711003989098,
+      "trial_ids": [
+        "t009_9db36fa9"
+      ],
+      "error": null,
+      "exception_type": null,
+      "http_status": null
+    },
+    {
+      "call": 5,
+      "purpose": "planner",
+      "status": "ok",
+      "stop_reason": "stop",
+      "elapsed_seconds": 78.80769751900516,
+      "trial_ids": [
+        "t010_291769c2",
+        "t012_d164d736"
+      ],
+      "error": null,
+      "exception_type": null,
+      "http_status": null
+    },
+    {
+      "call": 6,
+      "purpose": "planner",
+      "status": "ok",
+      "stop_reason": "stop",
+      "elapsed_seconds": 45.7144323290122,
+      "trial_ids": [
+        "t013_47555ad2"
+      ],
+      "error": null,
+      "exception_type": null,
+      "http_status": null
+    }
+  ],
+  "llm_call_time_allocation": "Each API call elapsed is counted once globally, never once per proposal. Calls 1,2,5,6 each proposed two ideas; call6 HistGB proposal is accepted but has no completed trial in this snapshot. Schema-failed call3 precedes corrective call4 blend proposal; both costs retained.",
+  "time_accounting": {
+    "latest_recorded_engine_elapsed_seconds": 674.737,
+    "primary_worker_elapsed_total_seconds": 280.6082701909618,
+    "builtin_primary_worker_elapsed_seconds": 136.39508573099738,
+    "llm_primary_worker_elapsed_seconds": 144.2131844599644,
+    "paired_research_action_elapsed_seconds": 139.95390607700392,
+    "unique_llm_call_elapsed_seconds": 212.97741970601783,
+    "nonoverlapping_accounted_seconds": 633.5395959739835,
+    "remaining_engine_overhead_or_unaccounted_seconds": 41.19740402601644,
+    "note": "Worker elapsed includes subprocess startup/fit/predict overhead. Research elapsed includes its own secondary workers: do not add secondary trial event durations again. This is wall-time accounting, not CPU time or planner cost estimates."
+  },
+  "counts": {
+    "primary_attempts": 14,
+    "primary_successful_worker_runs": 13,
+    "primary_failed_worker_runs": 1,
+    "successful_primary_physical_base_fits": 14,
+    "llm_origin_primary_successful_runs": 8,
+    "new_secondary_model_fits": 10,
+    "reused_secondary_model_fits": 2,
+    "llm_calls": 6,
+    "successful_llm_calls": 5,
+    "failed_llm_calls": 1
+  },
+  "pending_accepted_ideas": [
+    {
+      "call": 6,
+      "family": "histgb",
+      "params": {
+        "max_iter": 1000,
+        "learning_rate": 0.05,
+        "max_leaf_nodes": 31,
+        "min_samples_leaf": 20,
+        "l2_regularization": 1.0,
+        "max_bins": 255
+      },
+      "class_weight_power": 0.5,
+      "measurement_status": "No completed trial in fixed snapshot; do not assign score/time or count as fit."
+    }
+  ],
+  "errors": [
+    {
+      "kind": "production_planner_response_schema",
+      "call": 3,
+      "reason": "Duplicate JSON key: parent_id",
+      "elapsed_seconds": 40.40718356599973,
+      "impact": "Strict decoder rejected malformed response; successful bounded corrective call4 accepted blend. Not a model-training or observer error."
+    },
+    {
+      "kind": "model_worker_resource_guard",
+      "trial_id": "t011_61d519bc",
+      "family": "gaussian_nb",
+      "reason": "GaussianNB dense matrix exceeds8000000 cell resource cap",
+      "elapsed_seconds": 1.964774590000161,
+      "training_started": false,
+      "impact": "Builtin candidate rejected before model training; no score. Not an OOM, LLM proposal failure, or observer error."
+    }
+  ],
+  "observer_errors": "No observer error records are present in the six fixed source files; no observer validation is inferred beyond their scope.",
+  "conclusions": [
+    "The categorical-capacity LightGBM recipe improves primary F1 by 0.005063000874391488 and both additional development folds; it is the strongest measured idea in this snapshot.",
+    "The frozen 0.6/0.4 blend was actually trained but lost versus both members on primary validation and is not selected.",
+    "Frequency/group features and stronger rare-class weighting did not improve upon their direct parent; comparing only against the weaker frozen anchor would overstate their benefit.",
+    "No TabM, OVA, family-transfer or stacking trial is recorded in this snapshot. No independent confirmation or final full-data refit yet.",
+    "Target 0.68 has not been reached internally; outer quality remains unknown."
+  ],
+  "observer_model_fits": 0,
+  "observer_api_calls": 0
+}

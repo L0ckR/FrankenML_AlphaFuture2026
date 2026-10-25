@@ -1,0 +1,249 @@
+{
+  "schema_version": 1,
+  "created_unix": 1792766591.2065039,
+  "seed": 20261029,
+  "source": {
+    "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/official/multiclass/participants/train.csv",
+    "sha256": "171a8915070b7575b729a32f70a45d1ad7b6f43c65b4ce12a0a68af30d5cb4e0"
+  },
+  "script": {
+    "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/manual_tools_20261023/code/classification/benchmark.py",
+    "sha256": "20637fcbd479bb37fcceba8c7939b62b93c3b9560a21f0fb495004afb231019b"
+  },
+  "target": "attack_cat",
+  "id_column": "id",
+  "features": [
+    "dur",
+    "proto",
+    "service",
+    "state",
+    "spkts",
+    "dpkts",
+    "sbytes",
+    "dbytes",
+    "rate",
+    "sttl",
+    "dttl",
+    "sload",
+    "dload",
+    "sloss",
+    "dloss",
+    "sinpkt",
+    "dinpkt",
+    "sjit",
+    "djit",
+    "swin",
+    "stcpb",
+    "dtcpb",
+    "dwin",
+    "tcprtt",
+    "synack",
+    "ackdat",
+    "smean",
+    "dmean",
+    "trans_depth",
+    "response_body_len",
+    "ct_srv_src",
+    "ct_state_ttl",
+    "ct_dst_ltm",
+    "ct_src_dport_ltm",
+    "ct_dst_sport_ltm",
+    "ct_dst_src_ltm",
+    "is_ftp_login",
+    "ct_ftp_cmd",
+    "ct_flw_http_mthd",
+    "ct_src_ltm",
+    "ct_srv_dst",
+    "is_sm_ips_ports"
+  ],
+  "classes": [
+    "Analysis",
+    "Backdoor",
+    "DoS",
+    "Exploits",
+    "Fuzzers",
+    "Generic",
+    "Normal",
+    "Reconnaissance",
+    "Shellcode",
+    "Worms"
+  ],
+  "methods": [
+    "lgb_reference",
+    "lgb_groupbalanced",
+    "catboost_ordered",
+    "tabm"
+  ],
+  "seconds_per_method": 1800,
+  "threads": 8,
+  "memory_mb": 24576,
+  "lgb_params": {
+    "n_estimators": 3000,
+    "learning_rate": 0.04,
+    "num_leaves": 63,
+    "min_child_samples": 35,
+    "reg_lambda": 5.0,
+    "reg_alpha": 0.05,
+    "colsample_bytree": 0.9,
+    "subsample": 0.85,
+    "subsample_freq": 1,
+    "max_bin": 255
+  },
+  "cat_params": {
+    "iterations": 3000,
+    "depth": 7,
+    "learning_rate": 0.05,
+    "l2_leaf_reg": 5.0,
+    "border_count": 128,
+    "boosting_type": "Ordered"
+  },
+  "class_weight_power": 0.5,
+  "group_weight_power": 0.5,
+  "tabm_adapter": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/manual_tools_20261023/code/tabm/tabm_adapter.py",
+  "tabm_dependencies": {
+    "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/manual_tools_20261023/code/tabm/tabm_adapter.py": "96d2072b0c229f3b6d389bd072df014305c6821b0c14793cd349326120b165fa",
+    "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/manual_tools_20261023/code/tabm/vendor/tabm_optional.py": "b7801f59ec2f46176ca7f080edcd86de3d75435b0acfefd26ccc28d8da17986c",
+    "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/manual_tools_20261023/code/tabm/vendor/compatibility_provenance.json": "4a39f74e7626940c1993257edec0c814e30ae47c496ff48026b46e36c338897e"
+  },
+  "tabm_runtime": {
+    "root": "/tmp/frankenml_tabm_runtime",
+    "inventory_path": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/manual_tools_20261023/code/tabm/runtime_inventory.json",
+    "inventory_sha256": "043ffda3606fde5571bf021ddfbb25a002584d15914eb6a1b46315dcfbf88261",
+    "scope": "isolated non-bytecode tree; fresh per-worker pycache prefix"
+  },
+  "partitions": {
+    "fit": {
+      "rows": 43240,
+      "groups": 27156,
+      "class_counts": [
+        475,
+        427,
+        3093,
+        8383,
+        4588,
+        9673,
+        13873,
+        2404,
+        285,
+        39
+      ],
+      "indices_sha256": "d0f11febbf8341f6be0398044de1d3189551c231eccfa3210c8f53b8692e1476"
+    },
+    "stop": {
+      "rows": 9127,
+      "groups": 5360,
+      "class_counts": [
+        107,
+        104,
+        648,
+        1766,
+        906,
+        2003,
+        2873,
+        670,
+        46,
+        4
+      ],
+      "indices_sha256": "183a222df2bb19ab4e7d1663998ea5f753f085b99dee5c082b8dc78d31ea1b9f"
+    },
+    "calibration": {
+      "rows": 8673,
+      "groups": 5437,
+      "class_counts": [
+        104,
+        84,
+        596,
+        1603,
+        878,
+        2047,
+        2820,
+        475,
+        57,
+        9
+      ],
+      "indices_sha256": "cb82ee1dfe0bc3b268041240e485bdff6c287a5ff83009a3c332efeac2cedef4"
+    },
+    "dev": {
+      "rows": 8865,
+      "groups": 5434,
+      "class_counts": [
+        98,
+        80,
+        606,
+        1597,
+        935,
+        2156,
+        2810,
+        512,
+        67,
+        4
+      ],
+      "indices_sha256": "76e5701055ac07f21f31a2290bd7954b04a29bfe2c56e1cfdf8efd1920489970"
+    },
+    "confirmation": {
+      "rows": 17765,
+      "groups": 10841,
+      "class_counts": [
+        216,
+        178,
+        1189,
+        3347,
+        1785,
+        4121,
+        5624,
+        1184,
+        112,
+        9
+      ],
+      "indices_sha256": "9f3d4723634d3deccff2b5e28273dfc3d4719a7b9eb522e9670270174d85414e"
+    }
+  },
+  "prediction_offsets": {
+    "calibration": [
+      0,
+      8673
+    ],
+    "dev": [
+      8673,
+      17538
+    ],
+    "confirmation": [
+      17538,
+      35303
+    ]
+  },
+  "files": {
+    "inputs/fit_X.pkl": "36e1f8d19a64821fc2316c7ffefe4067a4dfb39aa358181a7734758763b2da28",
+    "inputs/fit_y.npy": "06486fbbba052b4f2a0ee3e9346f2d4dd310a8a774052cf1f3e09295c1ec0efb",
+    "inputs/prediction_X.pkl": "8a5e7c9a306bd1dfab9a3fc5a089bda9c63d36419b37e168892494d66792d037",
+    "inputs/stop_X.pkl": "5e5968a49c28b0220b6b71eed754562cd18e2ecd7ab3ecbb46ae21916a210e6d",
+    "inputs/stop_y.npy": "29df527fcb4b9a31241621ef4cb4ad9740ca0ca53a4e80070f55ef28f51f65ed",
+    "observer_private/labels.npz": "e087ba99a6bf1d2a281c655d192c1c5531c063814efa05e17fe8325991da65f9",
+    "observer_private/split.npz": "ad25cd057f0e8ce0b8f2c6d9f7be57d3fb4d7b4f23327dcd673ec47a2819a2de"
+  },
+  "base_versions": {
+    "numpy": "1.26.4",
+    "pandas": "2.2.3",
+    "scipy": "1.12.0",
+    "scikit-learn": "1.5.2",
+    "lightgbm": "4.6.0",
+    "catboost": "1.2.8",
+    "psutil": "6.1.1"
+  },
+  "selection_rule": "maximum dev MacroF1; ties retain earlier method in fixed order; failed methods remain failed",
+  "calibration": "one scalar temperature fitted to calibration NLL only, bounded [0.25,4]; argmax unchanged",
+  "confirmation_policy": "all four terminal receipts and immutable dev selection before one-time scoring",
+  "group_definition": "exact equality of all supplied non-ID non-target predictors (pandas 64-bit hash)",
+  "limitations": [
+    "Input train was previously used in project development; no fresh external-independence claim.",
+    "No IP/session/timestamps supplied: duplicate grouping does not establish independent traffic sessions.",
+    "Rare-class confirmation support is small; per-class counts must accompany MacroF1.",
+    "Random grouped development does not reproduce the official cross-capture train/test shift.",
+    "No official test rows/labels or public dataset labels are loaded by this benchmark.",
+    "Calibration does not change hard predictions; probability metrics and MacroF1 are distinct.",
+    "Fixed models are compared under equal ceilings, not equal used time or exhaustive tuning.",
+    "Prepared pickle files are trusted local artifacts bound by SHA, never untrusted uploads.",
+    "The 1800-second worker ceiling includes imports/preprocessing/training/prediction; observer calibration/reporting is separately timed overhead.",
+    "No full refit is performed: all methods predict from the same fit plus early-stop protocol."
+  ]
+}

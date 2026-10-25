@@ -1,0 +1,295 @@
+[
+  {
+    "trial_id": "research_000",
+    "tool": "inspect_trial",
+    "action": {
+      "tool": "inspect_trial",
+      "trial_id": "t003_bb765696",
+      "code_start_line": 1,
+      "code_start_column": 0
+    },
+    "status": "ok",
+    "score": null,
+    "utility": 0.0,
+    "scope": "adaptive diagnostic on supplied training data; never outer/test labels",
+    "evidence_audit": {
+      "status": "passed",
+      "passed": true,
+      "checks": [
+        {
+          "claim_index": 0,
+          "passed": true,
+          "fact_id": "t003_bb765696:anomaly.baseline_rank_correlation",
+          "observed_value": 0.9790564659219574,
+          "claimed_value": 0.9790564659219574
+        },
+        {
+          "claim_index": 1,
+          "passed": true,
+          "fact_id": "t003_bb765696:parent_comparison.utility_delta",
+          "observed_value": 0.0,
+          "claimed_value": 0.0
+        },
+        {
+          "claim_index": 2,
+          "passed": true,
+          "fact_id": "t003_bb765696:effective_parent_diff.semantic_change",
+          "observed_value": true,
+          "claimed_value": true
+        },
+        {
+          "claim_index": 3,
+          "passed": true,
+          "fact_id": "t003_bb765696:anomaly.perturbation_probe.rank_correlation",
+          "observed_value": 0.8468129694991918,
+          "claimed_value": 0.8468129694991918
+        }
+      ],
+      "errors": [],
+      "claims_checked": 4,
+      "facts_available": 38,
+      "claim_requirement_active": true,
+      "scope": "Structured observed-fact citations only; free-form reasoning and causal claims are not verified.",
+      "call": 3,
+      "request_sha256": "777cd4f9e8c0be48c4afa15fcf534de305a775a0f3f3e165d5e0b4c841ea2567",
+      "observed_facts_sha256": "a8ce3ef10be0ac2d50e481b32ea44bb0f4737c1921147fb9b27211383ea34b0c"
+    },
+    "reason": "Observed weakness: the generated-code child is highly rank-correlated with the baseline (0.9790564659219574), and its measured parent utility delta is 0.0, so the interaction is not supported as an improvement. Mechanism uncertainty: the state exposes only the source hash, not the exact transform, preventing assessment of its formula, scaling, and zero/missing-value handling. Inspect the exact saved code before deciding whether to ablate, revise, or retain it as a parent; the absence of labels means neither the high correlation nor the perturbation probe establishes anomaly quality.",
+    "acceptance_criterion": null,
+    "initiator": "llm",
+    "experiment": {
+      "trial_id": "t003_bb765696",
+      "status": "ok",
+      "origin": "llm",
+      "score": null,
+      "utility": 0.0,
+      "elapsed_seconds": 1.4358204969903454,
+      "feature_requested": true,
+      "feature_executed": true,
+      "feature_applied": true,
+      "feature_cached": false,
+      "training_started": true,
+      "training_completed": true,
+      "best_iteration": null,
+      "semantic_fingerprint": "33051528648ae048",
+      "effective_parent_diff": {
+        "semantic_change": true,
+        "changes": [
+          {
+            "path": "feature_code_sha256",
+            "before_present": false,
+            "after": "58b26fed65874237b423ce8e67751b3c83f1a75c61f6682a3642f7aa25694082"
+          }
+        ],
+        "candidate_fingerprint": "33051528648ae048",
+        "parent_fingerprint": "129b2b01579b7f55"
+      },
+      "evidence_audit": {
+        "status": "passed",
+        "passed": true,
+        "checks": [
+          {
+            "claim_index": 0,
+            "passed": true,
+            "fact_id": "t000_7427be3a:anomaly.perturbation_probe.rank_correlation",
+            "observed_value": 0.8188069931497686,
+            "claimed_value": 0.8188069931497686
+          },
+          {
+            "claim_index": 1,
+            "passed": true,
+            "fact_id": "t000_7427be3a:anomaly.external_quality_observable",
+            "observed_value": false,
+            "claimed_value": false
+          }
+        ],
+        "errors": [],
+        "claims_checked": 2,
+        "facts_available": 8,
+        "claim_requirement_active": true,
+        "scope": "Structured observed-fact citations only; free-form reasoning and causal claims are not verified.",
+        "call": 1,
+        "request_sha256": "ba8c09f04e050181ef3874cdd6e3e55bcc296c8184433d406493321fdd2c44e7",
+        "observed_facts_sha256": "f79ae6b70dce81c48b2d02cee60344e44cb39226bb56c245a25cfc732a819059"
+      },
+      "candidate": {
+        "family": "anomaly_ensemble",
+        "params": {
+          "n_estimators": 200,
+          "max_samples": 256,
+          "include_lof": false,
+          "max_features": 1.0
+        },
+        "features": {
+          "scaling": "standard",
+          "log1p": false
+        },
+        "target_transform": "none",
+        "feature_code_sha256": "58b26fed65874237b423ce8e67751b3c83f1a75c61f6682a3642f7aa25694082",
+        "parent_id": "t000_7427be3a"
+      },
+      "recipe_complete": true,
+      "recipe_basis": "effective_config",
+      "hypothesis": "The parent's top-scored rows show their strongest median elevations in Bidding_Ratio and Bidder_Tendency. Their geometric mean is a bounded interaction that is high when both measures are elevated but comparatively low for a one-feature spi",
+      "top_features": {},
+      "diagnostics": {
+        "anomaly": {
+          "labels_used": false,
+          "external_quality_observable": false,
+          "score_direction": "higher_is_more_anomalous",
+          "scores_are_probabilities": false,
+          "rows": 1014,
+          "unique_scores": 959,
+          "nondegenerate": true,
+          "score_quantiles": {
+            "min": 0.0303179689425684,
+            "p25": 0.313778654177964,
+            "p50": 0.5084421986689671,
+            "p75": 0.7066490017254129,
+            "p95": 0.9194540300714813,
+            "max": 0.9995070248952428
+          },
+          "perturbation_probe": {
+            "available": true,
+            "rows": 512,
+            "perturbed_numeric_columns": 8,
+            "noise_scale": "0.01 * training_feature_IQR",
+            "rank_correlation": 0.8468129694991918,
+            "finite": true,
+            "labels_used": false,
+            "scope": "model_input_after_generated_features",
+            "interpretation": "Model sensitivity to small feature noise only; generated code is not reapplied to perturbed raw inputs. Not AUC, precision, recall or proof of quality."
+          },
+          "interpretation": "Descriptions of model scores; the highest-score rows are not known true anomalies.",
+          "baseline_rank_correlation": 0.9790564659219574,
+          "top_score_feature_contrasts": [
+            {
+              "feature": "Bidding_Ratio_x_Bidder_Tendency",
+              "top_score_median_minus_rest_in_train_IQR": 3.5812780132995754
+            },
+            {
+              "feature": "Bidder_Tendency",
+              "top_score_median_minus_rest_in_train_IQR": 2.5921380409228973
+            }
+          ]
+        }
+      }
+    },
+    "retrieved_trial_id": "t003_bb765696",
+    "new_training_performed": false,
+    "generated_code": {
+      "available": true,
+      "trial_id": "t003_bb765696",
+      "source_sha256": "58b26fed65874237b423ce8e67751b3c83f1a75c61f6682a3642f7aa25694082",
+      "recorded_reference_sha256": null,
+      "reference_matches_source": null,
+      "page_sha256": "58b26fed65874237b423ce8e67751b3c83f1a75c61f6682a3642f7aa25694082",
+      "source_characters": 162,
+      "total_lines": 6,
+      "start_line": 1,
+      "start_column": 0,
+      "start_offset": 0,
+      "end_offset": 162,
+      "code": "import numpy as np\n\ndef transform(X):\n    X = X.copy()\n    X[\"Bidding_Ratio_x_Bidder_Tendency\"] = np.sqrt(X[\"Bidding_Ratio\"] * X[\"Bidder_Tendency\"])\n    return X\n",
+      "truncated": false,
+      "continuation": null,
+      "applied_limits": {
+        "max_lines": 40,
+        "chars": 1600
+      },
+      "feature_delta": {
+        "feature_requested": true,
+        "feature_executed": true,
+        "feature_applied": true,
+        "feature_cached": false,
+        "recorded_delta": {
+          "changed": true,
+          "rows_checked": 2048,
+          "numeric_rtol": 1e-12,
+          "numeric_atol": 1e-14,
+          "columns_before": 9,
+          "columns_after": 10
+        },
+        "recorded_delta_available": true,
+        "scope": "Recorded metadata; input/output counts are not causal feature utility."
+      },
+      "source_reconstructed": false
+    },
+    "parent": {
+      "trial_id": "t000_7427be3a",
+      "status": "ok",
+      "origin": "builtin",
+      "score": null,
+      "utility": 0.0,
+      "elapsed_seconds": 1.1136724899988621,
+      "feature_requested": false,
+      "feature_executed": false,
+      "feature_applied": false,
+      "feature_cached": false,
+      "training_started": true,
+      "training_completed": true,
+      "best_iteration": null,
+      "semantic_fingerprint": "129b2b01579b7f55",
+      "candidate": {
+        "family": "anomaly_ensemble",
+        "params": {
+          "n_estimators": 200,
+          "max_samples": 256,
+          "include_lof": false,
+          "max_features": 1.0
+        },
+        "features": {
+          "scaling": "standard",
+          "log1p": false
+        },
+        "target_transform": "none"
+      },
+      "recipe_complete": true,
+      "recipe_basis": "effective_config",
+      "hypothesis": "Fixed anchor: equal-weight training-percentile isolation and empirical-tail scores, without label-based selection",
+      "top_features": {},
+      "diagnostics": {
+        "anomaly": {
+          "labels_used": false,
+          "external_quality_observable": false,
+          "score_direction": "higher_is_more_anomalous",
+          "scores_are_probabilities": false,
+          "rows": 1014,
+          "unique_scores": 957,
+          "nondegenerate": true,
+          "score_quantiles": {
+            "min": 0.037835839290115844,
+            "p25": 0.31624352970175007,
+            "p50": 0.504067044614247,
+            "p75": 0.7065873798373182,
+            "p95": 0.9110426423465614,
+            "max": 0.9965491742666995
+          },
+          "perturbation_probe": {
+            "available": true,
+            "rows": 512,
+            "perturbed_numeric_columns": 7,
+            "noise_scale": "0.01 * training_feature_IQR",
+            "rank_correlation": 0.8188069931497686,
+            "finite": true,
+            "labels_used": false,
+            "scope": "model_input_after_generated_features",
+            "interpretation": "Model sensitivity to small feature noise only; generated code is not reapplied to perturbed raw inputs. Not AUC, precision, recall or proof of quality."
+          },
+          "interpretation": "Descriptions of model scores; the highest-score rows are not known true anomalies.",
+          "top_score_feature_contrasts": [
+            {
+              "feature": "Bidding_Ratio",
+              "top_score_median_minus_rest_in_train_IQR": 2.5264976943663595
+            },
+            {
+              "feature": "Bidder_Tendency",
+              "top_score_median_minus_rest_in_train_IQR": 2.0571827599872887
+            }
+          ]
+        }
+      }
+    },
+    "elapsed_seconds": 0.00013592898903880268
+  }
+]

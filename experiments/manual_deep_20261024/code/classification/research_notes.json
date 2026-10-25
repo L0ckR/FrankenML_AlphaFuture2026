@@ -1,0 +1,115 @@
+{
+  "schema_version": 1,
+  "scope": "Independent hour-budget development research on the exact classification partitions supplied by the common controller. No candidate in this module opens data files, external targets, official test labels or comparison results.",
+  "why_the_previous_pilot_was_insufficient": [
+    "Four fixed recipes stopped early after only minutes and did not explore learning rate, model capacity, regularization, class-weight strength or multiclass objective.",
+    "The older five-way grouped pilot partition was different from the current agent's partition; its numerical score cannot establish superiority over the agent.",
+    "The frozen generic CatBoost parameter allowlist drops boosting_type. This independent adapter calls CatBoost directly and asserts its effective boosting_type, so an Ordered experiment actually uses Ordered boosting.",
+    "A high accuracy or binary F1 reported online is not a ten-class unweighted MacroF1 result on this exact partition. No verified external SOTA score is claimed."
+  ],
+  "prior_training_only_evidence_considered": {
+    "source": "experiments/manual_tools_20261023/code/classification/research_notes.json",
+    "findings": [
+      "Supplied original training contains many exact feature duplicates, including feature groups with conflicting labels. Keep duplicate groups separated across the fixed partitions and preserve conflicting training labels.",
+      "Rare classes have very small validation/confirmation support. Report per-class support and full confusion matrices alongside MacroF1.",
+      "No missing/infinite training cells justified blanket row deletion in the prior profile. No outlier removal is enabled here.",
+      "Prior domain importance weighting, label-prior correction, neighbor models, binary specialists and hand-built attack hierarchy lacked reliable gains. They are not repeated merely to enlarge the recipe list."
+    ],
+    "train_only_evidence_is_previously_exposed_development": true
+  },
+  "interface": {
+    "module": "research.py",
+    "initial_candidates": "Nine diversity anchors: LightGBM reference, plain CatBoost, LightGBM OVA, XGBoost hist, shared frozen TabM, ExtraTrees, quantile GaussianNB, signed-log linear SGD OvR, Ordered CatBoost.",
+    "suggest_candidate": "Optuna ask/tell recipe factory with separate family studies. TPE search of tree capacity, regularization, learning rate, feature sampling, class-weight strength and optional generic transformations. No fixed experiment-count stopping rule in this module.",
+    "fit_predict": "Caller supplies exact X_fit/y_fit, X_stop/y_stop, label-free X_query, thread count and wall-time allocation. Returns valid/query probabilities, learned iteration count and metadata. Hard process/memory enforcement belongs to the common controller.",
+    "refit": "Caller supplies frozen params.best_iteration, X_stop=None, y_stop=None. Boosting/forest/SGD/TabM refits use locked rounds and fail if the full requested fit cannot complete.",
+    "selection": "Common controller owns Optuna adaptation, validation scoring, diversity scheduling, whole-ensemble selection, locking, one-time confirmation and external evaluation. This module cannot read those private labels.",
+    "class_bias_helper": "Bounded MacroF1 decision-bias optimizer is implemented and tested, but requires a separate explicit calibration partition. It must remain unused in the main exact-split study unless the frozen common protocol creates such a role prospectively. It is not probability calibration."
+  },
+  "methods": [
+    {
+      "family": "lightgbm",
+      "hypothesis": "Tune softmax versus one-vs-all with native categories, capacity/regularization and class weighting. Evaluate early-stopping checkpoints by unweighted MacroF1.",
+      "budget": "Time-limited callback retains the best completed evaluated checkpoint, rather than the last completed iteration."
+    },
+    {
+      "family": "catboost",
+      "hypothesis": "Direct native Plain/Ordered boosting and MultiClass/MultiClassOneVsAll provide controlled alternatives. Check actual estimator parameters to prevent silently ignored settings.",
+      "budget": "CPU callback and best-model retention; fixed-round refit cannot publish an incomplete model."
+    },
+    {
+      "family": "xgboost",
+      "hypothesis": "Independent histogram-boosted trees with native categories, multiclass probabilities and MacroF1 early stopping may provide useful diversity.",
+      "budget": "Native iteration callback plus early-stopping model slicing."
+    },
+    {
+      "family": "extra_trees",
+      "hypothesis": "Randomized forests test a different bias/variance tradeoff and can help a blend even when individually weaker.",
+      "budget": "Incremental forest batches stop by time or validation stagnation; best completed forest is retained."
+    },
+    {
+      "family": "gaussian_nb_and_sgd",
+      "hypothesis": "Small classical anchors test simple distributional/linear boundaries after train-only quantile or signed-log preprocessing and one-hot categories.",
+      "budget": "Classical anchors should not consume the bulk of the hour. OVO is not included: its quadratic class count and absence of calibrated class probabilities add cost without prior evidence here."
+    },
+    {
+      "family": "tabm",
+      "hypothesis": "One fixed neural anchor allows a matched-split check of standalone and ensemble utility.",
+      "implementation": "Uses the exact frozen V30 rev1 frankenml_models/frankenml_tabm adapter and records both source hashes. This neural implementation is shared with the agent, not an independent implementation. No download or install occurs."
+    }
+  ],
+  "generalizable_transform_hypotheses": [
+    "Class-frequency weight exponent is a bounded search parameter, recomputed solely on each fit's labels.",
+    "Optional inverse duplicate-group-size weights preserve each class's total influence and retain all rows; this is a hypothesis, not a default cleaning rule.",
+    "Numeric signed-log and empirical quantile transforms are fitted exclusively on training rows. Unknown categories receive no borrowed validation frequency.",
+    "Categorical frequency features and bounded low-cardinality pair crossings require no task-specific feature names.",
+    "No identifiers, literal class names, official test membership probabilities, public labels, class hierarchy or task-specific feature formulas are hardcoded."
+  ],
+  "error_analysis": [
+    "MacroF1, unweighted per-class precision/recall/F1/support, log loss, accuracy and complete confusion matrices.",
+    "Flag support below 30 instead of treating a few minority validation examples as a stable estimate.",
+    "Record model family, exact recipe hash, used parameters, ignored-parameter failures, fitted round count, train/stop row counts, sample-weight hash, deadline status and wall time.",
+    "The common evaluator should report standalone-versus-blend paired gains and whether a frozen blend passes independent confirmation. Whole-version score changes do not isolate causal feature effects."
+  ],
+  "primary_sources": [
+    {
+      "url": "https://research.unsw.edu.au/projects/unsw-nb15-dataset",
+      "support": "Dataset authors describe the original capture, nine attack types plus normal traffic, feature generation and published train/test partitions. Original published partition is different from the supplied hackathon subset. No public target files were downloaded."
+    },
+    {
+      "url": "https://lightgbm.readthedocs.io/en/v4.6.0/Parameters.html",
+      "support": "Pinned version's native multiclass and multiclassova objectives, regularization, feature/bagging controls and categorical treatment."
+    },
+    {
+      "url": "https://arxiv.org/abs/1706.09516",
+      "support": "CatBoost authors' ordered-boosting and categorical-statistics method motivates an explicit Ordered alternative; no quality guarantee on this task."
+    },
+    {
+      "url": "https://catboost.ai/docs/en/concepts/loss-functions-multiclassification",
+      "support": "Native multiclass objectives and TotalF1 average=Macro with use_weights=false keep the early-stop objective aligned to unweighted MacroF1."
+    },
+    {
+      "url": "https://xgboost.readthedocs.io/en/release_2.1.0/parameter.html",
+      "support": "CPU histogram booster, multi:softprob and capacity/regularization parameters. The site renders newer navigation; implementation is verified against installed XGBoost 2.1.4 rather than assuming newer API features."
+    },
+    {
+      "url": "https://scikit-learn.org/1.5/modules/generated/sklearn.multiclass.OneVsOneClassifier.html",
+      "support": "OVO requires class-pair estimators and exposes decision aggregation rather than a directly calibrated multiclass probability interface. It is not assumed superior to native or OvR classification."
+    },
+    {
+      "url": "https://github.com/yandex-research/tabm",
+      "support": "Official TabM source; the existing frozen vendored adapter preserves its source/license provenance."
+    }
+  ],
+  "verification": {
+    "research_sha256": "ea3efd1c4eb5b630be2a4c132406d6768226983d1cb4c74bf11d976782b598ef",
+    "tests_sha256": "41d0de3da2bd4199da4f733c4e36a2e586dd0c5df46cda406f4f99c8872a2b03",
+    "unit_and_tiny_synthetic_tests": 13,
+    "seconds": 5.105,
+    "cpus": 1,
+    "benchmark_fits_started": 0,
+    "api_calls": 0,
+    "covers": ["Every native family fit/predict/refit", "real Ordered and OVA execution", "shared TabM fit and fixed-epoch refit", "unknown-parameter rejection", "train-only unknown-category/quantile handling", "duplicate-weight normalization", "probability shape/finite checks", "rare-support decision-bias lock"]
+  },
+  "integration_policy": "Do not promote any hypothesis to a default before this equal-split study produces confirmation evidence. Transfer only generic successful mechanisms to a future separate source version; current frozen comparison sources, archives and processes remain untouched."
+}

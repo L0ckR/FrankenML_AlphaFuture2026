@@ -1,0 +1,539 @@
+"""Generic classification research adapters; orchestration owns every split.
+
+No dataset paths, class names, ID rules, downloads or external labels live here.
+All preprocessing and weights are fitted on X_fit/y_fit. The supplied validation
+partition is used for early stopping; confirmation must remain outside this API.
+Implementations use documented public APIs of the frozen organizer dependencies.
+"""
+from __future__ import annotations
+
+import copy
+import hashlib
+import json
+import math
+import time
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+
+FAMILIES = ("lightgbm", "catboost", "xgboost", "extra_trees", "gaussian_nb", "sgd", "tabm")
+PARAMETERS = {
+    "lightgbm": {"objective", "num_leaves", "min_child_samples", "learning_rate", "n_estimators",
+                 "reg_lambda", "reg_alpha", "colsample_bytree", "subsample", "max_bin", "best_iteration"},
+    "catboost": {"loss_function", "boosting_type", "depth", "iterations", "learning_rate",
+                 "l2_leaf_reg", "random_strength", "border_count", "best_iteration"},
+    "xgboost": {"max_depth", "n_estimators", "learning_rate", "min_child_weight", "reg_lambda",
+                "reg_alpha", "subsample", "colsample_bytree", "max_bin", "best_iteration"},
+    "extra_trees": {"n_estimators", "min_samples_leaf", "max_features", "max_depth", "best_iteration"},
+    "gaussian_nb": {"var_smoothing", "best_iteration"},
+    "sgd": {"alpha", "penalty", "l1_ratio", "epochs", "best_iteration"},
+}
+
+
+def require(ok, message):
+    if not ok:
+        raise ValueError(message)
+
+
+def macro_f1(y, p, n_classes=None):
+    y = np.asarray(y, dtype=int)
+    p = np.asarray(p)
+    hard = p.argmax(1) if p.ndim == 2 else p.astype(int)
+    k = int(n_classes or (p.shape[1] if p.ndim == 2 else max(y.max(), hard.max()) + 1))
+    true = np.bincount(y, minlength=k)
+    predicted = np.bincount(hard, minlength=k)
+    tp = np.bincount(y[y == hard], minlength=k)
+    return float(np.mean(2.0 * tp / np.maximum(true + predicted, 1)))
+
+
+def probability(values, rows, classes):
+    p = np.asarray(values, dtype=np.float64)
+    require(p.shape == (rows, classes), "Probability shape/class order mismatch")
+    require(np.isfinite(p).all() and (p >= 0).all(), "Invalid probabilities")
+    require((p.sum(1) > 0).all(), "Zero probability mass")
+    return p / p.sum(1, keepdims=True)
+
+
+def recipe_id(recipe):
+    return hashlib.sha256(json.dumps(recipe, sort_keys=True, allow_nan=False,
+                                     separators=(",", ":")).encode()).hexdigest()
+
+
+def initial_candidates():
+    """Diverse anchors, followed by budget-driven HPO rather than a fixed-fit cap."""
+    return [
+        {"name": "lgb_reference", "family": "lightgbm", "class_weight_power": .5,
+         "params": {"objective": "multiclass", "num_leaves": 63, "min_child_samples": 35,
+                    "learning_rate": .04, "n_estimators": 6000, "reg_lambda": 5.,
+                    "reg_alpha": .05, "colsample_bytree": .9, "subsample": .85}},
+        {"name": "cat_plain", "family": "catboost", "class_weight_power": .5,
+         "params": {"loss_function": "MultiClass", "boosting_type": "Plain", "depth": 7,
+                    "iterations": 6000, "learning_rate": .05, "l2_leaf_reg": 5.}},
+        {"name": "lgb_ova", "family": "lightgbm", "class_weight_power": .5,
+         "params": {"objective": "multiclassova", "num_leaves": 63, "min_child_samples": 35,
+                    "learning_rate": .04, "n_estimators": 6000, "reg_lambda": 5.}},
+        {"name": "xgb_hist", "family": "xgboost", "class_weight_power": .5,
+         "params": {"max_depth": 6, "n_estimators": 5000, "learning_rate": .05,
+                    "min_child_weight": 5., "reg_lambda": 5., "subsample": .85,
+                    "colsample_bytree": .9}},
+        {"name": "tabm_fixed_anchor", "family": "tabm", "class_weight_power": .5,
+         "params": {"k": 16, "d_block": 128, "n_blocks": 3, "dropout": .1,
+                    "learning_rate": .002, "weight_decay": .0003, "batch_size": 256,
+                    "max_epochs": 1000, "patience": 12, "numeric_transform": "quantile"}},
+        {"name": "extra_trees", "family": "extra_trees", "class_weight_power": .5,
+         "params": {"n_estimators": 600, "min_samples_leaf": 2, "max_features": .8}},
+        {"name": "gaussian_nb_quantile", "family": "gaussian_nb", "class_weight_power": .5,
+         "features": {"numeric_mode": "quantile"}, "params": {"var_smoothing": 1e-6}},
+        {"name": "linear_ovr", "family": "sgd", "class_weight_power": .5,
+         "features": {"numeric_mode": "signed_log"},
+         "params": {"alpha": 1e-4, "penalty": "elasticnet", "l1_ratio": .05, "epochs": 150}},
+        {"name": "cat_ordered", "family": "catboost", "class_weight_power": .5,
+         "params": {"loss_function": "MultiClass", "boosting_type": "Ordered", "depth": 6,
+                    "iterations": 6000, "learning_rate": .05, "l2_leaf_reg": 10.}},
+    ]
+
+
+def suggest_candidate(trial, family, seed=0):
+    """An Optuna ask/tell trial is supplied by the time-budgeted common runner.
+
+    Separate studies per family avoid inconsistent categorical distributions.
+    Seed is recorded for provenance; random sampling belongs to the sampler.
+    """
+    require(family in FAMILIES and family != "tabm", "Unsupported tunable family; TabM is a fixed anchor")
+    recipe = {"family": family, "seed": int(seed), "class_weight_power":
+              trial.suggest_float("class_weight_power", 0., .9), "features": {}}
+    features = recipe["features"]
+    features["frequency_features"] = trial.suggest_categorical("frequency_features", [False, True])
+    features["categorical_crosses"] = trial.suggest_categorical("categorical_crosses", [False, True])
+    recipe["duplicate_weight_power"] = trial.suggest_categorical("duplicate_weight_power", [0., .25, .5])
+    p = recipe["params"] = {}
+    if family == "lightgbm":
+        p.update(objective=trial.suggest_categorical("objective", ["multiclass", "multiclassova"]),
+                 n_estimators=8000, learning_rate=trial.suggest_float("learning_rate", .018, .12, log=True),
+                 num_leaves=trial.suggest_int("num_leaves", 15, 191, log=True),
+                 min_child_samples=trial.suggest_int("min_child_samples", 10, 180, log=True),
+                 reg_lambda=trial.suggest_float("reg_lambda", .05, 40., log=True),
+                 reg_alpha=trial.suggest_float("reg_alpha", 1e-4, 8., log=True),
+                 colsample_bytree=trial.suggest_float("colsample_bytree", .65, 1.),
+                 subsample=trial.suggest_float("subsample", .65, 1.),
+                 max_bin=trial.suggest_categorical("max_bin", [63, 127, 255]))
+    elif family == "catboost":
+        p.update(loss_function=trial.suggest_categorical("loss_function", ["MultiClass", "MultiClassOneVsAll"]),
+                 boosting_type=trial.suggest_categorical("boosting_type", ["Plain", "Ordered"]),
+                 iterations=8000, learning_rate=trial.suggest_float("learning_rate", .025, .12, log=True),
+                 depth=trial.suggest_int("depth", 5, 9),
+                 l2_leaf_reg=trial.suggest_float("l2_leaf_reg", 1., 40., log=True),
+                 random_strength=trial.suggest_float("random_strength", .05, 3., log=True),
+                 border_count=trial.suggest_categorical("border_count", [64, 128, 254]))
+    elif family == "xgboost":
+        p.update(n_estimators=8000, learning_rate=trial.suggest_float("learning_rate", .025, .12, log=True),
+                 max_depth=trial.suggest_int("max_depth", 4, 9),
+                 min_child_weight=trial.suggest_float("min_child_weight", .5, 30., log=True),
+                 reg_lambda=trial.suggest_float("reg_lambda", .1, 40., log=True),
+                 reg_alpha=trial.suggest_float("reg_alpha", 1e-4, 4., log=True),
+                 subsample=trial.suggest_float("subsample", .65, 1.),
+                 colsample_bytree=trial.suggest_float("colsample_bytree", .65, 1.),
+                 max_bin=trial.suggest_categorical("max_bin", [64, 128, 256]))
+    elif family == "extra_trees":
+        p.update(n_estimators=800, min_samples_leaf=trial.suggest_int("min_samples_leaf", 1, 24, log=True),
+                 max_features=trial.suggest_float("max_features", .4, 1.),
+                 max_depth=trial.suggest_categorical("max_depth", [None, 18, 30]))
+    elif family == "gaussian_nb":
+        features["numeric_mode"] = trial.suggest_categorical("numeric_mode", ["signed_log", "quantile"])
+        p["var_smoothing"] = trial.suggest_float("var_smoothing", 1e-10, 1e-2, log=True)
+    elif family == "sgd":
+        features["numeric_mode"] = trial.suggest_categorical("numeric_mode", ["signed_log", "quantile"])
+        p.update(alpha=trial.suggest_float("alpha", 1e-6, 1e-2, log=True), penalty="elasticnet",
+                 l1_ratio=trial.suggest_float("l1_ratio", 0., .5), epochs=250)
+    recipe["name"] = family + "_tpe_" + str(trial.number)
+    return recipe
+
+
+class Preprocessor:
+    """Train-only numeric distributions, categories, frequencies and crossings."""
+    def __init__(self, family, options=None, seed=0):
+        self.family, self.options, self.seed = family, dict(options or {}), seed
+
+    @staticmethod
+    def strings(series):
+        # Prefixing avoids confusing a real category with a missing-value token.
+        return series.astype("string").map(lambda v: "m:" if pd.isna(v) else "v:" + str(v))
+
+    def fit(self, X):
+        require(isinstance(X, pd.DataFrame) and X.columns.is_unique, "Unique DataFrame columns required")
+        self.columns = list(X.columns)
+        self.numeric = [c for c in self.columns if pd.api.types.is_numeric_dtype(X[c])]
+        self.categorical = [c for c in self.columns if c not in self.numeric]
+        numeric = X[self.numeric].replace([np.inf, -np.inf], np.nan).astype(float)
+        self.medians = numeric.median().fillna(0.)
+        self.categories = {c: sorted(self.strings(X[c]).unique()) for c in self.categorical}
+        self.frequencies = {c: self.strings(X[c]).value_counts(normalize=True).to_dict()
+                            for c in self.categorical}
+        self.crosses = []
+        if self.options.get("categorical_crosses"):
+            # Bounded label-free interactions: never enumerate high-cardinality IDs.
+            eligible = [c for c in self.categorical if 2 <= len(self.categories[c]) <= 128]
+            for i, a in enumerate(eligible[:4]):
+                for b in eligible[i + 1:4]:
+                    self.crosses.append((a, b))
+            self.crosses = self.crosses[:6]
+        self.cross_categories = {}
+        for a, b in self.crosses:
+            values = self.strings(X[a]) + "\x1f" + self.strings(X[b])
+            self.cross_categories[(a, b)] = sorted(values.unique())
+        self.quantile = None
+        if self.options.get("numeric_mode") == "quantile" and self.numeric:
+            from sklearn.preprocessing import QuantileTransformer
+            self.quantile = QuantileTransformer(n_quantiles=min(256, len(X)), output_distribution="normal",
+                                                subsample=None, random_state=self.seed)
+            self.quantile.fit(numeric.fillna(self.medians))
+        base = self._base(X)
+        self.cat_out = [c for c in base.columns if not pd.api.types.is_numeric_dtype(base[c])]
+        self.num_out = [c for c in base.columns if c not in self.cat_out]
+        self.encoder = None
+        if self.family in {"gaussian_nb", "sgd", "extra_trees"}:
+            from sklearn.compose import ColumnTransformer
+            from sklearn.impute import SimpleImputer
+            from sklearn.pipeline import make_pipeline
+            from sklearn.preprocessing import OneHotEncoder, StandardScaler
+            parts = []
+            if self.num_out:
+                parts.append(("num", make_pipeline(SimpleImputer(strategy="median", keep_empty_features=True),
+                               StandardScaler()), self.num_out))
+            if self.cat_out:
+                parts.append(("cat", OneHotEncoder(handle_unknown="ignore", sparse_output=True,
+                                                  dtype=np.float32), self.cat_out))
+            self.encoder = ColumnTransformer(parts, sparse_threshold=1.)
+            self.encoder.fit(base)
+        return self
+
+    def _base(self, X):
+        require(list(X.columns) == self.columns, "Prediction column/order mismatch")
+        numeric = X[self.numeric].replace([np.inf, -np.inf], np.nan).astype(float).fillna(self.medians)
+        mode = self.options.get("numeric_mode", "raw")
+        require(mode in {"raw", "signed_log", "quantile"}, "Unknown numeric transform")
+        if mode == "signed_log":
+            numeric = np.sign(numeric) * np.log1p(np.abs(numeric))
+        if self.quantile is not None:
+            numeric = pd.DataFrame(self.quantile.transform(numeric), columns=self.numeric, index=X.index)
+        out = numeric.copy()
+        for c in self.categorical:
+            values = self.strings(X[c])
+            out[c] = pd.Categorical(values, categories=self.categories[c])
+            if self.options.get("frequency_features"):
+                out["__freq__" + str(c)] = values.map(self.frequencies[c]).fillna(0.).astype(float)
+        for i, (a, b) in enumerate(self.crosses):
+            out["__cross__" + str(i)] = pd.Categorical(self.strings(X[a]) + "\x1f" + self.strings(X[b]),
+                                                       categories=self.cross_categories[(a, b)])
+        # Estimators must not receive arbitrary unsafe feature-name punctuation.
+        out.columns = ["f" + str(i) for i in range(out.shape[1])]
+        return out
+
+    def transform(self, X):
+        out = self._base(X)
+        if self.encoder is not None:
+            out = self.encoder.transform(out)
+            if self.family == "gaussian_nb":
+                # Explicit bound: refuse a potentially explosive sparse-to-dense copy.
+                require(out.shape[0] * out.shape[1] * 8 <= 1024**3, "Naive Bayes dense matrix exceeds 1 GiB")
+                if hasattr(out, "toarray"):
+                    out = out.toarray()
+            return out
+        if self.family == "catboost":
+            for c in self.cat_out:
+                out[c] = out[c].astype("string").fillna("__unseen__").astype(str)
+        return out
+
+
+def training_weights(X, y, classes, class_power=0., duplicate_power=0.):
+    require(0. <= class_power <= 1. and 0. <= duplicate_power <= 1., "Invalid weight exponent")
+    y = np.asarray(y, dtype=int)
+    counts = np.bincount(y, minlength=classes)
+    require(counts.shape == (classes,) and (counts > 0).all(), "Training class absent/out of range")
+    weight = np.ones(len(y))
+    if duplicate_power:
+        group = pd.util.hash_pandas_object(X, index=False)
+        weight = group.map(group.value_counts()).to_numpy(dtype=float)**(-duplicate_power)
+        # Isolate duplicate reweighting from each class's overall influence.
+        weight /= (np.bincount(y, weights=weight, minlength=classes) / counts)[y]
+    weight *= (len(y) / (classes * counts))[y]**class_power
+    return weight / weight.mean()
+
+
+def fit_predict(X_fit, y_fit, X_stop, y_stop, X_query, *, recipe, n_classes, seed,
+                threads, max_seconds, refit=False, task_metadata=None):
+    """Train one candidate with a monotonic deadline and publish finite scores.
+
+    The outer worker remains responsible for a hard process deadline and memory
+    limit. Refit receives a locked recipe with best_iteration and no stop labels.
+    It never derives the number of rounds from query/confirmation labels.
+    """
+    started = time.monotonic()
+    deadline = started + float(max_seconds)
+    require(deadline > started + .02, "No remaining training time")
+    require(recipe["family"] in FAMILIES, "Unsupported model family")
+    require(n_classes >= 2 and len(X_fit) == len(y_fit), "Invalid fit inputs")
+    require(not refit or y_stop is None, "Refit cannot use early-stop labels")
+    require(refit or (X_stop is not None and y_stop is not None and len(y_stop) == len(X_stop)), "Missing early-stop labels")
+    return_valid = X_stop is not None
+    stop_frame = X_stop if return_valid else X_fit.iloc[:1]
+    y = np.asarray(y_fit, dtype=int)
+    family = recipe["family"]
+    if family != "tabm":
+        require(not (set(recipe.get("params", {})) - PARAMETERS[family]), "Unknown model parameter; no silent drop")
+    if family == "tabm":
+        # The root controller pins this import directory to the exact V30 rev1
+        # source snapshot. This anchor is explicitly shared with the agent,
+        # unlike the independent native tree/classical adapters below.
+        import frankenml_models
+        import frankenml_tabm
+        require(not recipe.get("duplicate_weight_power"), "Shared TabM anchor does not support duplicate weights")
+        require(not recipe.get("features"), "Shared TabM anchor uses its frozen preprocessor")
+        declared, ignored = frankenml_tabm.normalize_tabm_params(recipe.get("params", {}))
+        require(not ignored and declared == recipe.get("params", {}), "TabM parameters dropped or altered")
+        if refit:
+            require(int(declared.get("best_iteration", 0)) > 0, "TabM refit requires locked epochs")
+        result = frankenml_models.fit_predict(X_fit, y, None if refit else X_stop, X_query,
+            task_type="classification", metric="macro_f1", n_classes=n_classes, candidate=recipe,
+            seed=seed, threads=threads, max_seconds=max(.001, deadline-time.monotonic()),
+            y_valid=None if refit else y_stop, task_metadata=task_metadata)
+        require(not result["metadata"].get("ignored_parameters"), "Shared TabM adapter ignored parameters")
+        require(result["metadata"].get("tabm", {}).get("neural_model_trained") is not False,
+                "TabM did not train a neural model")
+        result["metadata"].update({"ignored_params": [], "effective_params": declared,
+            "adapter_origin": "shared_frozen_v30_rev1_not_independent_neural_implementation",
+            "adapter_source_sha256": hashlib.sha256(Path(frankenml_models.__file__).read_bytes()).hexdigest(),
+            "tabm_source_sha256": hashlib.sha256(Path(frankenml_tabm.__file__).read_bytes()).hexdigest(),
+            "recipe_sha256": recipe_id(recipe), "refit": bool(refit),
+            "wall_seconds": time.monotonic()-started})
+        return {"valid_pred": None if refit else probability(result["valid_pred"], len(X_stop), n_classes),
+                "test_pred": probability(result["test_pred"], len(X_query), n_classes),
+                "best_iteration": int(result["best_iteration"]), "metadata": result["metadata"]}
+    transformer = Preprocessor(family, recipe.get("features"), seed).fit(X_fit)
+    a = transformer.transform(X_fit)
+    b = transformer.transform(stop_frame)
+    c = transformer.transform(X_query)
+    weight = training_weights(X_fit, y, n_classes, float(recipe.get("class_weight_power", 0.)),
+                              float(recipe.get("duplicate_weight_power", 0.)))
+    params = copy.deepcopy(recipe.get("params", {}))
+    patience = int(recipe.get("patience", 100))
+    fit_end = deadline - min(20., max(.02, (deadline - started) * .08))
+    locked_rounds = int(params.pop("best_iteration", recipe.get("best_iteration", 0)))
+    if refit:
+        require(locked_rounds > 0 or family == "gaussian_nb", "Refit requires locked fitted rounds")
+    best_iteration = 0
+    deadline_hit = False
+
+    if family == "lightgbm":
+        import lightgbm as lgb
+        if refit:
+            params["n_estimators"] = locked_rounds
+        params.setdefault("n_estimators", 6000)
+        params.setdefault("objective", "multiclass")
+        require(params["objective"] in {"multiclass", "multiclassova"}, "Invalid multiclass objective")
+        model = lgb.LGBMClassifier(**params, n_jobs=threads, random_state=seed,
+            metric="None", verbosity=-1, deterministic=True, force_col_wise=True, subsample_freq=1)
+        early = lgb.early_stopping(patience, first_metric_only=True, verbose=False)
+        def evaluate(target, p):
+            return "macro_f1", macro_f1(target, p, n_classes), True
+        def stop(env):
+            nonlocal deadline_hit
+            if time.monotonic() >= fit_end:
+                deadline_hit = True
+                if refit:
+                    raise TimeoutError("Locked LightGBM refit missed deadline")
+                require(early.best_iter and early.best_score_list, "No evaluated checkpoint")
+                raise lgb.callback.EarlyStopException(early.best_iter[0], early.best_score_list[0])
+        stop.order = 40
+        kwargs = {} if refit else {"eval_set": [(b, y_stop)], "eval_metric": evaluate}
+        model.fit(a, y, sample_weight=weight, callbacks=[lgb.log_evaluation(0), stop] + ([] if refit else [early]), **kwargs)
+        best_iteration = int(params["n_estimators"] if refit else (model.best_iteration_ or model.n_estimators_))
+    elif family == "catboost":
+        from catboost import CatBoostClassifier
+        params.setdefault("iterations", 6000)
+        params.setdefault("loss_function", "MultiClass")
+        require(params["loss_function"] in {"MultiClass", "MultiClassOneVsAll"}, "Invalid CatBoost loss")
+        if refit:
+            params["iterations"] = locked_rounds
+        model = CatBoostClassifier(**params, thread_count=threads, random_seed=seed,
+            eval_metric="TotalF1:average=Macro;use_weights=false", task_type="CPU",
+            allow_writing_files=False, verbose=False)
+        class Stop:
+            def after_iteration(self, info):
+                nonlocal deadline_hit
+                deadline_hit = time.monotonic() >= fit_end
+                return not deadline_hit
+        kwargs = {} if refit else {"eval_set": (b, y_stop), "use_best_model": True,
+                                    "early_stopping_rounds": patience}
+        model.fit(a, y, sample_weight=weight, cat_features=transformer.cat_out, callbacks=[Stop()], **kwargs)
+        actual = model.get_all_params()
+        for key in ("boosting_type", "loss_function", "depth", "iterations"):
+            if key in params:
+                require(actual.get(key) == params[key], "CatBoost changed effective parameter: " + key)
+        if refit and model.tree_count_ != locked_rounds:
+            raise TimeoutError("Locked CatBoost refit missed deadline")
+        best_iteration = int(model.tree_count_)
+    elif family == "xgboost":
+        import xgboost as xgb
+        rounds = int(params.pop("n_estimators", 6000))
+        params.update(objective="multi:softprob", num_class=n_classes, tree_method="hist", device="cpu",
+                      nthread=threads, seed=seed, disable_default_eval_metric=1)
+        dfit = xgb.DMatrix(a, label=y, weight=weight, enable_categorical=True)
+        dstop = xgb.DMatrix(b, label=None if refit else y_stop, enable_categorical=True)
+        class Stop(xgb.callback.TrainingCallback):
+            def after_iteration(self, model, epoch, evals_log):
+                nonlocal deadline_hit
+                deadline_hit = time.monotonic() >= fit_end
+                return deadline_hit
+        def evaluate(p, data):
+            return "macro_f1", macro_f1(data.get_label(), p, n_classes)
+        callbacks = [Stop()]
+        if not refit:
+            callbacks.append(xgb.callback.EarlyStopping(rounds=patience, metric_name="macro_f1",
+                                                        data_name="valid", maximize=True, save_best=True))
+        model = xgb.train(params, dfit, num_boost_round=locked_rounds if refit else rounds,
+                          evals=[] if refit else [(dstop, "valid")], custom_metric=evaluate,
+                          callbacks=callbacks, verbose_eval=False)
+        if refit and model.num_boosted_rounds() != locked_rounds:
+            raise TimeoutError("Locked XGBoost refit missed deadline")
+        best_iteration = int(model.num_boosted_rounds())
+        vp = model.predict(dstop)
+        qp = model.predict(xgb.DMatrix(c, enable_categorical=True))
+    elif family == "extra_trees":
+        from sklearn.ensemble import ExtraTreesClassifier
+        target = locked_rounds if refit else int(params.pop("n_estimators", 600))
+        params.pop("n_estimators", None)
+        model = ExtraTreesClassifier(**params, n_estimators=0, warm_start=True, n_jobs=threads,
+                                     random_state=seed)
+        best_score = -math.inf
+        best_trees = None
+        stale = 0
+        while model.n_estimators < target:
+            if time.monotonic() >= fit_end:
+                deadline_hit = True
+                break
+            model.set_params(n_estimators=min(target, model.n_estimators + 32))
+            model.fit(a, y, sample_weight=weight)
+            if not refit:
+                score = macro_f1(y_stop, model.predict_proba(b), n_classes)
+                if score > best_score + 1e-10:
+                    best_score, best_trees, stale = score, list(model.estimators_), 0
+                else:
+                    stale += 1
+                if stale >= 5:
+                    break
+        require(model.n_estimators > 0, "Deadline before first forest batch")
+        if refit:
+            require(model.n_estimators == target, "Locked forest refit missed deadline")
+        elif best_trees is not None:
+            model.estimators_ = best_trees
+            model.n_estimators = len(best_trees)
+        best_iteration = int(model.n_estimators)
+    elif family == "gaussian_nb":
+        from sklearn.naive_bayes import GaussianNB
+        model = GaussianNB(**params)
+        model.fit(a, y, sample_weight=weight)
+        best_iteration = 1
+    elif family == "sgd":
+        from sklearn.linear_model import SGDClassifier
+        epochs = locked_rounds if refit else int(params.pop("epochs", 150))
+        params.pop("epochs", None)
+        model = SGDClassifier(**params, loss="log_loss", random_state=seed, n_jobs=threads,
+                              fit_intercept=True, average=True, shuffle=True)
+        rng = np.random.default_rng(seed)
+        best_score, best_model, stale = -math.inf, None, 0
+        for epoch in range(epochs):
+            if time.monotonic() >= fit_end:
+                deadline_hit = True
+                break
+            order = rng.permutation(len(y))
+            model.partial_fit(a[order], y[order], classes=np.arange(n_classes), sample_weight=weight[order])
+            best_iteration = epoch + 1
+            if not refit:
+                score = macro_f1(y_stop, model.predict_proba(b), n_classes)
+                if score > best_score + 1e-10:
+                    best_score, best_model, stale = score, copy.deepcopy(model), 0
+                    best_model._research_best_epoch = epoch + 1
+                else:
+                    stale += 1
+                if stale >= 15:
+                    break
+        require(best_iteration > 0, "Deadline before first SGD epoch")
+        if refit:
+            require(best_iteration == epochs, "Locked SGD refit missed deadline")
+        else:
+            model = best_model
+            best_iteration = int(model._research_best_epoch)
+
+    if family != "xgboost":
+        require(np.array_equal(model.classes_, np.arange(n_classes)), "Fitted class order mismatch")
+        vp, qp = model.predict_proba(b), model.predict_proba(c)
+    require(time.monotonic() < deadline, "Prediction publication exceeded deadline")
+    return {"valid_pred": probability(vp, len(stop_frame), n_classes) if return_valid else None,
+            "test_pred": probability(qp, len(X_query), n_classes), "best_iteration": best_iteration,
+            "metadata": {"family": family, "recipe_sha256": recipe_id(recipe), "refit": bool(refit),
+                         "class_order": list(range(n_classes)), "train_rows": len(X_fit),
+                         "stop_rows": 0 if refit else len(X_stop), "fit_on": "fit_only",
+                         "sample_weight_sha256": hashlib.sha256(weight.astype("<f8").tobytes()).hexdigest(),
+                         "deadline_hit": deadline_hit, "wall_seconds": time.monotonic() - started,
+                         "multiclass_strategy": params.get("objective", params.get("loss_function",
+                             "ovr" if family == "sgd" else "native")),
+                         "features": dict(recipe.get("features", {})), "ignored_params": [],
+                         "effective_params": copy.deepcopy(params)}}
+
+
+def diagnostics(y, p, names=None):
+    """Unweighted multiclass metrics with uncertainty-support and confusion."""
+    from sklearn.metrics import confusion_matrix, log_loss, precision_recall_fscore_support
+    y = np.asarray(y, dtype=int)
+    p = probability(p, len(y), np.asarray(p).shape[1])
+    k = p.shape[1]
+    names = names or [str(i) for i in range(k)]
+    precision, recall, f1, support = precision_recall_fscore_support(y, p.argmax(1),
+                                        labels=np.arange(k), zero_division=0)
+    return {"macro_f1": float(f1.mean()), "log_loss": float(log_loss(y, p, labels=np.arange(k))),
+            "accuracy": float(np.mean(y == p.argmax(1))),
+            "confusion": confusion_matrix(y, p.argmax(1), labels=np.arange(k)).tolist(),
+            "per_class": {str(names[i]): {"support": int(support[i]), "precision": float(precision[i]),
+                          "recall": float(recall[i]), "f1": float(f1[i]),
+                          "low_support": bool(support[i] < 30)} for i in range(k)}}
+
+
+def class_bias_fit(y_calibration, p_calibration, *, max_factor=2., rounds=2, min_support=20):
+    """Optional bounded decision rule fitted only on an explicitly separate fold.
+
+    This optimizes MacroF1, not probability calibration. Never fit it on the
+    validation fold subsequently used to claim improvement. The caller records
+    calibration indices/provenance and compares on an untouched selection fold.
+    """
+    y = np.asarray(y_calibration, dtype=int)
+    p = probability(p_calibration, len(y), np.asarray(p_calibration).shape[1])
+    require(1. <= max_factor <= 3. and 1 <= rounds <= 3, "Unbounded decision adjustment")
+    bias = np.zeros(p.shape[1])
+    support = np.bincount(y, minlength=p.shape[1])
+    score = macro_f1(y, p)
+    grid = np.linspace(-math.log(max_factor), math.log(max_factor), 9)
+    for _ in range(rounds):
+        for c in np.argsort(-support, kind="stable"):
+            if support[c] < min_support:
+                continue
+            winner, win_score = bias[c], score
+            for value in grid:
+                proposal = bias.copy()
+                proposal[c] = value
+                trial_score = macro_f1(y, class_bias_apply(p, proposal))
+                if trial_score > win_score + 1e-12:
+                    winner, win_score = value, trial_score
+            bias[c], score = winner, win_score
+    return {"log_bias": bias.tolist(), "fit_macro_f1": score, "support": support.tolist(),
+            "max_factor": max_factor, "kind": "decision_adjustment_not_probability_calibration"}
+
+
+def class_bias_apply(p, log_bias):
+    p = np.asarray(p, dtype=float)
+    bias = np.asarray(log_bias, dtype=float)
+    require(bias.shape == (p.shape[1],) and np.isfinite(bias).all(), "Bad decision bias")
+    values = p * np.exp(bias - bias.max())
+    return probability(values, len(p), p.shape[1])

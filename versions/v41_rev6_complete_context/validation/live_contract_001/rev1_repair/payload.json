@@ -1,0 +1,2889 @@
+{
+  "task": {
+    "task_type": "regression",
+    "metric": "rmse",
+    "research_contract": "verified_evidence_v1",
+    "description": ""
+  },
+  "profile": {
+    "task_type": "regression",
+    "metric": "rmse",
+    "target": "site_eui",
+    "rows": {
+      "train": 35000,
+      "test": 18308
+    },
+    "n_features": 62,
+    "target_summary": {
+      "type": "regression",
+      "scope": "search_training_only",
+      "mean": 85.17438039316936,
+      "std": 60.478641122917274,
+      "quantiles": {
+        "0": 1.003280725,
+        "0.01": 6.054567988960001,
+        "0.1": 34.162256496000005,
+        "0.5": 77.13280385,
+        "0.9": 129.04059502,
+        "0.99": 318.4066548690011,
+        "1": 993.4282595
+      }
+    },
+    "duplicates": {
+      "train_duplicate_rows": 305,
+      "train_rows_in_duplicate_groups": 555,
+      "unique_train_feature_rows": 34695,
+      "conflicting_target_groups": 208,
+      "test_seen_in_train_count": 0,
+      "test_seen_in_train_fraction": 0.0,
+      "target_conflict_scope": "search_training_only"
+    },
+    "group_signals": [],
+    "output_kind": "regression",
+    "text_columns": [],
+    "selection_metric": "rmse",
+    "selection_kind": "supervised_validation",
+    "task_metadata": {
+      "text_columns": []
+    },
+    "runtime_family_availability": {
+      "tabm": {
+        "available": true,
+        "availability_scope": "module discovery only; working runtime checked inside fit worker",
+        "dependency": "torch==2.5.1",
+        "device": "cpu",
+        "optional": true,
+        "no_runtime_downloads": true,
+        "task_types": [
+          "classification",
+          "regression"
+        ],
+        "text_support": "categorical treatment only; text_linear provides sparse text features"
+      }
+    },
+    "temporal_history_hypothesis": {
+      "eligible": true,
+      "time_column": "Year_Factor",
+      "keys": [
+        [
+          "floor_area",
+          "building_class",
+          "State_Factor",
+          "facility_type"
+        ]
+      ],
+      "parent_binding": "completed_bootstrap_same_family_v39",
+      "refinements": [
+        {
+          "keys": [
+            "floor_area",
+            "building_class",
+            "State_Factor",
+            "facility_type",
+            "year_built"
+          ],
+          "added_column": "year_built",
+          "stable_repeated_group_fraction": 0.9314207113381804
+        }
+      ],
+      "residual_candidates": true,
+      "feature_only_evidence": [
+        {
+          "keys": [
+            "floor_area",
+            "building_class",
+            "State_Factor",
+            "facility_type"
+          ],
+          "repeated_row_fraction": 0.8784571428571428,
+          "median_rows_per_period": 1.0
+        }
+      ]
+    },
+    "schema": [
+      {
+        "name": "Year_Factor",
+        "dtype": "int64",
+        "role": "feature",
+        "unit": "код года"
+      },
+      {
+        "name": "State_Factor",
+        "dtype": "category",
+        "role": "feature",
+        "unit": "категория"
+      },
+      {
+        "name": "building_class",
+        "dtype": "category",
+        "role": "feature",
+        "unit": "категория"
+      },
+      {
+        "name": "facility_type",
+        "dtype": "category",
+        "role": "feature",
+        "unit": "категория"
+      },
+      {
+        "name": "floor_area",
+        "dtype": "float64",
+        "role": "feature",
+        "unit": "ft²"
+      },
+      {
+        "name": "year_built",
+        "dtype": "float64",
+        "role": "feature",
+        "unit": "год"
+      },
+      {
+        "name": "energy_star_rating",
+        "dtype": "float64",
+        "role": "feature",
+        "unit": "баллы"
+      },
+      {
+        "name": "ELEVATION",
+        "dtype": "float64",
+        "role": "feature",
+        "unit": "исходная, не уточнена"
+      },
+      {
+        "name": "january_min_temp_c",
+        "dtype": "float64",
+        "role": "feature",
+        "unit": "°C"
+      },
+      {
+        "name": "january_avg_temp_c",
+        "dtype": "float64",
+        "role": "feature",
+        "unit": "°C"
+      },
+      {
+        "name": "january_max_temp_c",
+        "dtype": "float64",
+        "role": "feature",
+        "unit": "°C"
+      },
+      {
+        "name": "february_min_temp_c",
+        "dtype": "float64",
+        "role": "feature",
+        "unit": "°C"
+      },
+      {
+        "name": "february_avg_temp_c",
+        "dtype": "float64",
+        "role": "feature",
+        "unit": "°C"
+      },
+      {
+        "name": "february_max_temp_c",
+        "dtype": "float64",
+        "role": "feature",
+        "unit": "°C"
+      },
+      {
+        "name": "march_min_temp_c",
+        "dtype": "float64",
+        "role": "feature",
+        "unit": "°C"
+      },
+      {
+        "name": "march_avg_temp_c",
+        "dtype": "float64",
+        "role": "feature",
+        "unit": "°C"
+      },
+      {
+        "name": "march_max_temp_c",
+        "dtype": "float64",
+        "role": "feature",
+        "unit": "°C"
+      },
+      {
+        "name": "april_min_temp_c",
+        "dtype": "float64",
+        "role": "feature",
+        "unit": "°C"
+      },
+      {
+        "name": "april_avg_temp_c",
+        "dtype": "float64",
+        "role": "feature",
+        "unit": "°C"
+      },
+      {
+        "name": "april_max_temp_c",
+        "dtype": "float64",
+        "role": "feature",
+        "unit": "°C"
+      },
+      {
+        "name": "may_min_temp_c",
+        "dtype": "float64",
+        "role": "feature",
+        "unit": "°C"
+      },
+      {
+        "name": "may_avg_temp_c",
+        "dtype": "float64",
+        "role": "feature",
+        "unit": "°C"
+      },
+      {
+        "name": "may_max_temp_c",
+        "dtype": "float64",
+        "role": "feature",
+        "unit": "°C"
+      },
+      {
+        "name": "june_min_temp_c",
+        "dtype": "float64",
+        "role": "feature",
+        "unit": "°C"
+      },
+      {
+        "name": "june_avg_temp_c",
+        "dtype": "float64",
+        "role": "feature",
+        "unit": "°C"
+      },
+      {
+        "name": "june_max_temp_c",
+        "dtype": "float64",
+        "role": "feature",
+        "unit": "°C"
+      },
+      {
+        "name": "july_min_temp_c",
+        "dtype": "float64",
+        "role": "feature",
+        "unit": "°C"
+      },
+      {
+        "name": "july_avg_temp_c",
+        "dtype": "float64",
+        "role": "feature",
+        "unit": "°C"
+      },
+      {
+        "name": "july_max_temp_c",
+        "dtype": "float64",
+        "role": "feature",
+        "unit": "°C"
+      },
+      {
+        "name": "august_min_temp_c",
+        "dtype": "float64",
+        "role": "feature",
+        "unit": "°C"
+      },
+      {
+        "name": "august_avg_temp_c",
+        "dtype": "float64",
+        "role": "feature",
+        "unit": "°C"
+      },
+      {
+        "name": "august_max_temp_c",
+        "dtype": "float64",
+        "role": "feature",
+        "unit": "°C"
+      },
+      {
+        "name": "september_min_temp_c",
+        "dtype": "float64",
+        "role": "feature",
+        "unit": "°C"
+      },
+      {
+        "name": "september_avg_temp_c",
+        "dtype": "float64",
+        "role": "feature",
+        "unit": "°C"
+      },
+      {
+        "name": "september_max_temp_c",
+        "dtype": "float64",
+        "role": "feature",
+        "unit": "°C"
+      },
+      {
+        "name": "october_min_temp_c",
+        "dtype": "float64",
+        "role": "feature",
+        "unit": "°C"
+      },
+      {
+        "name": "october_avg_temp_c",
+        "dtype": "float64",
+        "role": "feature",
+        "unit": "°C"
+      },
+      {
+        "name": "october_max_temp_c",
+        "dtype": "float64",
+        "role": "feature",
+        "unit": "°C"
+      },
+      {
+        "name": "november_min_temp_c",
+        "dtype": "float64",
+        "role": "feature",
+        "unit": "°C"
+      },
+      {
+        "name": "november_avg_temp_c",
+        "dtype": "float64",
+        "role": "feature",
+        "unit": "°C"
+      },
+      {
+        "name": "november_max_temp_c",
+        "dtype": "float64",
+        "role": "feature",
+        "unit": "°C"
+      },
+      {
+        "name": "december_min_temp_c",
+        "dtype": "float64",
+        "role": "feature",
+        "unit": "°C"
+      },
+      {
+        "name": "december_avg_temp_c",
+        "dtype": "float64",
+        "role": "feature",
+        "unit": "°C"
+      },
+      {
+        "name": "december_max_temp_c",
+        "dtype": "float64",
+        "role": "feature",
+        "unit": "°C"
+      },
+      {
+        "name": "cooling_degree_days_c",
+        "dtype": "float64",
+        "role": "feature",
+        "unit": "°C·сутки"
+      },
+      {
+        "name": "heating_degree_days_c",
+        "dtype": "float64",
+        "role": "feature",
+        "unit": "°C·сутки"
+      },
+      {
+        "name": "precipitation_inches",
+        "dtype": "float64",
+        "role": "feature",
+        "unit": "дюймы"
+      },
+      {
+        "name": "snowfall_inches",
+        "dtype": "float64",
+        "role": "feature",
+        "unit": "дюймы"
+      },
+      {
+        "name": "snowdepth_inches",
+        "dtype": "int64",
+        "role": "feature",
+        "unit": "дюймы"
+      },
+      {
+        "name": "avg_temp_c",
+        "dtype": "float64",
+        "role": "feature",
+        "unit": "°C"
+      },
+      {
+        "name": "days_below_minus1C",
+        "dtype": "int64",
+        "role": "feature",
+        "unit": "дни"
+      },
+      {
+        "name": "days_below_minus7C",
+        "dtype": "int64",
+        "role": "feature",
+        "unit": "дни"
+      },
+      {
+        "name": "days_below_minus12C",
+        "dtype": "int64",
+        "role": "feature",
+        "unit": "дни"
+      },
+      {
+        "name": "days_below_minus18C",
+        "dtype": "int64",
+        "role": "feature",
+        "unit": "дни"
+      },
+      {
+        "name": "days_above_27C",
+        "dtype": "int64",
+        "role": "feature",
+        "unit": "дни"
+      },
+      {
+        "name": "days_above_32C",
+        "dtype": "int64",
+        "role": "feature",
+        "unit": "дни"
+      },
+      {
+        "name": "days_above_38C",
+        "dtype": "int64",
+        "role": "feature",
+        "unit": "дни"
+      },
+      {
+        "name": "days_above_43C",
+        "dtype": "int64",
+        "role": "feature",
+        "unit": "дни"
+      },
+      {
+        "name": "direction_max_wind_speed",
+        "dtype": "float64",
+        "role": "feature",
+        "unit": "угловые градусы"
+      },
+      {
+        "name": "direction_peak_wind_speed",
+        "dtype": "float64",
+        "role": "feature",
+        "unit": "угловые градусы"
+      },
+      {
+        "name": "max_wind_speed",
+        "dtype": "float64",
+        "role": "feature",
+        "unit": "исходная, не уточнена"
+      },
+      {
+        "name": "days_with_fog",
+        "dtype": "float64",
+        "role": "feature",
+        "unit": "дни"
+      }
+    ],
+    "id_columns": [
+      "id"
+    ],
+    "shift": {
+      "numeric": [
+        {
+          "column": "days_above_27C",
+          "train_min": 0.0,
+          "train_max": 260.0,
+          "train_median": 75.0,
+          "test_median": 106.0,
+          "standardized_median_shift": 10.333333333333334,
+          "outside_train_range_fraction": 0.0
+        },
+        {
+          "column": "november_avg_temp_c",
+          "train_min": -0.6851851833333338,
+          "train_max": 19.675925927777776,
+          "train_median": 7.361111111111112,
+          "test_median": 11.546296294444444,
+          "standardized_median_shift": 5.255813963385634,
+          "outside_train_range_fraction": 0.0
+        },
+        {
+          "column": "max_wind_speed",
+          "train_min": 1.0,
+          "train_max": 21.5,
+          "train_median": 1.0,
+          "test_median": 18.3,
+          "standardized_median_shift": 5.083933335591868,
+          "outside_train_range_fraction": 0.008181353332197034
+        },
+        {
+          "column": "august_avg_temp_c",
+          "train_min": 13.718637994444444,
+          "train_max": 34.94623656111111,
+          "train_median": 23.664874550000004,
+          "test_median": 26.093189966666667,
+          "standardized_median_shift": 5.018518538930056,
+          "outside_train_range_fraction": 0.0
+        },
+        {
+          "column": "november_max_temp_c",
+          "train_min": 15.555555555555555,
+          "train_max": 35.55555555555556,
+          "train_median": 20.55555555555556,
+          "test_median": 23.333333333333336,
+          "standardized_median_shift": 5.000000000000044,
+          "outside_train_range_fraction": 0.1742953899934455
+        }
+      ],
+      "categorical": [
+        {
+          "column": "State_Factor",
+          "train_unique": 6,
+          "test_unique": 7,
+          "unseen_test_fraction": 0.1742953899934455
+        },
+        {
+          "column": "facility_type",
+          "train_unique": 57,
+          "test_unique": 60,
+          "unseen_test_fraction": 0.06101157963731702
+        },
+        {
+          "column": "building_class",
+          "train_unique": 2,
+          "test_unique": 2,
+          "unseen_test_fraction": 0.0
+        }
+      ]
+    },
+    "temporal_signals": [
+      {
+        "column": "Year_Factor",
+        "semantic_confidence": 4,
+        "reason": "dictionary_observation_time",
+        "representation": "numeric_period",
+        "train_unique": 4,
+        "train_min": 1.0,
+        "train_max": 4.0,
+        "test_min": 5.0,
+        "test_max": 5.0,
+        "test_entirely_after_train": true,
+        "moderate_cardinality": true,
+        "forecast_requested": false,
+        "eligible": true,
+        "train_missing": 0,
+        "test_missing": 0
+      }
+    ]
+  },
+  "parent_ids": [
+    "t005_27a1efac",
+    "t006_8c73230e"
+  ],
+  "recent_ids": [
+    "t003_c320d1d2",
+    "t004_8ede12da",
+    "t005_27a1efac",
+    "t006_8c73230e"
+  ],
+  "evidence": [
+    {
+      "trial_id": "t005_27a1efac",
+      "status": "ok",
+      "origin": "builtin",
+      "score": 34.077832491548676,
+      "utility": -34.077832491548676,
+      "best_iteration": 62,
+      "candidate": {
+        "family": "lightgbm",
+        "params": {
+          "n_estimators": 1500,
+          "learning_rate": 0.04,
+          "num_leaves": 63,
+          "min_child_samples": 35,
+          "colsample_bytree": 0.9,
+          "subsample": 0.85,
+          "subsample_freq": 1,
+          "reg_alpha": 0.05,
+          "reg_lambda": 5.0,
+          "max_bin": 255,
+          "max_depth": -1,
+          "min_child_weight": 0.001,
+          "min_split_gain": 0.0,
+          "early_stopping_rounds": 75,
+          "residual_loss": "squared"
+        },
+        "features": {
+          "temporal_history": {
+            "time_column": "Year_Factor",
+            "keys": [
+              [
+                "floor_area",
+                "building_class",
+                "State_Factor",
+                "facility_type",
+                "year_built"
+              ]
+            ],
+            "smoothing": 2.0
+          },
+          "domain_weighting": "none",
+          "frequency_encoding": false,
+          "row_aggregates": false,
+          "drop_constant": true,
+          "numeric_coercion": true,
+          "parse_datetimes": false,
+          "missing_count": false,
+          "missing_indicators": false,
+          "numeric_coercion_threshold": 0.98,
+          "max_categories": 4096,
+          "min_category_count": 1,
+          "log_skew": false,
+          "category_interactions": false,
+          "pairwise": []
+        },
+        "target_transform": "none",
+        "parent_id": "t002_bd7d5b2a"
+      },
+      "recipe_complete": true,
+      "temporal_history_diagnostics": {
+        "status": "ok",
+        "rows": 12946,
+        "invalid_time_rows": 0,
+        "strictly_earlier_periods_only": true,
+        "training_support": {
+          "policy": "fit_defined_history_support_v38",
+          "scope": "supplied_fit_rows_only",
+          "key_index": 0,
+          "training_rows": 22054,
+          "training_periods": 3,
+          "warm_training_rows": 8867,
+          "cold_training_rows": 13187,
+          "warm_training_fraction": 0.4020585834769203,
+          "nonzero_training_baseline_rows": 0,
+          "requested_baseline": "none",
+          "effective_baseline": "none",
+          "fallback_applied": false,
+          "reason": "residual_not_requested",
+          "validation_labels_used": false,
+          "query_rows_used": false,
+          "recomputed_for_each_fit": true,
+          "requested_residual_loss": "squared",
+          "effective_loss": "squared",
+          "training_target_scale": "original_target",
+          "fair_c_source": "not_applicable"
+        },
+        "keys": [
+          {
+            "key_index": 0,
+            "cold_rows": 2821,
+            "warm_rows": 10125,
+            "history_available_fraction": 0.7820948555538391,
+            "period_depth_rows": {
+              "0": 2821,
+              "1": 3679,
+              "2": 5343,
+              "3_plus": 1103
+            },
+            "errors": {
+              "cold": {
+                "rows": 2821,
+                "rmse": 53.86947215909765,
+                "mae": 30.899158574309602,
+                "bias": 9.299085220450314,
+                "squared_error_fraction": 0.5445139319061029
+              },
+              "warm": {
+                "rows": 10125,
+                "rmse": 26.006373654766296,
+                "mae": 13.56105986540831,
+                "bias": 2.7795339383106072,
+                "squared_error_fraction": 0.45548606809389713
+              }
+            }
+          }
+        ],
+        "omitted_keys": 0,
+        "full_diagnostics_sha256": "19f534664ad63a851c6bd195741a3bbb064696e4d5a9c176a472da875b00b701",
+        "scope": "aggregate fitted-window diagnostics; not a quality-gate override"
+      },
+      "diagnostics": {
+        "metric": "rmse",
+        "direction": "minimize",
+        "n_rows": 12946,
+        "score": 34.077832491548676,
+        "rmse": 34.077832491548676,
+        "mae": 17.339120768993244,
+        "r2": 0.6598736130509251,
+        "residual_by_target_decile": [
+          {
+            "bin": 0,
+            "count": 1295,
+            "target_min": 1.105773197,
+            "target_max": 34.09642679,
+            "mean_target": 19.766568987854054,
+            "mean_prediction": 43.20373930412374,
+            "bias": 23.437170316269683,
+            "mae": 23.51873787743044,
+            "rmse": 31.945327350527702
+          },
+          {
+            "bin": 1,
+            "count": 1294,
+            "target_min": 34.1,
+            "target_max": 53.63094795,
+            "mean_target": 44.94674562989954,
+            "mean_prediction": 61.28857297398412,
+            "bias": 16.341827344084585,
+            "mae": 17.373080634005728,
+            "rmse": 26.744741183386125
+          }
+        ],
+        "feature_error_slices": {
+          "available": true,
+          "loss_name": "squared_residual",
+          "primary_metric": "rmse",
+          "scope": "inner_validation_only",
+          "boundaries_fit_on": "training_features_only",
+          "baseline_loss": 1161.2986673220507,
+          "rows": 12946,
+          "minimum_support": 324,
+          "slices": [
+            {
+              "feature": "april_max_temp_c",
+              "kind": "numeric",
+              "slice": "[27.778, 30.556)",
+              "count": 2201,
+              "fraction": 0.17001390390854318,
+              "mean_loss": 2017.0791517638697,
+              "loss_ratio": 1.7369167885254229,
+              "mean_residual": 10.22125584922872,
+              "bias_direction": "overprediction"
+            },
+            {
+              "feature": "june_min_temp_c",
+              "kind": "numeric",
+              "slice": "[-inf, 10.556)",
+              "count": 409,
+              "fraction": 0.03159276996755755,
+              "mean_loss": 1985.8006572166894,
+              "loss_ratio": 1.7099827228734674,
+              "mean_residual": 2.5463788687953075,
+              "bias_direction": "overprediction"
+            }
+          ],
+          "residual_definition": "prediction minus target; positive means overprediction, negative means underprediction (log1p scale for RMSLE)",
+          "columns_inspected": 16
+        }
+      },
+      "effective_parent_diff": {
+        "semantic_change": true,
+        "changes": [
+          {
+            "path": "features.temporal_history",
+            "before_present": false,
+            "after": {
+              "time_column": "Year_Factor",
+              "keys": [
+                [
+                  "floor_area",
+                  "building_class",
+                  "State_Factor",
+                  "facility_type",
+                  "year_built"
+                ]
+              ],
+              "smoothing": 2.0
+            }
+          }
+        ],
+        "candidate_fingerprint": "7272968130fa3ac0",
+        "parent_fingerprint": "acc0cbfe88cd40b8"
+      }
+    },
+    {
+      "trial_id": "t006_8c73230e",
+      "status": "ok",
+      "origin": "builtin",
+      "score": 33.862973292156845,
+      "utility": -33.862973292156845,
+      "best_iteration": 422,
+      "candidate": {
+        "family": "catboost",
+        "params": {
+          "iterations": 1200,
+          "depth": 6,
+          "learning_rate": 0.055,
+          "l2_leaf_reg": 5.0,
+          "random_strength": 0.5,
+          "border_count": 128,
+          "early_stopping_rounds": 75
+        },
+        "features": {
+          "temporal_history": {
+            "time_column": "Year_Factor",
+            "keys": [
+              [
+                "floor_area",
+                "building_class",
+                "State_Factor",
+                "facility_type",
+                "year_built"
+              ]
+            ],
+            "smoothing": 2.0
+          },
+          "domain_weighting": "none",
+          "frequency_encoding": false,
+          "row_aggregates": false,
+          "drop_constant": true,
+          "numeric_coercion": true,
+          "parse_datetimes": false,
+          "missing_count": false,
+          "missing_indicators": false,
+          "numeric_coercion_threshold": 0.98,
+          "max_categories": 4096,
+          "min_category_count": 1,
+          "log_skew": false,
+          "category_interactions": false,
+          "pairwise": []
+        },
+        "target_transform": "none",
+        "parent_id": "t001_313ae1c7"
+      },
+      "recipe_complete": true,
+      "temporal_history_diagnostics": {
+        "status": "ok",
+        "rows": 12946,
+        "invalid_time_rows": 0,
+        "strictly_earlier_periods_only": true,
+        "training_support": {
+          "policy": "fit_defined_history_support_v38",
+          "scope": "supplied_fit_rows_only",
+          "key_index": 0,
+          "training_rows": 22054,
+          "training_periods": 3,
+          "warm_training_rows": 8867,
+          "cold_training_rows": 13187,
+          "warm_training_fraction": 0.4020585834769203,
+          "nonzero_training_baseline_rows": 0,
+          "requested_baseline": "none",
+          "effective_baseline": "none",
+          "fallback_applied": false,
+          "reason": "residual_not_requested",
+          "validation_labels_used": false,
+          "query_rows_used": false,
+          "recomputed_for_each_fit": true,
+          "requested_residual_loss": "squared",
+          "effective_loss": "squared",
+          "training_target_scale": "original_target",
+          "fair_c_source": "not_applicable"
+        },
+        "keys": [
+          {
+            "key_index": 0,
+            "cold_rows": 2821,
+            "warm_rows": 10125,
+            "history_available_fraction": 0.7820948555538391,
+            "period_depth_rows": {
+              "0": 2821,
+              "1": 3679,
+              "2": 5343,
+              "3_plus": 1103
+            },
+            "errors": {
+              "cold": {
+                "rows": 2821,
+                "rmse": 52.68771665915412,
+                "mae": 30.1093707446692,
+                "bias": 6.931472808901885,
+                "squared_error_fraction": 0.5275165178422303
+              },
+              "warm": {
+                "rows": 10125,
+                "rmse": 26.320169916563856,
+                "mae": 13.430299900369818,
+                "bias": -1.7911132219539398,
+                "squared_error_fraction": 0.4724834821577696
+              }
+            }
+          }
+        ],
+        "omitted_keys": 0,
+        "full_diagnostics_sha256": "03d61edec8fbeabe31704a117600d314ffa1901ddb0c573b725e90ff2299e501",
+        "scope": "aggregate fitted-window diagnostics; not a quality-gate override"
+      },
+      "diagnostics": {
+        "metric": "rmse",
+        "direction": "minimize",
+        "n_rows": 12946,
+        "score": 33.862973292156845,
+        "rmse": 33.862973292156845,
+        "mae": 17.064755241924626,
+        "r2": 0.6641490553000786,
+        "residual_by_target_decile": [
+          {
+            "bin": 0,
+            "count": 1295,
+            "target_min": 1.105773197,
+            "target_max": 34.09642679,
+            "mean_target": 19.766568987854054,
+            "mean_prediction": 35.515152852800746,
+            "bias": 15.748583864946692,
+            "mae": 18.890577708175297,
+            "rmse": 29.483641657096992
+          },
+          {
+            "bin": 1,
+            "count": 1294,
+            "target_min": 34.1,
+            "target_max": 53.63094795,
+            "mean_target": 44.94674562989954,
+            "mean_prediction": 55.33694565909473,
+            "bias": 10.390200029195201,
+            "mae": 15.954392632939616,
+            "rmse": 25.130244871645765
+          }
+        ],
+        "feature_error_slices": {
+          "available": true,
+          "loss_name": "squared_residual",
+          "primary_metric": "rmse",
+          "scope": "inner_validation_only",
+          "boundaries_fit_on": "training_features_only",
+          "baseline_loss": 1146.7009601853276,
+          "rows": 12946,
+          "minimum_support": 324,
+          "slices": [
+            {
+              "feature": "State_Factor",
+              "kind": "category",
+              "slice": "equals State_8",
+              "count": 810,
+              "fraction": 0.06256758844430713,
+              "mean_loss": 2657.6309194533965,
+              "loss_ratio": 2.3176320695012547,
+              "mean_residual": -0.21039471784273192,
+              "bias_direction": "underprediction"
+            },
+            {
+              "feature": "year_built",
+              "kind": "missingness",
+              "slice": "missing",
+              "count": 527,
+              "fraction": 0.040707554456975124,
+              "mean_loss": 1961.0885044159036,
+              "loss_ratio": 1.7102004554866304,
+              "mean_residual": 4.294332009788492,
+              "bias_direction": "overprediction"
+            }
+          ],
+          "residual_definition": "prediction minus target; positive means overprediction, negative means underprediction (log1p scale for RMSLE)",
+          "columns_inspected": 16
+        }
+      },
+      "effective_parent_diff": {
+        "semantic_change": true,
+        "changes": [
+          {
+            "path": "features.temporal_history",
+            "before_present": false,
+            "after": {
+              "time_column": "Year_Factor",
+              "keys": [
+                [
+                  "floor_area",
+                  "building_class",
+                  "State_Factor",
+                  "facility_type",
+                  "year_built"
+                ]
+              ],
+              "smoothing": 2.0
+            }
+          }
+        ],
+        "candidate_fingerprint": "7af5ad2756be7769",
+        "parent_fingerprint": "0ea9c0164306e841"
+      }
+    },
+    {
+      "trial_id": "t003_c320d1d2",
+      "status": "ok",
+      "origin": "builtin",
+      "score": 35.51451058249888,
+      "utility": -35.51451058249888,
+      "best_iteration": 63,
+      "candidate": {
+        "family": "lightgbm",
+        "params": {
+          "n_estimators": 1500,
+          "learning_rate": 0.04,
+          "num_leaves": 63,
+          "min_child_samples": 35,
+          "colsample_bytree": 0.9,
+          "subsample": 0.85,
+          "subsample_freq": 1,
+          "reg_alpha": 0.05,
+          "reg_lambda": 5.0,
+          "max_bin": 255,
+          "max_depth": -1,
+          "min_child_weight": 0.001,
+          "min_split_gain": 0.0,
+          "early_stopping_rounds": 75,
+          "residual_loss": "squared"
+        },
+        "features": {
+          "temporal_history": {
+            "time_column": "Year_Factor",
+            "keys": [
+              [
+                "floor_area",
+                "building_class",
+                "State_Factor",
+                "facility_type"
+              ]
+            ],
+            "smoothing": 2.0
+          },
+          "domain_weighting": "none",
+          "frequency_encoding": false,
+          "row_aggregates": false,
+          "drop_constant": true,
+          "numeric_coercion": true,
+          "parse_datetimes": false,
+          "missing_count": false,
+          "missing_indicators": false,
+          "numeric_coercion_threshold": 0.98,
+          "max_categories": 4096,
+          "min_category_count": 1,
+          "log_skew": false,
+          "category_interactions": false,
+          "pairwise": []
+        },
+        "target_transform": "none",
+        "parent_id": "t002_bd7d5b2a"
+      },
+      "recipe_complete": true,
+      "temporal_history_diagnostics": {
+        "status": "ok",
+        "rows": 12946,
+        "invalid_time_rows": 0,
+        "strictly_earlier_periods_only": true,
+        "training_support": {
+          "policy": "fit_defined_history_support_v38",
+          "scope": "supplied_fit_rows_only",
+          "key_index": 0,
+          "training_rows": 22054,
+          "training_periods": 3,
+          "warm_training_rows": 9266,
+          "cold_training_rows": 12788,
+          "warm_training_fraction": 0.42015053958465587,
+          "nonzero_training_baseline_rows": 0,
+          "requested_baseline": "none",
+          "effective_baseline": "none",
+          "fallback_applied": false,
+          "reason": "residual_not_requested",
+          "validation_labels_used": false,
+          "query_rows_used": false,
+          "recomputed_for_each_fit": true,
+          "requested_residual_loss": "squared",
+          "effective_loss": "squared",
+          "training_target_scale": "original_target",
+          "fair_c_source": "not_applicable"
+        },
+        "keys": [
+          {
+            "key_index": 0,
+            "cold_rows": 2616,
+            "warm_rows": 10330,
+            "history_available_fraction": 0.7979298625057933,
+            "period_depth_rows": {
+              "0": 2616,
+              "1": 3372,
+              "2": 5678,
+              "3_plus": 1280
+            },
+            "errors": {
+              "cold": {
+                "rows": 2616,
+                "rmse": 55.130806786123074,
+                "mae": 32.16363098212578,
+                "bias": 10.76810917828111,
+                "squared_error_fraction": 0.48694416344958347
+              },
+              "warm": {
+                "rows": 10330,
+                "rmse": 28.47775772809429,
+                "mae": 15.4205643726401,
+                "bias": 4.156216265301896,
+                "squared_error_fraction": 0.5130558365504164
+              }
+            }
+          }
+        ],
+        "omitted_keys": 0,
+        "full_diagnostics_sha256": "00b5dced91b6040f73538c8a4c4b667d7b8185b63b5609b0f754dc40cbccd2d6",
+        "scope": "aggregate fitted-window diagnostics; not a quality-gate override"
+      },
+      "diagnostics": {
+        "metric": "rmse",
+        "direction": "minimize",
+        "n_rows": 12946,
+        "score": 35.51451058249888,
+        "rmse": 35.51451058249888,
+        "mae": 18.803838144493536,
+        "r2": 0.6305904944938295,
+        "residual_by_target_decile": [
+          {
+            "bin": 0,
+            "count": 1295,
+            "target_min": 1.105773197,
+            "target_max": 34.09642679,
+            "mean_target": 19.766568987854054,
+            "mean_prediction": 46.376194994385386,
+            "bias": 26.609626006531343,
+            "mae": 26.643583459534057,
+            "rmse": 34.923815267760624
+          },
+          {
+            "bin": 1,
+            "count": 1294,
+            "target_min": 34.1,
+            "target_max": 53.63094795,
+            "mean_target": 44.94674562989954,
+            "mean_prediction": 63.874843424120456,
+            "bias": 18.928097794220925,
+            "mae": 19.94430993542339,
+            "rmse": 29.176146285110896
+          }
+        ],
+        "feature_error_slices": {
+          "available": true,
+          "loss_name": "squared_residual",
+          "primary_metric": "rmse",
+          "scope": "inner_validation_only",
+          "boundaries_fit_on": "training_features_only",
+          "baseline_loss": 1261.2804619144247,
+          "rows": 12946,
+          "minimum_support": 324,
+          "slices": [
+            {
+              "feature": "april_max_temp_c",
+              "kind": "numeric",
+              "slice": "[27.778, 30.556)",
+              "count": 2201,
+              "fraction": 0.17001390390854318,
+              "mean_loss": 2117.4342050277505,
+              "loss_ratio": 1.678797277025777,
+              "mean_residual": 11.838950818476313,
+              "bias_direction": "overprediction"
+            },
+            {
+              "feature": "energy_star_rating",
+              "kind": "numeric",
+              "slice": "[-inf, 47)",
+              "count": 3535,
+              "fraction": 0.27305731500077246,
+              "mean_loss": 2101.3350490427397,
+              "loss_ratio": 1.6660331405223265,
+              "mean_residual": 6.584424989903753,
+              "bias_direction": "overprediction"
+            }
+          ],
+          "residual_definition": "prediction minus target; positive means overprediction, negative means underprediction (log1p scale for RMSLE)",
+          "columns_inspected": 16
+        }
+      },
+      "effective_parent_diff": {
+        "semantic_change": true,
+        "changes": [
+          {
+            "path": "features.temporal_history",
+            "before_present": false,
+            "after": {
+              "time_column": "Year_Factor",
+              "keys": [
+                [
+                  "floor_area",
+                  "building_class",
+                  "State_Factor",
+                  "facility_type"
+                ]
+              ],
+              "smoothing": 2.0
+            }
+          }
+        ],
+        "candidate_fingerprint": "9edc584f637f1595",
+        "parent_fingerprint": "acc0cbfe88cd40b8"
+      }
+    },
+    {
+      "trial_id": "t004_8ede12da",
+      "status": "ok",
+      "origin": "builtin",
+      "score": 35.97960372803333,
+      "utility": -35.97960372803333,
+      "best_iteration": 334,
+      "candidate": {
+        "family": "catboost",
+        "params": {
+          "iterations": 1200,
+          "depth": 6,
+          "learning_rate": 0.055,
+          "l2_leaf_reg": 5.0,
+          "random_strength": 0.5,
+          "border_count": 128,
+          "early_stopping_rounds": 75
+        },
+        "features": {
+          "temporal_history": {
+            "time_column": "Year_Factor",
+            "keys": [
+              [
+                "floor_area",
+                "building_class",
+                "State_Factor",
+                "facility_type"
+              ]
+            ],
+            "smoothing": 2.0
+          },
+          "domain_weighting": "none",
+          "frequency_encoding": false,
+          "row_aggregates": false,
+          "drop_constant": true,
+          "numeric_coercion": true,
+          "parse_datetimes": false,
+          "missing_count": false,
+          "missing_indicators": false,
+          "numeric_coercion_threshold": 0.98,
+          "max_categories": 4096,
+          "min_category_count": 1,
+          "log_skew": false,
+          "category_interactions": false,
+          "pairwise": []
+        },
+        "target_transform": "none",
+        "parent_id": "t001_313ae1c7"
+      },
+      "recipe_complete": true,
+      "temporal_history_diagnostics": {
+        "status": "ok",
+        "rows": 12946,
+        "invalid_time_rows": 0,
+        "strictly_earlier_periods_only": true,
+        "training_support": {
+          "policy": "fit_defined_history_support_v38",
+          "scope": "supplied_fit_rows_only",
+          "key_index": 0,
+          "training_rows": 22054,
+          "training_periods": 3,
+          "warm_training_rows": 9266,
+          "cold_training_rows": 12788,
+          "warm_training_fraction": 0.42015053958465587,
+          "nonzero_training_baseline_rows": 0,
+          "requested_baseline": "none",
+          "effective_baseline": "none",
+          "fallback_applied": false,
+          "reason": "residual_not_requested",
+          "validation_labels_used": false,
+          "query_rows_used": false,
+          "recomputed_for_each_fit": true,
+          "requested_residual_loss": "squared",
+          "effective_loss": "squared",
+          "training_target_scale": "original_target",
+          "fair_c_source": "not_applicable"
+        },
+        "keys": [
+          {
+            "key_index": 0,
+            "cold_rows": 2616,
+            "warm_rows": 10330,
+            "history_available_fraction": 0.7979298625057933,
+            "period_depth_rows": {
+              "0": 2616,
+              "1": 3372,
+              "2": 5678,
+              "3_plus": 1280
+            },
+            "errors": {
+              "cold": {
+                "rows": 2616,
+                "rmse": 53.466960523177825,
+                "mae": 30.184972759520075,
+                "bias": 5.684605283678572,
+                "squared_error_fraction": 0.4462316574583139
+              },
+              "warm": {
+                "rows": 10330,
+                "rmse": 29.973542812767672,
+                "mae": 15.186052625254693,
+                "bias": -3.50223909653928,
+                "squared_error_fraction": 0.5537683425416863
+              }
+            }
+          }
+        ],
+        "omitted_keys": 0,
+        "full_diagnostics_sha256": "939d7d466070c9872485ec83ca8fd80c965153bb9c2a2b6e22df9a54ad7d98fa",
+        "scope": "aggregate fitted-window diagnostics; not a quality-gate override"
+      },
+      "diagnostics": {
+        "metric": "rmse",
+        "direction": "minimize",
+        "n_rows": 12946,
+        "score": 35.97960372803333,
+        "rmse": 35.97960372803333,
+        "mae": 18.216886479050324,
+        "r2": 0.6208516680246967,
+        "residual_by_target_decile": [
+          {
+            "bin": 0,
+            "count": 1295,
+            "target_min": 1.105773197,
+            "target_max": 34.09642679,
+            "mean_target": 19.766568987854054,
+            "mean_prediction": 39.72532254213672,
+            "bias": 19.958753554282673,
+            "mae": 21.720350039194148,
+            "rmse": 30.891002651452624
+          },
+          {
+            "bin": 1,
+            "count": 1294,
+            "target_min": 34.1,
+            "target_max": 53.63094795,
+            "mean_target": 44.94674562989954,
+            "mean_prediction": 56.61936143461929,
+            "bias": 11.672615804719758,
+            "mae": 16.68513668892177,
+            "rmse": 24.688880614308772
+          }
+        ],
+        "feature_error_slices": {
+          "available": true,
+          "loss_name": "squared_residual",
+          "primary_metric": "rmse",
+          "scope": "inner_validation_only",
+          "boundaries_fit_on": "training_features_only",
+          "baseline_loss": 1294.5318844263102,
+          "rows": 12946,
+          "minimum_support": 324,
+          "slices": [
+            {
+              "feature": "september_avg_temp_c",
+              "kind": "numeric",
+              "slice": "[-inf, 19.926)",
+              "count": 387,
+              "fraction": 0.029893403367835625,
+              "mean_loss": 3137.686974421096,
+              "loss_ratio": 2.423800458040943,
+              "mean_residual": -0.16531548055787926,
+              "bias_direction": "underprediction"
+            },
+            {
+              "feature": "august_avg_temp_c",
+              "kind": "numeric",
+              "slice": "[23.665, 24.83)",
+              "count": 721,
+              "fraction": 0.055692878109068436,
+              "mean_loss": 3015.941546863153,
+              "loss_ratio": 2.329754549228202,
+              "mean_residual": 0.24616112557699388,
+              "bias_direction": "overprediction"
+            }
+          ],
+          "residual_definition": "prediction minus target; positive means overprediction, negative means underprediction (log1p scale for RMSLE)",
+          "columns_inspected": 16
+        }
+      },
+      "effective_parent_diff": {
+        "semantic_change": true,
+        "changes": [
+          {
+            "path": "features.temporal_history",
+            "before_present": false,
+            "after": {
+              "time_column": "Year_Factor",
+              "keys": [
+                [
+                  "floor_area",
+                  "building_class",
+                  "State_Factor",
+                  "facility_type"
+                ]
+              ],
+              "smoothing": 2.0
+            }
+          }
+        ],
+        "candidate_fingerprint": "11e1d557befebc4c",
+        "parent_fingerprint": "0ea9c0164306e841"
+      }
+    }
+  ],
+  "budget": {
+    "remaining_wall_seconds": 10570.53,
+    "refit_reserve_seconds": 24.92,
+    "review_reserve_seconds": 180.0,
+    "trial_slots_remaining": 9993,
+    "max_new_candidates": 2,
+    "per_trial_seconds": 720,
+    "threads": 8,
+    "memory_mb": 24576,
+    "pending_candidates": 0,
+    "secondary_fit_slots_remaining": 40000,
+    "context_omissions": {
+      "anchor_trial_id": {
+        "reason": "whole_item_exceeds_context_budget",
+        "source_sha256": "279b8a2da8e4b61e4d89f740d77656a659dd2d946dffd5f187cce74f6d9ffe10",
+        "source_characters": 15,
+        "executable": false
+      },
+      "admission_split_hashes": {
+        "reason": "whole_item_exceeds_context_budget",
+        "source_sha256": "d64b2e15706432d0545ff973da7fa745c55e2b47de463aaf25b487383cb130ae",
+        "source_characters": 135,
+        "executable": false,
+        "item_count": 2
+      },
+      "remaining_builtin_recipes": {
+        "reason": "whole_item_exceeds_context_budget",
+        "source_sha256": "eb97716646ca9053b566c9a1f233a19804fa498f17aec4bad30ff4842f74b61b",
+        "source_characters": 11615,
+        "executable": false,
+        "item_count": 12
+      }
+    }
+  },
+  "llm_budget": {
+    "calls_remaining": 9223372036854775807,
+    "output_tokens_remaining": 9223372036854775807,
+    "calls_unlimited": true,
+    "output_tokens_unlimited": true,
+    "calls_reserved_for_review": 1,
+    "output_tokens_reserved_for_review": 3200,
+    "additional_reserved_calls": 0,
+    "review_due": false,
+    "can_start_research": true,
+    "can_start_codegen": true,
+    "soft_token_reserve": true,
+    "largest_observed_output_charge": 3200,
+    "final_review_attempted": false
+  },
+  "research_skills": [
+    {
+      "id": "hypothesis_validation",
+      "procedure": [
+        "State an observed weakness, a proposed mechanism and an observable refutation separately.",
+        "Read decision_options and selection_policy. Primary gains alone cannot promote supervised LLM recipes: validate exact promising changes, revise rejected ones, or retain the automatic anchor. Changed descendants do not inherit confirmation; spend the finite secondary-fit budget on a few falsifiable hypotheses."
+      ],
+      "tools": [
+        "inspect_trial",
+        "validate_recipe_pair"
+      ],
+      "sha256": "31f0b855e8e4d36d79387d9193a1b08cbb474efa94cad67fed8e0d0254350c34"
+    },
+    {
+      "id": "semantic_feature_ablation",
+      "procedure": [
+        "Use dictionary descriptions, units and observed error slices to choose a small feature hypothesis. Column spelling or importance alone does not establish a physical relationship.",
+        "For comparable directional quantities consider a dimensionless asymmetry or nonnegative log difference; for a count and its exposure consider a rate. Handle zero, missing and nonfinite values explicitly; choose an epsilon consistent with units. Preserve original columns."
+      ],
+      "tools": [
+        "feature_request",
+        "inspect_trial",
+        "ablate_feature_code",
+        "validate_recipe_pair"
+      ],
+      "sha256": "d824b9f9276ad3f8e4a9d7b4833a60641cd405be8921948083b897885a93428e"
+    },
+    {
+      "id": "repeated_entity_regression",
+      "procedure": [
+        "Check time order, repeated-entity evidence and train/test support before constructing historical features.",
+        "Use temporal_history only with schema-derived keys. Every target-history and covariate-lag value must come from strictly earlier training times; same-period rows cannot reveal each other's targets."
+      ],
+      "tools": [
+        "temporal_history",
+        "inspect_trial",
+        "validate_recipe_pair"
+      ],
+      "sha256": "8f8917ef0bbdea71a13803721165008f6f403de6e3916e1324b54ffb1afc2295"
+    },
+    {
+      "id": "inspect_before_transform",
+      "procedure": [
+        "Use inspect_data for one to three schema-derived columns: train/validation/test distributions, train-defined bins, missingness, tails, new categories, and text length. Test features reveal support, never test accuracy or labels.",
+        "A distribution shift or skew is an observation, not a proof that normalization improves prediction. State the expected model benefit and a numerical rejection criterion."
+      ],
+      "tools": [
+        "inspect_data",
+        "inspect_trial",
+        "inspect_errors",
+        "ablate_feature_code",
+        "fitted_transforms"
+      ],
+      "sha256": "6ab1edcdbaa2c64e80ee2f9fa87d66a8169421a4c68791f5ac6bee392fec3bef"
+    },
+    {
+      "id": "representation_family_transfer",
+      "procedure": [
+        "Check the full experiment ledger for underexplored families before repeatedly tuning the same branch. A successful representation may need a different learner; family diversity is a hypothesis, never a quota or proof of gain.",
+        "Use propose_family_transfer with source_trial_id, a different catboost/lightgbm/xgboost family, a complete new params object, reason and grounded evidence_claims. The executor preserves features, history/residual baseline, target transform, cleaning, weights and verified generated code. It does not copy source iteration counts or family-specific parameters."
+      ],
+      "tools": [
+        "propose_family_transfer",
+        "inspect_trial",
+        "validate_recipe_pair"
+      ],
+      "sha256": "c01a5550e4fdb8147fa0144500fb47813ceb3522c1f5730a3b01094db9acfb1c"
+    },
+    {
+      "id": "explicit_ensemble_hypothesis",
+      "procedure": [
+        "Choose two to five successful ordinary primary models with complementary measured errors. inspect_ensemble compares their aligned cached validation predictions under your fixed positive weights (equal if omitted), with residual/probability correlations and utility gain. This is adaptive primary evidence, not OOF training data or independent confirmation; it never optimizes weights or trains a model.",
+        "propose_blend uses fixed positive weights by default, or weight_mode=oof with those weights as seeds and folds=2..4(default3). propose_stack uses folds=2..4 and ridge/logistic meta. Learned blend weights and the meta learner must train on complete train-only OOF predictions, never training or validation predictions. Use only observed member_ids, never arbitrary recipes, recursive ensembles or downloads. These tools queue an atomic hypothesis for normal primary/secondary/confirmation/refit guards."
+      ],
+      "tools": [
+        "inspect_ensemble",
+        "propose_blend",
+        "propose_stack",
+        "validate_recipe_pair"
+      ],
+      "sha256": "23bd6bd3cc21e501b455c630ac4035d03eea1ab16365d8b8de31ce2e1446fdfe"
+    },
+    {
+      "id": "training_row_cleaning",
+      "procedure": [
+        "Start with inspect_data and inspect_errors on an existing parent. A long feature tail, rare category or large residual is not evidence of a bad row; legitimate extremes may dominate the task loss. State a falsifiable reason before changing training rows.",
+        "Use the optional candidate cleaning object only on training X: method=iqr, mad or isolation_forest; action=downweight or drop. Never remove validation/test rows or fit the detector on them. Keep max_fraction at most0.10 and inspect actual affected rows, retained support and min_per_class safeguards; labels may veto unsafe removal, never choose the detector's outliers."
+      ],
+      "tools": [
+        "inspect_data",
+        "inspect_errors",
+        "inspect_trial",
+        "validate_recipe_pair",
+        "cleaning"
+      ],
+      "sha256": "ac3673679b08dd12c518c0a51030676f8f4bce89d19f21518ba34c65ad67eea2"
+    },
+    {
+      "id": "model_family_comparison",
+      "procedure": [
+        "Inspect distributions and the existing parent's errors before choosing a family. Compare a measured tree/linear anchor with one different inductive assumption on the same validation rows; preserve its features, cleaning, target transform and weighting unless a documented family constraint requires a separate stated change.",
+        "For regression, family=knn tests local smoothness and family=linear_svm uses LinearSVR for a regularized linear relationship. Tail extrapolation and irrelevant distance dimensions can break kNN. GaussianNB and multiclass decomposition are unavailable for regression; retain original-scale RMSE and any parent target transform."
+      ],
+      "tools": [
+        "inspect_data",
+        "inspect_errors",
+        "inspect_trial",
+        "validate_recipe_pair",
+        "family",
+        "params"
+      ],
+      "sha256": "aed0dc26b120199f66cfaa8fbc2cdd6a10b47390113d18b12eb8dabc6ef31968"
+    }
+  ],
+  "experiment_ledger": {
+    "scope": "all attempted trials in this run, summarized; no cross-task learned weights",
+    "total_trials": 7,
+    "family_count": 2,
+    "adverse_comparisons_total": 0,
+    "failures_total": 0,
+    "best_by_family": [
+      {
+        "trial_id": "t005_27a1efac",
+        "family": "lightgbm",
+        "score": 34.077832491548676,
+        "utility": -34.077832491548676,
+        "semantic_fingerprint": "7272968130fa3ac0"
+      },
+      {
+        "trial_id": "t006_8c73230e",
+        "family": "catboost",
+        "score": 33.862973292156845,
+        "utility": -33.862973292156845,
+        "semantic_fingerprint": "7af5ad2756be7769"
+      }
+    ],
+    "adverse_parent_comparisons": [],
+    "failed_trials": [],
+    "omitted_adverse_comparisons": 0,
+    "omitted_failures": 0,
+    "retrieval": "inspect_trial returns the exact saved recipe/outcome for an observed trial_id",
+    "omitted_family_bests": 0
+  },
+  "research_results": [],
+  "parent_comparisons": [
+    {
+      "parent_id": "t002_bd7d5b2a",
+      "child_id": "t003_c320d1d2",
+      "parent_score": 43.98716696842748,
+      "child_score": 35.51451058249888,
+      "utility_delta": 8.472656385928602,
+      "changed_components": [
+        "structured_features"
+      ],
+      "effective_parent_diff": {
+        "semantic_change": true,
+        "changes": [
+          {
+            "path": "features.temporal_history",
+            "before_present": false,
+            "after": {
+              "time_column": "Year_Factor",
+              "keys": [
+                [
+                  "floor_area",
+                  "building_class",
+                  "State_Factor",
+                  "facility_type"
+                ]
+              ],
+              "smoothing": 2.0
+            }
+          }
+        ],
+        "candidate_fingerprint": "9edc584f637f1595",
+        "parent_fingerprint": "acc0cbfe88cd40b8"
+      },
+      "outcome": "improved",
+      "interpretation": "Measured on the same inner split; adaptive comparison, not independent or causal evidence."
+    },
+    {
+      "parent_id": "t001_313ae1c7",
+      "child_id": "t004_8ede12da",
+      "parent_score": 45.30527196877213,
+      "child_score": 35.97960372803333,
+      "utility_delta": 9.3256682407388,
+      "changed_components": [
+        "structured_features"
+      ],
+      "effective_parent_diff": {
+        "semantic_change": true,
+        "changes": [
+          {
+            "path": "features.temporal_history",
+            "before_present": false,
+            "after": {
+              "time_column": "Year_Factor",
+              "keys": [
+                [
+                  "floor_area",
+                  "building_class",
+                  "State_Factor",
+                  "facility_type"
+                ]
+              ],
+              "smoothing": 2.0
+            }
+          }
+        ],
+        "candidate_fingerprint": "11e1d557befebc4c",
+        "parent_fingerprint": "0ea9c0164306e841"
+      },
+      "outcome": "improved",
+      "interpretation": "Measured on the same inner split; adaptive comparison, not independent or causal evidence."
+    },
+    {
+      "parent_id": "t002_bd7d5b2a",
+      "child_id": "t005_27a1efac",
+      "parent_score": 43.98716696842748,
+      "child_score": 34.077832491548676,
+      "utility_delta": 9.909334476878804,
+      "changed_components": [
+        "structured_features"
+      ],
+      "effective_parent_diff": {
+        "semantic_change": true,
+        "changes": [
+          {
+            "path": "features.temporal_history",
+            "before_present": false,
+            "after": {
+              "time_column": "Year_Factor",
+              "keys": [
+                [
+                  "floor_area",
+                  "building_class",
+                  "State_Factor",
+                  "facility_type",
+                  "year_built"
+                ]
+              ],
+              "smoothing": 2.0
+            }
+          }
+        ],
+        "candidate_fingerprint": "7272968130fa3ac0",
+        "parent_fingerprint": "acc0cbfe88cd40b8"
+      },
+      "outcome": "improved",
+      "interpretation": "Measured on the same inner split; adaptive comparison, not independent or causal evidence."
+    },
+    {
+      "parent_id": "t001_313ae1c7",
+      "child_id": "t006_8c73230e",
+      "parent_score": 45.30527196877213,
+      "child_score": 33.862973292156845,
+      "utility_delta": 11.442298676615287,
+      "changed_components": [
+        "structured_features"
+      ],
+      "effective_parent_diff": {
+        "semantic_change": true,
+        "changes": [
+          {
+            "path": "features.temporal_history",
+            "before_present": false,
+            "after": {
+              "time_column": "Year_Factor",
+              "keys": [
+                [
+                  "floor_area",
+                  "building_class",
+                  "State_Factor",
+                  "facility_type",
+                  "year_built"
+                ]
+              ],
+              "smoothing": 2.0
+            }
+          }
+        ],
+        "candidate_fingerprint": "7af5ad2756be7769",
+        "parent_fingerprint": "0ea9c0164306e841"
+      },
+      "outcome": "improved",
+      "interpretation": "Measured on the same inner split; adaptive comparison, not independent or causal evidence."
+    }
+  ],
+  "recent_proposal_rejections": [
+    {
+      "stage": "queue",
+      "reason": "builtin_duplicate",
+      "rejection_index": 0,
+      "fingerprint": "7c8e6e8b1fed4886",
+      "parent_id": "t002_bd7d5b2a",
+      "proposal_call": 1,
+      "request_sha256": "1ef6bfa631aba466d969e097361a93af4ba01b7e5c1f1ca4628f13c75bdb75ef",
+      "intent": {
+        "source": "effective_parent_changes",
+        "changes": [
+          {
+            "path": "features.temporal_history",
+            "before_present": false,
+            "after": {
+              "time_column": "Year_Factor",
+              "keys": [
+                [
+                  "floor_area",
+                  "building_class",
+                  "State_Factor",
+                  "facility_type",
+                  "year_built"
+                ]
+              ],
+              "smoothing": 2.0,
+              "residual_baseline": "last_mean"
+            }
+          }
+        ],
+        "omitted_changes": 0,
+        "identity_sha256": "30d72725bd6f5003091b87b19675ab8b0017a01cce3730d37cb86b98f62d200d"
+      },
+      "record_id": "660f2b0be2f8ee2c564a5c3bfbaf68eb6faf09c75d412608aa9b376885b071b8",
+      "details_omitted_for_budget": true
+    }
+  ],
+  "llm_time_allowance_seconds": 180.0,
+  "request": "Choose one affordable experiment or tool. Cite delivered facts, copy exact parents, respect budgets.",
+  "search_state": {
+    "phase": "adaptive_search",
+    "primary_attempts": 7,
+    "phase_seconds": {
+      "planning": 13.073087095006485,
+      "candidate_search": 0.0160377230058657,
+      "primary_fit": 23.92229301002226,
+      "selection": 0.6043736119900132
+    },
+    "coverage": {
+      "scope": "observed_primary_search_not_final_admission",
+      "families": {
+        "catboost": {
+          "attempted": 3,
+          "successful": 3,
+          "llm_proposed": 0,
+          "representations": 3,
+          "wall_seconds": 12.118332721001934
+        },
+        "lightgbm": {
+          "attempted": 4,
+          "successful": 4,
+          "llm_proposed": 0,
+          "representations": 3,
+          "wall_seconds": 11.75858483101183
+        }
+      },
+      "autonomous_mutation_selections": 4,
+      "exploration_schedule": "bounded_measured_cost_and_negative_evidence_family_exploration",
+      "family_mutation_selections": {
+        "lightgbm": 2,
+        "catboost": 2
+      },
+      "pending_metadata_limit": 32,
+      "ready_queue_limit": 4,
+      "last_enqueue_deferrals": [],
+      "idea_scheduling": {
+        "policy": "source_evidence_primary_cost_with_fifo_probe_v35",
+        "scope": "pending_llm_primary_dispatch_only_not_complete_cycle_or_final_selection",
+        "mode": "source_evidence_then_primary_cost",
+        "external_dispatches": 0,
+        "candidate_gains_unmeasured": true,
+        "costs_are_estimates": true,
+        "complete_cycle_guard_owner": "Engine",
+        "ready": [],
+        "deferred_count": 0
+      },
+      "allocation_deferrals": [],
+      "allocation_policy": {
+        "observations": "primary_only",
+        "negative_reference": "best_first_three_attempts",
+        "family_warmup_completed_variants": 2,
+        "adverse_family_measured_wall_fraction": 0.1,
+        "minimum_adverse_family_seconds": 30.0,
+        "explicit_new_llm_recipe_run_fraction": 0.12,
+        "explicit_llm_allowance_spending": "measured_explicit_origin_primary_fits_shared_per_family",
+        "estimated_cost_is_not_measured_runtime": true,
+        "run_budget_seconds": 10620.0
+      }
+    },
+    "frontier": [
+      {
+        "trial_id": "t006_8c73230e",
+        "family": "catboost",
+        "score": 33.862973292156845,
+        "primary_seconds": 4.073668369994266,
+        "publication_state": "primary_only"
+      },
+      {
+        "trial_id": "t005_27a1efac",
+        "family": "lightgbm",
+        "score": 34.077832491548676,
+        "primary_seconds": 2.5989615180005785,
+        "publication_state": "primary_only"
+      },
+      {
+        "trial_id": "t003_c320d1d2",
+        "family": "lightgbm",
+        "score": 35.51451058249888,
+        "primary_seconds": 3.4239125809981488,
+        "publication_state": "primary_only"
+      },
+      {
+        "trial_id": "t004_8ede12da",
+        "family": "catboost",
+        "score": 35.97960372803333,
+        "primary_seconds": 4.348871448004502,
+        "publication_state": "primary_only"
+      },
+      {
+        "trial_id": "t002_bd7d5b2a",
+        "family": "lightgbm",
+        "score": 43.98716696842748,
+        "primary_seconds": 3.2731699100113474,
+        "publication_state": "primary_only"
+      },
+      {
+        "trial_id": "t001_313ae1c7",
+        "family": "catboost",
+        "score": 45.30527196877213,
+        "primary_seconds": 3.6957929030031664,
+        "publication_state": "primary_only"
+      }
+    ],
+    "pending": {
+      "pending_count": 0,
+      "affordable_count": 0,
+      "deferred_count": 0,
+      "cost_limit_seconds": 576.0,
+      "candidates": [],
+      "queue_mutated": false
+    },
+    "next_admission": {
+      "trial_id": "t006_8c73230e",
+      "estimated_seconds": 40.0,
+      "dispatch_seconds": 70.0,
+      "required_new_fits": 4,
+      "blocked_terminal_fits": 0,
+      "cached_fits": 0
+    },
+    "selection_policy": "Exploration may use valid unconfirmed/negative recipes; final comparison still requires exact checks. Weak single models may be components of separately validated whole blends."
+  },
+  "research_memory": {
+    "schema_version": 1,
+    "archive_sha256": "fd568a26d352c66655bb4a5a5f684a3de66f9adf391482751d0fdd498cfc5986",
+    "history_sha256": "e14784d2b9fe91e72262d538336a190838a6acd3f3371dc15c4b20bf3eb17197",
+    "research_results_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "scope": "Adaptive development only; ancestry is structural, not causal.",
+    "latest_llm_parent_comparison": null,
+    "negative_secondary_comparisons": [],
+    "secondary_comparisons_total": 0,
+    "adverse_comparisons_total": 0,
+    "adverse_comparisons_visible": 0,
+    "all_adverse_comparisons_visible": true,
+    "omitted_adverse": {
+      "count": 0,
+      "identity_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "retrieval": "Persisted archive secondary_comparisons; no omitted outcome is assumed positive.",
+      "identities": []
+    },
+    "visible_comparisons_with_fold_details_omitted": 0,
+    "archive_file": "research_memory_fd568a26d352c66655bb4a5a5f684a3de66f9adf391482751d0fdd498cfc5986.json",
+    "archive_persisted": true
+  },
+  "proposal_rejection_feedback": {
+    "observed_count": 1,
+    "history_identity_sha256": "de7431085492be5a9af5af614c71467be34a4e87828746b8674c8c9d83b5faae",
+    "scope": "Admission outcomes, not model scores; history hash includes visible and omitted records.",
+    "visible_count": 1,
+    "omitted_count": 0
+  },
+  "response_constraints": {
+    "max_candidates": 2,
+    "max_research_actions": 1,
+    "already_scheduled": [],
+    "already_scheduled_catalogue_state": "explicitly_omitted",
+    "already_scheduled_source_sha256": "eb97716646ca9053b566c9a1f233a19804fa498f17aec4bad30ff4842f74b61b",
+    "already_scheduled_scope": "Exact effective recipes including defaults; these are exclusions, not suggestions. The original budget catalogue remains authoritative.",
+    "choose_exactly_one_root": [
+      "candidates",
+      "research_actions"
+    ],
+    "child_required_sibling_keys": [
+      "parent_id",
+      "overrides",
+      "hypothesis",
+      "evidence_claims"
+    ],
+    "overrides_allowed_keys": [
+      "class_weight_power",
+      "cleaning",
+      "feature_code",
+      "feature_code_sha256",
+      "feature_request",
+      "features",
+      "max_class_weight",
+      "params",
+      "target_transform"
+    ],
+    "recipe_control_locations": {
+      "class_weight_power": {
+        "standalone": "candidates[i].class_weight_power",
+        "child": "candidates[i].overrides.class_weight_power"
+      },
+      "cleaning": {
+        "standalone": "candidates[i].cleaning",
+        "child": "candidates[i].overrides.cleaning"
+      },
+      "family": {
+        "standalone": "candidates[i].family",
+        "child": "not editable; use family-transfer tool"
+      },
+      "feature_code": {
+        "standalone": "candidates[i].feature_code",
+        "child": "candidates[i].overrides.feature_code"
+      },
+      "feature_code_sha256": {
+        "standalone": "candidates[i].feature_code_sha256",
+        "child": "candidates[i].overrides.feature_code_sha256"
+      },
+      "feature_request": {
+        "standalone": "candidates[i].feature_request",
+        "child": "candidates[i].overrides.feature_request"
+      },
+      "features": {
+        "standalone": "candidates[i].features",
+        "child": "candidates[i].overrides.features"
+      },
+      "max_class_weight": {
+        "standalone": "candidates[i].max_class_weight",
+        "child": "candidates[i].overrides.max_class_weight"
+      },
+      "params": {
+        "standalone": "candidates[i].params",
+        "child": "candidates[i].overrides.params"
+      },
+      "target_transform": {
+        "standalone": "candidates[i].target_transform",
+        "child": "candidates[i].overrides.target_transform"
+      }
+    },
+    "params_excluded_recipe_controls": [
+      "class_weight_power",
+      "cleaning",
+      "family",
+      "feature_code",
+      "feature_code_sha256",
+      "feature_request",
+      "features",
+      "max_class_weight",
+      "params",
+      "target_transform"
+    ],
+    "family_params_allowed_keys": {
+      "anomaly_ensemble": [
+        "include_lof",
+        "max_features",
+        "max_samples",
+        "n_estimators",
+        "n_neighbors"
+      ],
+      "catboost": [
+        "bagging_temperature",
+        "best_iteration",
+        "bootstrap_type",
+        "border_count",
+        "depth",
+        "early_stopping_rounds",
+        "grow_policy",
+        "iterations",
+        "l2_leaf_reg",
+        "leaf_estimation_iterations",
+        "learning_rate",
+        "max_leaves",
+        "min_data_in_leaf",
+        "model_size_reg",
+        "n_estimators",
+        "one_hot_max_size",
+        "random_strength",
+        "rsm",
+        "subsample"
+      ],
+      "catboost_ranker": [
+        "best_iteration",
+        "border_count",
+        "depth",
+        "early_stopping_rounds",
+        "iterations",
+        "l2_leaf_reg",
+        "learning_rate",
+        "n_estimators",
+        "random_strength"
+      ],
+      "ecod": [],
+      "extra_trees": [
+        "best_iteration",
+        "bootstrap",
+        "criterion",
+        "max_depth",
+        "max_features",
+        "max_samples",
+        "min_samples_leaf",
+        "min_samples_split",
+        "n_estimators"
+      ],
+      "gaussian_mixture": [
+        "covariance_type",
+        "max_iter",
+        "n_clusters",
+        "n_init",
+        "reg_covar",
+        "tol"
+      ],
+      "gaussian_nb": [
+        "multiclass_strategy",
+        "var_smoothing"
+      ],
+      "histgb": [
+        "best_iteration",
+        "early_stopping_rounds",
+        "l2_regularization",
+        "learning_rate",
+        "max_bins",
+        "max_depth",
+        "max_features",
+        "max_iter",
+        "max_leaf_nodes",
+        "min_samples_leaf",
+        "n_estimators"
+      ],
+      "isolation_forest": [
+        "max_features",
+        "max_samples",
+        "n_estimators"
+      ],
+      "kmeans": [
+        "max_iter",
+        "n_clusters",
+        "n_init",
+        "tol"
+      ],
+      "knn": [
+        "n_neighbors",
+        "p",
+        "weights"
+      ],
+      "lightgbm": [
+        "best_iteration",
+        "cat_l2",
+        "cat_smooth",
+        "colsample_bytree",
+        "early_stopping_rounds",
+        "extra_trees",
+        "iterations",
+        "learning_rate",
+        "linear_tree",
+        "max_bin",
+        "max_cat_threshold",
+        "max_cat_to_onehot",
+        "max_depth",
+        "min_child_samples",
+        "min_child_weight",
+        "min_data_in_bin",
+        "min_split_gain",
+        "n_estimators",
+        "num_leaves",
+        "objective",
+        "path_smooth",
+        "reg_alpha",
+        "reg_lambda",
+        "residual_loss",
+        "subsample",
+        "subsample_freq"
+      ],
+      "lightgbm_ranker": [
+        "best_iteration",
+        "colsample_bytree",
+        "early_stopping_rounds",
+        "lambdarank_norm",
+        "lambdarank_truncation_level",
+        "learning_rate",
+        "max_depth",
+        "min_child_samples",
+        "n_estimators",
+        "num_leaves",
+        "objective",
+        "reg_alpha",
+        "reg_lambda",
+        "subsample",
+        "subsample_freq"
+      ],
+      "linear": [
+        "C",
+        "alpha",
+        "l1_ratio",
+        "max_iter",
+        "penalty",
+        "solver",
+        "tol"
+      ],
+      "linear_svm": [
+        "C",
+        "epsilon",
+        "loss",
+        "max_iter",
+        "multiclass_strategy",
+        "tol"
+      ],
+      "llm_ensemble": [],
+      "lof": [
+        "n_neighbors",
+        "p"
+      ],
+      "minibatch_kmeans": [
+        "batch_size",
+        "max_iter",
+        "n_clusters",
+        "n_init",
+        "tol"
+      ],
+      "tabm": [
+        "batch_size",
+        "best_iteration",
+        "d_block",
+        "dropout",
+        "gradient_clip",
+        "k",
+        "learning_rate",
+        "max_categories",
+        "max_epochs",
+        "max_onehot_features",
+        "min_delta",
+        "n_blocks",
+        "numeric_transform",
+        "patience",
+        "prediction_batch_size",
+        "weight_decay"
+      ],
+      "text_linear": [
+        "C",
+        "alpha",
+        "best_iteration",
+        "max_iter",
+        "tol"
+      ],
+      "xgboost": [
+        "best_iteration",
+        "colsample_bylevel",
+        "colsample_bytree",
+        "early_stopping_rounds",
+        "gamma",
+        "grow_policy",
+        "iterations",
+        "learning_rate",
+        "max_bin",
+        "max_cat_threshold",
+        "max_cat_to_onehot",
+        "max_depth",
+        "max_leaves",
+        "min_child_weight",
+        "n_estimators",
+        "reg_alpha",
+        "reg_lambda",
+        "subsample"
+      ]
+    },
+    "pending_builtin_catalogue": "budget.remaining_builtin_recipes",
+    "pending_builtin_role": "Already queued for autonomous execution; not new LLM proposals"
+  },
+  "context_truncated": true,
+  "observed_facts": [
+    {
+      "fact_id": "t001_313ae1c7:score",
+      "value": 45.30527196877213
+    },
+    {
+      "fact_id": "t002_bd7d5b2a:score",
+      "value": 43.98716696842748
+    },
+    {
+      "fact_id": "t003_c320d1d2:effective_parent_diff.semantic_change",
+      "value": true
+    },
+    {
+      "fact_id": "t003_c320d1d2:parent_comparison.parent_id",
+      "value": "t002_bd7d5b2a"
+    },
+    {
+      "fact_id": "t003_c320d1d2:parent_comparison.utility_delta",
+      "value": 8.472656385928602
+    },
+    {
+      "fact_id": "t003_c320d1d2:score",
+      "value": 35.51451058249888
+    },
+    {
+      "fact_id": "t003_c320d1d2:status",
+      "value": "ok"
+    },
+    {
+      "fact_id": "t003_c320d1d2:temporal_history.key.0.cold.bias",
+      "value": 10.76810917828111
+    },
+    {
+      "fact_id": "t003_c320d1d2:temporal_history.key.0.cold.mae",
+      "value": 32.16363098212578
+    },
+    {
+      "fact_id": "t003_c320d1d2:temporal_history.key.0.cold.rmse",
+      "value": 55.130806786123074
+    },
+    {
+      "fact_id": "t003_c320d1d2:temporal_history.key.0.cold.rows",
+      "value": 2616
+    },
+    {
+      "fact_id": "t003_c320d1d2:temporal_history.key.0.cold.squared_error_fraction",
+      "value": 0.48694416344958347
+    },
+    {
+      "fact_id": "t003_c320d1d2:temporal_history.key.0.cold_rows",
+      "value": 2616
+    },
+    {
+      "fact_id": "t003_c320d1d2:temporal_history.key.0.period_depth_rows.0",
+      "value": 2616
+    },
+    {
+      "fact_id": "t003_c320d1d2:temporal_history.key.0.period_depth_rows.1",
+      "value": 3372
+    },
+    {
+      "fact_id": "t003_c320d1d2:temporal_history.key.0.period_depth_rows.2",
+      "value": 5678
+    },
+    {
+      "fact_id": "t003_c320d1d2:temporal_history.key.0.period_depth_rows.3_plus",
+      "value": 1280
+    },
+    {
+      "fact_id": "t003_c320d1d2:temporal_history.key.0.warm.bias",
+      "value": 4.156216265301896
+    },
+    {
+      "fact_id": "t003_c320d1d2:temporal_history.key.0.warm.mae",
+      "value": 15.4205643726401
+    },
+    {
+      "fact_id": "t003_c320d1d2:temporal_history.key.0.warm.rmse",
+      "value": 28.47775772809429
+    },
+    {
+      "fact_id": "t003_c320d1d2:temporal_history.key.0.warm.rows",
+      "value": 10330
+    },
+    {
+      "fact_id": "t003_c320d1d2:temporal_history.key.0.warm.squared_error_fraction",
+      "value": 0.5130558365504164
+    },
+    {
+      "fact_id": "t003_c320d1d2:temporal_history.key.0.warm_rows",
+      "value": 10330
+    },
+    {
+      "fact_id": "t003_c320d1d2:temporal_history.training_support.cold_training_rows",
+      "value": 12788
+    },
+    {
+      "fact_id": "t003_c320d1d2:temporal_history.training_support.effective_baseline",
+      "value": "none"
+    },
+    {
+      "fact_id": "t003_c320d1d2:temporal_history.training_support.effective_loss",
+      "value": "squared"
+    },
+    {
+      "fact_id": "t003_c320d1d2:temporal_history.training_support.fair_c_source",
+      "value": "not_applicable"
+    },
+    {
+      "fact_id": "t003_c320d1d2:temporal_history.training_support.fallback_applied",
+      "value": false
+    },
+    {
+      "fact_id": "t003_c320d1d2:temporal_history.training_support.nonzero_training_baseline_rows",
+      "value": 0
+    },
+    {
+      "fact_id": "t003_c320d1d2:temporal_history.training_support.reason",
+      "value": "residual_not_requested"
+    },
+    {
+      "fact_id": "t003_c320d1d2:temporal_history.training_support.requested_baseline",
+      "value": "none"
+    },
+    {
+      "fact_id": "t003_c320d1d2:temporal_history.training_support.requested_residual_loss",
+      "value": "squared"
+    },
+    {
+      "fact_id": "t003_c320d1d2:temporal_history.training_support.training_periods",
+      "value": 3
+    },
+    {
+      "fact_id": "t003_c320d1d2:temporal_history.training_support.training_rows",
+      "value": 22054
+    },
+    {
+      "fact_id": "t003_c320d1d2:temporal_history.training_support.training_target_scale",
+      "value": "original_target"
+    },
+    {
+      "fact_id": "t003_c320d1d2:temporal_history.training_support.warm_training_fraction",
+      "value": 0.42015053958465587
+    },
+    {
+      "fact_id": "t003_c320d1d2:temporal_history.training_support.warm_training_rows",
+      "value": 9266
+    },
+    {
+      "fact_id": "t003_c320d1d2:utility",
+      "value": -35.51451058249888
+    },
+    {
+      "fact_id": "t004_8ede12da:effective_parent_diff.semantic_change",
+      "value": true
+    },
+    {
+      "fact_id": "t004_8ede12da:parent_comparison.parent_id",
+      "value": "t001_313ae1c7"
+    },
+    {
+      "fact_id": "t004_8ede12da:parent_comparison.utility_delta",
+      "value": 9.3256682407388
+    },
+    {
+      "fact_id": "t004_8ede12da:score",
+      "value": 35.97960372803333
+    },
+    {
+      "fact_id": "t004_8ede12da:status",
+      "value": "ok"
+    },
+    {
+      "fact_id": "t004_8ede12da:temporal_history.key.0.cold.bias",
+      "value": 5.684605283678572
+    },
+    {
+      "fact_id": "t004_8ede12da:temporal_history.key.0.cold.mae",
+      "value": 30.184972759520075
+    },
+    {
+      "fact_id": "t004_8ede12da:temporal_history.key.0.cold.rmse",
+      "value": 53.466960523177825
+    },
+    {
+      "fact_id": "t004_8ede12da:temporal_history.key.0.cold.rows",
+      "value": 2616
+    },
+    {
+      "fact_id": "t004_8ede12da:temporal_history.key.0.cold.squared_error_fraction",
+      "value": 0.4462316574583139
+    },
+    {
+      "fact_id": "t004_8ede12da:temporal_history.key.0.cold_rows",
+      "value": 2616
+    },
+    {
+      "fact_id": "t004_8ede12da:temporal_history.key.0.period_depth_rows.0",
+      "value": 2616
+    },
+    {
+      "fact_id": "t004_8ede12da:temporal_history.key.0.period_depth_rows.1",
+      "value": 3372
+    },
+    {
+      "fact_id": "t004_8ede12da:temporal_history.key.0.period_depth_rows.2",
+      "value": 5678
+    },
+    {
+      "fact_id": "t004_8ede12da:temporal_history.key.0.period_depth_rows.3_plus",
+      "value": 1280
+    },
+    {
+      "fact_id": "t004_8ede12da:temporal_history.key.0.warm.bias",
+      "value": -3.50223909653928
+    },
+    {
+      "fact_id": "t004_8ede12da:temporal_history.key.0.warm.mae",
+      "value": 15.186052625254693
+    },
+    {
+      "fact_id": "t004_8ede12da:temporal_history.key.0.warm.rmse",
+      "value": 29.973542812767672
+    },
+    {
+      "fact_id": "t004_8ede12da:temporal_history.key.0.warm.rows",
+      "value": 10330
+    },
+    {
+      "fact_id": "t004_8ede12da:temporal_history.key.0.warm.squared_error_fraction",
+      "value": 0.5537683425416863
+    },
+    {
+      "fact_id": "t004_8ede12da:temporal_history.key.0.warm_rows",
+      "value": 10330
+    },
+    {
+      "fact_id": "t004_8ede12da:temporal_history.training_support.cold_training_rows",
+      "value": 12788
+    },
+    {
+      "fact_id": "t004_8ede12da:temporal_history.training_support.effective_baseline",
+      "value": "none"
+    },
+    {
+      "fact_id": "t004_8ede12da:temporal_history.training_support.effective_loss",
+      "value": "squared"
+    },
+    {
+      "fact_id": "t004_8ede12da:temporal_history.training_support.fair_c_source",
+      "value": "not_applicable"
+    },
+    {
+      "fact_id": "t004_8ede12da:temporal_history.training_support.fallback_applied",
+      "value": false
+    },
+    {
+      "fact_id": "t004_8ede12da:temporal_history.training_support.nonzero_training_baseline_rows",
+      "value": 0
+    },
+    {
+      "fact_id": "t004_8ede12da:temporal_history.training_support.reason",
+      "value": "residual_not_requested"
+    },
+    {
+      "fact_id": "t004_8ede12da:temporal_history.training_support.requested_baseline",
+      "value": "none"
+    },
+    {
+      "fact_id": "t004_8ede12da:temporal_history.training_support.requested_residual_loss",
+      "value": "squared"
+    },
+    {
+      "fact_id": "t004_8ede12da:temporal_history.training_support.training_periods",
+      "value": 3
+    },
+    {
+      "fact_id": "t004_8ede12da:temporal_history.training_support.training_rows",
+      "value": 22054
+    },
+    {
+      "fact_id": "t004_8ede12da:temporal_history.training_support.training_target_scale",
+      "value": "original_target"
+    },
+    {
+      "fact_id": "t004_8ede12da:temporal_history.training_support.warm_training_fraction",
+      "value": 0.42015053958465587
+    },
+    {
+      "fact_id": "t004_8ede12da:temporal_history.training_support.warm_training_rows",
+      "value": 9266
+    },
+    {
+      "fact_id": "t004_8ede12da:utility",
+      "value": -35.97960372803333
+    },
+    {
+      "fact_id": "t005_27a1efac:effective_parent_diff.semantic_change",
+      "value": true
+    },
+    {
+      "fact_id": "t005_27a1efac:parent_comparison.parent_id",
+      "value": "t002_bd7d5b2a"
+    },
+    {
+      "fact_id": "t005_27a1efac:parent_comparison.utility_delta",
+      "value": 9.909334476878804
+    },
+    {
+      "fact_id": "t005_27a1efac:score",
+      "value": 34.077832491548676
+    },
+    {
+      "fact_id": "t005_27a1efac:status",
+      "value": "ok"
+    },
+    {
+      "fact_id": "t005_27a1efac:temporal_history.key.0.cold.bias",
+      "value": 9.299085220450314
+    },
+    {
+      "fact_id": "t005_27a1efac:temporal_history.key.0.cold.mae",
+      "value": 30.899158574309602
+    },
+    {
+      "fact_id": "t005_27a1efac:temporal_history.key.0.cold.rmse",
+      "value": 53.86947215909765
+    },
+    {
+      "fact_id": "t005_27a1efac:temporal_history.key.0.cold.rows",
+      "value": 2821
+    },
+    {
+      "fact_id": "t005_27a1efac:temporal_history.key.0.cold.squared_error_fraction",
+      "value": 0.5445139319061029
+    },
+    {
+      "fact_id": "t005_27a1efac:temporal_history.key.0.cold_rows",
+      "value": 2821
+    },
+    {
+      "fact_id": "t005_27a1efac:temporal_history.key.0.period_depth_rows.0",
+      "value": 2821
+    },
+    {
+      "fact_id": "t005_27a1efac:temporal_history.key.0.period_depth_rows.1",
+      "value": 3679
+    },
+    {
+      "fact_id": "t005_27a1efac:temporal_history.key.0.period_depth_rows.2",
+      "value": 5343
+    },
+    {
+      "fact_id": "t005_27a1efac:temporal_history.key.0.period_depth_rows.3_plus",
+      "value": 1103
+    },
+    {
+      "fact_id": "t005_27a1efac:temporal_history.key.0.warm.bias",
+      "value": 2.7795339383106072
+    },
+    {
+      "fact_id": "t005_27a1efac:temporal_history.key.0.warm.mae",
+      "value": 13.56105986540831
+    },
+    {
+      "fact_id": "t005_27a1efac:temporal_history.key.0.warm.rmse",
+      "value": 26.006373654766296
+    },
+    {
+      "fact_id": "t005_27a1efac:temporal_history.key.0.warm.rows",
+      "value": 10125
+    },
+    {
+      "fact_id": "t005_27a1efac:temporal_history.key.0.warm.squared_error_fraction",
+      "value": 0.45548606809389713
+    },
+    {
+      "fact_id": "t005_27a1efac:temporal_history.key.0.warm_rows",
+      "value": 10125
+    },
+    {
+      "fact_id": "t005_27a1efac:temporal_history.training_support.cold_training_rows",
+      "value": 13187
+    },
+    {
+      "fact_id": "t005_27a1efac:temporal_history.training_support.effective_baseline",
+      "value": "none"
+    },
+    {
+      "fact_id": "t005_27a1efac:temporal_history.training_support.effective_loss",
+      "value": "squared"
+    },
+    {
+      "fact_id": "t005_27a1efac:temporal_history.training_support.fair_c_source",
+      "value": "not_applicable"
+    },
+    {
+      "fact_id": "t005_27a1efac:temporal_history.training_support.fallback_applied",
+      "value": false
+    },
+    {
+      "fact_id": "t005_27a1efac:temporal_history.training_support.nonzero_training_baseline_rows",
+      "value": 0
+    },
+    {
+      "fact_id": "t005_27a1efac:temporal_history.training_support.reason",
+      "value": "residual_not_requested"
+    },
+    {
+      "fact_id": "t005_27a1efac:temporal_history.training_support.requested_baseline",
+      "value": "none"
+    },
+    {
+      "fact_id": "t005_27a1efac:temporal_history.training_support.requested_residual_loss",
+      "value": "squared"
+    },
+    {
+      "fact_id": "t005_27a1efac:temporal_history.training_support.training_periods",
+      "value": 3
+    },
+    {
+      "fact_id": "t005_27a1efac:temporal_history.training_support.training_rows",
+      "value": 22054
+    },
+    {
+      "fact_id": "t005_27a1efac:temporal_history.training_support.training_target_scale",
+      "value": "original_target"
+    },
+    {
+      "fact_id": "t005_27a1efac:temporal_history.training_support.warm_training_fraction",
+      "value": 0.4020585834769203
+    },
+    {
+      "fact_id": "t005_27a1efac:temporal_history.training_support.warm_training_rows",
+      "value": 8867
+    },
+    {
+      "fact_id": "t005_27a1efac:utility",
+      "value": -34.077832491548676
+    },
+    {
+      "fact_id": "t006_8c73230e:effective_parent_diff.semantic_change",
+      "value": true
+    },
+    {
+      "fact_id": "t006_8c73230e:parent_comparison.parent_id",
+      "value": "t001_313ae1c7"
+    },
+    {
+      "fact_id": "t006_8c73230e:parent_comparison.utility_delta",
+      "value": 11.442298676615287
+    },
+    {
+      "fact_id": "t006_8c73230e:score",
+      "value": 33.862973292156845
+    },
+    {
+      "fact_id": "t006_8c73230e:status",
+      "value": "ok"
+    },
+    {
+      "fact_id": "t006_8c73230e:temporal_history.key.0.cold.bias",
+      "value": 6.931472808901885
+    },
+    {
+      "fact_id": "t006_8c73230e:temporal_history.key.0.cold.mae",
+      "value": 30.1093707446692
+    },
+    {
+      "fact_id": "t006_8c73230e:temporal_history.key.0.cold.rmse",
+      "value": 52.68771665915412
+    },
+    {
+      "fact_id": "t006_8c73230e:temporal_history.key.0.cold.rows",
+      "value": 2821
+    },
+    {
+      "fact_id": "t006_8c73230e:temporal_history.key.0.cold.squared_error_fraction",
+      "value": 0.5275165178422303
+    },
+    {
+      "fact_id": "t006_8c73230e:temporal_history.key.0.cold_rows",
+      "value": 2821
+    },
+    {
+      "fact_id": "t006_8c73230e:temporal_history.key.0.period_depth_rows.0",
+      "value": 2821
+    },
+    {
+      "fact_id": "t006_8c73230e:temporal_history.key.0.period_depth_rows.1",
+      "value": 3679
+    },
+    {
+      "fact_id": "t006_8c73230e:temporal_history.key.0.period_depth_rows.2",
+      "value": 5343
+    },
+    {
+      "fact_id": "t006_8c73230e:temporal_history.key.0.period_depth_rows.3_plus",
+      "value": 1103
+    },
+    {
+      "fact_id": "t006_8c73230e:temporal_history.key.0.warm.bias",
+      "value": -1.7911132219539398
+    },
+    {
+      "fact_id": "t006_8c73230e:temporal_history.key.0.warm.mae",
+      "value": 13.430299900369818
+    },
+    {
+      "fact_id": "t006_8c73230e:temporal_history.key.0.warm.rmse",
+      "value": 26.320169916563856
+    },
+    {
+      "fact_id": "t006_8c73230e:temporal_history.key.0.warm.rows",
+      "value": 10125
+    },
+    {
+      "fact_id": "t006_8c73230e:temporal_history.key.0.warm.squared_error_fraction",
+      "value": 0.4724834821577696
+    },
+    {
+      "fact_id": "t006_8c73230e:temporal_history.key.0.warm_rows",
+      "value": 10125
+    },
+    {
+      "fact_id": "t006_8c73230e:temporal_history.training_support.cold_training_rows",
+      "value": 13187
+    },
+    {
+      "fact_id": "t006_8c73230e:temporal_history.training_support.effective_baseline",
+      "value": "none"
+    },
+    {
+      "fact_id": "t006_8c73230e:temporal_history.training_support.effective_loss",
+      "value": "squared"
+    },
+    {
+      "fact_id": "t006_8c73230e:temporal_history.training_support.fair_c_source",
+      "value": "not_applicable"
+    },
+    {
+      "fact_id": "t006_8c73230e:temporal_history.training_support.fallback_applied",
+      "value": false
+    },
+    {
+      "fact_id": "t006_8c73230e:temporal_history.training_support.nonzero_training_baseline_rows",
+      "value": 0
+    },
+    {
+      "fact_id": "t006_8c73230e:temporal_history.training_support.reason",
+      "value": "residual_not_requested"
+    },
+    {
+      "fact_id": "t006_8c73230e:temporal_history.training_support.requested_baseline",
+      "value": "none"
+    },
+    {
+      "fact_id": "t006_8c73230e:temporal_history.training_support.requested_residual_loss",
+      "value": "squared"
+    },
+    {
+      "fact_id": "t006_8c73230e:temporal_history.training_support.training_periods",
+      "value": 3
+    },
+    {
+      "fact_id": "t006_8c73230e:temporal_history.training_support.training_rows",
+      "value": 22054
+    },
+    {
+      "fact_id": "t006_8c73230e:temporal_history.training_support.training_target_scale",
+      "value": "original_target"
+    },
+    {
+      "fact_id": "t006_8c73230e:temporal_history.training_support.warm_training_fraction",
+      "value": 0.4020585834769203
+    },
+    {
+      "fact_id": "t006_8c73230e:temporal_history.training_support.warm_training_rows",
+      "value": 8867
+    },
+    {
+      "fact_id": "t006_8c73230e:utility",
+      "value": -33.862973292156845
+    }
+  ],
+  "decision_options": {
+    "items": [
+      {
+        "recipe_fingerprint": "0ea9c0164306e841",
+        "state": "primary_only",
+        "requires_code_ablation": false,
+        "code_ablation_state": "not_required",
+        "missing_evidence": [
+          "admission_context"
+        ],
+        "trial_ids": [
+          "t001_313ae1c7"
+        ],
+        "omitted_trial_ids": 0,
+        "research_ids": [],
+        "options": [
+          "inspect",
+          "validate",
+          "retain_baseline"
+        ],
+        "delivered_fact_ids": [
+          "t001_313ae1c7:score"
+        ],
+        "omitted_fact_ids": 0,
+        "evidence_available": true,
+        "eligible_for_final_comparison": false,
+        "publication_authorized": false
+      },
+      {
+        "recipe_fingerprint": "11e1d557befebc4c",
+        "state": "primary_only",
+        "requires_code_ablation": false,
+        "code_ablation_state": "not_required",
+        "missing_evidence": [
+          "admission_context"
+        ],
+        "trial_ids": [
+          "t004_8ede12da"
+        ],
+        "omitted_trial_ids": 0,
+        "research_ids": [],
+        "options": [
+          "inspect",
+          "validate",
+          "retain_baseline"
+        ],
+        "delivered_fact_ids": [
+          "t004_8ede12da:effective_parent_diff.semantic_change"
+        ],
+        "omitted_fact_ids": 35,
+        "evidence_available": true,
+        "eligible_for_final_comparison": false,
+        "publication_authorized": false
+      }
+    ],
+    "omitted_count": 5,
+    "source_sha256": "62c2256e3772d1768e07904ca126f833e142acfa15a40d56d5f1eb22f0e8ad06",
+    "scope": "Options are not decisions; valid citations cannot promote a recipe."
+  }
+}

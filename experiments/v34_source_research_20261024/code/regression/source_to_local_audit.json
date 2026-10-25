@@ -1,0 +1,120 @@
+{
+  "schema_version": 1,
+  "purpose": "prospective_independent_source_idea_reproduction",
+  "created_utc": "2026-10-24T14:47:03.853028+00:00",
+  "source": {
+    "repository": "https://github.com/nd265/wids-2022-datathon",
+    "commit": "8fc75689f06f0348a6c80a5bc73bd02ddc867332",
+    "notebook_url": "https://raw.githubusercontent.com/nd265/wids-2022-datathon/8fc75689f06f0348a6c80a5bc73bd02ddc867332/src/wids-2022-datathon-imputers.ipynb",
+    "notebook_sha256": "9fb619c91b49ac16c111d44eac7fa401f5db2f1a8158ade3f161077ba6a48d8a",
+    "license_detected": null,
+    "implementation_policy": "Independent implementation of ideas. No notebook source copied or vendored; no assumption that absence of license permits copying.",
+    "author_reported_result": {
+      "place": 16,
+      "rmse": 19.425,
+      "independently_reproduced": false
+    },
+    "verification_scope": "Read existing local code extract and prior source metadata; no new notebook download or independent placement verification",
+    "local_extracted_code": {
+      "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/.local_setup/v16_research/imputers_code.txt",
+      "sha256": "fd793a3a3e72371765f9b26a36f5ab20931c8a78d502a5e02561e9e53efec5dd"
+    },
+    "prior_source_record": {
+      "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/manual_deep_20261024/code/regression/research_notes.json",
+      "sha256": "23391fc66410c3b0d76ff21107c9245649c5f01aa491ada1e9740cb86cdc4d1b"
+    }
+  },
+  "implementation_policy": {
+    "copied_or_vendored_notebook_code": false,
+    "license_assumption": false,
+    "implementation": "Independent implementation, reusing existing local V33 native trainers and temporal-history feature implementation",
+    "network_calls": 0,
+    "task_fits_started": 0,
+    "external_labels_or_predictions_read": false
+  },
+  "source_to_local": [
+    {
+      "idea": "Repeated-entity target summaries",
+      "source_concern": "Source calculates target aggregates over training before shuffled CV; held-out labels can enter predictors.",
+      "local": "Reuse strictly past-only native temporal history. Entity keys discovered from raw fit predictors only or supplied explicitly. Full refit locks the selected key configuration.",
+      "implemented_in": "research.py:schema_from_training,compile_candidate,lock_recipe_for_refit",
+      "tested_by": "test_history_is_explicit_past_only_and_query_batch_invariant"
+    },
+    {
+      "idea": "Learned imputation of raw numeric inputs",
+      "local": "Fit-only IterativeImputer with bounded ExtraTrees:24trees,2iterations,max64predictors,nearest<=12. Adds predictions/missing indicators while retaining raw features. Does not impute target or target-derived categorical means.",
+      "implemented_in": "wids_blocks.py:InputBlocks.fit/transform",
+      "separate_ablation": "residual_imputation versus history_residual",
+      "tested_by": "test_fit_only_blocks_ignore_query_distribution_and_preserve_raw"
+    },
+    {
+      "idea": "PCA of correlated numeric groups",
+      "source_concern": "Source manually names groups and fits preprocessing before CV.",
+      "local": "Discover abs Spearman>=0.75 groups from fit-only raw predictors, >=3 numeric columns, <=16 per group, <=4 groups, add2components. Query/stop values never fit the statistics.",
+      "implemented_in": "wids_blocks.py:InputBlocks.fit/transform",
+      "separate_ablation": "residual_pca versus history_residual",
+      "tested_by": "test_fit_only_blocks_ignore_query_distribution_and_preserve_raw"
+    },
+    {
+      "idea": "Diverse model families and voting",
+      "local": "Balanced block-major XGBoost/LightGBM/CatBoost CPU portfolio with fixed matched parameters within family. Controller evaluates exact whole blends on supplied development arrays and locks weights before final evaluation.",
+      "implemented_in": "research.py:initial_candidates,study_recipe_groups",
+      "deferred": "No GPU or MLP transfer. Controller owns any whole-blend evidence and final selection; this adapter does not claim it."
+    }
+  ],
+  "excluded_source_practices": [
+    "Named-state row deletion",
+    "Named-year range filtering",
+    "Hard-coded weather columns, building IDs or task-specific class/feature names",
+    "Full-training target means before validation",
+    "Global PCA/imputation fitting before validation",
+    "Random shuffled CV replacing chronological split",
+    "Author-reported external score used as a local target proof"
+  ],
+  "study_design": {
+    "primary_recipes": 15,
+    "families": 3,
+    "blocks": [
+      "history_direct",
+      "history_residual",
+      "residual_imputation",
+      "residual_pca",
+      "residual_combined"
+    ],
+    "per_fit_ceiling_seconds": 240,
+    "per_refit_ceiling_seconds": 1200,
+    "overall_budget_seconds": 7200,
+    "primary_worst_case_seconds": 3600,
+    "earlier_checks_maximum_physical_fits": 4,
+    "earlier_checks_maximum_seconds": 960,
+    "selection_rule": "Select at most one positive exactly matched primary pair per PCA-only and imputation-only block; pre-lock pairs then repeat them on same earlier temporal window; physical shared baseline cached by controller. Combined block never inherits single-block evidence.",
+    "full_refit": "Locked learned rounds with no stop labels; fit-only statistics refit on all supplied train; lock selected temporal role/keys; fail on incomplete/deadline fit; no retry.",
+    "supervisor_required": true,
+    "runtime": "Existing sealed CPU runtime; no installs or downloads"
+  },
+  "remaining_limitations": [
+    "Previously exposed development partitions; not independent holdout or Boosters score.",
+    "Earlier temporal check uses a subset of previously adaptive training data; not independent confirmation.",
+    "Per-fit caps and preprocessing overhead can make some expensive blocks unavailable; no silent substitution.",
+    "PCA or imputation with no eligible input columns explicitly fails as unavailable, instead of creating a fake identical treatment.",
+    "Libraries may not interrupt during feature-block fitting; caller must enforce hard process watchdog.",
+    "Manual7200s versus historical agent3600s is not equal total compute. Within-study matched family/block budgets are equal.",
+    "RMSE<=30 raw is a requested target, not a measured or promised result."
+  ],
+  "quality_claim": false,
+  "implementation_files": {
+    "research.py": "0154ce38fc1876f6e34e8b8468d27e0ce61111fe17a2fd12cc3ac0bd14421a2b",
+    "test_research.py": "54e71be2ca747476954c63d5ebdb12ea99b97d4bcfdebbc5ab90e43fb50c8137",
+    "wids_blocks.py": "cc35b28e3136c8e0ac28c25d8880703e02c835c4aaeb9e707135d421dd155cb5"
+  },
+  "prior_local_implementations": [
+    {
+      "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/manual_gpu_20261024/code/regression/research.py",
+      "sha256": "6ee0cf419a38b45db77d151dd048839addfb35f97ff97fb159c7431115001518"
+    },
+    {
+      "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/manual_gpu_20261024/code/regression/wids_adaptation.py",
+      "sha256": "481aafd296518d95b7139b8ad86cd41f0187ad40f633932a9c016c950de78bed"
+    }
+  ]
+}

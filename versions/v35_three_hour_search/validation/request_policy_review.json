@@ -1,0 +1,208 @@
+{
+  "created_utc": "2026-10-24T17:43:07.635048+00:00",
+  "scope": "V35 request policy only; no live API or model fits",
+  "source_sha256": {
+    "/home/lockr/projects/FrankenML_AlphaFuture2026/versions/v35_three_hour_search/src/frankenml_request_policy.py": "93a6199b69cc997d3f23b7dfebfa86293a29202e15db5965c37ccb4a5c35c3b4",
+    "/home/lockr/projects/FrankenML_AlphaFuture2026/versions/v35_three_hour_search/src/frankenml_llm.py": "3eee37c20a51afbba5b1ef19156ee1720413ff637694d240dd51f4b5f2e5a9bf",
+    "/home/lockr/projects/FrankenML_AlphaFuture2026/versions/v35_three_hour_search/tests/test_request_policy_v35.py": "7fc761f874a5c409e110343761cf9f0c29233fa6233a02b2797588551b423083"
+  },
+  "defect": "V30 failed-wall token bucket required120s credit at0.1/s refill, adding600–1080s silence after ordinary120s failures independently of bounded transport backoff.",
+  "fix": "RecoveryState alone owns transport/role cadence. Separate actual run failure budget15%; independent120s review allowance; two120s recovery tranches at50%/80% of long runs. Successful calls do not spend failed-wall allowance.",
+  "tests": {
+    "command": "PYTHONDONTWRITEBYTECODE=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 /home/lockr/.cache/frankenml_v29_validation_runtime_20261023/bin/python -m unittest discover -s versions/v35_three_hour_search/tests -p test_request_policy_v35.py -q",
+    "count": 11,
+    "passed": 11,
+    "elapsed_seconds": 0.383
+  },
+  "checks": [
+    "Actual fake-clock Planner wire recovers after3 full120s timeouts with RecoveryState delays<=60s and accepts116s response under unchanged120s ceiling.",
+    "Failed schema correction uses only remaining shared150s role;3 fast malformed replies cause role cooldown instead of busy-loop.",
+    "Actual transport still absolute deadline with SDKmax_retries0; MiMo max_completion_tokens8192 unchanged.",
+    "Deadline/owner reservations preserved; final11s request ends1s before globaldeadline.",
+    "Budget deferral/exhaustion is explicit, finite and does not permanently reject provider configuration; review keeps own allowance.",
+    "Cancellation/overrun are charged as actually measured; nonfinite or negative elapsed telemetry rejected."
+  ],
+  "fake_clock_policy_states_after_timeouts": [
+    {
+      "policy": "run_failure_budget_v35",
+      "request_ceiling_seconds": 120.0,
+      "role_ceiling_seconds": 150.0,
+      "run_duration_seconds": 10620.0,
+      "failed_wall_fraction": 0.15,
+      "failed_wall_seconds": 120.0,
+      "cancelled_wall_seconds": 0.0,
+      "ordinary_failed_wall_seconds": 120.0,
+      "ordinary_failed_wall_budget_seconds": 1593.0,
+      "ordinary_failed_wall_remaining_seconds": 1473.0,
+      "currently_available_failed_wall_seconds": 1233.0,
+      "review_failed_wall_seconds": 0.0,
+      "review_failed_wall_budget_seconds": 120.0,
+      "recovery_tranches": [
+        {
+          "available_after_run_seconds": 5310.0,
+          "wall_seconds": 120.0,
+          "available": false
+        },
+        {
+          "available_after_run_seconds": 8496.0,
+          "wall_seconds": 120.0,
+          "available": false
+        }
+      ],
+      "block_reason": null,
+      "next_retry_seconds": 0.0,
+      "transport_cadence_owner": "RecoveryState; no failed-wall refill cooldown",
+      "measured_calls": 1,
+      "successful_calls": 0,
+      "successful_wall_seconds": 0.0,
+      "last_elapsed_seconds": 120.0,
+      "maximum_elapsed_seconds": 120.0,
+      "failure_categories": {
+        "transient": {
+          "calls": 1,
+          "wall_seconds": 120.0
+        }
+      },
+      "review_wall_budget_independent": true,
+      "caller_allowance_excludes_owner_reservations": true
+    },
+    {
+      "policy": "run_failure_budget_v35",
+      "request_ceiling_seconds": 120.0,
+      "role_ceiling_seconds": 150.0,
+      "run_duration_seconds": 10620.0,
+      "failed_wall_fraction": 0.15,
+      "failed_wall_seconds": 240.0,
+      "cancelled_wall_seconds": 0.0,
+      "ordinary_failed_wall_seconds": 240.0,
+      "ordinary_failed_wall_budget_seconds": 1593.0,
+      "ordinary_failed_wall_remaining_seconds": 1353.0,
+      "currently_available_failed_wall_seconds": 1113.0,
+      "review_failed_wall_seconds": 0.0,
+      "review_failed_wall_budget_seconds": 120.0,
+      "recovery_tranches": [
+        {
+          "available_after_run_seconds": 5310.0,
+          "wall_seconds": 120.0,
+          "available": false
+        },
+        {
+          "available_after_run_seconds": 8496.0,
+          "wall_seconds": 120.0,
+          "available": false
+        }
+      ],
+      "block_reason": null,
+      "next_retry_seconds": 0.0,
+      "transport_cadence_owner": "RecoveryState; no failed-wall refill cooldown",
+      "measured_calls": 2,
+      "successful_calls": 0,
+      "successful_wall_seconds": 0.0,
+      "last_elapsed_seconds": 120.0,
+      "maximum_elapsed_seconds": 120.0,
+      "failure_categories": {
+        "transient": {
+          "calls": 2,
+          "wall_seconds": 240.0
+        }
+      },
+      "review_wall_budget_independent": true,
+      "caller_allowance_excludes_owner_reservations": true
+    },
+    {
+      "policy": "run_failure_budget_v35",
+      "request_ceiling_seconds": 120.0,
+      "role_ceiling_seconds": 150.0,
+      "run_duration_seconds": 10620.0,
+      "failed_wall_fraction": 0.15,
+      "failed_wall_seconds": 360.0,
+      "cancelled_wall_seconds": 0.0,
+      "ordinary_failed_wall_seconds": 360.0,
+      "ordinary_failed_wall_budget_seconds": 1593.0,
+      "ordinary_failed_wall_remaining_seconds": 1233.0,
+      "currently_available_failed_wall_seconds": 993.0,
+      "review_failed_wall_seconds": 0.0,
+      "review_failed_wall_budget_seconds": 120.0,
+      "recovery_tranches": [
+        {
+          "available_after_run_seconds": 5310.0,
+          "wall_seconds": 120.0,
+          "available": false
+        },
+        {
+          "available_after_run_seconds": 8496.0,
+          "wall_seconds": 120.0,
+          "available": false
+        }
+      ],
+      "block_reason": null,
+      "next_retry_seconds": 0.0,
+      "transport_cadence_owner": "RecoveryState; no failed-wall refill cooldown",
+      "measured_calls": 3,
+      "successful_calls": 0,
+      "successful_wall_seconds": 0.0,
+      "last_elapsed_seconds": 120.0,
+      "maximum_elapsed_seconds": 120.0,
+      "failure_categories": {
+        "transient": {
+          "calls": 3,
+          "wall_seconds": 360.0
+        }
+      },
+      "review_wall_budget_independent": true,
+      "caller_allowance_excludes_owner_reservations": true
+    }
+  ],
+  "fake_clock_policy_state_after_slow_success": {
+    "policy": "run_failure_budget_v35",
+    "request_ceiling_seconds": 120.0,
+    "role_ceiling_seconds": 150.0,
+    "run_duration_seconds": 10620.0,
+    "failed_wall_fraction": 0.15,
+    "failed_wall_seconds": 360.0,
+    "cancelled_wall_seconds": 0.0,
+    "ordinary_failed_wall_seconds": 360.0,
+    "ordinary_failed_wall_budget_seconds": 1593.0,
+    "ordinary_failed_wall_remaining_seconds": 1233.0,
+    "currently_available_failed_wall_seconds": 993.0,
+    "review_failed_wall_seconds": 0.0,
+    "review_failed_wall_budget_seconds": 120.0,
+    "recovery_tranches": [
+      {
+        "available_after_run_seconds": 5310.0,
+        "wall_seconds": 120.0,
+        "available": false
+      },
+      {
+        "available_after_run_seconds": 8496.0,
+        "wall_seconds": 120.0,
+        "available": false
+      }
+    ],
+    "block_reason": null,
+    "next_retry_seconds": 0.0,
+    "transport_cadence_owner": "RecoveryState; no failed-wall refill cooldown",
+    "measured_calls": 4,
+    "successful_calls": 1,
+    "successful_wall_seconds": 116.0,
+    "last_elapsed_seconds": 116.0,
+    "maximum_elapsed_seconds": 120.0,
+    "failure_categories": {
+      "transient": {
+        "calls": 3,
+        "wall_seconds": 360.0
+      }
+    },
+    "review_wall_budget_independent": true,
+    "caller_allowance_excludes_owner_reservations": true
+  },
+  "limitations": [
+    "Reserved failure-budget waits can be long only after actual early allocation consumption (about11 full120s failures in10620s run). They are separate explicit budget states, not transport cooldowns.",
+    "Policy never issues background probes. Scheduler decides whether another ordinary role is useful and must continue model work or finalize instead of idle-waiting.",
+    "Fast semantic proposal rejection after a valid JSON response is not classified as transport failure; no useful-quality claim is inferred from HTTP/schema success.",
+    "Actual task quality/provider recovery is not established by synthetic tests."
+  ],
+  "api_calls": 0,
+  "model_fits": 0,
+  "frozen_files_modified": false
+}

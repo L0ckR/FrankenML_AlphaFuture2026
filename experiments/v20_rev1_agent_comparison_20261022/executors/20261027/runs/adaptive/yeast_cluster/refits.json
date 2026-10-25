@@ -1,0 +1,184 @@
+[
+  {
+    "trial_id": "refit_t012_814261bc",
+    "candidate": {
+      "family": "kmeans",
+      "params": {
+        "n_init": 10,
+        "max_iter": 200,
+        "n_clusters": 10
+      },
+      "features": {
+        "scaling": "standard",
+        "log1p": true
+      },
+      "target_transform": "none",
+      "class_weight_power": 0.0,
+      "hypothesis": "Vary fitted model geometry while keeping the evaluator geometry fixed",
+      "parent_id": "t003_75bafc27",
+      "reference_ids": [],
+      "origin": "builtin",
+      "evidence_claims": [
+        {
+          "fact_id": "t000_306b2106:score",
+          "value": 0.208421990275383
+        }
+      ],
+      "feature_request": "Append `localization_specificity = max(mit, erl, pox, vac, nuc) - second_largest(mit, erl, pox, vac, nuc)` to each row while retaining all eight parent descriptors unchanged.",
+      "changed_component": "geometry",
+      "evidence_audit": {
+        "status": "passed",
+        "passed": true,
+        "checks": [
+          {
+            "claim_index": 0,
+            "passed": true,
+            "fact_id": "t000_306b2106:score",
+            "observed_value": 0.208421990275383,
+            "claimed_value": 0.208421990275383
+          }
+        ],
+        "errors": [],
+        "claims_checked": 1,
+        "facts_available": 3,
+        "claim_requirement_active": true,
+        "scope": "Structured observed-fact citations only; free-form reasoning and causal claims are not verified.",
+        "call": 1,
+        "request_sha256": "fa60f351360a12d9b8008d2d491bf071b228bb7a01f831f01e374f5fcb280fc3",
+        "observed_facts_sha256": "b70af80113d5067f9bf4618279ee1b84ed31e77a3a4ca78a6a55bb77db059f9a"
+      },
+      "feature_code": "def transform(X):\n    import numpy as np\n    X = X.copy()\n    localization = X[[\"mit\", \"erl\", \"pox\", \"vac\", \"nuc\"]].to_numpy(dtype=float)\n    ranked = np.sort(localization, axis=1)\n    X[\"localization_specificity\"] = ranked[:, -1] - ranked[:, -2]\n    return X",
+      "parent_origin": "llm"
+    },
+    "fingerprint": "814261bc3418021b",
+    "effective_config": {
+      "family": "kmeans",
+      "params": {
+        "n_init": 10,
+        "max_iter": 200,
+        "n_clusters": 10,
+        "tol": 0.0001
+      },
+      "features": {
+        "scaling": "standard",
+        "log1p": true
+      },
+      "target_transform": "none",
+      "feature_code_sha256": "be7c92ad90de47f027c8be37d67dba7615291d8dfce1672ad7ca2c31998a6869"
+    },
+    "semantic_fingerprint": "627e5ed8a0966881",
+    "split_hash": "full_training",
+    "status": "ok",
+    "score": null,
+    "utility": null,
+    "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v20_rev1_agent_comparison_20261022/executors/20261027/runs/adaptive/yeast_cluster/task/frankenml_runs/20261022T081027_828bd96b5d954d1ea6f688178f6eee5b/refits/refit_t012_814261bc",
+    "origin": "builtin",
+    "purpose": "full_refit",
+    "feature_requested": true,
+    "feature_execution_attempted": true,
+    "feature_executed": true,
+    "feature_applied": true,
+    "feature_cached": false,
+    "training_started": true,
+    "training_completed": true,
+    "worker_started": true,
+    "execution_settings": {
+      "seed": 20261027,
+      "threads": 8,
+      "memory_mb": 26000,
+      "time_cap_seconds": 9687.380198020997
+    },
+    "effective_parent_diff": {
+      "semantic_change": true,
+      "changes": [
+        {
+          "path": "features.log1p",
+          "before": false,
+          "after": true
+        }
+      ],
+      "candidate_fingerprint": "627e5ed8a0966881",
+      "parent_fingerprint": "7ed05622dfc3f57d"
+    },
+    "evidence_audit": {
+      "status": "passed",
+      "passed": true,
+      "checks": [
+        {
+          "claim_index": 0,
+          "passed": true,
+          "fact_id": "t000_306b2106:score",
+          "observed_value": 0.208421990275383,
+          "claimed_value": 0.208421990275383
+        }
+      ],
+      "errors": [],
+      "claims_checked": 1,
+      "facts_available": 3,
+      "claim_requirement_active": true,
+      "scope": "Structured observed-fact citations only; free-form reasoning and causal claims are not verified.",
+      "call": 1,
+      "request_sha256": "fa60f351360a12d9b8008d2d491bf071b228bb7a01f831f01e374f5fcb280fc3",
+      "observed_facts_sha256": "b70af80113d5067f9bf4618279ee1b84ed31e77a3a4ca78a6a55bb77db059f9a"
+    },
+    "feature_code_sha256": "be7c92ad90de47f027c8be37d67dba7615291d8dfce1672ad7ca2c31998a6869",
+    "feature_delta": {
+      "added_columns": [
+        "localization_specificity"
+      ],
+      "removed_columns": [],
+      "changed_original_columns": [],
+      "dtype_changed_columns": [],
+      "changed": true,
+      "rows_checked": 1184,
+      "scope": "training_features_only_first_rows",
+      "numeric_rtol": 1e-12,
+      "numeric_atol": 1e-14,
+      "columns_before": 8,
+      "columns_after": 9
+    },
+    "execution": {
+      "status": "ok",
+      "returncode": 0,
+      "elapsed_seconds": 1.465973929996835,
+      "peak_rss_mb": 183.41015625,
+      "stdout_tail": "{\"status\": \"ok\", \"seconds\": 1.272151864002808, \"best_iteration\": null}\n",
+      "stderr_tail": "FRANKEN_ISOLATION={\"sandboxed\": true, \"filesystem_isolated\": true, \"network_isolated\": true, \"reason\": \"\", \"landlock_abi\": 7}\n",
+      "sandboxed": true
+    },
+    "best_iteration": null,
+    "feature_importance": {},
+    "metadata": {
+      "family": "kmeans",
+      "ignored_parameters": [],
+      "threads": 8,
+      "train_rows": 1184,
+      "test_features_used_for_fit": false,
+      "training_labels_used": false,
+      "model_fit_rows": 1184,
+      "preprocessing_fit_rows": 1184,
+      "model_input_features": 9,
+      "n_clusters": 10,
+      "selection_kind": "heldout_silhouette",
+      "evaluation_transform": "standardize_train",
+      "cluster_ids_are_nominal": true,
+      "model_iterations": 9
+    },
+    "actual_training_rows": 1184,
+    "actual_training_target_rows": 0,
+    "actual_validation_rows": 0,
+    "actual_test_rows": 300,
+    "elapsed_seconds": 1.865152512997156,
+    "refit_completion": {
+      "full_training_rows": true,
+      "requested_iterations": null,
+      "actual_iterations": null,
+      "iteration_contract": "converged_fit",
+      "iterations_complete": true,
+      "complete": true,
+      "full_fit_natural_convergence": false,
+      "fit_capacity_complete": true,
+      "cooperative_deadline_reached": false
+    }
+  }
+]

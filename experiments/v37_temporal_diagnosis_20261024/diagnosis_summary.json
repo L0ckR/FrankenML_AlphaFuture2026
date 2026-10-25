@@ -1,0 +1,126 @@
+{
+  "schema": "v37_temporal_diagnosis_summary_v1",
+  "created_at_utc": "2026-10-24T19:52:28.850820+00:00",
+  "scope": "Read-only investigation of regression t019_4fe7f219 primary RMSE 30.772283 and admitted t002_bd7d5b2a primary RMSE 43.987167. Primary selection snapshot at 2026-10-24T19:45:20Z; immutable research_004 worker evidence. No external assessment.",
+  "finding": "Confirmed missing applicability/fallback guard for historical residual baseline when fit data has no warm history rows. No temporal index or arithmetic selection defect found.",
+  "source_reports": {
+    "training_period_stats.json": {
+      "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v37_temporal_diagnosis_20261024/training_period_stats.json",
+      "sha256": "dc88210bb03ae3eca178abe02b8ff6380e92b460d0887902267a11191adf1e4b"
+    },
+    "split_integrity_review.json": {
+      "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v37_temporal_diagnosis_20261024/split_integrity_review.json",
+      "sha256": "f2d8cb2607f9fb0def7997137f306c49a33a7157adf3a2b7dfac7aeab4a4a98a"
+    },
+    "selection_rule_review.json": {
+      "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v37_temporal_diagnosis_20261024/selection_rule_review.json",
+      "sha256": "511711f86cc9918d9eca404108485ebeec260af8189eca29610495b3658576a5"
+    },
+    "history_feature_review.json": {
+      "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v37_temporal_diagnosis_20261024/history_feature_review.json",
+      "sha256": "6b31e09c11c9003cbebfdb46bc427f0e0567a5d2caac19db7ae8b900c167814a"
+    },
+    "history_transform_only_proof.json": {
+      "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v37_temporal_diagnosis_20261024/history_transform_only_proof.json",
+      "sha256": "ea39f6001232081e627afaabe8c5cf851a96328b5f9687e65463c984fb9a247e"
+    }
+  },
+  "comparisons": [
+    {
+      "name": "primary",
+      "train_periods": [
+        1,
+        2,
+        3
+      ],
+      "valid_periods": [
+        4
+      ],
+      "train_rows": 22054,
+      "valid_rows": 12946,
+      "candidate_rmse": 30.7722830381656,
+      "anchor_rmse": 43.98716696842748
+    },
+    {
+      "name": "secondary_01",
+      "train_periods": [
+        1
+      ],
+      "valid_periods": [
+        2
+      ],
+      "train_rows": 2117,
+      "valid_rows": 9058,
+      "candidate_rmse": 58.404253494766586,
+      "anchor_rmse": 48.65210568025324,
+      "rmse_improvement": -9.752147814513346
+    },
+    {
+      "name": "secondary_02",
+      "train_periods": [
+        1,
+        2
+      ],
+      "valid_periods": [
+        3
+      ],
+      "train_rows": 11175,
+      "valid_rows": 10879,
+      "candidate_rmse": 47.887798259582475,
+      "anchor_rmse": 55.708343472929656,
+      "rmse_improvement": 7.820545213347181
+    }
+  ],
+  "mechanism": [
+    "With one training period, strictly historical offsets for every fit row are zero and historical features are constant; FeatureBuilder drops all five historical columns.",
+    "Residual labels y - historical_offset therefore equal raw targets in this fold; the learner has no examples of learning a correction around a nonzero history baseline.",
+    "At inference the same fitted bundle still adds nonzero last_mean to later seen-entity predictions; no fit-defined applicability flag disables that offset.",
+    "Observed warm validation bias +87.0762 and RMSE 92.6004 (1641 rows) corroborate the source-level defect; cold RMSE 47.6296 and bias -1.09994 (7417 rows).",
+    "When training contains two periods, warm training examples exist and history features survive; second-fold warm RMSE is 21.4134. This does not measure repaired-model performance."
+  ],
+  "selection": {
+    "anchor_policy": "best success of first three predeclared attempts",
+    "mean_paired_improvement": -0.965801300583081,
+    "requires_positive_mean": true,
+    "requires_each_fold_nonworse": true,
+    "decision": "rejected",
+    "reason": "Both aggregate mean and first fold fail. Removing only per-fold nonworse would still fail. Current selection remains frozen anchor."
+  },
+  "split_review": {
+    "status": "PASS",
+    "primary_validation_excluded_from_secondary": true,
+    "candidate_anchor_same_folds_resources": true,
+    "same_or_future_targets_excluded_from_history": true,
+    "independent_confirmation_available": false,
+    "limitation": "input.pkl was cleaned; source reconstruction, exact split hashes, worker counts and bound evidence verify execution, not retained raw input arrays."
+  },
+  "corrections_for_separate_next_revision": [
+    "Derive residual applicability using fit rows only. When warm history support is insufficient, use a declared nonresidual fallback for the entire fitted recipe and retain that choice during transform, saved reload, nested ensemble and refit.",
+    "Test one-period fit -> next-period known/new entities, two-period fit, cold/warm paths and real estimator fit/refit/reload before any long run. Keeping constant history columns alone is not a fix.",
+    "Return a structured unsupported-history-training diagnostic to the planner so it can test a history-as-features-only recipe or another family instead of tuning many residual variants with the same failure.",
+    "Preserve existing frozen temporal folds and admission results. Any warmup/support-aware evaluation design must be specified prospectively and retain a cold-start stress test, not exclude this failing fold after observing scores."
+  ],
+  "unknowns": [
+    "RMSE of corrected recipe has not been measured.",
+    "No claim that this correction will meet the requested target or outperform the anchor on held-out rows.",
+    "The current 43.987167 selection is interim, not an outer metric or a final result."
+  ],
+  "actions": {
+    "model_fits": 0,
+    "provider_calls": 0,
+    "external_labels_read": false,
+    "prediction_contents_read": false,
+    "frozen_files_modified": false,
+    "active_processes_modified": false
+  },
+  "live_identity_verified": {
+    "boot_id": "2e60b163-1e6e-4ab9-8cb2-66b9e2d21961",
+    "namespace": "pid:[4026532217]",
+    "supervisor_pid": 354450,
+    "supervisor_start_ticks": 9305936,
+    "regression_pid": 354508,
+    "regression_start_ticks": 9308365,
+    "classification_pid": 354509,
+    "classification_start_ticks": 9308365
+  }
+}

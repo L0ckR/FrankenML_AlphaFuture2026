@@ -1,0 +1,180 @@
+{
+  "schema_version": 1,
+  "status": "reviewed_design_not_implemented_or_launched",
+  "user_requirement": "Оценивать идеи и распределять их запуск в пределах трёх часов на одну задачу.",
+  "scope": "Следующая отдельная ревизия после текущей замороженной серии. Этот документ не меняет её код, протокол, аудит, выбор версии или абсолютный 12-часовой дедлайн.",
+  "budget": {
+    "external_wall_seconds": 10800,
+    "agent_wall_seconds": 10620,
+    "external_margin_seconds": 180,
+    "already_supported_by_config": true,
+    "current_hourly_attempts_remain_seconds": 3600,
+    "all_stages_charge_same_clock": [
+      "preparation",
+      "llm",
+      "feature_transforms",
+      "primary_training",
+      "secondary_checks",
+      "confirmation",
+      "refit",
+      "submission"
+    ]
+  },
+  "source_reproduction_status": {
+    "published_scores_independently_reproduced": false,
+    "wids_source": "https://github.com/nd265/wids-2022-datathon",
+    "wids_author_reported_rmse": 19.425,
+    "manual_regression_development_rmse": 30.216613963838398,
+    "manual_classification_development_macro_f1": 0.6326701560310304,
+    "manual_classification_confirmation_macro_f1": 0.6177631182601304,
+    "manual_classification_reference_confirmation_macro_f1": 0.6168139201246424,
+    "new_v34_tool": "Optional LightGBM multiclassova; not proof of isolated OVA gain or exact reproduction of manual preprocessing/predictions.",
+    "existing_tools": [
+      "past-only temporal history and residual regression",
+      "model-family transfer",
+      "whole-recipe blends and stacking",
+      "optional TabM"
+    ],
+    "not_transferred_from_latest_study": [
+      "PCA block",
+      "learned imputation block",
+      "grouped OOF decision bias",
+      "forced or default TabM addition"
+    ],
+    "limitations": [
+      "Public WiDS result uses different data and validation. Local adaptation implements selected ideas independently, not the complete original solution/protocol.",
+      "The inspected high-scoring classification repository omits a class and changes the split; it is not a verified comparator for our ten-class task.",
+      "Local numbers above are previously exposed development diagnostics. New external results remain behind the active full-series barrier."
+    ],
+    "evidence": [
+      "experiments/v34_source_research_20261024/code/regression/source_to_local_audit.json",
+      "experiments/v34_source_research_20261024/code/classification/research_notes.json",
+      "versions/v34_source_transfer/validation/transfer_decision.json"
+    ]
+  },
+  "review_findings": [
+    {
+      "priority": 0,
+      "finding": "First two frozen attempts failed secondary/atomic evidence qualification despite successful training and publication.",
+      "action": "Trace each failed producer/consumer predicate in a separate future revision, reproduce it with compact fixtures, and verify legitimate evidence plus tampered evidence. Preserve original FAIL receipts; do not waive qualification.",
+      "evidence": "experiments/v34_hourly_20261024/comparison_hourly/monitor_incident_first_pair_audit_failure_20261024T1615Z.json"
+    },
+    {
+      "priority": 1,
+      "finding": "Current parent ranking and family spend controls are time-aware, but prospective LLM recipes are dispatched first-affordable in queue order.",
+      "source": "versions/v34_source_transfer/src/frankenml_search.py",
+      "integration": "Candidate pool construction and final dispatch in ExperimentGraph.next()."
+    },
+    {
+      "priority": 1,
+      "finding": "Family/representation cost averages omit model capacity changes; primary cost alone misses expensive verification/refit.",
+      "integration": "Combine existing primary, canonical secondary and incremental refit estimators in one metadata estimate. Include capacity, row count, representation and source identity; record uncertainty and sample count."
+    },
+    {
+      "priority": 1,
+      "finding": "Each adverse family can independently receive a 12-percent explicit-LLM challenge allowance.",
+      "integration": "Add one global exploration ledger based on actual wall consumption, preserving a bounded chance for genuinely different mechanisms and whole blends."
+    },
+    {
+      "priority": 1,
+      "finding": "A failed-wall credit bucket creates roughly 10–18 minute LLM cooldowns after 120-second timeouts; this is agent policy, not a measured provider recovery requirement.",
+      "integration": "In the future revision, separate transport recovery cadence from the total failed-call time allowance. Retain absolute request deadlines and zero SDK retries; test fixed timeout/schema/success sequences. Do not assume shorter response deadlines improve successful long responses."
+    },
+    {
+      "priority": 1,
+      "finding": "A frozen V33 classification search stopped with candidate_space_exhausted at1758.146seconds while1833.854seconds remained; final publication completed around1932seconds.",
+      "evidence": "experiments/v34_hourly_20261024/comparison_hourly/monitor_incident_classification_early_exhaustion_20261024T1655Z.json",
+      "action": "Inspect candidate-pool exhaustion, pending/deferred recipes, expansion and future LLM opportunities. Distinguish a temporary empty eligible queue from proven terminal exhaustion. Preserve fixed current verdicts and deadlines; fix only a separate revision."
+    },
+    {
+      "priority": 1,
+      "finding": "Concrete boundary gap: saved pending whole-blend reserve leaves~9.55seconds of unreserved time. Reserve-edge threshold+8 does not fire, but primary allowance after3second overhead is~6.55seconds, so search declares exhaustion. Finalization then fails the blend and does not resume search despite released time.",
+      "evidence": "experiments/v34_hourly_20261024/comparison_hourly/monitor_diagnosis_reserve_gap_20261024T1655Z.json",
+      "action": "A distinct pending-reserved-work state must precede candidate-space exhaustion. After the one permitted reserved attempt, recompute time and available actions; never retry a terminal failure or consume confirmation prematurely."
+    }
+  ],
+  "idea_record": {
+    "identity": [
+      "semantic_recipe_hash",
+      "mechanism",
+      "parent_and_evidence_ids",
+      "task_split_identity",
+      "resource_capacity"
+    ],
+    "quality_evidence": "Measured same-split effects of related interventions, with count and uncertainty. A not-yet-trained idea has unknown gain; LLM confidence is not a measured gain or calibrated success probability.",
+    "incremental_cost_components": [
+      "llm_and_feedback",
+      "feature_preparation",
+      "primary",
+      "required_secondary",
+      "confirmation_if_eligible",
+      "refit_and_publication"
+    ],
+    "scheduling": "Compare supported improvement potential against complete incremental cost; retain an explicitly bounded exploration lane for unknown mechanisms. Re-rank after observed results, failures, latency or cache changes.",
+    "ensemble_rule": "Evaluate the whole blend. Weak standalone component quality is not an admission veto.",
+    "authority": "Scheduling priority grants execution opportunity only; it cannot grant validation success, confirmation or publication."
+  },
+  "three_hour_soft_phase_targets": [
+    {
+      "start_minute": 0,
+      "end_minute": 15,
+      "purpose": "Profile, initial viable submission, diverse anchors, measured cost calibration."
+    },
+    {
+      "start_minute": 15,
+      "end_minute": 105,
+      "purpose": "Iterative hypotheses, bounded exploration, informative low-cost probes and refinement of supported ideas."
+    },
+    {
+      "start_minute": 105,
+      "end_minute": 150,
+      "purpose": "Promote supported candidates, evaluate whole ensembles and close required paired evidence."
+    },
+    {
+      "start_minute": 150,
+      "end_minute": 177,
+      "purpose": "Lock final eligible recipe, perform one confirmation where defined, full refit and verified submission."
+    },
+    {
+      "start_minute": 177,
+      "end_minute": 180,
+      "purpose": "External execution margin."
+    }
+  ],
+  "phase_policy": "These are initial planning targets, not validated optimal allocations or hard queue switches. Dynamic reservation based on measured completion costs takes precedence. No new experiment may consume required finalization time.",
+  "invariants": [
+    "No external validation labels in idea ranking; preserve chronological or duplicate-disjoint splits.",
+    "No random row screening substituted for temporal validation.",
+    "Successful low-fidelity probes and promoted full fits have distinct explicit identities; a terminal failure is not silently resumed or retried.",
+    "Cache reuse requires exact recipe, source, split and execution-capacity identities.",
+    "Do not rank different training fidelities as if their scores were directly comparable.",
+    "Confirmation is locked and used once; it is not a feedback source for continuing search.",
+    "No dataset, class, ID or source-public-score hardcoding; no forced model family.",
+    "No new research fits or live probes while the current frozen series is running."
+  ],
+  "implementation_acceptance_tests": [
+    "Queue permutation does not change the selected idea when evidence and cost differ; deterministic ties are recorded.",
+    "Cheaper complete lifecycle can win even if its primary fit is slower.",
+    "Cheap primary with unaffordable verification/refit is deferred before training.",
+    "Unknown expensive idea can receive bounded exploration without fabricated positive gain.",
+    "Adverse families share a global exploration account; whole-blend eligibility does not inherit component rejection.",
+    "Exact cached checks reduce incremental cost; mismatched hashes, caps or splits do not.",
+    "Failure time and LLM latency immediately reduce available time; callbacks cannot reuse stale allowances.",
+    "Fake-clock 10620-second run preserves finalization and 180-second external margin.",
+    "Timeout/schema/success replay preserves bounded recovery without busy looping or permanently disabling LLM.",
+    "Future audit fixtures accept valid evidence and reject mutated provenance; no historical FAIL is rewritten.",
+    "An empty eligible queue with deferred or affordable future opportunities does not silently report terminal candidate-space exhaustion; genuine exhaustion is recorded with its evidence and does not force useless fits.",
+    "Fake clock with remaining=reserve+9.55, ordinary costs>5.25, pending affordable blend/check: dispatch one pending reserved action, release unused reserve, and reconsider search after outcome. A failed blend stays terminal and confirmation remains locked for finalization."
+  ],
+  "quality_validation": {
+    "not_established_by_unit_tests": [
+      "RMSE <=30",
+      "macro-F1 >=0.68",
+      "scheduler quality improvement",
+      "published-score reproduction"
+    ],
+    "next_protocol": "Separate prospective three-hour-per-attempt protocol after current completion, with unchanged paired partitions/resources and frozen selection before external scoring.",
+    "budget_implication": "Two tasks x two versions x four seeds x three hours =48 attempt-hours, approximately24 wall-hours at concurrency2; cannot fit inside the current12-hour first cycle.",
+    "staging": "Validate no-fit contracts first, then predeclare a bounded paired pilot; expand only through a separate explicit experiment plan. This design document launches nothing."
+  }
+}

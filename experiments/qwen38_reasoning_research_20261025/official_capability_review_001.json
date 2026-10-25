@@ -1,0 +1,131 @@
+{
+  "schema": "qwen38_openrouter_official_capability_review_v1",
+  "status": "DOCUMENTATION_AND_PUBLIC_CAPABILITY_VERIFIED",
+  "created_utc": "2026-10-25T00:04:51.550574+00:00",
+  "scope": {
+    "paid_api_calls": 0,
+    "credential_reads": 0,
+    "model_fits": 0,
+    "source_edits": 0,
+    "reasoning_text_requested_or_read": false,
+    "public_read_only_GET_requests": 2
+  },
+  "model": "qwen/qwen3.8-27b",
+  "reasoning_metadata": {
+    "mandatory": false,
+    "default_enabled": true,
+    "supported_efforts": [
+      "xhigh",
+      "medium",
+      "low",
+      "none"
+    ],
+    "default_effort": "xhigh"
+  },
+  "sources": [
+    {
+      "url": "https://huggingface.co/Qwen/Qwen3.8-27B",
+      "claim": "Official Qwen organization model card: thinking enabled by default; native efforts low, medium, xhigh, default xhigh. Low is intended for speed/cost and medium for accuracy/speed balance. It warns that lower per-turn latency need not lower multi-turn total time because failures/retries can increase. Thinking sampling recommendation temperature1/top_p.95/top_k20; keep these fixed across benchmark arms. Do not copy direct-Qwen chat_template_kwargs into OpenRouter without documented mapping."
+    },
+    {
+      "url": "https://openrouter.ai/api/v1/models",
+      "claim": "Fresh public selected model object exposes default_enabled true, default_effort xhigh, mandatory false, supported_efforts xhigh/medium/low/none. supports_max_tokens is absent; a hard thinking-budget capability is not established. Public metadata is a capability advertisement, not live request validation."
+    },
+    {
+      "url": "https://openrouter.ai/api/v1/models/qwen/qwen3.8-27b/endpoints",
+      "claim": "21 endpoints currently advertise reasoning_effort. 17 advertise both response_format and structured_outputs. Tenstorrent and Cerebras advertise neither; Novita and Alibaba advertise response_format but not structured_outputs. Actual request routing and endpoint availability still need runtime receipts."
+    },
+    {
+      "url": "https://openrouter.ai/docs/guides/best-practices/reasoning-tokens",
+      "claim": "Use reasoning.effort explicitly. Most providers share max_tokens/max_completion_tokens between reasoning and final output; length finish with empty content can consume billed reasoning. reasoning.exclude=true suppresses returned reasoning text but preserves computation and cost. Some Qwen models map reasoning.max_tokens to thinking_budget; exact support varies. Avoid combining effort and max_tokens absent verified exact-model semantics. Generic percentage examples are not a promised hard token allocation for native Qwen effort. Read numeric completion_tokens_details.reasoning_tokens rather than reasoning content."
+    },
+    {
+      "url": "https://openrouter.ai/docs/guides/routing/provider-selection",
+      "claim": "Use full endpoint slug in provider.order/only to control variant. require_parameters=true filters providers that do not support supplied parameters; allow_fallbacks=false prevents changing providers after failure. Default routing can balance providers and may ignore unsupported parameters, so it confounds paired latency comparison."
+    },
+    {
+      "url": "https://openrouter.ai/docs/guides/features/structured-outputs",
+      "claim": "response_format json_schema with json_schema.name, strict=true and schema is supported per endpoint. Check structured_outputs support and require_parameters=true. Schema controls structure; measured citations, duplicate identity, inherited semantic compatibility and model feasibility remain application validation concerns."
+    }
+  ],
+  "supported_test_variants": [
+    {
+      "name": "reasoning_low",
+      "reasoning": {
+        "effort": "low",
+        "exclude": true
+      }
+    },
+    {
+      "name": "reasoning_medium",
+      "reasoning": {
+        "effort": "medium",
+        "exclude": true
+      }
+    }
+  ],
+  "not_recommended_without_further_evidence": [
+    "reasoning.effort high/minimal (not in exact model supported_efforts)",
+    "reasoning.max_tokens as an exact hard thinking budget",
+    "reasoning.effort none or enable_thinking false (user requested reasoning retained)",
+    "native MiMo thinking disabled field on OpenRouter",
+    "changing provider or quantization between effort arms"
+  ],
+  "request_contract_recommendation": {
+    "model": "qwen/qwen3.8-27b",
+    "reasoning": {
+      "effort": "medium",
+      "exclude": true
+    },
+    "max_tokens": 8192,
+    "provider": {
+      "order": [
+        "SELECT_EXACT_CAPABLE_ENDPOINT_FROM_SNAPSHOT"
+      ],
+      "allow_fallbacks": false,
+      "require_parameters": true
+    },
+    "response_format": {
+      "type": "json_object"
+    },
+    "sdk_retries": 0,
+    "absolute_timeout_seconds": 120
+  },
+  "structured_schema_note": "Use current JSON-object contract for the isolated effort benchmark. A production-equivalent strict schema is a separate integration change: no narrowed model/tool vocabulary or forced tool. Validate native schema support and full application guards before promoting. Alternatively freeze the same reviewed schema in every effort arm, keeping it identical.",
+  "bounded_benchmark_recommendation": {
+    "initial_calls": 12,
+    "contexts": 6,
+    "profiles": [
+      "low",
+      "medium"
+    ],
+    "selection": "Exact saved actual internal contexts spanning ordinary regression, ordinary classification, rejection repair, late measured-memory/novelty, temporal features, and ensemble/tool action. No test labels or fits.",
+    "pairing": "Identical canonical user/system payload, schema/output cap, endpoint/quantization and sampling per case; alternate low-medium / medium-low order. Record cache token counts rather than assuming independence.",
+    "primary_acceptance": "Production parse/admission/citations/inheritance/novelty plus exact raw-to-compiled provenance. Preserve every failed receipt. No fast-response win for truncation, semantic rejection, fabricated fact, duplicate or missing reasoning telemetry.",
+    "measure": [
+      "successful_accepted_decisions",
+      "absolute_elapsed_seconds",
+      "first_token_seconds_if_available",
+      "completion_tokens",
+      "completion_tokens_details.reasoning_tokens",
+      "visible_tokens_difference",
+      "finish_reason",
+      "actual_provider",
+      "cache_read_tokens",
+      "cost_if_reported",
+      "followup_or_repair_calls"
+    ],
+    "choose": "Prefer the fastest arm only if it passes the same strict checks on all selected cases; with six pairs uncertainty remains. If low sacrifices correctness, choose medium. This benchmarks interface/latency, not downstream RMSE/F1 or global optimality.",
+    "optional_followup": "At most two predefined hardest contexts with xhigh control, only if initial results leave a material ambiguity; retain all reasoning-on profiles."
+  },
+  "artifact_records": [
+    {
+      "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/qwen38_reasoning_research_20261025/models_public_snapshot_001.json",
+      "sha256": "115cb35b9bae485ee3d820b3ba265c708092b9fb100483a1477a5015582eb654"
+    },
+    {
+      "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/qwen38_reasoning_research_20261025/endpoints_public_snapshot_001.json",
+      "sha256": "94e0f34f703c936c49c401cfdd777da703887448dd16b65957a4df74f3768e19"
+    }
+  ]
+}

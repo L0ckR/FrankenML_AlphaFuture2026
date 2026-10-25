@@ -1,0 +1,65 @@
+{
+  "schema_version": 1,
+  "created_utc": "2026-10-24T12:03:06.523293+00:00",
+  "reviewer": "v32_search_review",
+  "review_mode": "independent_read_only_metadata_consumer_review",
+  "result": "PASS_with_initial_finding_fixed",
+  "scope": "Exact secondary temporal diagnostic facts and their delivered-wire provenance; not whole-run or live qualification",
+  "full_live_qualification_performed": false,
+  "production_source_modified_by_review": false,
+  "provider_calls": 0,
+  "model_fits": 0,
+  "finding": {
+    "priority": 1,
+    "initial_problem": "A verified pair with missing or cyclic recipe ancestry and zero delivered secondary facts could report research_replay_passed=True while its independent_pair_ancestry was false.",
+    "reproduction": "Keep effective_config unchanged; deep-copy candidate and set missing parent, omit secondary facts, recompute request wire and summary. Initial consumer reported the contradictory aggregate verdict.",
+    "fix_owner": "v32_llm_review",
+    "fix": "All independently found ancestry errors contribute to aggregate errors regardless of delivered fact count. Raw historical reader output remains unchanged.",
+    "regression_test": "test_invalid_ancestry_fails_aggregate_even_when_no_secondary_fact_is_delivered"
+  },
+  "verified_contracts": [
+    "Exact supplied candidate ZIP SHA checked before extracting only unique flat Python source; mutable source imports replaced with exact archive imports.",
+    "Independent historical research reader SHA pinned.",
+    "Actual request serialization SHA and purpose bind request to its context; evidence summary must equal reconstruction from delivered payload.",
+    "Facts resolve through saved result SHA, evaluation SHA, source physical evidence SHA, split, complete training, exact recipe, seed, threads, RAM and actual cap.",
+    "Cached evidence resolves the original physical source; no fabricated new fit identity.",
+    "Source diagnostics use exact producer projection and fact enumerator. Old physical-fit fact namespace is rejected.",
+    "Only research_fact_source_mismatch for the exact independently proven call/fact pair is listed as resolved; all other raw errors remain.",
+    "Missing/cyclic ancestry fails even with no secondary facts.",
+    "Output is additive and cannot overwrite or live inside original work directory; evidence hashes checked unchanged after audit."
+  ],
+  "tests": {
+    "command": "PYTHONDONTWRITEBYTECODE=1 OMP_NUM_THREADS=1 /home/lockr/.cache/frankenml_v29_validation_runtime_20261023/bin/python -m unittest test_consumer_v33_provenance test_secondary_v33_provenance",
+    "cwd": "versions/v33_adaptive_evidence/tests",
+    "passed": 19,
+    "failed": 0,
+    "unittest_elapsed_seconds": 0.284
+  },
+  "limitations": [
+    "No proof of live MiMo, complete LLM/code/repair audit, selected ancestry admission or task quality is inferred from this narrow consumer.",
+    "Supplying a different archive requires a different explicit expected hash; caller must bind that hash to its immutable experiment protocol.",
+    "Exact source arithmetic/projection replay verifies saved JSON provenance, not independent retraining or prediction recomputation."
+  ],
+  "evidence": [
+    {
+      "path": "versions/v33_adaptive_evidence/scripts/audit_v33_secondary_provenance.py",
+      "sha256": "9cfeca8926404d4c1eb62cb612fe3d270336906b3cfb3a17618bc635414d3261"
+    },
+    {
+      "path": "versions/v33_adaptive_evidence/tests/test_consumer_v33_provenance.py",
+      "sha256": "277e906e97834fbd370942b7585e5f44fa50ef95504121815b29319d9725789a"
+    },
+    {
+      "path": "versions/v33_adaptive_evidence/tests/test_secondary_v33_provenance.py",
+      "sha256": "e7ae422078221f0158d02cee70cde3b1cdb5bb96042bf53a14f5795fb37ffdd8"
+    },
+    {
+      "path": "scripts/v19_benchmark_adapter.py",
+      "sha256": "62cbf3a22f1c9e1b67a3cf5e6f264662a5ce07ae8552c0fc8b50415de49203b5"
+    },
+    {
+      "path": "submissions/frankenml_solution_v33_adaptive_evidence_candidate_flat.zip",
+      "sha256": "fe4b910a609af90038b2b9dd16d8c15c1e22bae65524e9fc833a634fb5e01ea0"
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "source": {
+    "repository": "https://github.com/nd265/wids-2022-datathon",
+    "commit": "8fc75689f06f0348a6c80a5bc73bd02ddc867332",
+    "notebook_url": "https://raw.githubusercontent.com/nd265/wids-2022-datathon/8fc75689f06f0348a6c80a5bc73bd02ddc867332/src/wids-2022-datathon-imputers.ipynb",
+    "notebook_sha256": "9fb619c91b49ac16c111d44eac7fa401f5db2f1a8158ade3f161077ba6a48d8a",
+    "license_detected": null,
+    "implementation_policy": "Independent implementation of ideas. No notebook source copied or vendored; no assumption that absence of license permits copying.",
+    "author_reported_result": {"place": 16, "rmse": 19.425, "independently_reproduced": false}
+  },
+  "notebook_audit": {
+    "useful_ideas": ["Diverse CatBoost/LightGBM/XGBoost/MLP regressor ensemble", "Learned imputation of input features", "PCA on correlated numeric groups", "Repeated-entity summaries"],
+    "target_leakage": "Notebook cell 23 computes categorical/entity target means from all training targets before CV in cell 46. Validation labels therefore enter validation predictors. We do not reproduce that CV estimator.",
+    "excluded_special_cases": ["Named-state row removal", "Named-year range filtering", "Hard-coded weather groups and selected feature list", "GPU-only presets", "Shuffled CV replacing the task's temporal split"]
+  },
+  "adaptation": {
+    "source_code": ["research.py", "wids_adaptation.py"],
+    "column_roles": "Only explicit task time role and fit-only schema statistics. Existing frozen agent entity-key discovery is reused on fit predictors only.",
+    "input_transforms": "Raw features retained. Fit-only correlated numeric groups add up to two PCA components each; iterative ExtraTrees imputation sees only raw input predictors. Missing indicators remain.",
+    "supervised_transforms": "Categorical target means and optional entity histories use strictly earlier training timestamps. Same-period and future labels cannot affect a row. No random CV fallback when the temporal role is missing.",
+    "search": "Paired initial simple/adapted recipes per family, then caller-controlled time-driven Optuna TPE. Family-specific hyperparameters, raw/signed-log targets, history residuals and feature ablations are selectable.",
+    "fit": "CPU-only callbacks/epoch checks and outer process watchdog. Early stopping uses only provided stop labels. Fixed-iteration refit accepts no stop/confirmation labels.",
+    "ensembles": "Predeclared equal-family, equal-tree and 80-percent-tree/20-percent-MLP blends. Controller chooses on shared validation only and records full membership/weights. No claimed OOF unless controller genuinely cross-fits.",
+    "comparison": "Root controller owns exact shared agent splits, reserved final-fit time, scores, confirmation and outer evaluator. This adapter cannot read labels from files or choose outer splits. All previously exposed tasks remain development diagnostics.",
+    "transfer_policy": "No production agent mutation during ongoing runs. Transfer only independently confirmed useful generic transforms after paired evaluation. An available method or better whole-version score does not establish its causal gain."
+  },
+  "runtime": {
+    "package_installation": false,
+    "network_in_fit": false,
+    "libraries": ["numpy", "pandas", "scikit-learn", "catboost", "lightgbm", "xgboost", "optuna", "threadpoolctl"],
+    "heavy_experiments_started_by_module": false,
+    "supervisor_required": true
+  }
+}

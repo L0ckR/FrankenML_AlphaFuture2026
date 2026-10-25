@@ -1,0 +1,578 @@
+[
+  {
+    "trial_id": "research_000",
+    "tool": "validate_recipe_pair",
+    "action": {
+      "tool": "validate_recipe_pair",
+      "trial_id": "t003_cac4e9ed",
+      "baseline_trial_id": "t001_fc3d719c"
+    },
+    "status": "ok",
+    "score": null,
+    "utility": null,
+    "scope": "adaptive diagnostic on supplied training data; never outer/test labels",
+    "evidence_audit": null,
+    "reason": "Controlled negative joint-recipe test",
+    "acceptance_criterion": null,
+    "initiator": "automatic_finalist_check",
+    "validation_plan": {
+      "available": true,
+      "status": "available",
+      "scope": "primary_training_only",
+      "purpose": "additional_development_diagnostics",
+      "seed": 2026,
+      "requested_folds": 2,
+      "bounded_max_folds": 2,
+      "primary_training_rows": 768,
+      "primary_validation_rows_excluded": 192,
+      "source_signature": "3a190d991a6d0119a5f9493d2eb703efc6640aff6f614ec6d0cae8f71ecdbc01",
+      "n_components": 768,
+      "explicit_groups": false,
+      "primary_validation_labels_used": false,
+      "class_coverage_policy": null,
+      "n_classes": null,
+      "rejected_folds": [],
+      "limitations": [
+        "Secondary folds reuse primary training data and provide adaptive development evidence, not unseen test evidence.",
+        "Fold scores are correlated; their mean/minimum and sign consistency do not establish statistical significance.",
+        "These splits do not form an OOF feature contract and do not change primary model selection.",
+        "Exact duplicate grouping does not identify every latent entity or near-duplicate; supply known groups when available."
+      ],
+      "cv_requested": false,
+      "full_cv_coverage": false,
+      "validation_scheme": "legacy_additional_holdouts",
+      "kind": "component_holdout",
+      "folds_created": 2,
+      "validation_coverage": {
+        "rows_covered": 280,
+        "primary_training_rows": 768,
+        "fraction": 0.3645833333333333,
+        "rows_validated_more_than_once": 28,
+        "validation_sets_disjoint": false,
+        "every_primary_training_row_exactly_once": false
+      },
+      "requested_folds_complete": true,
+      "plan_identity_sha256": "bdb59298d9ff01d5b1b6296dd06bec8d8fecc8930adb384a6cf8db48c93d9924",
+      "reason": null
+    },
+    "wall_reservations": {
+      "feedback_seconds": 0.0,
+      "followup_fit_seconds": 0.0,
+      "refit_and_review_seconds": 24.765625,
+      "tool_budget_seconds": 64.0,
+      "estimated_new_fit_seconds": 40.0,
+      "complete_action_dispatch_seconds": 60.0,
+      "required_new_fits": 4,
+      "configured_per_fit_ceiling_seconds": 30.0,
+      "per_fit_caps_seconds": [
+        30.0,
+        30.0,
+        30.0,
+        30.0
+      ],
+      "cap_policy": "source_bound_shared_pair_ceiling_v33",
+      "planned_cached_fits": 0
+    },
+    "per_fit_time_caps_seconds": [
+      30.0,
+      30.0,
+      30.0,
+      30.0
+    ],
+    "per_fit_time_cap_seconds": 30.0,
+    "evaluations": {
+      "candidate": [
+        {
+          "fold_id": "secondary_01",
+          "fit_trial_id": "research_000_f0_candidate",
+          "split_hash": "f4f856490370a7c1add1792f4a9a3a059f1b323ac16bcd9095d9fab058364a1c",
+          "status": "ok",
+          "metric": "rmse",
+          "score": 0.9387292941680103,
+          "worker_isolation": {
+            "sandboxed": true,
+            "filesystem_isolated": true,
+            "network_isolated": true,
+            "reason": "",
+            "landlock_abi": 7
+          },
+          "feature_isolation": null,
+          "temporal_history_diagnostics": null,
+          "time_cap_seconds": 30.0,
+          "cached_fit": false,
+          "cap_evidence": {
+            "policy": "source_bound_measured_ceiling_v33",
+            "base_identity_sha256": "500c627a99b43df159310f3dd742db3447ced8a31a27193ac221c9ca9916ae69",
+            "configured_ceiling_seconds": 30.0,
+            "frozen_before_dispatch": true,
+            "remaining_time_used": false,
+            "completion_guaranteed": false,
+            "source_kind": "completed_exact_primary_recipe",
+            "source_trial_ids": [
+              "t003_cac4e9ed"
+            ],
+            "source_record_sha256": [
+              "c8ec62ab89989f1b7689f30dadb14356c3ea5f28ed2cf42d338a53bcb1ce84b9"
+            ],
+            "shared_pair_ceiling_seconds": 30.0,
+            "individually_derived_ceiling_seconds": 30.0,
+            "pair_capacity_policy": "max_frozen_sources_equal_both_sides_and_folds"
+          },
+          "terminal_attempt_reused": false,
+          "source_record_sha256": "d79cceb3cc8c470364fab91b191a09b79630707e0af60bde1d400e5021be8f02",
+          "completion_evidence": {
+            "complete": true,
+            "cooperative_deadline_reached": false,
+            "tabm_stop_reason": null
+          },
+          "execution_identity": {
+            "recipe": {
+              "family": "llm_ensemble",
+              "ensemble": {
+                "method": "blend",
+                "members": [
+                  {
+                    "recipe": {
+                      "family": "linear",
+                      "params": {
+                        "alpha": 0.01,
+                        "tol": 0.001,
+                        "max_iter": 1000,
+                        "solver": "lsqr"
+                      },
+                      "features": {
+                        "selected_columns": [
+                          "x"
+                        ],
+                        "domain_weighting": "none",
+                        "onehot_min_frequency": 2,
+                        "onehot_max_categories": 256,
+                        "frequency_encoding": false,
+                        "row_aggregates": false,
+                        "drop_constant": true,
+                        "numeric_coercion": true,
+                        "parse_datetimes": false,
+                        "missing_count": false,
+                        "missing_indicators": false,
+                        "numeric_coercion_threshold": 0.98,
+                        "max_categories": 4096,
+                        "min_category_count": 1,
+                        "log_skew": false,
+                        "category_interactions": false,
+                        "pairwise": []
+                      },
+                      "target_transform": "none"
+                    }
+                  },
+                  {
+                    "recipe": {
+                      "family": "linear",
+                      "params": {
+                        "alpha": 0.01,
+                        "tol": 0.001,
+                        "max_iter": 1000,
+                        "solver": "lsqr"
+                      },
+                      "features": {
+                        "selected_columns": [
+                          "z"
+                        ],
+                        "domain_weighting": "none",
+                        "onehot_min_frequency": 2,
+                        "onehot_max_categories": 256,
+                        "frequency_encoding": false,
+                        "row_aggregates": false,
+                        "drop_constant": true,
+                        "numeric_coercion": true,
+                        "parse_datetimes": false,
+                        "missing_count": false,
+                        "missing_indicators": false,
+                        "numeric_coercion_threshold": 0.98,
+                        "max_categories": 4096,
+                        "min_category_count": 1,
+                        "log_skew": false,
+                        "category_interactions": false,
+                        "pairwise": []
+                      },
+                      "target_transform": "none"
+                    }
+                  }
+                ],
+                "weights": [
+                  0.999,
+                  0.001
+                ]
+              }
+            },
+            "split_hash": "f4f856490370a7c1add1792f4a9a3a059f1b323ac16bcd9095d9fab058364a1c",
+            "seed": 2026,
+            "threads": 1,
+            "memory_mb": 4096,
+            "time_cap_seconds": 30.0
+          },
+          "execution_identity_sha256": "c08631a4f6a89ac63a6fd5fe349f3e273647e6143511411228338c7c534a02a9"
+        },
+        {
+          "fold_id": "secondary_02",
+          "fit_trial_id": "research_000_f1_candidate",
+          "split_hash": "ae0c44d65be27048b2f60e040b36433ddc4499fd0ff22ff1b97cbae09c1a3b9d",
+          "status": "ok",
+          "metric": "rmse",
+          "score": 1.0560103588562206,
+          "worker_isolation": {
+            "sandboxed": true,
+            "filesystem_isolated": true,
+            "network_isolated": true,
+            "reason": "",
+            "landlock_abi": 7
+          },
+          "feature_isolation": null,
+          "temporal_history_diagnostics": null,
+          "time_cap_seconds": 30.0,
+          "cached_fit": false,
+          "cap_evidence": {
+            "policy": "source_bound_measured_ceiling_v33",
+            "base_identity_sha256": "ca350910f757853448bc79df1c13a9fefdf0c6329312e644d19ab87191e0fff8",
+            "configured_ceiling_seconds": 30.0,
+            "frozen_before_dispatch": true,
+            "remaining_time_used": false,
+            "completion_guaranteed": false,
+            "source_kind": "completed_exact_primary_recipe",
+            "source_trial_ids": [
+              "t003_cac4e9ed"
+            ],
+            "source_record_sha256": [
+              "c8ec62ab89989f1b7689f30dadb14356c3ea5f28ed2cf42d338a53bcb1ce84b9"
+            ],
+            "shared_pair_ceiling_seconds": 30.0,
+            "individually_derived_ceiling_seconds": 30.0,
+            "pair_capacity_policy": "max_frozen_sources_equal_both_sides_and_folds"
+          },
+          "terminal_attempt_reused": false,
+          "source_record_sha256": "27e2169c6e3c98521094301453a1fb4e4f97453b482500268cc2f3bf7a071db2",
+          "completion_evidence": {
+            "complete": true,
+            "cooperative_deadline_reached": false,
+            "tabm_stop_reason": null
+          },
+          "execution_identity": {
+            "recipe": {
+              "family": "llm_ensemble",
+              "ensemble": {
+                "method": "blend",
+                "members": [
+                  {
+                    "recipe": {
+                      "family": "linear",
+                      "params": {
+                        "alpha": 0.01,
+                        "tol": 0.001,
+                        "max_iter": 1000,
+                        "solver": "lsqr"
+                      },
+                      "features": {
+                        "selected_columns": [
+                          "x"
+                        ],
+                        "domain_weighting": "none",
+                        "onehot_min_frequency": 2,
+                        "onehot_max_categories": 256,
+                        "frequency_encoding": false,
+                        "row_aggregates": false,
+                        "drop_constant": true,
+                        "numeric_coercion": true,
+                        "parse_datetimes": false,
+                        "missing_count": false,
+                        "missing_indicators": false,
+                        "numeric_coercion_threshold": 0.98,
+                        "max_categories": 4096,
+                        "min_category_count": 1,
+                        "log_skew": false,
+                        "category_interactions": false,
+                        "pairwise": []
+                      },
+                      "target_transform": "none"
+                    }
+                  },
+                  {
+                    "recipe": {
+                      "family": "linear",
+                      "params": {
+                        "alpha": 0.01,
+                        "tol": 0.001,
+                        "max_iter": 1000,
+                        "solver": "lsqr"
+                      },
+                      "features": {
+                        "selected_columns": [
+                          "z"
+                        ],
+                        "domain_weighting": "none",
+                        "onehot_min_frequency": 2,
+                        "onehot_max_categories": 256,
+                        "frequency_encoding": false,
+                        "row_aggregates": false,
+                        "drop_constant": true,
+                        "numeric_coercion": true,
+                        "parse_datetimes": false,
+                        "missing_count": false,
+                        "missing_indicators": false,
+                        "numeric_coercion_threshold": 0.98,
+                        "max_categories": 4096,
+                        "min_category_count": 1,
+                        "log_skew": false,
+                        "category_interactions": false,
+                        "pairwise": []
+                      },
+                      "target_transform": "none"
+                    }
+                  }
+                ],
+                "weights": [
+                  0.999,
+                  0.001
+                ]
+              }
+            },
+            "split_hash": "ae0c44d65be27048b2f60e040b36433ddc4499fd0ff22ff1b97cbae09c1a3b9d",
+            "seed": 2026,
+            "threads": 1,
+            "memory_mb": 4096,
+            "time_cap_seconds": 30.0
+          },
+          "execution_identity_sha256": "3cbb16d0f4a5bcd12dd93bddfb2596f41eff89365db6d500339b44c05533f130"
+        }
+      ],
+      "baseline": [
+        {
+          "fold_id": "secondary_01",
+          "fit_trial_id": "research_000_f0_baseline",
+          "split_hash": "f4f856490370a7c1add1792f4a9a3a059f1b323ac16bcd9095d9fab058364a1c",
+          "status": "ok",
+          "metric": "rmse",
+          "score": 0.9869424410127542,
+          "worker_isolation": {
+            "sandboxed": true,
+            "filesystem_isolated": true,
+            "network_isolated": true,
+            "reason": "",
+            "landlock_abi": 7
+          },
+          "feature_isolation": null,
+          "temporal_history_diagnostics": null,
+          "time_cap_seconds": 30.0,
+          "cached_fit": false,
+          "cap_evidence": {
+            "policy": "source_bound_measured_ceiling_v33",
+            "base_identity_sha256": "f607bcbdfab279057f194d12a45287a7642646a7e42fb27937f578acf8460503",
+            "configured_ceiling_seconds": 30.0,
+            "frozen_before_dispatch": true,
+            "remaining_time_used": false,
+            "completion_guaranteed": false,
+            "source_kind": "completed_exact_primary_recipe",
+            "source_trial_ids": [
+              "t001_fc3d719c"
+            ],
+            "source_record_sha256": [
+              "f7016138f50906781079cd7af4421df01c3230befb3575807aef293b1236b9c8"
+            ],
+            "shared_pair_ceiling_seconds": 30.0,
+            "individually_derived_ceiling_seconds": 30.0,
+            "pair_capacity_policy": "max_frozen_sources_equal_both_sides_and_folds"
+          },
+          "terminal_attempt_reused": false,
+          "source_record_sha256": "7eed088ba5615560ce98234166bf470f07f301e314dc5d8884dc867e07e34dfc",
+          "completion_evidence": {
+            "complete": true,
+            "cooperative_deadline_reached": false,
+            "tabm_stop_reason": null
+          },
+          "execution_identity": {
+            "recipe": {
+              "family": "linear",
+              "params": {
+                "alpha": 0.01,
+                "tol": 0.001,
+                "max_iter": 1000,
+                "solver": "lsqr"
+              },
+              "features": {
+                "selected_columns": [
+                  "z"
+                ],
+                "domain_weighting": "none",
+                "onehot_min_frequency": 2,
+                "onehot_max_categories": 256,
+                "frequency_encoding": false,
+                "row_aggregates": false,
+                "drop_constant": true,
+                "numeric_coercion": true,
+                "parse_datetimes": false,
+                "missing_count": false,
+                "missing_indicators": false,
+                "numeric_coercion_threshold": 0.98,
+                "max_categories": 4096,
+                "min_category_count": 1,
+                "log_skew": false,
+                "category_interactions": false,
+                "pairwise": []
+              },
+              "target_transform": "none"
+            },
+            "split_hash": "f4f856490370a7c1add1792f4a9a3a059f1b323ac16bcd9095d9fab058364a1c",
+            "seed": 2026,
+            "threads": 1,
+            "memory_mb": 4096,
+            "time_cap_seconds": 30.0
+          },
+          "execution_identity_sha256": "988f7b0e7188eab9b33a0b83a8fbf17730ef1459542c8fcf46d98fae8d703c81"
+        },
+        {
+          "fold_id": "secondary_02",
+          "fit_trial_id": "research_000_f1_baseline",
+          "split_hash": "ae0c44d65be27048b2f60e040b36433ddc4499fd0ff22ff1b97cbae09c1a3b9d",
+          "status": "ok",
+          "metric": "rmse",
+          "score": 0.9381435092917647,
+          "worker_isolation": {
+            "sandboxed": true,
+            "filesystem_isolated": true,
+            "network_isolated": true,
+            "reason": "",
+            "landlock_abi": 7
+          },
+          "feature_isolation": null,
+          "temporal_history_diagnostics": null,
+          "time_cap_seconds": 30.0,
+          "cached_fit": false,
+          "cap_evidence": {
+            "policy": "source_bound_measured_ceiling_v33",
+            "base_identity_sha256": "8b9c9b6e8b0587ba5e8c871a33c79aec152ed8f627560f37310df58b43e78977",
+            "configured_ceiling_seconds": 30.0,
+            "frozen_before_dispatch": true,
+            "remaining_time_used": false,
+            "completion_guaranteed": false,
+            "source_kind": "completed_exact_primary_recipe",
+            "source_trial_ids": [
+              "t001_fc3d719c"
+            ],
+            "source_record_sha256": [
+              "f7016138f50906781079cd7af4421df01c3230befb3575807aef293b1236b9c8"
+            ],
+            "shared_pair_ceiling_seconds": 30.0,
+            "individually_derived_ceiling_seconds": 30.0,
+            "pair_capacity_policy": "max_frozen_sources_equal_both_sides_and_folds"
+          },
+          "terminal_attempt_reused": false,
+          "source_record_sha256": "03f6abb6b8b061785f40b6deea37a4c9aa7cd9ef3928395bf6a3bc3be5d38d0f",
+          "completion_evidence": {
+            "complete": true,
+            "cooperative_deadline_reached": false,
+            "tabm_stop_reason": null
+          },
+          "execution_identity": {
+            "recipe": {
+              "family": "linear",
+              "params": {
+                "alpha": 0.01,
+                "tol": 0.001,
+                "max_iter": 1000,
+                "solver": "lsqr"
+              },
+              "features": {
+                "selected_columns": [
+                  "z"
+                ],
+                "domain_weighting": "none",
+                "onehot_min_frequency": 2,
+                "onehot_max_categories": 256,
+                "frequency_encoding": false,
+                "row_aggregates": false,
+                "drop_constant": true,
+                "numeric_coercion": true,
+                "parse_datetimes": false,
+                "missing_count": false,
+                "missing_indicators": false,
+                "numeric_coercion_threshold": 0.98,
+                "max_categories": 4096,
+                "min_category_count": 1,
+                "log_skew": false,
+                "category_interactions": false,
+                "pairwise": []
+              },
+              "target_transform": "none"
+            },
+            "split_hash": "ae0c44d65be27048b2f60e040b36433ddc4499fd0ff22ff1b97cbae09c1a3b9d",
+            "seed": 2026,
+            "threads": 1,
+            "memory_mb": 4096,
+            "time_cap_seconds": 30.0
+          },
+          "execution_identity_sha256": "b8d80445eb440dfaaa0e110bbefd50f2f0042963bbfc5eae0a2246d71c63f4bd"
+        }
+      ]
+    },
+    "new_training_performed": true,
+    "actual_model_fits": 4,
+    "reused_model_fits": 0,
+    "diagnostics": {
+      "validation_audit": {
+        "available": true,
+        "scope": "paired_secondary_development_folds",
+        "folds": [
+          {
+            "fold_id": "secondary_01",
+            "split_hash": "f4f856490370a7c1add1792f4a9a3a059f1b323ac16bcd9095d9fab058364a1c",
+            "candidate_status": "ok",
+            "parent_status": "ok",
+            "available": true,
+            "candidate_score": 0.9387292941680103,
+            "parent_score": 0.9869424410127542,
+            "metric": "rmse",
+            "candidate_utility": -0.9387292941680103,
+            "parent_utility": -0.9869424410127542,
+            "utility_gain": 0.04821314684474387
+          },
+          {
+            "fold_id": "secondary_02",
+            "split_hash": "ae0c44d65be27048b2f60e040b36433ddc4499fd0ff22ff1b97cbae09c1a3b9d",
+            "candidate_status": "ok",
+            "parent_status": "ok",
+            "available": true,
+            "candidate_score": 1.0560103588562206,
+            "parent_score": 0.9381435092917647,
+            "metric": "rmse",
+            "candidate_utility": -1.0560103588562206,
+            "parent_utility": -0.9381435092917647,
+            "utility_gain": -0.11786684956445592
+          }
+        ],
+        "paired_folds": 2,
+        "missing_or_failed_folds": 0,
+        "requested_folds": 2,
+        "unobserved_requested_folds": 0,
+        "complete_requested_folds": true,
+        "validation_scheme": "legacy_additional_holdouts",
+        "full_cv_coverage": false,
+        "mean_utility_gain": -0.034826851359856026,
+        "std_utility_gain": 0.0830399982045999,
+        "std_ddof": 0,
+        "min_utility_gain": -0.11786684956445592,
+        "max_utility_gain": 0.04821314684474387,
+        "improved_folds": 1,
+        "worsened_folds": 1,
+        "unchanged_folds": 0,
+        "stability": "mixed",
+        "fold_weighting": "equal_successfully_paired_folds",
+        "statistical_significance_established": false,
+        "limitations": [
+          "Secondary folds reuse primary training data and provide adaptive development evidence, not unseen test evidence.",
+          "Fold scores are correlated; their mean/minimum and sign consistency do not establish statistical significance.",
+          "These splits do not form an OOF feature contract and do not change primary model selection.",
+          "Exact duplicate grouping does not identify every latent entity or near-duplicate; supply known groups when available."
+        ]
+      }
+    },
+    "elapsed_seconds": 4.04655307700159
+  }
+]

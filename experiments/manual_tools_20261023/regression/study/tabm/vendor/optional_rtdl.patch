@@ -1,0 +1,45 @@
+--- tabm.py
++++ tabm_optional.py
+@@ -10,7 +10,12 @@
+ from dataclasses import dataclass
+ from typing import Any, Literal, Optional, TypedDict, Union
+ 
+-import rtdl_num_embeddings
++try:
++    import rtdl_num_embeddings
++except ModuleNotFoundError as exc:
++    if exc.name != "rtdl_num_embeddings":
++        raise
++    rtdl_num_embeddings = None
+ import torch
+ import torch.nn as nn
+ from torch import Tensor
+@@ -1515,11 +1520,14 @@
+     return backbone
+ 
+ 
+-_NumEmbeddings = Union[
+-    rtdl_num_embeddings.LinearReLUEmbeddings,
+-    rtdl_num_embeddings.PiecewiseLinearEmbeddings,
+-    rtdl_num_embeddings.PeriodicEmbeddings,
+-]
++if rtdl_num_embeddings is None:
++    _NumEmbeddings = Any
++else:
++    _NumEmbeddings = Union[
++        rtdl_num_embeddings.LinearReLUEmbeddings,
++        rtdl_num_embeddings.PiecewiseLinearEmbeddings,
++        rtdl_num_embeddings.PeriodicEmbeddings,
++    ]
+ 
+ 
+ class TabM(nn.Module):
+@@ -1608,6 +1616,8 @@
+         if n_num_features == 0 and num_embeddings is not None:
+             raise ValueError(f'When {n_num_features=}, num_embeddings must be None')
+         if num_embeddings is not None:
++            if rtdl_num_embeddings is None:
++                raise ImportError("Numerical embeddings require optional rtdl_num_embeddings; this offline adapter uses basic TabM without embeddings")
+             # Unknown embedding types can result in all kinds of weird things,
+             # so checking the type explicitly.
+             if not isinstance(num_embeddings, typing.get_args(_NumEmbeddings)):

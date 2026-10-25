@@ -1,0 +1,88 @@
+{
+  "family": "llm_ensemble",
+  "params": {},
+  "features": {},
+  "target_transform": "none",
+  "class_weight_power": 0.0,
+  "ensemble": {
+    "method": "stack",
+    "members": [
+      {
+        "trial_id": "t001_26783560",
+        "recipe": {
+          "family": "linear",
+          "params": {
+            "C": 20.0,
+            "solver": "lbfgs",
+            "max_iter": 300
+          },
+          "features": {
+            "drop_columns": [
+              "left",
+              "noise"
+            ]
+          },
+          "class_weight_power": 0.0,
+          "target_transform": "none"
+        }
+      },
+      {
+        "trial_id": "t000_f679a888",
+        "recipe": {
+          "family": "linear",
+          "params": {
+            "C": 20.0,
+            "solver": "lbfgs",
+            "max_iter": 300
+          },
+          "features": {
+            "drop_columns": [
+              "right",
+              "noise"
+            ]
+          },
+          "class_weight_power": 0.0,
+          "target_transform": "none"
+        }
+      }
+    ],
+    "folds": 2,
+    "meta": {
+      "kind": "logistic",
+      "C": 10.0
+    }
+  },
+  "parent_id": "t001_26783560",
+  "reference_ids": [
+    "t000_f679a888"
+  ],
+  "hypothesis": "Synthetic typed tool execution contract",
+  "origin": "llm",
+  "changed_component": "ensemble_composition",
+  "evidence_claims": [
+    {
+      "fact_id": "research_001:status",
+      "value": "compiled"
+    }
+  ],
+  "evidence_audit": {
+    "status": "passed",
+    "passed": true,
+    "checks": [
+      {
+        "claim_index": 0,
+        "passed": true,
+        "fact_id": "research_001:status",
+        "observed_value": "compiled",
+        "claimed_value": "compiled"
+      }
+    ],
+    "errors": [],
+    "claims_checked": 1,
+    "facts_available": 52,
+    "claim_requirement_active": true,
+    "scope": "Structured observed-fact citations only; free-form reasoning and causal claims are not verified.",
+    "call": 4,
+    "request_id": "offline_fake_004"
+  }
+}

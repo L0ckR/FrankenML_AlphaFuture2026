@@ -1,0 +1,47 @@
+{
+  "schema": "v38_history_cold_start_literature_v1",
+  "created_utc": "2026-10-24T19:55:19.244316+00:00",
+  "scope": "Primary-source literature search and applicability analysis; no external labels, predictions or new study fits",
+  "sources": [
+    {
+      "title": "WiDS 2022 Imputers solution",
+      "url": "https://github.com/nd265/wids-2022-datathon",
+      "pinned_readme": "https://raw.githubusercontent.com/nd265/wids-2022-datathon/8fc75689f06f0348a6c80a5bc73bd02ddc867332/README.md",
+      "authors_report_rank": 16,
+      "authors_report_rmse": 19.425,
+      "rank_independently_verified": false,
+      "score_reproduced_here": false,
+      "local_previous_source_audit": "experiments/v37_source_reproduction_20261024/regression/source_to_local_audit.json",
+      "applicability": "Same annual building energy target. Its reported competition score and shuffled validation are not equivalent to our chronological windows. Earlier source audit found full-training target means before CV; those cannot be copied into our strict temporal protocol. Existing prepared reproduction was cancelled before original-data fits; do not relabel it as a successful reproduction.",
+      "v38_action": "Repair causal history applicability first. Do not add public targets, competition-specific row filters or unverified feature blocks."
+    },
+    {
+      "title": "Transfer learning with seasonal and trend adjustment for cross-building energy forecasting",
+      "authors": "Ribeiro et al.",
+      "year": 2018,
+      "doi": "10.1016/j.enbuild.2018.01.034",
+      "url": "https://www.eng.uwo.ca/electrical/faculty/grolinger_k/Transfer_Learning.pdf",
+      "publisher_url": "https://www.sciencedirect.com/science/article/pii/S0378778817329171",
+      "method": "Hephaestus pools related buildings with seasonal/trend adjustments; author case study targets buildings with limited measured history.",
+      "inference_for_this_task": "Transfer from population features is a relevant cold-start fallback; local corrections require training support. Annual Year_Factor records do not provide the dense within-year history used in the paper, so directly copying its seasonal decomposition is unsupported.",
+      "implemented_paper_replication": false
+    },
+    {
+      "title": "Deep Factors for Forecasting",
+      "authors": "Wang et al.",
+      "year": 2019,
+      "venue": "ICML / PMLR97",
+      "url": "https://proceedings.mlr.press/v97/wang19k.html",
+      "pdf": "https://proceedings.mlr.press/v97/wang19k/wang19k.pdf",
+      "method": "Global component learns shared patterns and local probabilistic component models individual series variation.",
+      "inference_for_this_task": "Separate population prediction from history correction and make correction availability explicit at fit time. This motivates a generic future cold/warm model; it does not establish a quality gain for our LightGBM fallback.",
+      "implemented_paper_replication": false
+    }
+  ],
+  "decisions": [
+    "V38 fix is an independently derived correctness guard, not a reproduction of either forecasting paper.",
+    "No new large forecasting dependency or default model is introduced from a literature claim.",
+    "Only measured original temporal fits/refits of the corrected exact package can support readiness; frozen quality guard remains unchanged.",
+    "Published rankings/metrics do not establish SOTA or our requested heldout target."
+  ]
+}

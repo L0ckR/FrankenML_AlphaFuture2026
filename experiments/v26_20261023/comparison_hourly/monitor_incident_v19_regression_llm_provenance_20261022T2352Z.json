@@ -1,0 +1,69 @@
+{
+  "created_utc": "2026-10-22T23:54:33.640044+00:00",
+  "reported_by_heartbeat": "frankenml-v27-llm",
+  "incident": "v19_repair_missing_request_provenance",
+  "predecessor_plan_sha256": "d60e817140290bfee7a9b564d0849394d49e61a02f414a4fbd4c6db3909c4058",
+  "job": {
+    "arm": "v19_runtimefix",
+    "batch": 0,
+    "case": "original_regression",
+    "cpus": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "seed": 20261028
+  },
+  "receipt_sha256": "d69501fbe09a925bcff68b6b30fc43d68e25f7dbfa2e14225918117d9ae3b6bf",
+  "evidence_sha256": "a76d15189312cfdd13c5009a9d1ac6d4de38a6e44a1da6b2312ef10722d014c5",
+  "failed_check": "llm_evidence_integrity",
+  "failed_gate": "all_trained_fact_citations_match_exact_requests",
+  "failed_replay": [
+    {
+      "claims_checked": 0,
+      "passed": false,
+      "reason": "missing_exact_successful_request",
+      "trial_id": "t050_4ac6aabd"
+    }
+  ],
+  "real_responses": 36,
+  "trained_llm_trials": 18,
+  "verified_live_treatment_gates": {
+    "executed_provenance_verified_llm_proposal": true,
+    "measured_llm_outcome_delivered_to_later_valid_response": true,
+    "valid_provider_response": true
+  },
+  "cause": {
+    "repair_trial": "t050_4ac6aabd",
+    "failed_parent": "t049_62e0a5e4",
+    "call": 20,
+    "purpose": "repair",
+    "response_status": "ok",
+    "request_sha256": "5d6e48508dd3413097766c06be066b0dde987b4ff87825208d643cd4956fd520",
+    "candidate_evidence_audit_absent": true,
+    "record_evidence_audit_absent": true,
+    "inherited_claims": 2,
+    "actual_repair_request_observed_facts": 0,
+    "interpretation": "Old repair path sanitizes the successful response but does not attach or revalidate exact-request provenance. Inherited parent claims cannot be treated as facts delivered in the repair request. Strict integrity failure is retained."
+  },
+  "source_locations": {
+    "task/frankenml_llm.py": "1625-1649 repair returns sanitized candidate without evidence audit",
+    "task/frankenml_engine.py": "355-356 copies evidence_audit only if present;1438 records repair ancestry"
+  },
+  "actions": {
+    "retry": false,
+    "source_or_protocol_changes": false,
+    "receipt_or_audit_changes": false,
+    "external_labels_read": false,
+    "quality_scores_read": false,
+    "v26_continues": true,
+    "v27_queue_waiting": true,
+    "current_user_action_required": false
+  },
+  "note": "Preserve this failure in final comparison; do not retroactively waive it or modify the frozen attempt. Investigate repair provenance only in a later version."
+}

@@ -1,0 +1,178 @@
+{
+  "schema_version": 1,
+  "created_utc": "2026-10-24T12:01:47.710904+00:00",
+  "reviewer": "v32_search_review",
+  "scope": "V33 adaptive search allocation, canonical secondary budgets, independent whole-blend engine review",
+  "source_ready": true,
+  "production_source_mutations_held": true,
+  "constraints": {
+    "frozen_predecessor_files_modified": false,
+    "provider_calls": 0,
+    "model_fits_by_this_reviewer": 0,
+    "runtime_changes": false,
+    "outer_metric_recomputation": false,
+    "dataset_class_id_hardcoding": false,
+    "confirmation_labels_used_for_search": false
+  },
+  "historical_problem_evidence": {
+    "path": "versions/v32_rev1_planner_wire/validation/final_search_ensemble_analysis.json",
+    "regression_knn_primary_fits": 19,
+    "regression_knn_measured_worker_wall_seconds": 1407.983,
+    "late_secondary_declines": {
+      "regression": 5,
+      "classification": 3
+    },
+    "scope": "Previously completed development runs; worker-wall cost is not CPU time or a new quality result"
+  },
+  "findings_and_fixes": [
+    {
+      "priority": 1,
+      "problem": "Count-based family fairness repeatedly retried expensive weak builtin families instead of using measured negative evidence.",
+      "fix": "Primary-only fixed reference from the first three attempts; at least two completed distinct variants establish adaptive adverse family evidence. Autonomous follow-ups use a measured 10% primary-wall allowance, minimum30s. Separate actual explicit-LLM family spend gets a shared 12%-of-run challenge allowance, minimum60s. Novel semantic recipes remain eligible for that bounded opportunity; no family blacklist and no component veto of whole blends.",
+      "source": "src/frankenml_search.py",
+      "functions": [
+        "_allocation_statistics",
+        "candidate_allocation",
+        "search_coverage",
+        "pending_affordability"
+      ],
+      "details": [
+        "Failed/incomplete execution time consumes allowance but is not positive quality evidence.",
+        "Builtin descendants do not consume explicit-LLM allowance merely because they have LLM ancestry.",
+        "Deferred recipes stay unseen and retained, with measured spend and estimated prospective cost separately exposed."
+      ]
+    },
+    {
+      "priority": 1,
+      "problem": "Cheap late paired checks reserved the global720-second worker ceiling, suppressing useful evidence despite low measured work.",
+      "fix": "Freeze source-bound expected work=min(configured,max(10,ceil(1.5*source_wall+3))) and individual safe ceiling=min(configured,max(30,ceil(3*expected+10))); no completed source means configured ceiling. Both sides/all folds use the maximum frozen individual ceiling. Remaining time never alters execution capacity.",
+      "source": "src/frankenml_secondary_budget.py",
+      "functions": [
+        "_measured_source",
+        "_frozen_execution_budget",
+        "plan_secondary_fits"
+      ],
+      "details": [
+        "The actual shared cap is in cache identity; comparator-induced cap changes require genuine physical fits.",
+        "Completed exact recipes and locked completed ensemble member records are cost sources; an untrained blend is explicitly a compiled cost estimate, never a training claim.",
+        "Failed/capacity-limited sources are terminal at frozen base recipe/split/resources identity, so changing comparators cannot cause an implicit retry.",
+        "Finite extreme source costs saturate before arithmetic overflow."
+      ]
+    },
+    {
+      "priority": 1,
+      "problem": "An ordinary candidate could consume the final allowed primary slot before an already budgeted whole blend.",
+      "fix": "Before planner/ordinary dispatch, the last primary slot is offered to the one-attempt whole-blend helper. The helper must pass complete primary, paired and refit guards; deferral leaves the slot available. Reserve-edge path also tries the joint recipe before ordinary admission checks.",
+      "source": "src/frankenml_sequential.py",
+      "functions": [
+        "run"
+      ],
+      "architecture": "sequential_v33"
+    },
+    {
+      "priority": 1,
+      "problem": "Independent engine review found incremental reserve returned before preserving the pending blend refit allowance.",
+      "fix_owner": "v32_validation_review",
+      "resolution": "Engine reserve now takes max with the pending whole-recipe refit reserve before returning; independent targeted test passed.",
+      "source": "src/frankenml_engine.py",
+      "test": "test_pending_joint_refit_reserve_survives_secondary_admission"
+    },
+    {
+      "priority": 2,
+      "problem": "Independent engine review found finite status=ok incomplete automatic blend could spend paired fits despite being inadmissible.",
+      "fix_owner": "v32_validation_review",
+      "resolution": "Own paired check requires completed_secondary_fit and no execution_validity_issues; raw incomplete evidence retained, no retry, anchor preserved.",
+      "source": "src/frankenml_engine.py",
+      "test": "test_finite_but_incomplete_joint_does_not_spend_paired_budget"
+    }
+  ],
+  "cross_review": {
+    "result": "No remaining concrete blocker in reviewed whole-blend budget/selection paths after the two fixes and last-slot integration.",
+    "verified": [
+      "Automatic fixed blend keeps builtin origin without fabricated LLM provenance.",
+      "Weight/recipe selection precedes new exact paired checks and the single final confirmation.",
+      "Weak standalone quality does not veto a valid whole-blend recipe.",
+      "Selected supervised option is exactly one measured atomic recipe; a component list cannot stand in for measured blend evidence.",
+      "Both sides and folds keep strict equal capacity, exact source/cache identity and original terminal failures.",
+      "Worker and total deadlines are rechecked before every physical secondary fit."
+    ]
+  },
+  "verification": [
+    {
+      "command": "PYTHONDONTWRITEBYTECODE=1 OMP_NUM_THREADS=1 /home/lockr/.cache/frankenml_v29_validation_runtime_20261023/bin/python -m unittest test_search_v33_budget test_secondary_cache_v32 test_search_expansion_v18 test_search_features test_automatic_v33_ensemble",
+      "cwd": "versions/v33_adaptive_evidence/tests",
+      "tests": 77,
+      "passed": 77,
+      "failed": 0,
+      "unittest_elapsed_seconds": 1.439,
+      "scope": "Synthetic/unit metadata contracts, no model or API executions"
+    },
+    {
+      "command": "python -m unittest test_automatic_v33_ensemble test_sequential_reserve_integration_v28",
+      "tests_at_time": 15,
+      "passed_at_time": 14,
+      "failed_at_time": 1,
+      "failure": "test_two_actual_earlier_pairs_authorize_adaptive_selection_and_one_lock_only(code=True)",
+      "diagnosis": "Historical fixture executes only code ablation. Locked without-code recipe differs from fixed initial anchor, so child is code-ablation-confirmed but missing anchor_pair. Strict final guard correctly returns no_eligible_primary_improvement; no source guard weakened and historical fixture was not edited.",
+      "followup": "The independent engine owner was informed. Separate new atomic-mixture integration tests passed."
+    }
+  ],
+  "limitations": [
+    "No V33 task-quality measurement: 0.30 RMSE and0.68 F1 are not claimed or guaranteed.",
+    "The adverse-family thresholds and cost safety margins are general heuristics that still need an independent live run; fixed early references can be unrepresentative.",
+    "A completed primary fit does not guarantee secondary cost; dispatch reservation uses expected prefixes plus an unchanged per-fit ceiling, not the sum of all worst-case ceilings. Before-fit guards may truthfully leave an incomplete comparison without retry.",
+    "Different comparator caps can increase real anchor fits because cache capacity remains exact; these are not counted as cache reuse.",
+    "Optional whole-blend evaluation remains one attempted recipe, not unrestricted ensemble search. Final-fit and secondary budgets can still defer it.",
+    "No counterfactual quality gain or saved runtime inferred from replaying allocation decisions against a fixed historical prefix."
+  ],
+  "evidence": [
+    {
+      "path": "versions/v33_adaptive_evidence/src/frankenml_search.py",
+      "sha256": "f7e229c97f4d96f02c81ddaf0f2bbe4007fb4b54d84fae0cc2c2aa3d75f0cc2f"
+    },
+    {
+      "path": "versions/v33_adaptive_evidence/src/frankenml_secondary_budget.py",
+      "sha256": "b073e84f43d9e29f683d86b6ba25dfe86c6ab86ff5530d541457fbe70db89356"
+    },
+    {
+      "path": "versions/v33_adaptive_evidence/src/frankenml_sequential.py",
+      "sha256": "c220db29a78a66633951bf09b4ce107e43aef08ea2ec1258fd573255182ba5cc"
+    },
+    {
+      "path": "versions/v33_adaptive_evidence/src/frankenml_engine.py",
+      "sha256": "2c5f95f29aac9c3d050c0f379250f232436d92a6caa21dda04ae0cee94c51de1"
+    },
+    {
+      "path": "versions/v33_adaptive_evidence/src/frankenml_sequential_validation.py",
+      "sha256": "e5a7e38c78a4c470f4a7791fcf39bf790a904e7c6399c0189230efb32c68bbb2"
+    },
+    {
+      "path": "versions/v33_adaptive_evidence/src/frankenml_ensemble_tools.py",
+      "sha256": "2178600fda8f239f34822225c62b8696e03d3931e0520fe21d0344954c0a686c"
+    },
+    {
+      "path": "versions/v33_adaptive_evidence/tests/test_search_v33_budget.py",
+      "sha256": "3b46896e0568778a492769c05b355304756f8ef101a9e43096eb776236aa89c7"
+    },
+    {
+      "path": "versions/v33_adaptive_evidence/tests/test_automatic_v33_ensemble.py",
+      "sha256": "d0e81880645bf546dd826e6be7e5340f360fc37b6508cf9ff9bfceb0863deaf7"
+    },
+    {
+      "path": "versions/v33_adaptive_evidence/tests/test_secondary_cache_v32.py",
+      "sha256": "ee5e8a2b37c604dce3012c28006019230b984f8cb86c51b82797cfc16c936147"
+    },
+    {
+      "path": "versions/v33_adaptive_evidence/tests/test_search_expansion_v18.py",
+      "sha256": "c52c6cf93e421ea652020794b47f7f4e54ffe8ff61361f8db3f0c084aab45e02"
+    },
+    {
+      "path": "versions/v33_adaptive_evidence/tests/test_search_features.py",
+      "sha256": "4cc5b851e3e341c50e997f778ef168a8483b9d5a6621aa41bf1c6b4163a120df"
+    },
+    {
+      "path": "versions/v32_rev1_planner_wire/validation/final_search_ensemble_analysis.json",
+      "sha256": "c18bd3afb7e1ddb5b79ed837abd7455e0c5a250a0c09751122980bafc6ac8444"
+    }
+  ]
+}

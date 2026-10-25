@@ -1,0 +1,53 @@
+{
+  "schema": "v39_independent_trace_review_v1",
+  "status": "PASS",
+  "created_utc": "2026-10-24T20:25:31.593013+00:00",
+  "source": {
+    "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/scripts/export_frankenml_trace.py",
+    "sha256": "1dc32ba5edd594c17b05fafbb82413721acdc29b8986d1c80d5b6507bdc826d2"
+  },
+  "tests": {
+    "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/tests/test_export_frankenml_trace.py",
+    "sha256": "fe3a8aa6fc9151f2c3b128fbb9a0fd70b58f043c753e403eb4f08f2ba1fa649c"
+  },
+  "existing_test_proof": {
+    "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/versions/v39_matched_history/validation/trace_contracts_004.json",
+    "sha256": "6e8c25f6b5b42930c49f0315290736f21c14ca6e647d77086c925906858b365d"
+  },
+  "independent_tests": {
+    "command": "approved runtime python -B -m unittest discover -s tests -p test_export_frankenml_trace.py -v",
+    "returncode": 0,
+    "tests_passed": 19,
+    "model_fits": 0,
+    "provider_calls": 0
+  },
+  "checks": {
+    "only_fixed_metadata_input_names": true,
+    "metadata_symlinks_rejected": true,
+    "strict_scalar_enum_output_allowlist": true,
+    "no_headers_keys_prompts_provider_response_or_prediction_payload_export": true,
+    "partial_jsonl_tail_pending_not_error": true,
+    "malformed_complete_lines_reported_without_raw_text": true,
+    "actual_unix_clock_aligned_relative_clock_separate": true,
+    "only_measured_duration_fields_used": true,
+    "inclusive_research_spans_not_additive_to_fit_totals": true,
+    "terminal_api_error_and_capacity_incomplete_distinguished_from_pending": true,
+    "response_counts_and_time_deduplicated_by_call_request": true,
+    "feedback_requires_separate_observer_exact_snapshot_binding": true,
+    "trace_never_claims_full_terminal_qualification": true,
+    "atomic_owned_output_outside_workdir": true
+  },
+  "issues_fixed_during_review": [
+    "Capacity-limited returned worker was initially counted complete; now distinct",
+    "Terminal error/cancellation aggregate stage was initially pending; now distinct",
+    "Successful response duplicates initially overcounted; now deduplicated"
+  ],
+  "limitations": [
+    "Trace contains metadata observations, not an independent run qualification",
+    "Source files are individually snapshotted; a separate observer may be stale during live writes and then is explicitly unverified",
+    "Physical count is from trials metadata; research duration includes nested fits and cannot be summed with fit totals",
+    "Caller must keep trace output outside the entire frozen attempt tree, not merely outside the supplied work directory"
+  ],
+  "external_data_read": false,
+  "candidate_source_modified": false
+}

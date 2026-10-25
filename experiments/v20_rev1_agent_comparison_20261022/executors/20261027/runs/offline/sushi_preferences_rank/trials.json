@@ -1,0 +1,2463 @@
+[
+  {
+    "trial_id": "t000_36f2877b",
+    "candidate": {
+      "family": "lightgbm_ranker",
+      "params": {
+        "n_estimators": 800,
+        "learning_rate": 0.05,
+        "num_leaves": 31,
+        "min_child_samples": 20
+      },
+      "features": {},
+      "hypothesis": "LambdaRank with whole-query validation and early stopping",
+      "class_weight_power": 0.0,
+      "target_transform": "none",
+      "reference_ids": []
+    },
+    "fingerprint": "36f2877b478d70be",
+    "effective_config": {
+      "family": "lightgbm_ranker",
+      "params": {
+        "n_estimators": 800,
+        "num_leaves": 31,
+        "learning_rate": 0.05,
+        "min_child_samples": 20,
+        "max_depth": -1,
+        "colsample_bytree": 1.0,
+        "subsample": 1.0,
+        "subsample_freq": 0,
+        "reg_alpha": 0.0,
+        "reg_lambda": 0.0,
+        "early_stopping_rounds": 80,
+        "objective": "lambdarank",
+        "lambdarank_truncation_level": 13,
+        "lambdarank_norm": true
+      },
+      "features": {
+        "frequency_encoding": false,
+        "row_aggregates": false,
+        "drop_constant": true,
+        "numeric_coercion": true,
+        "parse_datetimes": false,
+        "missing_count": false,
+        "missing_indicators": false,
+        "numeric_coercion_threshold": 0.98,
+        "max_categories": 4096,
+        "min_category_count": 1,
+        "log_skew": false,
+        "category_interactions": false,
+        "pairwise": []
+      },
+      "target_transform": "none"
+    },
+    "semantic_fingerprint": "92fcdcac20a76fac",
+    "split_hash": "a5ae5c7371d97601d539e38118a76e9d7cc84a1843d7f14f9248a09fd1e96321",
+    "status": "ok",
+    "score": 0.7451666297308465,
+    "utility": 0.7451666297308465,
+    "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v20_rev1_agent_comparison_20261022/executors/20261027/runs/offline/sushi_preferences_rank/task/frankenml_runs/20261022T085235_06ff192118ea432681f440cdf7c27e72/trials/t000_36f2877b",
+    "origin": "builtin",
+    "purpose": "primary_search",
+    "feature_requested": false,
+    "feature_execution_attempted": false,
+    "feature_executed": false,
+    "feature_applied": false,
+    "feature_cached": false,
+    "training_started": true,
+    "training_completed": true,
+    "worker_started": true,
+    "execution_settings": {
+      "seed": 20261027,
+      "threads": 8,
+      "memory_mb": 26000,
+      "time_cap_seconds": 720
+    },
+    "execution": {
+      "status": "ok",
+      "returncode": 0,
+      "elapsed_seconds": 1.1672870429902105,
+      "peak_rss_mb": 199.5390625,
+      "stdout_tail": "{\"status\": \"ok\", \"seconds\": 0.9525473529938608, \"best_iteration\": 53}\n",
+      "stderr_tail": "FRANKEN_ISOLATION={\"sandboxed\": true, \"filesystem_isolated\": true, \"network_isolated\": true, \"reason\": \"\", \"landlock_abi\": 7}\n",
+      "sandboxed": true
+    },
+    "prediction_transform": "per_query_average_percentile_rank",
+    "best_iteration": 53,
+    "feature_importance": {
+      "item_oiliness": 172.0,
+      "item_eating_frequency": 224.0,
+      "item_price": 162.0,
+      "item_shop_frequency": 90.0,
+      "gender": 138.0,
+      "age_band": 24.0,
+      "childhood_prefecture": 183.0,
+      "childhood_region": 3.0,
+      "childhood_east_west": 65.0,
+      "current_prefecture": 132.0,
+      "current_region": 7.0,
+      "current_east_west": 35.0,
+      "moved_prefecture": 101.0,
+      "item_style": 10.0,
+      "item_major_group": 5.0,
+      "item_minor_group": 2.0,
+      "item_catalog": 237.0
+    },
+    "metadata": {
+      "family": "lightgbm_ranker",
+      "ignored_parameters": [],
+      "threads": 8,
+      "train_rows": 6170,
+      "test_features_used_for_fit": false,
+      "training_labels_used": true,
+      "training_queries": 617,
+      "validation_queries": 194,
+      "validation_query_overlap": 0,
+      "ndcg_cutoff": 10,
+      "ndcg_gain": "2**relevance - 1",
+      "ndcg_discount": "log2(rank+1)",
+      "early_stopping_metric": "LightGBM native NDCG ordering; final selection uses task metric"
+    },
+    "actual_training_rows": 6170,
+    "actual_training_target_rows": 6170,
+    "actual_validation_rows": 1940,
+    "actual_test_rows": 2340,
+    "diagnostics": {
+      "metric": "ndcg_at_10",
+      "validation_queries": 194,
+      "query_error_summary": {
+        "available": true,
+        "scope": "inner_validation_only",
+        "metric": "ndcg_at_10",
+        "queries": 194,
+        "zero_relevance_queries": 0,
+        "mean_ndcg": 0.7451666297308465,
+        "worst_quartile_ndcg": 0.6190310769484229,
+        "by_query_size": [
+          {
+            "query_size": "6..10",
+            "query_count": 194,
+            "mean_ndcg": 0.7451666297308465
+          }
+        ]
+      }
+    },
+    "elapsed_seconds": 1.3016726939968066
+  },
+  {
+    "trial_id": "t001_2475660d",
+    "candidate": {
+      "family": "catboost_ranker",
+      "params": {
+        "iterations": 700,
+        "learning_rate": 0.05,
+        "depth": 6,
+        "l2_leaf_reg": 5.0
+      },
+      "features": {},
+      "hypothesis": "Query-aware ranking with categorical features",
+      "class_weight_power": 0.0,
+      "target_transform": "none",
+      "reference_ids": []
+    },
+    "fingerprint": "2475660dffcd1709",
+    "effective_config": {
+      "family": "catboost_ranker",
+      "params": {
+        "iterations": 700,
+        "depth": 6,
+        "learning_rate": 0.05,
+        "l2_leaf_reg": 5.0,
+        "early_stopping_rounds": 80
+      },
+      "features": {
+        "frequency_encoding": false,
+        "row_aggregates": false,
+        "drop_constant": true,
+        "numeric_coercion": true,
+        "parse_datetimes": false,
+        "missing_count": false,
+        "missing_indicators": false,
+        "numeric_coercion_threshold": 0.98,
+        "max_categories": 4096,
+        "min_category_count": 1,
+        "log_skew": false,
+        "category_interactions": false,
+        "pairwise": []
+      },
+      "target_transform": "none"
+    },
+    "semantic_fingerprint": "2fd8f593f8e23bb7",
+    "split_hash": "a5ae5c7371d97601d539e38118a76e9d7cc84a1843d7f14f9248a09fd1e96321",
+    "status": "ok",
+    "score": 0.7401581966537557,
+    "utility": 0.7401581966537557,
+    "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v20_rev1_agent_comparison_20261022/executors/20261027/runs/offline/sushi_preferences_rank/task/frankenml_runs/20261022T085235_06ff192118ea432681f440cdf7c27e72/trials/t001_2475660d",
+    "origin": "builtin",
+    "purpose": "primary_search",
+    "feature_requested": false,
+    "feature_execution_attempted": false,
+    "feature_executed": false,
+    "feature_applied": false,
+    "feature_cached": false,
+    "training_started": true,
+    "training_completed": true,
+    "worker_started": true,
+    "execution_settings": {
+      "seed": 20261027,
+      "threads": 8,
+      "memory_mb": 26000,
+      "time_cap_seconds": 720
+    },
+    "execution": {
+      "status": "ok",
+      "returncode": 0,
+      "elapsed_seconds": 2.5719785600085743,
+      "peak_rss_mb": 223.234375,
+      "stdout_tail": "{\"status\": \"ok\", \"seconds\": 2.377824330003932, \"best_iteration\": 93}\n",
+      "stderr_tail": "FRANKEN_ISOLATION={\"sandboxed\": true, \"filesystem_isolated\": true, \"network_isolated\": true, \"reason\": \"\", \"landlock_abi\": 7}\n",
+      "sandboxed": true
+    },
+    "prediction_transform": "per_query_average_percentile_rank",
+    "best_iteration": 93,
+    "feature_importance": {},
+    "metadata": {
+      "family": "catboost_ranker",
+      "ignored_parameters": [],
+      "threads": 8,
+      "train_rows": 6170,
+      "test_features_used_for_fit": false,
+      "training_labels_used": true,
+      "training_queries": 617,
+      "validation_queries": 194,
+      "validation_query_overlap": 0,
+      "ndcg_cutoff": 10,
+      "ndcg_gain": "2**relevance - 1",
+      "ndcg_discount": "log2(rank+1)",
+      "early_stopping_metric": "CatBoost native NDCG pessimistic ties; final selection uses task metric"
+    },
+    "actual_training_rows": 6170,
+    "actual_training_target_rows": 6170,
+    "actual_validation_rows": 1940,
+    "actual_test_rows": 2340,
+    "diagnostics": {
+      "metric": "ndcg_at_10",
+      "validation_queries": 194,
+      "query_error_summary": {
+        "available": true,
+        "scope": "inner_validation_only",
+        "metric": "ndcg_at_10",
+        "queries": 194,
+        "zero_relevance_queries": 0,
+        "mean_ndcg": 0.7401581966537557,
+        "worst_quartile_ndcg": 0.5806558069840009,
+        "by_query_size": [
+          {
+            "query_size": "6..10",
+            "query_count": 194,
+            "mean_ndcg": 0.7401581966537557
+          }
+        ]
+      }
+    },
+    "elapsed_seconds": 2.7019545619987184
+  },
+  {
+    "trial_id": "t002_19e77992",
+    "candidate": {
+      "family": "lightgbm_ranker",
+      "params": {
+        "n_estimators": 1000,
+        "learning_rate": 0.035,
+        "num_leaves": 15,
+        "min_child_samples": 10,
+        "reg_lambda": 5.0
+      },
+      "features": {},
+      "hypothesis": "Regularized smaller ranking trees",
+      "class_weight_power": 0.0,
+      "target_transform": "none",
+      "reference_ids": []
+    },
+    "fingerprint": "19e779925e7e57df",
+    "effective_config": {
+      "family": "lightgbm_ranker",
+      "params": {
+        "n_estimators": 1000,
+        "num_leaves": 15,
+        "learning_rate": 0.035,
+        "min_child_samples": 10,
+        "max_depth": -1,
+        "colsample_bytree": 1.0,
+        "subsample": 1.0,
+        "subsample_freq": 0,
+        "reg_alpha": 0.0,
+        "reg_lambda": 5.0,
+        "early_stopping_rounds": 80,
+        "objective": "lambdarank",
+        "lambdarank_truncation_level": 13,
+        "lambdarank_norm": true
+      },
+      "features": {
+        "frequency_encoding": false,
+        "row_aggregates": false,
+        "drop_constant": true,
+        "numeric_coercion": true,
+        "parse_datetimes": false,
+        "missing_count": false,
+        "missing_indicators": false,
+        "numeric_coercion_threshold": 0.98,
+        "max_categories": 4096,
+        "min_category_count": 1,
+        "log_skew": false,
+        "category_interactions": false,
+        "pairwise": []
+      },
+      "target_transform": "none"
+    },
+    "semantic_fingerprint": "5f7b0406e26c3f89",
+    "split_hash": "a5ae5c7371d97601d539e38118a76e9d7cc84a1843d7f14f9248a09fd1e96321",
+    "status": "ok",
+    "score": 0.7322371949257243,
+    "utility": 0.7322371949257243,
+    "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v20_rev1_agent_comparison_20261022/executors/20261027/runs/offline/sushi_preferences_rank/task/frankenml_runs/20261022T085235_06ff192118ea432681f440cdf7c27e72/trials/t002_19e77992",
+    "origin": "builtin",
+    "purpose": "primary_search",
+    "feature_requested": false,
+    "feature_execution_attempted": false,
+    "feature_executed": false,
+    "feature_applied": false,
+    "feature_cached": false,
+    "training_started": true,
+    "training_completed": true,
+    "worker_started": true,
+    "execution_settings": {
+      "seed": 20261027,
+      "threads": 8,
+      "memory_mb": 26000,
+      "time_cap_seconds": 720
+    },
+    "execution": {
+      "status": "ok",
+      "returncode": 0,
+      "elapsed_seconds": 2.732450727999094,
+      "peak_rss_mb": 199.63671875,
+      "stdout_tail": "{\"status\": \"ok\", \"seconds\": 2.5060853989998577, \"best_iteration\": 4}\n",
+      "stderr_tail": "FRANKEN_ISOLATION={\"sandboxed\": true, \"filesystem_isolated\": true, \"network_isolated\": true, \"reason\": \"\", \"landlock_abi\": 7}\n",
+      "sandboxed": true
+    },
+    "prediction_transform": "per_query_average_percentile_rank",
+    "best_iteration": 4,
+    "feature_importance": {
+      "item_oiliness": 7.0,
+      "item_eating_frequency": 12.0,
+      "item_price": 1.0,
+      "item_shop_frequency": 3.0,
+      "gender": 0.0,
+      "age_band": 0.0,
+      "childhood_prefecture": 12.0,
+      "childhood_region": 0.0,
+      "childhood_east_west": 0.0,
+      "current_prefecture": 5.0,
+      "current_region": 1.0,
+      "current_east_west": 0.0,
+      "moved_prefecture": 1.0,
+      "item_style": 1.0,
+      "item_major_group": 0.0,
+      "item_minor_group": 0.0,
+      "item_catalog": 12.0
+    },
+    "metadata": {
+      "family": "lightgbm_ranker",
+      "ignored_parameters": [],
+      "threads": 8,
+      "train_rows": 6170,
+      "test_features_used_for_fit": false,
+      "training_labels_used": true,
+      "training_queries": 617,
+      "validation_queries": 194,
+      "validation_query_overlap": 0,
+      "ndcg_cutoff": 10,
+      "ndcg_gain": "2**relevance - 1",
+      "ndcg_discount": "log2(rank+1)",
+      "early_stopping_metric": "LightGBM native NDCG ordering; final selection uses task metric"
+    },
+    "actual_training_rows": 6170,
+    "actual_training_target_rows": 6170,
+    "actual_validation_rows": 1940,
+    "actual_test_rows": 2340,
+    "diagnostics": {
+      "metric": "ndcg_at_10",
+      "validation_queries": 194,
+      "query_error_summary": {
+        "available": true,
+        "scope": "inner_validation_only",
+        "metric": "ndcg_at_10",
+        "queries": 194,
+        "zero_relevance_queries": 0,
+        "mean_ndcg": 0.7322371949257243,
+        "worst_quartile_ndcg": 0.5949614228267157,
+        "by_query_size": [
+          {
+            "query_size": "6..10",
+            "query_count": 194,
+            "mean_ndcg": 0.7322371949257243
+          }
+        ]
+      }
+    },
+    "elapsed_seconds": 2.880941387003986
+  },
+  {
+    "trial_id": "t003_13f6a04b",
+    "candidate": {
+      "family": "lightgbm_ranker",
+      "params": {
+        "n_estimators": 1000,
+        "learning_rate": 0.04,
+        "num_leaves": 63,
+        "min_child_samples": 30,
+        "reg_lambda": 3.0
+      },
+      "features": {},
+      "hypothesis": "Higher capacity ranking trees on the same query split",
+      "class_weight_power": 0.0,
+      "target_transform": "none",
+      "reference_ids": []
+    },
+    "fingerprint": "13f6a04b94ed50b7",
+    "effective_config": {
+      "family": "lightgbm_ranker",
+      "params": {
+        "n_estimators": 1000,
+        "num_leaves": 63,
+        "learning_rate": 0.04,
+        "min_child_samples": 30,
+        "max_depth": -1,
+        "colsample_bytree": 1.0,
+        "subsample": 1.0,
+        "subsample_freq": 0,
+        "reg_alpha": 0.0,
+        "reg_lambda": 3.0,
+        "early_stopping_rounds": 80,
+        "objective": "lambdarank",
+        "lambdarank_truncation_level": 13,
+        "lambdarank_norm": true
+      },
+      "features": {
+        "frequency_encoding": false,
+        "row_aggregates": false,
+        "drop_constant": true,
+        "numeric_coercion": true,
+        "parse_datetimes": false,
+        "missing_count": false,
+        "missing_indicators": false,
+        "numeric_coercion_threshold": 0.98,
+        "max_categories": 4096,
+        "min_category_count": 1,
+        "log_skew": false,
+        "category_interactions": false,
+        "pairwise": []
+      },
+      "target_transform": "none"
+    },
+    "semantic_fingerprint": "50cf89e745e4d5e6",
+    "split_hash": "a5ae5c7371d97601d539e38118a76e9d7cc84a1843d7f14f9248a09fd1e96321",
+    "status": "ok",
+    "score": 0.7460154695455108,
+    "utility": 0.7460154695455108,
+    "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v20_rev1_agent_comparison_20261022/executors/20261027/runs/offline/sushi_preferences_rank/task/frankenml_runs/20261022T085235_06ff192118ea432681f440cdf7c27e72/trials/t003_13f6a04b",
+    "origin": "builtin",
+    "purpose": "primary_search",
+    "feature_requested": false,
+    "feature_execution_attempted": false,
+    "feature_executed": false,
+    "feature_applied": false,
+    "feature_cached": false,
+    "training_started": true,
+    "training_completed": true,
+    "worker_started": true,
+    "execution_settings": {
+      "seed": 20261027,
+      "threads": 8,
+      "memory_mb": 26000,
+      "time_cap_seconds": 720
+    },
+    "execution": {
+      "status": "ok",
+      "returncode": 0,
+      "elapsed_seconds": 1.8578135480056517,
+      "peak_rss_mb": 199.8984375,
+      "stdout_tail": "{\"status\": \"ok\", \"seconds\": 1.6452079699956812, \"best_iteration\": 7}\n",
+      "stderr_tail": "FRANKEN_ISOLATION={\"sandboxed\": true, \"filesystem_isolated\": true, \"network_isolated\": true, \"reason\": \"\", \"landlock_abi\": 7}\n",
+      "sandboxed": true
+    },
+    "prediction_transform": "per_query_average_percentile_rank",
+    "best_iteration": 7,
+    "feature_importance": {
+      "item_oiliness": 58.0,
+      "item_eating_frequency": 72.0,
+      "item_price": 38.0,
+      "item_shop_frequency": 25.0,
+      "gender": 6.0,
+      "age_band": 0.0,
+      "childhood_prefecture": 28.0,
+      "childhood_region": 0.0,
+      "childhood_east_west": 0.0,
+      "current_prefecture": 20.0,
+      "current_region": 1.0,
+      "current_east_west": 2.0,
+      "moved_prefecture": 10.0,
+      "item_style": 0.0,
+      "item_major_group": 0.0,
+      "item_minor_group": 1.0,
+      "item_catalog": 29.0
+    },
+    "metadata": {
+      "family": "lightgbm_ranker",
+      "ignored_parameters": [],
+      "threads": 8,
+      "train_rows": 6170,
+      "test_features_used_for_fit": false,
+      "training_labels_used": true,
+      "training_queries": 617,
+      "validation_queries": 194,
+      "validation_query_overlap": 0,
+      "ndcg_cutoff": 10,
+      "ndcg_gain": "2**relevance - 1",
+      "ndcg_discount": "log2(rank+1)",
+      "early_stopping_metric": "LightGBM native NDCG ordering; final selection uses task metric"
+    },
+    "actual_training_rows": 6170,
+    "actual_training_target_rows": 6170,
+    "actual_validation_rows": 1940,
+    "actual_test_rows": 2340,
+    "diagnostics": {
+      "metric": "ndcg_at_10",
+      "validation_queries": 194,
+      "query_error_summary": {
+        "available": true,
+        "scope": "inner_validation_only",
+        "metric": "ndcg_at_10",
+        "queries": 194,
+        "zero_relevance_queries": 0,
+        "mean_ndcg": 0.7460154695455108,
+        "worst_quartile_ndcg": 0.5918619391594351,
+        "by_query_size": [
+          {
+            "query_size": "6..10",
+            "query_count": 194,
+            "mean_ndcg": 0.7460154695455108
+          }
+        ]
+      }
+    },
+    "elapsed_seconds": 2.0076431239867816
+  },
+  {
+    "trial_id": "t004_c33ecf25",
+    "candidate": {
+      "family": "lightgbm_ranker",
+      "params": {
+        "n_estimators": 1000,
+        "learning_rate": 0.04,
+        "num_leaves": 15,
+        "min_child_samples": 10,
+        "reg_lambda": 3.0
+      },
+      "features": {},
+      "hypothesis": "Ranking capacity measured on held-out complete queries",
+      "class_weight_power": 0.0,
+      "target_transform": "none",
+      "reference_ids": [],
+      "parent_id": "t003_13f6a04b",
+      "changed_component": "capacity",
+      "origin": "builtin",
+      "parent_origin": "builtin"
+    },
+    "fingerprint": "c33ecf251e876c42",
+    "effective_config": {
+      "family": "lightgbm_ranker",
+      "params": {
+        "n_estimators": 1000,
+        "num_leaves": 15,
+        "learning_rate": 0.04,
+        "min_child_samples": 10,
+        "max_depth": -1,
+        "colsample_bytree": 1.0,
+        "subsample": 1.0,
+        "subsample_freq": 0,
+        "reg_alpha": 0.0,
+        "reg_lambda": 3.0,
+        "early_stopping_rounds": 80,
+        "objective": "lambdarank",
+        "lambdarank_truncation_level": 13,
+        "lambdarank_norm": true
+      },
+      "features": {
+        "frequency_encoding": false,
+        "row_aggregates": false,
+        "drop_constant": true,
+        "numeric_coercion": true,
+        "parse_datetimes": false,
+        "missing_count": false,
+        "missing_indicators": false,
+        "numeric_coercion_threshold": 0.98,
+        "max_categories": 4096,
+        "min_category_count": 1,
+        "log_skew": false,
+        "category_interactions": false,
+        "pairwise": []
+      },
+      "target_transform": "none"
+    },
+    "semantic_fingerprint": "b77fa12f882f3189",
+    "split_hash": "a5ae5c7371d97601d539e38118a76e9d7cc84a1843d7f14f9248a09fd1e96321",
+    "status": "ok",
+    "score": 0.7315433358901207,
+    "utility": 0.7315433358901207,
+    "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v20_rev1_agent_comparison_20261022/executors/20261027/runs/offline/sushi_preferences_rank/task/frankenml_runs/20261022T085235_06ff192118ea432681f440cdf7c27e72/trials/t004_c33ecf25",
+    "origin": "builtin",
+    "purpose": "primary_search",
+    "feature_requested": false,
+    "feature_execution_attempted": false,
+    "feature_executed": false,
+    "feature_applied": false,
+    "feature_cached": false,
+    "training_started": true,
+    "training_completed": true,
+    "worker_started": true,
+    "execution_settings": {
+      "seed": 20261027,
+      "threads": 8,
+      "memory_mb": 26000,
+      "time_cap_seconds": 720
+    },
+    "effective_parent_diff": {
+      "semantic_change": true,
+      "changes": [
+        {
+          "path": "params.min_child_samples",
+          "before": 30,
+          "after": 10
+        },
+        {
+          "path": "params.num_leaves",
+          "before": 63,
+          "after": 15
+        }
+      ],
+      "candidate_fingerprint": "b77fa12f882f3189",
+      "parent_fingerprint": "50cf89e745e4d5e6"
+    },
+    "execution": {
+      "status": "ok",
+      "returncode": 0,
+      "elapsed_seconds": 1.0841007770068245,
+      "peak_rss_mb": 192.4765625,
+      "stdout_tail": "{\"status\": \"ok\", \"seconds\": 0.8703922429995146, \"best_iteration\": 4}\n",
+      "stderr_tail": "FRANKEN_ISOLATION={\"sandboxed\": true, \"filesystem_isolated\": true, \"network_isolated\": true, \"reason\": \"\", \"landlock_abi\": 7}\n",
+      "sandboxed": true
+    },
+    "prediction_transform": "per_query_average_percentile_rank",
+    "best_iteration": 4,
+    "feature_importance": {
+      "item_oiliness": 9.0,
+      "item_eating_frequency": 13.0,
+      "item_price": 3.0,
+      "item_shop_frequency": 4.0,
+      "gender": 0.0,
+      "age_band": 0.0,
+      "childhood_prefecture": 10.0,
+      "childhood_region": 0.0,
+      "childhood_east_west": 0.0,
+      "current_prefecture": 4.0,
+      "current_region": 0.0,
+      "current_east_west": 0.0,
+      "moved_prefecture": 0.0,
+      "item_style": 1.0,
+      "item_major_group": 0.0,
+      "item_minor_group": 1.0,
+      "item_catalog": 11.0
+    },
+    "metadata": {
+      "family": "lightgbm_ranker",
+      "ignored_parameters": [],
+      "threads": 8,
+      "train_rows": 6170,
+      "test_features_used_for_fit": false,
+      "training_labels_used": true,
+      "training_queries": 617,
+      "validation_queries": 194,
+      "validation_query_overlap": 0,
+      "ndcg_cutoff": 10,
+      "ndcg_gain": "2**relevance - 1",
+      "ndcg_discount": "log2(rank+1)",
+      "early_stopping_metric": "LightGBM native NDCG ordering; final selection uses task metric"
+    },
+    "actual_training_rows": 6170,
+    "actual_training_target_rows": 6170,
+    "actual_validation_rows": 1940,
+    "actual_test_rows": 2340,
+    "diagnostics": {
+      "metric": "ndcg_at_10",
+      "validation_queries": 194,
+      "query_error_summary": {
+        "available": true,
+        "scope": "inner_validation_only",
+        "metric": "ndcg_at_10",
+        "queries": 194,
+        "zero_relevance_queries": 0,
+        "mean_ndcg": 0.7315433358901207,
+        "worst_quartile_ndcg": 0.593592399392751,
+        "by_query_size": [
+          {
+            "query_size": "6..10",
+            "query_count": 194,
+            "mean_ndcg": 0.7315433358901207
+          }
+        ]
+      },
+      "paired_queries": {
+        "available": true,
+        "metric": "ndcg_at_10",
+        "scope": "inner_validation_only",
+        "unit": "whole_query",
+        "candidate_score": 0.7315433358901207,
+        "baseline_score": 0.7460154695455108,
+        "queries": 194,
+        "mean_delta": -0.014472133655390077,
+        "standard_error": 0.005827975243624953,
+        "confidence_level": 0.9,
+        "descriptive_interval": [
+          -0.024104535771892907,
+          -0.004839731538887249
+        ],
+        "improved_queries": 80,
+        "worsened_queries": 94,
+        "unchanged_queries": 20,
+        "median_delta": 0.0,
+        "worst_decile_delta": -0.09186700905617529,
+        "informative_queries": 194,
+        "zero_gain_queries": 0,
+        "by_query_size": [
+          {
+            "query_size": "6..10",
+            "queries": 194,
+            "mean_delta": -0.014472133655390077
+          }
+        ],
+        "interpretation": "Paired query variation on reused inner validation; not an independent significance test, causal effect, or outer-quality guarantee."
+      }
+    },
+    "elapsed_seconds": 1.3381527150049806
+  },
+  {
+    "trial_id": "t005_907d77b0",
+    "candidate": {
+      "family": "lightgbm_ranker",
+      "params": {
+        "n_estimators": 800,
+        "learning_rate": 0.05,
+        "num_leaves": 15,
+        "min_child_samples": 10
+      },
+      "features": {},
+      "hypothesis": "Ranking capacity measured on held-out complete queries",
+      "class_weight_power": 0.0,
+      "target_transform": "none",
+      "reference_ids": [],
+      "parent_id": "t000_36f2877b",
+      "changed_component": "capacity",
+      "origin": "builtin",
+      "parent_origin": "builtin"
+    },
+    "fingerprint": "907d77b07f78009c",
+    "effective_config": {
+      "family": "lightgbm_ranker",
+      "params": {
+        "n_estimators": 800,
+        "num_leaves": 15,
+        "learning_rate": 0.05,
+        "min_child_samples": 10,
+        "max_depth": -1,
+        "colsample_bytree": 1.0,
+        "subsample": 1.0,
+        "subsample_freq": 0,
+        "reg_alpha": 0.0,
+        "reg_lambda": 0.0,
+        "early_stopping_rounds": 80,
+        "objective": "lambdarank",
+        "lambdarank_truncation_level": 13,
+        "lambdarank_norm": true
+      },
+      "features": {
+        "frequency_encoding": false,
+        "row_aggregates": false,
+        "drop_constant": true,
+        "numeric_coercion": true,
+        "parse_datetimes": false,
+        "missing_count": false,
+        "missing_indicators": false,
+        "numeric_coercion_threshold": 0.98,
+        "max_categories": 4096,
+        "min_category_count": 1,
+        "log_skew": false,
+        "category_interactions": false,
+        "pairwise": []
+      },
+      "target_transform": "none"
+    },
+    "semantic_fingerprint": "c352acd4a0f689da",
+    "split_hash": "a5ae5c7371d97601d539e38118a76e9d7cc84a1843d7f14f9248a09fd1e96321",
+    "status": "ok",
+    "score": 0.7451245528912295,
+    "utility": 0.7451245528912295,
+    "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v20_rev1_agent_comparison_20261022/executors/20261027/runs/offline/sushi_preferences_rank/task/frankenml_runs/20261022T085235_06ff192118ea432681f440cdf7c27e72/trials/t005_907d77b0",
+    "origin": "builtin",
+    "purpose": "primary_search",
+    "feature_requested": false,
+    "feature_execution_attempted": false,
+    "feature_executed": false,
+    "feature_applied": false,
+    "feature_cached": false,
+    "training_started": true,
+    "training_completed": true,
+    "worker_started": true,
+    "execution_settings": {
+      "seed": 20261027,
+      "threads": 8,
+      "memory_mb": 26000,
+      "time_cap_seconds": 720
+    },
+    "effective_parent_diff": {
+      "semantic_change": true,
+      "changes": [
+        {
+          "path": "params.min_child_samples",
+          "before": 20,
+          "after": 10
+        },
+        {
+          "path": "params.num_leaves",
+          "before": 31,
+          "after": 15
+        }
+      ],
+      "candidate_fingerprint": "c352acd4a0f689da",
+      "parent_fingerprint": "92fcdcac20a76fac"
+    },
+    "execution": {
+      "status": "ok",
+      "returncode": 0,
+      "elapsed_seconds": 1.1612523770018015,
+      "peak_rss_mb": 199.25,
+      "stdout_tail": "{\"status\": \"ok\", \"seconds\": 0.9485447780025424, \"best_iteration\": 88}\n",
+      "stderr_tail": "FRANKEN_ISOLATION={\"sandboxed\": true, \"filesystem_isolated\": true, \"network_isolated\": true, \"reason\": \"\", \"landlock_abi\": 7}\n",
+      "sandboxed": true
+    },
+    "prediction_transform": "per_query_average_percentile_rank",
+    "best_iteration": 88,
+    "feature_importance": {
+      "item_oiliness": 123.0,
+      "item_eating_frequency": 108.0,
+      "item_price": 69.0,
+      "item_shop_frequency": 48.0,
+      "gender": 67.0,
+      "age_band": 24.0,
+      "childhood_prefecture": 227.0,
+      "childhood_region": 4.0,
+      "childhood_east_west": 25.0,
+      "current_prefecture": 138.0,
+      "current_region": 4.0,
+      "current_east_west": 15.0,
+      "moved_prefecture": 42.0,
+      "item_style": 3.0,
+      "item_major_group": 1.0,
+      "item_minor_group": 4.0,
+      "item_catalog": 330.0
+    },
+    "metadata": {
+      "family": "lightgbm_ranker",
+      "ignored_parameters": [],
+      "threads": 8,
+      "train_rows": 6170,
+      "test_features_used_for_fit": false,
+      "training_labels_used": true,
+      "training_queries": 617,
+      "validation_queries": 194,
+      "validation_query_overlap": 0,
+      "ndcg_cutoff": 10,
+      "ndcg_gain": "2**relevance - 1",
+      "ndcg_discount": "log2(rank+1)",
+      "early_stopping_metric": "LightGBM native NDCG ordering; final selection uses task metric"
+    },
+    "actual_training_rows": 6170,
+    "actual_training_target_rows": 6170,
+    "actual_validation_rows": 1940,
+    "actual_test_rows": 2340,
+    "diagnostics": {
+      "metric": "ndcg_at_10",
+      "validation_queries": 194,
+      "query_error_summary": {
+        "available": true,
+        "scope": "inner_validation_only",
+        "metric": "ndcg_at_10",
+        "queries": 194,
+        "zero_relevance_queries": 0,
+        "mean_ndcg": 0.7451245528912295,
+        "worst_quartile_ndcg": 0.5975507250297625,
+        "by_query_size": [
+          {
+            "query_size": "6..10",
+            "query_count": 194,
+            "mean_ndcg": 0.7451245528912295
+          }
+        ]
+      },
+      "paired_queries": {
+        "available": true,
+        "metric": "ndcg_at_10",
+        "scope": "inner_validation_only",
+        "unit": "whole_query",
+        "candidate_score": 0.7451245528912295,
+        "baseline_score": 0.7451666297308465,
+        "queries": 194,
+        "mean_delta": -4.2076839617103214e-05,
+        "standard_error": 0.004512971442814508,
+        "confidence_level": 0.9,
+        "descriptive_interval": [
+          -0.0075010576794953526,
+          0.0074169040002611455
+        ],
+        "improved_queries": 82,
+        "worsened_queries": 85,
+        "unchanged_queries": 27,
+        "median_delta": 0.0,
+        "worst_decile_delta": -0.04244863549189061,
+        "informative_queries": 194,
+        "zero_gain_queries": 0,
+        "by_query_size": [
+          {
+            "query_size": "6..10",
+            "queries": 194,
+            "mean_delta": -4.2076839617103214e-05
+          }
+        ],
+        "interpretation": "Paired query variation on reused inner validation; not an independent significance test, causal effect, or outer-quality guarantee."
+      }
+    },
+    "elapsed_seconds": 1.4146718819974922
+  },
+  {
+    "trial_id": "t006_51db3928",
+    "candidate": {
+      "family": "lightgbm_ranker",
+      "params": {
+        "n_estimators": 800,
+        "learning_rate": 0.05,
+        "num_leaves": 31,
+        "min_child_samples": 5
+      },
+      "features": {},
+      "hypothesis": "Ranking capacity measured on held-out complete queries",
+      "class_weight_power": 0.0,
+      "target_transform": "none",
+      "reference_ids": [],
+      "parent_id": "t005_907d77b0",
+      "changed_component": "capacity",
+      "origin": "builtin",
+      "parent_origin": "builtin"
+    },
+    "fingerprint": "51db3928eb30f27f",
+    "effective_config": {
+      "family": "lightgbm_ranker",
+      "params": {
+        "n_estimators": 800,
+        "num_leaves": 31,
+        "learning_rate": 0.05,
+        "min_child_samples": 5,
+        "max_depth": -1,
+        "colsample_bytree": 1.0,
+        "subsample": 1.0,
+        "subsample_freq": 0,
+        "reg_alpha": 0.0,
+        "reg_lambda": 0.0,
+        "early_stopping_rounds": 80,
+        "objective": "lambdarank",
+        "lambdarank_truncation_level": 13,
+        "lambdarank_norm": true
+      },
+      "features": {
+        "frequency_encoding": false,
+        "row_aggregates": false,
+        "drop_constant": true,
+        "numeric_coercion": true,
+        "parse_datetimes": false,
+        "missing_count": false,
+        "missing_indicators": false,
+        "numeric_coercion_threshold": 0.98,
+        "max_categories": 4096,
+        "min_category_count": 1,
+        "log_skew": false,
+        "category_interactions": false,
+        "pairwise": []
+      },
+      "target_transform": "none"
+    },
+    "semantic_fingerprint": "47ea0eb11da15aee",
+    "split_hash": "a5ae5c7371d97601d539e38118a76e9d7cc84a1843d7f14f9248a09fd1e96321",
+    "status": "ok",
+    "score": 0.7448390890285338,
+    "utility": 0.7448390890285338,
+    "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v20_rev1_agent_comparison_20261022/executors/20261027/runs/offline/sushi_preferences_rank/task/frankenml_runs/20261022T085235_06ff192118ea432681f440cdf7c27e72/trials/t006_51db3928",
+    "origin": "builtin",
+    "purpose": "primary_search",
+    "feature_requested": false,
+    "feature_execution_attempted": false,
+    "feature_executed": false,
+    "feature_applied": false,
+    "feature_cached": false,
+    "training_started": true,
+    "training_completed": true,
+    "worker_started": true,
+    "execution_settings": {
+      "seed": 20261027,
+      "threads": 8,
+      "memory_mb": 26000,
+      "time_cap_seconds": 720
+    },
+    "effective_parent_diff": {
+      "semantic_change": true,
+      "changes": [
+        {
+          "path": "params.min_child_samples",
+          "before": 10,
+          "after": 5
+        },
+        {
+          "path": "params.num_leaves",
+          "before": 15,
+          "after": 31
+        }
+      ],
+      "candidate_fingerprint": "47ea0eb11da15aee",
+      "parent_fingerprint": "c352acd4a0f689da"
+    },
+    "execution": {
+      "status": "ok",
+      "returncode": 0,
+      "elapsed_seconds": 1.0622532080014935,
+      "peak_rss_mb": 199.08984375,
+      "stdout_tail": "{\"status\": \"ok\", \"seconds\": 0.8521271880017594, \"best_iteration\": 3}\n",
+      "stderr_tail": "FRANKEN_ISOLATION={\"sandboxed\": true, \"filesystem_isolated\": true, \"network_isolated\": true, \"reason\": \"\", \"landlock_abi\": 7}\n",
+      "sandboxed": true
+    },
+    "prediction_transform": "per_query_average_percentile_rank",
+    "best_iteration": 3,
+    "feature_importance": {
+      "item_oiliness": 10.0,
+      "item_eating_frequency": 23.0,
+      "item_price": 8.0,
+      "item_shop_frequency": 4.0,
+      "gender": 9.0,
+      "age_band": 0.0,
+      "childhood_prefecture": 10.0,
+      "childhood_region": 0.0,
+      "childhood_east_west": 6.0,
+      "current_prefecture": 4.0,
+      "current_region": 0.0,
+      "current_east_west": 5.0,
+      "moved_prefecture": 4.0,
+      "item_style": 0.0,
+      "item_major_group": 0.0,
+      "item_minor_group": 0.0,
+      "item_catalog": 7.0
+    },
+    "metadata": {
+      "family": "lightgbm_ranker",
+      "ignored_parameters": [],
+      "threads": 8,
+      "train_rows": 6170,
+      "test_features_used_for_fit": false,
+      "training_labels_used": true,
+      "training_queries": 617,
+      "validation_queries": 194,
+      "validation_query_overlap": 0,
+      "ndcg_cutoff": 10,
+      "ndcg_gain": "2**relevance - 1",
+      "ndcg_discount": "log2(rank+1)",
+      "early_stopping_metric": "LightGBM native NDCG ordering; final selection uses task metric"
+    },
+    "actual_training_rows": 6170,
+    "actual_training_target_rows": 6170,
+    "actual_validation_rows": 1940,
+    "actual_test_rows": 2340,
+    "diagnostics": {
+      "metric": "ndcg_at_10",
+      "validation_queries": 194,
+      "query_error_summary": {
+        "available": true,
+        "scope": "inner_validation_only",
+        "metric": "ndcg_at_10",
+        "queries": 194,
+        "zero_relevance_queries": 0,
+        "mean_ndcg": 0.7448390890285338,
+        "worst_quartile_ndcg": 0.5982813348173068,
+        "by_query_size": [
+          {
+            "query_size": "6..10",
+            "query_count": 194,
+            "mean_ndcg": 0.7448390890285338
+          }
+        ]
+      },
+      "paired_queries": {
+        "available": true,
+        "metric": "ndcg_at_10",
+        "scope": "inner_validation_only",
+        "unit": "whole_query",
+        "candidate_score": 0.7448390890285338,
+        "baseline_score": 0.7451245528912295,
+        "queries": 194,
+        "mean_delta": -0.00028546386269573284,
+        "standard_error": 0.007010475862632724,
+        "confidence_level": 0.9,
+        "descriptive_interval": [
+          -0.011872287710443196,
+          0.011301359985051732
+        ],
+        "improved_queries": 94,
+        "worsened_queries": 99,
+        "unchanged_queries": 1,
+        "median_delta": -0.00022761862195325167,
+        "worst_decile_delta": -0.11039425186936687,
+        "informative_queries": 194,
+        "zero_gain_queries": 0,
+        "by_query_size": [
+          {
+            "query_size": "6..10",
+            "queries": 194,
+            "mean_delta": -0.00028546386269573284
+          }
+        ],
+        "interpretation": "Paired query variation on reused inner validation; not an independent significance test, causal effect, or outer-quality guarantee."
+      }
+    },
+    "elapsed_seconds": 1.325760398991406
+  },
+  {
+    "trial_id": "t007_8cc75dbe",
+    "candidate": {
+      "family": "lightgbm_ranker",
+      "params": {
+        "n_estimators": 800,
+        "learning_rate": 0.05,
+        "num_leaves": 63,
+        "min_child_samples": 20
+      },
+      "features": {},
+      "hypothesis": "Ranking capacity measured on held-out complete queries",
+      "class_weight_power": 0.0,
+      "target_transform": "none",
+      "reference_ids": [],
+      "parent_id": "t006_51db3928",
+      "changed_component": "capacity",
+      "origin": "builtin",
+      "parent_origin": "builtin"
+    },
+    "fingerprint": "8cc75dbea9bae6bb",
+    "effective_config": {
+      "family": "lightgbm_ranker",
+      "params": {
+        "n_estimators": 800,
+        "num_leaves": 63,
+        "learning_rate": 0.05,
+        "min_child_samples": 20,
+        "max_depth": -1,
+        "colsample_bytree": 1.0,
+        "subsample": 1.0,
+        "subsample_freq": 0,
+        "reg_alpha": 0.0,
+        "reg_lambda": 0.0,
+        "early_stopping_rounds": 80,
+        "objective": "lambdarank",
+        "lambdarank_truncation_level": 13,
+        "lambdarank_norm": true
+      },
+      "features": {
+        "frequency_encoding": false,
+        "row_aggregates": false,
+        "drop_constant": true,
+        "numeric_coercion": true,
+        "parse_datetimes": false,
+        "missing_count": false,
+        "missing_indicators": false,
+        "numeric_coercion_threshold": 0.98,
+        "max_categories": 4096,
+        "min_category_count": 1,
+        "log_skew": false,
+        "category_interactions": false,
+        "pairwise": []
+      },
+      "target_transform": "none"
+    },
+    "semantic_fingerprint": "cea7a07f303b980a",
+    "split_hash": "a5ae5c7371d97601d539e38118a76e9d7cc84a1843d7f14f9248a09fd1e96321",
+    "status": "ok",
+    "score": 0.744777649831123,
+    "utility": 0.744777649831123,
+    "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v20_rev1_agent_comparison_20261022/executors/20261027/runs/offline/sushi_preferences_rank/task/frankenml_runs/20261022T085235_06ff192118ea432681f440cdf7c27e72/trials/t007_8cc75dbe",
+    "origin": "builtin",
+    "purpose": "primary_search",
+    "feature_requested": false,
+    "feature_execution_attempted": false,
+    "feature_executed": false,
+    "feature_applied": false,
+    "feature_cached": false,
+    "training_started": true,
+    "training_completed": true,
+    "worker_started": true,
+    "execution_settings": {
+      "seed": 20261027,
+      "threads": 8,
+      "memory_mb": 26000,
+      "time_cap_seconds": 720
+    },
+    "effective_parent_diff": {
+      "semantic_change": true,
+      "changes": [
+        {
+          "path": "params.min_child_samples",
+          "before": 5,
+          "after": 20
+        },
+        {
+          "path": "params.num_leaves",
+          "before": 31,
+          "after": 63
+        }
+      ],
+      "candidate_fingerprint": "cea7a07f303b980a",
+      "parent_fingerprint": "47ea0eb11da15aee"
+    },
+    "execution": {
+      "status": "ok",
+      "returncode": 0,
+      "elapsed_seconds": 1.0943450679915259,
+      "peak_rss_mb": 199.703125,
+      "stdout_tail": "{\"status\": \"ok\", \"seconds\": 0.8783318460045848, \"best_iteration\": 16}\n",
+      "stderr_tail": "FRANKEN_ISOLATION={\"sandboxed\": true, \"filesystem_isolated\": true, \"network_isolated\": true, \"reason\": \"\", \"landlock_abi\": 7}\n",
+      "sandboxed": true
+    },
+    "prediction_transform": "per_query_average_percentile_rank",
+    "best_iteration": 16,
+    "feature_importance": {
+      "item_oiliness": 180.0,
+      "item_eating_frequency": 136.0,
+      "item_price": 115.0,
+      "item_shop_frequency": 75.0,
+      "gender": 121.0,
+      "age_band": 0.0,
+      "childhood_prefecture": 60.0,
+      "childhood_region": 1.0,
+      "childhood_east_west": 61.0,
+      "current_prefecture": 41.0,
+      "current_region": 3.0,
+      "current_east_west": 38.0,
+      "moved_prefecture": 83.0,
+      "item_style": 6.0,
+      "item_major_group": 4.0,
+      "item_minor_group": 1.0,
+      "item_catalog": 67.0
+    },
+    "metadata": {
+      "family": "lightgbm_ranker",
+      "ignored_parameters": [],
+      "threads": 8,
+      "train_rows": 6170,
+      "test_features_used_for_fit": false,
+      "training_labels_used": true,
+      "training_queries": 617,
+      "validation_queries": 194,
+      "validation_query_overlap": 0,
+      "ndcg_cutoff": 10,
+      "ndcg_gain": "2**relevance - 1",
+      "ndcg_discount": "log2(rank+1)",
+      "early_stopping_metric": "LightGBM native NDCG ordering; final selection uses task metric"
+    },
+    "actual_training_rows": 6170,
+    "actual_training_target_rows": 6170,
+    "actual_validation_rows": 1940,
+    "actual_test_rows": 2340,
+    "diagnostics": {
+      "metric": "ndcg_at_10",
+      "validation_queries": 194,
+      "query_error_summary": {
+        "available": true,
+        "scope": "inner_validation_only",
+        "metric": "ndcg_at_10",
+        "queries": 194,
+        "zero_relevance_queries": 0,
+        "mean_ndcg": 0.744777649831123,
+        "worst_quartile_ndcg": 0.6182938198036194,
+        "by_query_size": [
+          {
+            "query_size": "6..10",
+            "query_count": 194,
+            "mean_ndcg": 0.744777649831123
+          }
+        ]
+      },
+      "paired_queries": {
+        "available": true,
+        "metric": "ndcg_at_10",
+        "scope": "inner_validation_only",
+        "unit": "whole_query",
+        "candidate_score": 0.744777649831123,
+        "baseline_score": 0.7448390890285338,
+        "queries": 194,
+        "mean_delta": -6.143919741053999e-05,
+        "standard_error": 0.006374373915867677,
+        "confidence_level": 0.9,
+        "descriptive_interval": [
+          -0.010596921973482457,
+          0.010474043578661378
+        ],
+        "improved_queries": 93,
+        "worsened_queries": 101,
+        "unchanged_queries": 0,
+        "median_delta": -0.0004071229202348703,
+        "worst_decile_delta": -0.0930629356596619,
+        "informative_queries": 194,
+        "zero_gain_queries": 0,
+        "by_query_size": [
+          {
+            "query_size": "6..10",
+            "queries": 194,
+            "mean_delta": -6.143919741053999e-05
+          }
+        ],
+        "interpretation": "Paired query variation on reused inner validation; not an independent significance test, causal effect, or outer-quality guarantee."
+      }
+    },
+    "elapsed_seconds": 1.3525387919944478
+  },
+  {
+    "trial_id": "t008_c4761098",
+    "candidate": {
+      "family": "lightgbm_ranker",
+      "params": {
+        "n_estimators": 1000,
+        "learning_rate": 0.04,
+        "num_leaves": 31,
+        "min_child_samples": 5,
+        "reg_lambda": 3.0
+      },
+      "features": {},
+      "hypothesis": "Ranking capacity measured on held-out complete queries",
+      "class_weight_power": 0.0,
+      "target_transform": "none",
+      "reference_ids": [],
+      "parent_id": "t003_13f6a04b",
+      "changed_component": "capacity",
+      "origin": "builtin",
+      "parent_origin": "builtin"
+    },
+    "fingerprint": "c4761098f9ea022a",
+    "effective_config": {
+      "family": "lightgbm_ranker",
+      "params": {
+        "n_estimators": 1000,
+        "num_leaves": 31,
+        "learning_rate": 0.04,
+        "min_child_samples": 5,
+        "max_depth": -1,
+        "colsample_bytree": 1.0,
+        "subsample": 1.0,
+        "subsample_freq": 0,
+        "reg_alpha": 0.0,
+        "reg_lambda": 3.0,
+        "early_stopping_rounds": 80,
+        "objective": "lambdarank",
+        "lambdarank_truncation_level": 13,
+        "lambdarank_norm": true
+      },
+      "features": {
+        "frequency_encoding": false,
+        "row_aggregates": false,
+        "drop_constant": true,
+        "numeric_coercion": true,
+        "parse_datetimes": false,
+        "missing_count": false,
+        "missing_indicators": false,
+        "numeric_coercion_threshold": 0.98,
+        "max_categories": 4096,
+        "min_category_count": 1,
+        "log_skew": false,
+        "category_interactions": false,
+        "pairwise": []
+      },
+      "target_transform": "none"
+    },
+    "semantic_fingerprint": "6755eca64286379a",
+    "split_hash": "a5ae5c7371d97601d539e38118a76e9d7cc84a1843d7f14f9248a09fd1e96321",
+    "status": "ok",
+    "score": 0.7424288063358331,
+    "utility": 0.7424288063358331,
+    "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v20_rev1_agent_comparison_20261022/executors/20261027/runs/offline/sushi_preferences_rank/task/frankenml_runs/20261022T085235_06ff192118ea432681f440cdf7c27e72/trials/t008_c4761098",
+    "origin": "builtin",
+    "purpose": "primary_search",
+    "feature_requested": false,
+    "feature_execution_attempted": false,
+    "feature_executed": false,
+    "feature_applied": false,
+    "feature_cached": false,
+    "training_started": true,
+    "training_completed": true,
+    "worker_started": true,
+    "execution_settings": {
+      "seed": 20261027,
+      "threads": 8,
+      "memory_mb": 26000,
+      "time_cap_seconds": 720
+    },
+    "effective_parent_diff": {
+      "semantic_change": true,
+      "changes": [
+        {
+          "path": "params.min_child_samples",
+          "before": 30,
+          "after": 5
+        },
+        {
+          "path": "params.num_leaves",
+          "before": 63,
+          "after": 31
+        }
+      ],
+      "candidate_fingerprint": "6755eca64286379a",
+      "parent_fingerprint": "50cf89e745e4d5e6"
+    },
+    "execution": {
+      "status": "ok",
+      "returncode": 0,
+      "elapsed_seconds": 1.1331794160068966,
+      "peak_rss_mb": 199.609375,
+      "stdout_tail": "{\"status\": \"ok\", \"seconds\": 0.9232167059963103, \"best_iteration\": 129}\n",
+      "stderr_tail": "FRANKEN_ISOLATION={\"sandboxed\": true, \"filesystem_isolated\": true, \"network_isolated\": true, \"reason\": \"\", \"landlock_abi\": 7}\n",
+      "sandboxed": true
+    },
+    "prediction_transform": "per_query_average_percentile_rank",
+    "best_iteration": 129,
+    "feature_importance": {
+      "item_oiliness": 496.0,
+      "item_eating_frequency": 526.0,
+      "item_price": 349.0,
+      "item_shop_frequency": 264.0,
+      "gender": 149.0,
+      "age_band": 166.0,
+      "childhood_prefecture": 554.0,
+      "childhood_region": 21.0,
+      "childhood_east_west": 29.0,
+      "current_prefecture": 406.0,
+      "current_region": 9.0,
+      "current_east_west": 48.0,
+      "moved_prefecture": 106.0,
+      "item_style": 5.0,
+      "item_major_group": 3.0,
+      "item_minor_group": 26.0,
+      "item_catalog": 700.0
+    },
+    "metadata": {
+      "family": "lightgbm_ranker",
+      "ignored_parameters": [],
+      "threads": 8,
+      "train_rows": 6170,
+      "test_features_used_for_fit": false,
+      "training_labels_used": true,
+      "training_queries": 617,
+      "validation_queries": 194,
+      "validation_query_overlap": 0,
+      "ndcg_cutoff": 10,
+      "ndcg_gain": "2**relevance - 1",
+      "ndcg_discount": "log2(rank+1)",
+      "early_stopping_metric": "LightGBM native NDCG ordering; final selection uses task metric"
+    },
+    "actual_training_rows": 6170,
+    "actual_training_target_rows": 6170,
+    "actual_validation_rows": 1940,
+    "actual_test_rows": 2340,
+    "diagnostics": {
+      "metric": "ndcg_at_10",
+      "validation_queries": 194,
+      "query_error_summary": {
+        "available": true,
+        "scope": "inner_validation_only",
+        "metric": "ndcg_at_10",
+        "queries": 194,
+        "zero_relevance_queries": 0,
+        "mean_ndcg": 0.7424288063358331,
+        "worst_quartile_ndcg": 0.6124996099355721,
+        "by_query_size": [
+          {
+            "query_size": "6..10",
+            "query_count": 194,
+            "mean_ndcg": 0.7424288063358331
+          }
+        ]
+      },
+      "paired_queries": {
+        "available": true,
+        "metric": "ndcg_at_10",
+        "scope": "inner_validation_only",
+        "unit": "whole_query",
+        "candidate_score": 0.7424288063358331,
+        "baseline_score": 0.7460154695455108,
+        "queries": 194,
+        "mean_delta": -0.003586663209677713,
+        "standard_error": 0.006595203330537188,
+        "confidence_level": 0.9,
+        "descriptive_interval": [
+          -0.01448712998659546,
+          0.007313803567240033
+        ],
+        "improved_queries": 92,
+        "worsened_queries": 101,
+        "unchanged_queries": 1,
+        "median_delta": -0.00023111552125187895,
+        "worst_decile_delta": -0.08154637656916507,
+        "informative_queries": 194,
+        "zero_gain_queries": 0,
+        "by_query_size": [
+          {
+            "query_size": "6..10",
+            "queries": 194,
+            "mean_delta": -0.003586663209677713
+          }
+        ],
+        "interpretation": "Paired query variation on reused inner validation; not an independent significance test, causal effect, or outer-quality guarantee."
+      }
+    },
+    "elapsed_seconds": 1.3971113759907894
+  },
+  {
+    "trial_id": "t009_cd77ef57",
+    "candidate": {
+      "family": "lightgbm_ranker",
+      "params": {
+        "n_estimators": 1000,
+        "learning_rate": 0.04,
+        "num_leaves": 63,
+        "min_child_samples": 20,
+        "reg_lambda": 3.0
+      },
+      "features": {},
+      "hypothesis": "Ranking capacity measured on held-out complete queries",
+      "class_weight_power": 0.0,
+      "target_transform": "none",
+      "reference_ids": [],
+      "parent_id": "t003_13f6a04b",
+      "changed_component": "capacity",
+      "origin": "builtin",
+      "parent_origin": "builtin"
+    },
+    "fingerprint": "cd77ef57619c83d9",
+    "effective_config": {
+      "family": "lightgbm_ranker",
+      "params": {
+        "n_estimators": 1000,
+        "num_leaves": 63,
+        "learning_rate": 0.04,
+        "min_child_samples": 20,
+        "max_depth": -1,
+        "colsample_bytree": 1.0,
+        "subsample": 1.0,
+        "subsample_freq": 0,
+        "reg_alpha": 0.0,
+        "reg_lambda": 3.0,
+        "early_stopping_rounds": 80,
+        "objective": "lambdarank",
+        "lambdarank_truncation_level": 13,
+        "lambdarank_norm": true
+      },
+      "features": {
+        "frequency_encoding": false,
+        "row_aggregates": false,
+        "drop_constant": true,
+        "numeric_coercion": true,
+        "parse_datetimes": false,
+        "missing_count": false,
+        "missing_indicators": false,
+        "numeric_coercion_threshold": 0.98,
+        "max_categories": 4096,
+        "min_category_count": 1,
+        "log_skew": false,
+        "category_interactions": false,
+        "pairwise": []
+      },
+      "target_transform": "none"
+    },
+    "semantic_fingerprint": "1613585f4caf841e",
+    "split_hash": "a5ae5c7371d97601d539e38118a76e9d7cc84a1843d7f14f9248a09fd1e96321",
+    "status": "ok",
+    "score": 0.7404686376884498,
+    "utility": 0.7404686376884498,
+    "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v20_rev1_agent_comparison_20261022/executors/20261027/runs/offline/sushi_preferences_rank/task/frankenml_runs/20261022T085235_06ff192118ea432681f440cdf7c27e72/trials/t009_cd77ef57",
+    "origin": "builtin",
+    "purpose": "primary_search",
+    "feature_requested": false,
+    "feature_execution_attempted": false,
+    "feature_executed": false,
+    "feature_applied": false,
+    "feature_cached": false,
+    "training_started": true,
+    "training_completed": true,
+    "worker_started": true,
+    "execution_settings": {
+      "seed": 20261027,
+      "threads": 8,
+      "memory_mb": 26000,
+      "time_cap_seconds": 720
+    },
+    "effective_parent_diff": {
+      "semantic_change": true,
+      "changes": [
+        {
+          "path": "params.min_child_samples",
+          "before": 30,
+          "after": 20
+        }
+      ],
+      "candidate_fingerprint": "1613585f4caf841e",
+      "parent_fingerprint": "50cf89e745e4d5e6"
+    },
+    "execution": {
+      "status": "ok",
+      "returncode": 0,
+      "elapsed_seconds": 1.1523586590046762,
+      "peak_rss_mb": 199.6875,
+      "stdout_tail": "{\"status\": \"ok\", \"seconds\": 0.9451842150010634, \"best_iteration\": 80}\n",
+      "stderr_tail": "FRANKEN_ISOLATION={\"sandboxed\": true, \"filesystem_isolated\": true, \"network_isolated\": true, \"reason\": \"\", \"landlock_abi\": 7}\n",
+      "sandboxed": true
+    },
+    "prediction_transform": "per_query_average_percentile_rank",
+    "best_iteration": 80,
+    "feature_importance": {
+      "item_oiliness": 998.0,
+      "item_eating_frequency": 1013.0,
+      "item_price": 716.0,
+      "item_shop_frequency": 435.0,
+      "gender": 183.0,
+      "age_band": 93.0,
+      "childhood_prefecture": 374.0,
+      "childhood_region": 13.0,
+      "childhood_east_west": 35.0,
+      "current_prefecture": 270.0,
+      "current_region": 15.0,
+      "current_east_west": 65.0,
+      "moved_prefecture": 137.0,
+      "item_style": 3.0,
+      "item_major_group": 0.0,
+      "item_minor_group": 8.0,
+      "item_catalog": 432.0
+    },
+    "metadata": {
+      "family": "lightgbm_ranker",
+      "ignored_parameters": [],
+      "threads": 8,
+      "train_rows": 6170,
+      "test_features_used_for_fit": false,
+      "training_labels_used": true,
+      "training_queries": 617,
+      "validation_queries": 194,
+      "validation_query_overlap": 0,
+      "ndcg_cutoff": 10,
+      "ndcg_gain": "2**relevance - 1",
+      "ndcg_discount": "log2(rank+1)",
+      "early_stopping_metric": "LightGBM native NDCG ordering; final selection uses task metric"
+    },
+    "actual_training_rows": 6170,
+    "actual_training_target_rows": 6170,
+    "actual_validation_rows": 1940,
+    "actual_test_rows": 2340,
+    "diagnostics": {
+      "metric": "ndcg_at_10",
+      "validation_queries": 194,
+      "query_error_summary": {
+        "available": true,
+        "scope": "inner_validation_only",
+        "metric": "ndcg_at_10",
+        "queries": 194,
+        "zero_relevance_queries": 0,
+        "mean_ndcg": 0.7404686376884498,
+        "worst_quartile_ndcg": 0.5964697230153184,
+        "by_query_size": [
+          {
+            "query_size": "6..10",
+            "query_count": 194,
+            "mean_ndcg": 0.7404686376884498
+          }
+        ]
+      },
+      "paired_queries": {
+        "available": true,
+        "metric": "ndcg_at_10",
+        "scope": "inner_validation_only",
+        "unit": "whole_query",
+        "candidate_score": 0.7404686376884498,
+        "baseline_score": 0.7460154695455108,
+        "queries": 194,
+        "mean_delta": -0.005546831857060831,
+        "standard_error": 0.006870759347723921,
+        "confidence_level": 0.9,
+        "descriptive_interval": [
+          -0.01690273405575186,
+          0.005809070341630199
+        ],
+        "improved_queries": 94,
+        "worsened_queries": 96,
+        "unchanged_queries": 4,
+        "median_delta": 0.0,
+        "worst_decile_delta": -0.10571066545943555,
+        "informative_queries": 194,
+        "zero_gain_queries": 0,
+        "by_query_size": [
+          {
+            "query_size": "6..10",
+            "queries": 194,
+            "mean_delta": -0.005546831857060831
+          }
+        ],
+        "interpretation": "Paired query variation on reused inner validation; not an independent significance test, causal effect, or outer-quality guarantee."
+      }
+    },
+    "elapsed_seconds": 1.4157861490093637
+  },
+  {
+    "trial_id": "t010_a6299900",
+    "candidate": {
+      "family": "catboost_ranker",
+      "params": {
+        "iterations": 700,
+        "learning_rate": 0.05,
+        "depth": 4,
+        "l2_leaf_reg": 5.0
+      },
+      "features": {},
+      "hypothesis": "Ranking tree depth measured on held-out queries",
+      "class_weight_power": 0.0,
+      "target_transform": "none",
+      "reference_ids": [],
+      "parent_id": "t001_2475660d",
+      "changed_component": "capacity",
+      "origin": "builtin",
+      "parent_origin": "builtin"
+    },
+    "fingerprint": "a6299900870e4f02",
+    "effective_config": {
+      "family": "catboost_ranker",
+      "params": {
+        "iterations": 700,
+        "depth": 4,
+        "learning_rate": 0.05,
+        "l2_leaf_reg": 5.0,
+        "early_stopping_rounds": 80
+      },
+      "features": {
+        "frequency_encoding": false,
+        "row_aggregates": false,
+        "drop_constant": true,
+        "numeric_coercion": true,
+        "parse_datetimes": false,
+        "missing_count": false,
+        "missing_indicators": false,
+        "numeric_coercion_threshold": 0.98,
+        "max_categories": 4096,
+        "min_category_count": 1,
+        "log_skew": false,
+        "category_interactions": false,
+        "pairwise": []
+      },
+      "target_transform": "none"
+    },
+    "semantic_fingerprint": "c0e481875594f62a",
+    "split_hash": "a5ae5c7371d97601d539e38118a76e9d7cc84a1843d7f14f9248a09fd1e96321",
+    "status": "ok",
+    "score": 0.7414913684622692,
+    "utility": 0.7414913684622692,
+    "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v20_rev1_agent_comparison_20261022/executors/20261027/runs/offline/sushi_preferences_rank/task/frankenml_runs/20261022T085235_06ff192118ea432681f440cdf7c27e72/trials/t010_a6299900",
+    "origin": "builtin",
+    "purpose": "primary_search",
+    "feature_requested": false,
+    "feature_execution_attempted": false,
+    "feature_executed": false,
+    "feature_applied": false,
+    "feature_cached": false,
+    "training_started": true,
+    "training_completed": true,
+    "worker_started": true,
+    "execution_settings": {
+      "seed": 20261027,
+      "threads": 8,
+      "memory_mb": 26000,
+      "time_cap_seconds": 720
+    },
+    "effective_parent_diff": {
+      "semantic_change": true,
+      "changes": [
+        {
+          "path": "params.depth",
+          "before": 6,
+          "after": 4
+        }
+      ],
+      "candidate_fingerprint": "c0e481875594f62a",
+      "parent_fingerprint": "2fd8f593f8e23bb7"
+    },
+    "execution": {
+      "status": "ok",
+      "returncode": 0,
+      "elapsed_seconds": 2.010266552999383,
+      "peak_rss_mb": 193.81640625,
+      "stdout_tail": "{\"status\": \"ok\", \"seconds\": 1.8311112450028304, \"best_iteration\": 113}\n",
+      "stderr_tail": "FRANKEN_ISOLATION={\"sandboxed\": true, \"filesystem_isolated\": true, \"network_isolated\": true, \"reason\": \"\", \"landlock_abi\": 7}\n",
+      "sandboxed": true
+    },
+    "prediction_transform": "per_query_average_percentile_rank",
+    "best_iteration": 113,
+    "feature_importance": {},
+    "metadata": {
+      "family": "catboost_ranker",
+      "ignored_parameters": [],
+      "threads": 8,
+      "train_rows": 6170,
+      "test_features_used_for_fit": false,
+      "training_labels_used": true,
+      "training_queries": 617,
+      "validation_queries": 194,
+      "validation_query_overlap": 0,
+      "ndcg_cutoff": 10,
+      "ndcg_gain": "2**relevance - 1",
+      "ndcg_discount": "log2(rank+1)",
+      "early_stopping_metric": "CatBoost native NDCG pessimistic ties; final selection uses task metric"
+    },
+    "actual_training_rows": 6170,
+    "actual_training_target_rows": 6170,
+    "actual_validation_rows": 1940,
+    "actual_test_rows": 2340,
+    "diagnostics": {
+      "metric": "ndcg_at_10",
+      "validation_queries": 194,
+      "query_error_summary": {
+        "available": true,
+        "scope": "inner_validation_only",
+        "metric": "ndcg_at_10",
+        "queries": 194,
+        "zero_relevance_queries": 0,
+        "mean_ndcg": 0.7414913684622692,
+        "worst_quartile_ndcg": 0.5819266543362429,
+        "by_query_size": [
+          {
+            "query_size": "6..10",
+            "query_count": 194,
+            "mean_ndcg": 0.7414913684622692
+          }
+        ]
+      },
+      "paired_queries": {
+        "available": true,
+        "metric": "ndcg_at_10",
+        "scope": "inner_validation_only",
+        "unit": "whole_query",
+        "candidate_score": 0.7414913684622692,
+        "baseline_score": 0.7401581966537557,
+        "queries": 194,
+        "mean_delta": 0.0013331718085133274,
+        "standard_error": 0.002766746414329086,
+        "confidence_level": 0.9,
+        "descriptive_interval": [
+          -0.0032396708861021284,
+          0.005906014503128784
+        ],
+        "improved_queries": 80,
+        "worsened_queries": 57,
+        "unchanged_queries": 57,
+        "median_delta": 0.0,
+        "worst_decile_delta": -0.006995185900536127,
+        "informative_queries": 194,
+        "zero_gain_queries": 0,
+        "by_query_size": [
+          {
+            "query_size": "6..10",
+            "queries": 194,
+            "mean_delta": 0.0013331718085133274
+          }
+        ],
+        "interpretation": "Paired query variation on reused inner validation; not an independent significance test, causal effect, or outer-quality guarantee."
+      }
+    },
+    "elapsed_seconds": 2.2576921109866817
+  },
+  {
+    "trial_id": "t011_4dfcb452",
+    "candidate": {
+      "family": "catboost_ranker",
+      "params": {
+        "iterations": 700,
+        "learning_rate": 0.05,
+        "depth": 7,
+        "l2_leaf_reg": 5.0
+      },
+      "features": {},
+      "hypothesis": "Ranking tree depth measured on held-out queries",
+      "class_weight_power": 0.0,
+      "target_transform": "none",
+      "reference_ids": [],
+      "parent_id": "t010_a6299900",
+      "changed_component": "capacity",
+      "origin": "builtin",
+      "parent_origin": "builtin"
+    },
+    "fingerprint": "4dfcb452575d4511",
+    "effective_config": {
+      "family": "catboost_ranker",
+      "params": {
+        "iterations": 700,
+        "depth": 7,
+        "learning_rate": 0.05,
+        "l2_leaf_reg": 5.0,
+        "early_stopping_rounds": 80
+      },
+      "features": {
+        "frequency_encoding": false,
+        "row_aggregates": false,
+        "drop_constant": true,
+        "numeric_coercion": true,
+        "parse_datetimes": false,
+        "missing_count": false,
+        "missing_indicators": false,
+        "numeric_coercion_threshold": 0.98,
+        "max_categories": 4096,
+        "min_category_count": 1,
+        "log_skew": false,
+        "category_interactions": false,
+        "pairwise": []
+      },
+      "target_transform": "none"
+    },
+    "semantic_fingerprint": "5d960678403e174a",
+    "split_hash": "a5ae5c7371d97601d539e38118a76e9d7cc84a1843d7f14f9248a09fd1e96321",
+    "status": "ok",
+    "score": 0.7437167492117287,
+    "utility": 0.7437167492117287,
+    "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v20_rev1_agent_comparison_20261022/executors/20261027/runs/offline/sushi_preferences_rank/task/frankenml_runs/20261022T085235_06ff192118ea432681f440cdf7c27e72/trials/t011_4dfcb452",
+    "origin": "builtin",
+    "purpose": "primary_search",
+    "feature_requested": false,
+    "feature_execution_attempted": false,
+    "feature_executed": false,
+    "feature_applied": false,
+    "feature_cached": false,
+    "training_started": true,
+    "training_completed": true,
+    "worker_started": true,
+    "execution_settings": {
+      "seed": 20261027,
+      "threads": 8,
+      "memory_mb": 26000,
+      "time_cap_seconds": 720
+    },
+    "effective_parent_diff": {
+      "semantic_change": true,
+      "changes": [
+        {
+          "path": "params.depth",
+          "before": 4,
+          "after": 7
+        }
+      ],
+      "candidate_fingerprint": "5d960678403e174a",
+      "parent_fingerprint": "c0e481875594f62a"
+    },
+    "execution": {
+      "status": "ok",
+      "returncode": 0,
+      "elapsed_seconds": 1.380358714988688,
+      "peak_rss_mb": 223.609375,
+      "stdout_tail": "{\"status\": \"ok\", \"seconds\": 1.3001780710037565, \"best_iteration\": 16}\n",
+      "stderr_tail": "FRANKEN_ISOLATION={\"sandboxed\": true, \"filesystem_isolated\": true, \"network_isolated\": true, \"reason\": \"\", \"landlock_abi\": 7}\n",
+      "sandboxed": true
+    },
+    "prediction_transform": "per_query_average_percentile_rank",
+    "best_iteration": 16,
+    "feature_importance": {},
+    "metadata": {
+      "family": "catboost_ranker",
+      "ignored_parameters": [],
+      "threads": 8,
+      "train_rows": 6170,
+      "test_features_used_for_fit": false,
+      "training_labels_used": true,
+      "training_queries": 617,
+      "validation_queries": 194,
+      "validation_query_overlap": 0,
+      "ndcg_cutoff": 10,
+      "ndcg_gain": "2**relevance - 1",
+      "ndcg_discount": "log2(rank+1)",
+      "early_stopping_metric": "CatBoost native NDCG pessimistic ties; final selection uses task metric"
+    },
+    "actual_training_rows": 6170,
+    "actual_training_target_rows": 6170,
+    "actual_validation_rows": 1940,
+    "actual_test_rows": 2340,
+    "diagnostics": {
+      "metric": "ndcg_at_10",
+      "validation_queries": 194,
+      "query_error_summary": {
+        "available": true,
+        "scope": "inner_validation_only",
+        "metric": "ndcg_at_10",
+        "queries": 194,
+        "zero_relevance_queries": 0,
+        "mean_ndcg": 0.7437167492117287,
+        "worst_quartile_ndcg": 0.5894482732373513,
+        "by_query_size": [
+          {
+            "query_size": "6..10",
+            "query_count": 194,
+            "mean_ndcg": 0.7437167492117287
+          }
+        ]
+      },
+      "paired_queries": {
+        "available": true,
+        "metric": "ndcg_at_10",
+        "scope": "inner_validation_only",
+        "unit": "whole_query",
+        "candidate_score": 0.7437167492117287,
+        "baseline_score": 0.7414913684622692,
+        "queries": 194,
+        "mean_delta": 0.002225380749459517,
+        "standard_error": 0.0063319248282332485,
+        "confidence_level": 0.9,
+        "descriptive_interval": [
+          -0.008239942723512968,
+          0.012690704222432
+        ],
+        "improved_queries": 81,
+        "worsened_queries": 94,
+        "unchanged_queries": 19,
+        "median_delta": 0.0,
+        "worst_decile_delta": -0.06434298538268132,
+        "informative_queries": 194,
+        "zero_gain_queries": 0,
+        "by_query_size": [
+          {
+            "query_size": "6..10",
+            "queries": 194,
+            "mean_delta": 0.002225380749459517
+          }
+        ],
+        "interpretation": "Paired query variation on reused inner validation; not an independent significance test, causal effect, or outer-quality guarantee."
+      }
+    },
+    "elapsed_seconds": 1.6467832259950228
+  },
+  {
+    "trial_id": "t012_942ab7f6",
+    "candidate": {
+      "family": "lightgbm_ranker",
+      "params": {
+        "n_estimators": 1000,
+        "learning_rate": 0.035,
+        "num_leaves": 31,
+        "min_child_samples": 5,
+        "reg_lambda": 5.0
+      },
+      "features": {},
+      "hypothesis": "Ranking capacity measured on held-out complete queries",
+      "class_weight_power": 0.0,
+      "target_transform": "none",
+      "reference_ids": [],
+      "parent_id": "t002_19e77992",
+      "changed_component": "capacity",
+      "origin": "builtin",
+      "parent_origin": "builtin"
+    },
+    "fingerprint": "942ab7f6bbf6da76",
+    "effective_config": {
+      "family": "lightgbm_ranker",
+      "params": {
+        "n_estimators": 1000,
+        "num_leaves": 31,
+        "learning_rate": 0.035,
+        "min_child_samples": 5,
+        "max_depth": -1,
+        "colsample_bytree": 1.0,
+        "subsample": 1.0,
+        "subsample_freq": 0,
+        "reg_alpha": 0.0,
+        "reg_lambda": 5.0,
+        "early_stopping_rounds": 80,
+        "objective": "lambdarank",
+        "lambdarank_truncation_level": 13,
+        "lambdarank_norm": true
+      },
+      "features": {
+        "frequency_encoding": false,
+        "row_aggregates": false,
+        "drop_constant": true,
+        "numeric_coercion": true,
+        "parse_datetimes": false,
+        "missing_count": false,
+        "missing_indicators": false,
+        "numeric_coercion_threshold": 0.98,
+        "max_categories": 4096,
+        "min_category_count": 1,
+        "log_skew": false,
+        "category_interactions": false,
+        "pairwise": []
+      },
+      "target_transform": "none"
+    },
+    "semantic_fingerprint": "21f159edaa87e7fc",
+    "split_hash": "a5ae5c7371d97601d539e38118a76e9d7cc84a1843d7f14f9248a09fd1e96321",
+    "status": "ok",
+    "score": 0.7381893205772975,
+    "utility": 0.7381893205772975,
+    "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v20_rev1_agent_comparison_20261022/executors/20261027/runs/offline/sushi_preferences_rank/task/frankenml_runs/20261022T085235_06ff192118ea432681f440cdf7c27e72/trials/t012_942ab7f6",
+    "origin": "builtin",
+    "purpose": "primary_search",
+    "feature_requested": false,
+    "feature_execution_attempted": false,
+    "feature_executed": false,
+    "feature_applied": false,
+    "feature_cached": false,
+    "training_started": true,
+    "training_completed": true,
+    "worker_started": true,
+    "execution_settings": {
+      "seed": 20261027,
+      "threads": 8,
+      "memory_mb": 26000,
+      "time_cap_seconds": 720
+    },
+    "effective_parent_diff": {
+      "semantic_change": true,
+      "changes": [
+        {
+          "path": "params.min_child_samples",
+          "before": 10,
+          "after": 5
+        },
+        {
+          "path": "params.num_leaves",
+          "before": 15,
+          "after": 31
+        }
+      ],
+      "candidate_fingerprint": "21f159edaa87e7fc",
+      "parent_fingerprint": "5f7b0406e26c3f89"
+    },
+    "execution": {
+      "status": "ok",
+      "returncode": 0,
+      "elapsed_seconds": 1.0550036689965054,
+      "peak_rss_mb": 199.37890625,
+      "stdout_tail": "{\"status\": \"ok\", \"seconds\": 0.8516878350055777, \"best_iteration\": 6}\n",
+      "stderr_tail": "FRANKEN_ISOLATION={\"sandboxed\": true, \"filesystem_isolated\": true, \"network_isolated\": true, \"reason\": \"\", \"landlock_abi\": 7}\n",
+      "sandboxed": true
+    },
+    "prediction_transform": "per_query_average_percentile_rank",
+    "best_iteration": 6,
+    "feature_importance": {
+      "item_oiliness": 26.0,
+      "item_eating_frequency": 38.0,
+      "item_price": 17.0,
+      "item_shop_frequency": 15.0,
+      "gender": 0.0,
+      "age_band": 0.0,
+      "childhood_prefecture": 24.0,
+      "childhood_region": 0.0,
+      "childhood_east_west": 0.0,
+      "current_prefecture": 9.0,
+      "current_region": 0.0,
+      "current_east_west": 1.0,
+      "moved_prefecture": 4.0,
+      "item_style": 1.0,
+      "item_major_group": 1.0,
+      "item_minor_group": 0.0,
+      "item_catalog": 27.0
+    },
+    "metadata": {
+      "family": "lightgbm_ranker",
+      "ignored_parameters": [],
+      "threads": 8,
+      "train_rows": 6170,
+      "test_features_used_for_fit": false,
+      "training_labels_used": true,
+      "training_queries": 617,
+      "validation_queries": 194,
+      "validation_query_overlap": 0,
+      "ndcg_cutoff": 10,
+      "ndcg_gain": "2**relevance - 1",
+      "ndcg_discount": "log2(rank+1)",
+      "early_stopping_metric": "LightGBM native NDCG ordering; final selection uses task metric"
+    },
+    "actual_training_rows": 6170,
+    "actual_training_target_rows": 6170,
+    "actual_validation_rows": 1940,
+    "actual_test_rows": 2340,
+    "diagnostics": {
+      "metric": "ndcg_at_10",
+      "validation_queries": 194,
+      "query_error_summary": {
+        "available": true,
+        "scope": "inner_validation_only",
+        "metric": "ndcg_at_10",
+        "queries": 194,
+        "zero_relevance_queries": 0,
+        "mean_ndcg": 0.7381893205772975,
+        "worst_quartile_ndcg": 0.6056669496919111,
+        "by_query_size": [
+          {
+            "query_size": "6..10",
+            "query_count": 194,
+            "mean_ndcg": 0.7381893205772975
+          }
+        ]
+      },
+      "paired_queries": {
+        "available": true,
+        "metric": "ndcg_at_10",
+        "scope": "inner_validation_only",
+        "unit": "whole_query",
+        "candidate_score": 0.7381893205772975,
+        "baseline_score": 0.7322371949257243,
+        "queries": 194,
+        "mean_delta": 0.0059521256515733326,
+        "standard_error": 0.004542494637584273,
+        "confidence_level": 0.9,
+        "descriptive_interval": [
+          -0.001555650742832585,
+          0.013459902045979251
+        ],
+        "improved_queries": 90,
+        "worsened_queries": 89,
+        "unchanged_queries": 15,
+        "median_delta": 0.0,
+        "worst_decile_delta": -0.03266775969173852,
+        "informative_queries": 194,
+        "zero_gain_queries": 0,
+        "by_query_size": [
+          {
+            "query_size": "6..10",
+            "queries": 194,
+            "mean_delta": 0.0059521256515733326
+          }
+        ],
+        "interpretation": "Paired query variation on reused inner validation; not an independent significance test, causal effect, or outer-quality guarantee."
+      }
+    },
+    "elapsed_seconds": 1.311786452002707
+  },
+  {
+    "trial_id": "t013_04914367",
+    "candidate": {
+      "family": "lightgbm_ranker",
+      "params": {
+        "n_estimators": 1000,
+        "learning_rate": 0.035,
+        "num_leaves": 63,
+        "min_child_samples": 20,
+        "reg_lambda": 5.0
+      },
+      "features": {},
+      "hypothesis": "Ranking capacity measured on held-out complete queries",
+      "class_weight_power": 0.0,
+      "target_transform": "none",
+      "reference_ids": [],
+      "parent_id": "t012_942ab7f6",
+      "changed_component": "capacity",
+      "origin": "builtin",
+      "parent_origin": "builtin"
+    },
+    "fingerprint": "0491436721f9c2d3",
+    "effective_config": {
+      "family": "lightgbm_ranker",
+      "params": {
+        "n_estimators": 1000,
+        "num_leaves": 63,
+        "learning_rate": 0.035,
+        "min_child_samples": 20,
+        "max_depth": -1,
+        "colsample_bytree": 1.0,
+        "subsample": 1.0,
+        "subsample_freq": 0,
+        "reg_alpha": 0.0,
+        "reg_lambda": 5.0,
+        "early_stopping_rounds": 80,
+        "objective": "lambdarank",
+        "lambdarank_truncation_level": 13,
+        "lambdarank_norm": true
+      },
+      "features": {
+        "frequency_encoding": false,
+        "row_aggregates": false,
+        "drop_constant": true,
+        "numeric_coercion": true,
+        "parse_datetimes": false,
+        "missing_count": false,
+        "missing_indicators": false,
+        "numeric_coercion_threshold": 0.98,
+        "max_categories": 4096,
+        "min_category_count": 1,
+        "log_skew": false,
+        "category_interactions": false,
+        "pairwise": []
+      },
+      "target_transform": "none"
+    },
+    "semantic_fingerprint": "dec91f372ad6354a",
+    "split_hash": "a5ae5c7371d97601d539e38118a76e9d7cc84a1843d7f14f9248a09fd1e96321",
+    "status": "ok",
+    "score": 0.7399663404638298,
+    "utility": 0.7399663404638298,
+    "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v20_rev1_agent_comparison_20261022/executors/20261027/runs/offline/sushi_preferences_rank/task/frankenml_runs/20261022T085235_06ff192118ea432681f440cdf7c27e72/trials/t013_04914367",
+    "origin": "builtin",
+    "purpose": "primary_search",
+    "feature_requested": false,
+    "feature_execution_attempted": false,
+    "feature_executed": false,
+    "feature_applied": false,
+    "feature_cached": false,
+    "training_started": true,
+    "training_completed": true,
+    "worker_started": true,
+    "execution_settings": {
+      "seed": 20261027,
+      "threads": 8,
+      "memory_mb": 26000,
+      "time_cap_seconds": 720
+    },
+    "effective_parent_diff": {
+      "semantic_change": true,
+      "changes": [
+        {
+          "path": "params.min_child_samples",
+          "before": 5,
+          "after": 20
+        },
+        {
+          "path": "params.num_leaves",
+          "before": 31,
+          "after": 63
+        }
+      ],
+      "candidate_fingerprint": "dec91f372ad6354a",
+      "parent_fingerprint": "21f159edaa87e7fc"
+    },
+    "execution": {
+      "status": "ok",
+      "returncode": 0,
+      "elapsed_seconds": 1.1242857629986247,
+      "peak_rss_mb": 199.63671875,
+      "stdout_tail": "{\"status\": \"ok\", \"seconds\": 0.9156685289926827, \"best_iteration\": 61}\n",
+      "stderr_tail": "FRANKEN_ISOLATION={\"sandboxed\": true, \"filesystem_isolated\": true, \"network_isolated\": true, \"reason\": \"\", \"landlock_abi\": 7}\n",
+      "sandboxed": true
+    },
+    "prediction_transform": "per_query_average_percentile_rank",
+    "best_iteration": 61,
+    "feature_importance": {
+      "item_oiliness": 682.0,
+      "item_eating_frequency": 745.0,
+      "item_price": 467.0,
+      "item_shop_frequency": 245.0,
+      "gender": 76.0,
+      "age_band": 60.0,
+      "childhood_prefecture": 277.0,
+      "childhood_region": 8.0,
+      "childhood_east_west": 4.0,
+      "current_prefecture": 215.0,
+      "current_region": 15.0,
+      "current_east_west": 32.0,
+      "moved_prefecture": 34.0,
+      "item_style": 1.0,
+      "item_major_group": 2.0,
+      "item_minor_group": 12.0,
+      "item_catalog": 310.0
+    },
+    "metadata": {
+      "family": "lightgbm_ranker",
+      "ignored_parameters": [],
+      "threads": 8,
+      "train_rows": 6170,
+      "test_features_used_for_fit": false,
+      "training_labels_used": true,
+      "training_queries": 617,
+      "validation_queries": 194,
+      "validation_query_overlap": 0,
+      "ndcg_cutoff": 10,
+      "ndcg_gain": "2**relevance - 1",
+      "ndcg_discount": "log2(rank+1)",
+      "early_stopping_metric": "LightGBM native NDCG ordering; final selection uses task metric"
+    },
+    "actual_training_rows": 6170,
+    "actual_training_target_rows": 6170,
+    "actual_validation_rows": 1940,
+    "actual_test_rows": 2340,
+    "diagnostics": {
+      "metric": "ndcg_at_10",
+      "validation_queries": 194,
+      "query_error_summary": {
+        "available": true,
+        "scope": "inner_validation_only",
+        "metric": "ndcg_at_10",
+        "queries": 194,
+        "zero_relevance_queries": 0,
+        "mean_ndcg": 0.7399663404638298,
+        "worst_quartile_ndcg": 0.5964697230153184,
+        "by_query_size": [
+          {
+            "query_size": "6..10",
+            "query_count": 194,
+            "mean_ndcg": 0.7399663404638298
+          }
+        ]
+      },
+      "paired_queries": {
+        "available": true,
+        "metric": "ndcg_at_10",
+        "scope": "inner_validation_only",
+        "unit": "whole_query",
+        "candidate_score": 0.7399663404638298,
+        "baseline_score": 0.7381893205772975,
+        "queries": 194,
+        "mean_delta": 0.0017770198865324001,
+        "standard_error": 0.005952555681248597,
+        "confidence_level": 0.9,
+        "descriptive_interval": [
+          -0.008061287166226547,
+          0.011615326939291348
+        ],
+        "improved_queries": 91,
+        "worsened_queries": 103,
+        "unchanged_queries": 0,
+        "median_delta": -0.00039481449619313547,
+        "worst_decile_delta": -0.07148377677266342,
+        "informative_queries": 194,
+        "zero_gain_queries": 0,
+        "by_query_size": [
+          {
+            "query_size": "6..10",
+            "queries": 194,
+            "mean_delta": 0.0017770198865324001
+          }
+        ],
+        "interpretation": "Paired query variation on reused inner validation; not an independent significance test, causal effect, or outer-quality guarantee."
+      }
+    },
+    "elapsed_seconds": 1.383650707997731
+  }
+]

@@ -1,0 +1,217 @@
+{
+  "schema": "v37_transport_documentation_review_v1",
+  "created_at": "2026-10-24T19:06:41.525465+00:00",
+  "scope": "Official documentation and read-only V36 transport review; no credentials opened, inference/API calls, fits, external labels/predictions/comparison reads, or frozen writes.",
+  "inference_calls_made": 0,
+  "exact_route": {
+    "base_url": "https://opencode.ai/inference/go/openai/v1",
+    "chat_endpoint": "https://opencode.ai/inference/go/openai/v1/chat/completions",
+    "model": "mimo-v2.6-flash",
+    "api_format": "chat_completions",
+    "identification": "SHA256 of a public URL candidate equals the public base_url_sha256 in the frozen V36 protocol; no credential file was read.",
+    "base_url_sha256": "86fc50313b2ee511ada941f33302d9eb2ea377f18e12f13b4a9a1f6c66655aef",
+    "protocol": "experiments/v36_three_hour_20261024/comparison_three_hour/comparison_plan.json",
+    "gateway_parameter_runtime_verified": false
+  },
+  "official_sources": [
+    {
+      "id": "xiaomi_chat",
+      "url": "https://mimo.mi.com/docs/en-US/api/chat/openai-api",
+      "findings": [
+        "MiMo v2.6-flash Chat documents thinking.type enabled or disabled; enabled is default. In thinking mode temperature/top_p are forced to 1.0/0.95.",
+        "max_completion_tokens includes reasoning and visible output, range 1..131072.",
+        "Function tools accept parameters JSON Schema and strict true for a supported subset. Only tool_choice auto is supported; other choices are removed and behave as auto.",
+        "Tool continuation in thinking mode should retain prior reasoning_content. finish_reason distinguishes stop, length, tool_calls, content_filter and repetition_truncation."
+      ]
+    },
+    {
+      "id": "xiaomi_structured",
+      "url": "https://mimo.mi.com/docs/en-US/quick-start/usage-guide/text-generation/structured-output",
+      "findings": [
+        "MiMo v2.6-flash is explicitly supported by JSON mode: response_format={type:json_object}.",
+        "Messages must explicitly request only JSON and define expected fields, types and hierarchy. JSON mode does not replace local semantic validation.",
+        "Too small a completion cap may truncate JSON; streaming fragments must be fully assembled before parsing."
+      ]
+    },
+    {
+      "id": "xiaomi_responses",
+      "url": "https://mimo.mi.com/docs/en-US/api/chat/responses",
+      "findings": [
+        "Custom graded reasoning tuning is unsupported. reasoning.effort none disables thinking; all other valid efforts enable it. A low value is not evidence of less reasoning than high.",
+        "This Responses API setting is not the Chat API thinking.type field and does not justify changing the current protocol or endpoint."
+      ]
+    },
+    {
+      "id": "opencode_go",
+      "url": "https://opencode.ai/v2/docs/console/go/",
+      "findings": [
+        "The current official table maps mimo-v2.6-flash to https://opencode.ai/inference/go/openai/v1/chat/completions and the openai-compatible client.",
+        "The public inventory endpoint is separate: https://opencode.ai/inference/go/v1/models.",
+        "This page does not specify a per-parameter guarantee for thinking or structured-output forwarding."
+      ]
+    },
+    {
+      "id": "go_model_config",
+      "url": "https://github.com/anomalyco/models.dev/blob/abc81305bd7d8e4fabcdf6a540ab797b5d58385b/providers/opencode-go/models/mimo-v2.6-flash.toml",
+      "raw_sha256": "8a2653cd586b06e28a2ba4584d0e2ad8242f339b5c1cfa8f2dfdb730904a847e",
+      "findings": [
+        "Current schema=2 declares base_model xiaomi/mimo-v2.6-flash, reasoning.supported=true, Chat base_url matching V36, and compatibility.reasoning_field=reasoning_content.",
+        "The maintainer comment describes Go as passthrough to the same upstreams. This supports capability expectations but is not a live verification of effective parameters for our account.",
+        "An earlier indexed representation used reasoning_options=[]; the current file supersedes that representation. Do not cite the old field as proof that thinking is unsupported."
+      ]
+    },
+    {
+      "id": "xiaomi_model_config",
+      "url": "https://github.com/anomalyco/models.dev/blob/f7cac037aa40bd135581f826d78590e29d386b68/providers/xiaomi/models/mimo-v2.6-flash.toml",
+      "raw_sha256": "af0e35422ba4aacc993b4fbd872ed953599a5bacae6f76472fced9382cd2b315",
+      "findings": [
+        "Upstream metadata represents reasoning as an enabled-by-default toggle, tools strict=true with auto choice, and structured_output=true. It documents JSON object mode, not response_format json_schema.",
+        "Its live-check comments refer to the direct Xiaomi endpoint, not our Go route."
+      ]
+    }
+  ],
+  "support_matrix": [
+    {
+      "feature": "thinking.type enabled/disabled",
+      "upstream": "documented Chat support",
+      "exact_gateway": "expected passthrough; not verified by this review",
+      "recommendation": "bounded synthetic route probe before new revision promotion"
+    },
+    {
+      "feature": "reasoning_effort low/high on Chat",
+      "upstream": "not documented as graded control",
+      "exact_gateway": "not established",
+      "recommendation": "do not claim lower thinking or use as substitute for thinking.type"
+    },
+    {
+      "feature": "response_format json_object",
+      "upstream": "explicitly documented for v2.6-flash",
+      "exact_gateway": "expected passthrough; not verified by this review",
+      "recommendation": "highest-priority bounded synthetic contract check"
+    },
+    {
+      "feature": "response_format json_schema",
+      "upstream": "not documented in the inspected Chat API or structured-output guide",
+      "exact_gateway": "not established",
+      "recommendation": "do not use as production assumption or silently downgrade it"
+    },
+    {
+      "feature": "function tools + strict",
+      "upstream": "documented subset of JSON Schema; only automatic choice",
+      "exact_gateway": "not independently verified",
+      "recommendation": "separate protocol migration; current response parser ignores tool_calls"
+    },
+    {
+      "feature": "tool_choice required/named/none",
+      "upstream": "documented removal with auto behavior",
+      "exact_gateway": "no forced-selection guarantee",
+      "recommendation": "never rely on forcing one final-answer tool"
+    },
+    {
+      "feature": "streaming",
+      "upstream": "documented",
+      "exact_gateway": "not probed",
+      "recommendation": "optional latency observability; keep one absolute deadline and reject incomplete stream"
+    }
+  ],
+  "local_v36": {
+    "sources": [
+      {
+        "path": "versions/v36_component_quality/src/frankenml_providers.py",
+        "sha256": "2c28536e2e3dc0caf6844269236ee90884237c37bbaefef475b4b9b0f315d994"
+      },
+      {
+        "path": "versions/v36_component_quality/src/frankenml_llm.py",
+        "sha256": "b06b357707654e7308b763c552c5827301dbc4f051ef5632d8da1c8370d5d2ce"
+      },
+      {
+        "path": "versions/v36_component_quality/src/frankenml_request_policy.py",
+        "sha256": "93a6199b69cc997d3f23b7dfebfa86293a29202e15db5965c37ccb4a5c35c3b4"
+      }
+    ],
+    "request_parts": "Chat only, thinking_mode default only; body contains model/messages and optional validated completion limit. No thinking override, response_format or native tools is sent.",
+    "response_parts": "Reads content plus numeric usage/finish metadata; omits structured reasoning from logs and does not consume native tool_calls as planner proposals.",
+    "sdk_boundary": "_http_request passes body_json as keyword arguments to AsyncOpenAI.chat.completions.create; the installed approved SDK has extra_body/response_format/reasoning_effort/tools but no thinking keyword.",
+    "sdk_required_fix": "Convert an explicit provider-native thinking field into extra_body at the SDK boundary, or use an equivalent verified native transport. Do not pass thinking as a direct SDK keyword. Keep effective HTTP-body hashes/audits distinct from SDK wrapper kwargs; forbid collisions with model/messages/token cap.",
+    "deadlines": "120-second absolute request ceiling, SDK retries zero, role and run failure budgets remain required. Disabling thinking cannot guarantee elimination of gateway/network timeouts.",
+    "parser": "Complete bare JSON or complete JSON fence only; rejects duplicate keys, trailing prose/documents, nonfinite constants/numbers. Preserve this strict behavior."
+  },
+  "recommended_offline_checks_before_probe": [
+    "Use SDK MockTransport with no network to assert the exact emitted body contains thinking at top level and response_format json_object, with no nested extra_body object on the wire; independently check requested model and token cap.",
+    "Assert no permissive fallback to unsupported schema/tools/effort is hidden by capability negotiation. Unrecognized policy values must fail before network.",
+    "Replay recorded malformed complete JSON, duplicate parent_id, truncated responses, empty choices and finish_reason length; errors must stay errors, with no regex salvage or field alias coercion.",
+    "Strictly validate all citations against the exact sent evidence payload: IDs, paths, typed numeric values, comparison direction, split/ancestry/source hashes; JSON validity alone is not acceptance.",
+    "For blend or stack maintain member-to-weight mapping across canonical ordering, whole-recipe validation, permitted operations, current resource budget and complete recipe fields.",
+    "Keep one shared logical-operation deadline for a bounded schema correction; transport timeout does not authorize unconstrained hidden retries. Preserve raw failure metadata and reserve final review/refit time."
+  ],
+  "bounded_synthetic_probe_proposal": {
+    "execution": "Not executed by this reviewer; parent may execute only under its authorization and separate predeclared artifact.",
+    "stage1_max_calls": 4,
+    "stage1_timeout_seconds_each": 120,
+    "sdk_retries": 0,
+    "stage1_design": "One identical synthetic prompt with nontrivial numeric evidence/citations and a nested child or blend recipe, crossed with default vs disabled thinking and text-default vs json_object format. Four predeclared cases; keep endpoint/model/token cap/messages identical except the two treatment fields.",
+    "stage1_cases": [
+      {
+        "case": "baseline",
+        "thinking": "omitted",
+        "response_format": "omitted"
+      },
+      {
+        "case": "json_only",
+        "thinking": "omitted",
+        "response_format": {
+          "type": "json_object"
+        }
+      },
+      {
+        "case": "thinking_off",
+        "thinking": {
+          "type": "disabled"
+        },
+        "response_format": "omitted"
+      },
+      {
+        "case": "combined",
+        "thinking": {
+          "type": "disabled"
+        },
+        "response_format": {
+          "type": "json_object"
+        }
+      }
+    ],
+    "stage2_max_calls": 4,
+    "stage2_design": "Only after supported wire policy is established: prospective predeclared production-parser checks for standalone, child inheritance, tool-style blend with asymmetric weights, and final review against synthetic facts. Freeze proposed policy before these checks; do not chase repeated failures by indefinite probing.",
+    "stage2_timeout_seconds_each": 120,
+    "overall_api_call_cap": 8,
+    "overall_request_wall_cap_seconds": 960,
+    "metrics": [
+      "HTTP success/error class",
+      "measured wall time",
+      "finish reason",
+      "complete JSON parse",
+      "production schema acceptance",
+      "exact citation/value acceptance",
+      "all required semantic fields",
+      "numeric reasoning/output token counts when reported",
+      "reasoning field presence boolean only",
+      "effective wire body digest"
+    ],
+    "decision": "HTTP 200 is insufficient. The combined policy must pass the production semantic contract. Missing reasoning-token details are unknown, not zero. Thinking-off efficacy needs presence/count evidence where available; latency alone cannot prove forwarding. A handful of calls demonstrates capability and catches defects, not statistical reliability or ML-quality superiority.",
+    "excluded": [
+      "original datasets",
+      "heldout labels",
+      "prediction contents",
+      "training",
+      "live forced tools",
+      "json_schema migration",
+      "raw reasoning or credential/header logs"
+    ]
+  },
+  "recommendation": "Prioritize explicit JSON mode and a verified thinking toggle in a separate unfrozen revision. Do not sell reasoning_effort=low as a real intermediate mode. Preserve semantic/citation guards and the absolute deadline. Tool calling is a larger explicit protocol change, not a parameter-only repair.",
+  "limitations": [
+    "Documentation and public metadata can change; pinned GitHub config commits and local hashes are provided. No guarantee of gateway effective forwarding or performance is claimed without the proposed synthetic checks.",
+    "Observed TimeoutError cases do not establish that hidden reasoning was the cause; JSON parse failures and timeouts require separate diagnostics.",
+    "Do not alter running V36, frozen receipts or audits based on this research."
+  ]
+}

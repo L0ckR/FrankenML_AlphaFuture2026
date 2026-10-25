@@ -1,0 +1,104 @@
+{
+  "schema": "v41_rev1_independent_initial_planner_contract_review_v1",
+  "created_utc": "2026-10-24T23:17:35.422403+00:00",
+  "status": "CONFIRMED_RESPONSE_CONTRACT_NONCOMPLIANCE",
+  "candidate_sha256": "9dd255a2cecfa112393a4fa98817c9a3c19e446f37b69eef4b22c5b5627f7d40",
+  "call": 1,
+  "request_sha256": "1ef6bfa631aba466d969e097361a93af4ba01b7e5c1f1ca4628f13c75bdb75ef",
+  "measured_llm_elapsed_seconds": 12.107339130001492,
+  "wire_response_status": "ok",
+  "delivered_max_new_candidates": 2,
+  "received_candidate_count": 3,
+  "pending_catalogue_count": 16,
+  "duplicate_pending_semantic_fingerprint": "7c8e6e8b1fed4886",
+  "duplicate_was_visible_in_delivered_budget": true,
+  "second_candidate_keys": [
+    "parent_id",
+    "overrides"
+  ],
+  "second_candidate_override_keys": [
+    "features",
+    "hypothesis",
+    "evidence_claims"
+  ],
+  "third_candidate_override_keys": [
+    "features",
+    "hypothesis",
+    "evidence_claims"
+  ],
+  "rejections": [
+    {
+      "stage": "parser",
+      "reason": "planner_batch_budget",
+      "rejection_index": 2,
+      "fingerprint": null,
+      "parent_id": "t002_bd7d5b2a",
+      "proposal_call": 1,
+      "request_sha256": "1ef6bfa631aba466d969e097361a93af4ba01b7e5c1f1ca4628f13c75bdb75ef",
+      "proposal_sha256": "8bd9e1d65b1d7cde55bf4e5b618c47c8e728f8c772d5df049c1a36d5ba8b3971",
+      "error": "Delivered batch allowance is 2; this proposal was not queued or trained. Reconsider it after measured feedback and a fresh budget."
+    },
+    {
+      "stage": "parser",
+      "reason": "feature_request_schema",
+      "rejection_index": 1,
+      "fingerprint": null,
+      "parent_id": "t002_bd7d5b2a",
+      "proposal_call": 1,
+      "request_sha256": "1ef6bfa631aba466d969e097361a93af4ba01b7e5c1f1ca4628f13c75bdb75ef",
+      "proposal_sha256": "c9ef0e93117fc5a8dc12ac326e11ce13747c919747767b55892a92d7f0062333",
+      "error": "Overrides contain unsupported keys; family cannot change"
+    },
+    {
+      "stage": "queue",
+      "reason": "builtin_duplicate",
+      "rejection_index": 0,
+      "fingerprint": "7c8e6e8b1fed4886",
+      "parent_id": "t002_bd7d5b2a",
+      "proposal_call": 1,
+      "request_sha256": "1ef6bfa631aba466d969e097361a93af4ba01b7e5c1f1ca4628f13c75bdb75ef",
+      "proposal_sha256": "1b96ceb921ecb19a1b0bcb5ae865579feee9b381bf8fad19277b0a12c31cb93e",
+      "error": null
+    }
+  ],
+  "findings": [
+    {
+      "kind": "response_batch_exceeds_explicit_limit",
+      "detail": "The delivered payload said max_new_candidates=2; response returned3. This was not a missing-budget context defect."
+    },
+    {
+      "kind": "response_misnests_required_sibling_fields",
+      "detail": "Second candidate placed hypothesis and evidence_claims within overrides instead of beside parent_id and overrides. Strict parser rejected unsupported override keys rather than silently repairing them."
+    },
+    {
+      "kind": "response_duplicates_visible_pending_builtin",
+      "detail": "The one accepted proposal exactly duplicated the visible pending matched-history recipe and was not queued as a new LLM trial."
+    }
+  ],
+  "minimal_proposal": [
+    "Make the current numeric batch maximum explicit beside the final response instruction; keep delivered budget as authority.",
+    "Show sibling-level hypothesis and evidence_claims in an unambiguous child example and say these fields never belong inside overrides.",
+    "Explicitly distinguish overrides.cleaning from features and list valid override recipe keys.",
+    "Tell the planner pending builtin semantic recipes are already queued and must not be re-proposed; preserve exact pending inventory.",
+    "Keep parser rejection and provenance strict; no aliasing, automatic field relocation, fabricated success or altered validation guards."
+  ],
+  "scope_limit": "Prompt changes can reduce these response errors but cannot prove every future sampled response will satisfy the contract. A later correct response is not retroactive proof that the rejected call succeeded.",
+  "api_calls": 0,
+  "model_fits": 0,
+  "external_data_read": false,
+  "frozen_sources_modified": false,
+  "evidence_files": [
+    {
+      "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v41_rev1_three_hour_20261024/comparison_three_hour/runs/s20261028/v41/original_regression/task/frankenml_runs/20261024T231455_a71f0ccfbad2456a97cb63b6251a7518/llm_events.jsonl",
+      "sha256": "5c85125d46eb53b8762d67519e8a38b641ef700dc3d452e4911aa19795cca052"
+    },
+    {
+      "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/versions/v41_semantic_admission/src/frankenml_llm.py",
+      "sha256": "203c987fba567f9e0d044e9661483aa7239c7835fc062941b49763e35498b23e"
+    },
+    {
+      "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v41_rev1_three_hour_20261024/observer_planner_contract_stop_001/fail_stop_intent.json",
+      "sha256": "435a6d062f6631f94783d9bf74433e3c60f6209eb12e1240f5f2c171900e9fdc"
+    }
+  ]
+}

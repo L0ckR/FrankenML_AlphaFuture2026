@@ -1,0 +1,96 @@
+{
+  "version": "v32_rev1_planner_wire",
+  "status": "implemented_live_planner_contract_checked_quality_pending",
+  "based_on": "versions/v31_research_tools",
+  "scope": "Separate sequential agent release. Immutable earlier releases and experiments are unchanged.",
+  "findings": [
+    {
+      "severity": "P1",
+      "problem": "Expansion was conditioned on publication admission. Unconfirmed but successfully trained recipes could not be developed cheaply.",
+      "change": "Execution-valid measured recipes remain searchable; final publication still requires its own unchanged quality evidence."
+    },
+    {
+      "severity": "P1",
+      "problem": "Secondary work repeated identical recipe/split fits under pair-dependent time ceilings. Classification validation displaced search.",
+      "evidence": "V30 classification: 16 secondary physical fits, 1764.12s, 67.81% wall; identified duplicate work 908.318s. Historical measurements, not V32 speedup claims.",
+      "change": "One canonical execution ceiling per fit; provenance-bound cache reuse. Reserve an attainable contender, defer dominated singletons, and avoid code ablation after failed paired admission. Weak components remain allowed in independently evaluated whole ensembles."
+    },
+    {
+      "severity": "P1",
+      "problem": "The best few parents came from one family; model-family and representation alternatives were starved.",
+      "change": "Expose measured family/representation frontier to the planner, explore underrepresented branches, and support explicit family transfer retaining the representation."
+    },
+    {
+      "severity": "P1",
+      "problem": "Unaffordable pending recipes could prevent further LLM planning; mandatory code generation consumed the first planning opportunity.",
+      "change": "Bound affordable active queue separately from deferred recipes; planning after initial measurements chooses the next tool. Generated features, TabM and ensembles remain optional."
+    },
+    {
+      "severity": "P1",
+      "problem": "JSON examples mixed standalone recipes, parent deltas and per-tool schemas; cleaning:null normalization broke raw-to-trained comparisons.",
+      "change": "Parser-checked discriminated examples; explicit malformed-envelope feedback; hash-bound raw/resolved/normalized proposal witnesses. Preserve missing-source and repair-provenance failures."
+    },
+    {
+      "severity": "P2",
+      "problem": "The LLM lacked a truthful summary of validation costs, affordable work and publication state.",
+      "change": "Supply actual phase accounting, frontier and next-admission cost in structured context. Keep measured evidence distinct from scheduling estimates."
+    },
+    {
+      "severity": "P1",
+      "problem": "The legacy evaluator could reject legitimate new tool actions and exact cached physical fits because it assumed the old tool vocabulary and full descriptive-metadata equality.",
+      "change": "A new archive-bound evaluator preserves legacy results and proves only specific new semantics from raw requests, actual source files and physical fit identities. Derived capacity-limited statuses remain inadmissible. Offline fixtures are explicitly ineligible for live-MiMo qualification.",
+      "verification_status": "Final independent audit compatibility tests PASS; exact-ZIP offline evidence remains unqualified as live."
+    },
+    {
+      "severity": "P1",
+      "problem": "V32 rendered a labelled catalogue as one JSON response example. Live MiMo copied child as a root key, invalidating proposals. Tests checked values rather than the emitted complete prompt.",
+      "change": "Separate complete response objects, labels outside JSON; one relevant retry example and strict envelope errors. No alias or malformed-output rescue. Full-system and SDK-wire adversarial tests added.",
+      "evidence": "Frozen V32 incident monitor_incident_initial_planner_schema_20261024.json; exact rev1 ZIP sent three synthetic scenarios to live MiMo, all accepted by production on the first response. Original helper raw JSON-only verdict failed on complete code fences and remains preserved; supplemental production-contract replay is separate."
+    }
+  ],
+  "retained_invariants": [
+    "No external-label feedback into search",
+    "Temporal split remains temporal",
+    "Whole-ensemble quality evaluated as a recipe",
+    "One-shot confirmation and final publication guard",
+    "No forced TabM or ensemble",
+    "No automatic retry of terminal physical secondary failures",
+    "No new runtime dependencies or downloads during fit",
+    "Frozen V32 fits continue unchanged; rev1 fits cannot overlap their registered processes."
+  ],
+  "quality_evidence": {
+    "target_rmse": 0.3,
+    "rmse_scale": "unresolved user clarification; original scale retained",
+    "target_macro_f1": 0.68,
+    "targets_attained": null,
+    "live_v32_results_available": false,
+    "known_tasks": "Previously exposed development diagnostics; no SOTA or independent-holdout claim",
+    "live_v32_rev1_results_available": false
+  },
+  "review_artifacts": [
+    "search_architecture_review.json",
+    "search_rebalance_checks.json",
+    "secondary_cache_review.json",
+    "planner_and_audit_review.json",
+    "independent_evaluator_review.json",
+    "independent_planner_wire_review.json"
+  ],
+  "limitations": [
+    "A single run cannot establish causal contribution of one fix.",
+    "Historical CPU controls are nonconcurrent.",
+    "More usable tools and planning opportunities do not guarantee improved external quality."
+  ],
+  "code_locations": {
+    "execution_vs_publication": "src/frankenml_engine.py:765",
+    "attainable_validation_budget": "src/frankenml_engine.py:1343",
+    "planner_context_and_cadence": "src/frankenml_engine.py:1930",
+    "family_frontier": "src/frankenml_search.py:638",
+    "affordable_pending_queue": "src/frankenml_search.py:546",
+    "canonical_secondary_cache": "src/frankenml_secondary_budget.py:1",
+    "proposal_witnesses": "src/frankenml_llm.py:2361"
+  },
+  "review_corrections": [
+    "A deviation-field precedence issue was observed in a different standalone legacy benchmark helper. The pinned research adapter used by this series does not exhibit that error; no deviation waiver or repair was needed or applied for V32."
+  ],
+  "historical_review_root": "/home/lockr/projects/FrankenML_AlphaFuture2026/versions/v32_search_rebalance/validation"
+}

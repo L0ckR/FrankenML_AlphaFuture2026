@@ -1,0 +1,87 @@
+{
+  "schema_version": 1,
+  "generated_utc": "2026-10-22T12:38:35.059833+00:00",
+  "scope": "read-only saved JSON/JSONL and source inspection; no fits/API/labels/predictions/outer metrics",
+  "case_id": "grid_stability",
+  "arm": "optuna_llm",
+  "run_id": "20261022T123054_58e9bb1d0e5f4052ac135ff4397ee4ed",
+  "trial_id": "t008_71e298d0",
+  "call": 2,
+  "current_receipt_passed": false,
+  "current_failed_checks": [
+    "llm_evidence_integrity"
+  ],
+  "receipt_unmodified": true,
+  "all_proof_checks_passed": true,
+  "checks": {
+    "payload_sha256_matches_exact_delivered_json": true,
+    "context_and_request_bind_same_call_and_payload": true,
+    "successful_response_binds_same_request": true,
+    "delivered_failure_id_and_status_match_trial": true,
+    "delivered_error_is_exact_tail480_of_raw_error": true,
+    "delivered_full_source_hash_matches_raw_error": true,
+    "summary_hash_matches_actual_delivered_error": true,
+    "summary_hash_not_in_legacy_allowed_variants": true,
+    "requested_recipe_hash_matches": true,
+    "effective_recipe_hash_matches": true,
+    "delivered_requested_recipe_exact": true,
+    "inner_exception_is_valueerror": true,
+    "wrapper_failure_category_preserved": true,
+    "quality_unmeasured_correctly_declared": true,
+    "review_acknowledges_failure_correctly": true,
+    "review_all_structured_claims_passed": true
+  },
+  "error_provenance": {
+    "raw_characters": 2297,
+    "raw_sha256": "120c596d16fe827a0417d908b7aae2a44da357ac1138cc1f10e3bef661108063",
+    "delivered_characters": 480,
+    "delivered_sha256": "39c4d92f7c991d7a3173b5b3417c26f1acc9efa511462d2bc338fe1edc5c2500",
+    "payload_declared_source_sha256": "120c596d16fe827a0417d908b7aae2a44da357ac1138cc1f10e3bef661108063",
+    "request_summary_sha256": "39c4d92f7c991d7a3173b5b3417c26f1acc9efa511462d2bc338fe1edc5c2500",
+    "legacy_allowed_error_sha256": {
+      "1200": "20b66a722bbce90c28a76d8e6a4b390be9a8ca2a1ead315fe9b68c50cf37c2ff",
+      "2500": "120c596d16fe827a0417d908b7aae2a44da357ac1138cc1f10e3bef661108063",
+      "full": "120c596d16fe827a0417d908b7aae2a44da357ac1138cc1f10e3bef661108063"
+    },
+    "raw_wrapper_exception_type": "RuntimeError",
+    "delivered_inner_exception_type": "ValueError",
+    "terminal_error": "ValueError: log1p target requires non-negative training targets"
+  },
+  "binding": {
+    "request_sha256": "ce49819b6ec76b3cc3226459f77999304601bd3fca02c0705b982e9aaf06bc35",
+    "payload_sha256": "637d80c6bc9088c9bdcdc72253b410c04335db1c9be1fd8b3315ec463782b314",
+    "review_claims_checked": 13
+  },
+  "actual_mismatch": [
+    {
+      "call": 2,
+      "reason": "error_mismatch",
+      "trial_id": "t008_71e298d0"
+    }
+  ],
+  "finding": "Confirmed validator compatibility false rejection: current context deliberately delivers exact last480 characters with a separate full-source error hash, while inherited v15 auditor accepts only full/last1200/last2500 message hashes. Actual text/source/recipe/call identity match and the LLM correctly described the pre-fit target-transform error.",
+  "source_path": {
+    "context": "frankenml_context.py latest_execution_failure line298 emits error[-480:] plus full error_sha256",
+    "summary": "frankenml_llm.py request_evidence_summary line566 hashes delivered row.error, intentionally not original source hash",
+    "legacy": "run_v15_llm_benchmark.py audit_llm lines134-140 accepts full/1200/2500 only",
+    "wrapper": "v20_benchmark_adapter.py audit_llm propagates inherited mismatch into feedback gates"
+  },
+  "minimal_future_auditor_fix": "For a saved hash-bound request_context, verify latest_execution_failure trial/status/source error hash, exact delivered text suffix, recipe identity and summary hash against actual payload; only then recognize the bounded error. Do not accept arbitrary digest variants or waive unrelated failed claims. Preserve frozen receipt as FAIL; any compatibility re-audit must be separate and labeled.",
+  "limitations": [
+    "No outer quality inspected or inferred.",
+    "Actual builtin log1p error remains a genuine resource/contract incompatibility; auditor false rejection does not erase failed primary fit.",
+    "Only this exact persisted failure and call are proven here.",
+    "No source or immutable artifact was modified."
+  ],
+  "files_sha256": {
+    "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v21_rev1_quick_20261022/runs/optuna_llm/grid_stability/harness_receipt.json": "93faf55625c013bc3fe403227eb0df8434281b176d32351ddba66313a9e3314c",
+    "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v21_rev1_quick_20261022/runs/optuna_llm/grid_stability/evidence.json": "dac803a98dab647af91ed001842313669a4fad3cba4957cbc723644b5f503cc2",
+    "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v21_rev1_quick_20261022/runs/optuna_llm/grid_stability/task/frankenml_runs/20261022T123054_58e9bb1d0e5f4052ac135ff4397ee4ed/trials.json": "4b0b7f5c0ad06918b6acdf61a65607160884aab504280048de80a33a62591980",
+    "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v21_rev1_quick_20261022/runs/optuna_llm/grid_stability/task/frankenml_runs/20261022T123054_58e9bb1d0e5f4052ac135ff4397ee4ed/llm_events.jsonl": "15fba2a09ec44692021cd1719876b3c4ae9edb392ed0b9933f3071ea3e01418b",
+    "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v21_rev1_quick_20261022/runs/optuna_llm/grid_stability/task/frankenml_context.py": "2beea6091fa8bfb9828eb2e3b765fe0c9e9464f9a12576f7a6f13fb84c73ac25",
+    "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v21_rev1_quick_20261022/runs/optuna_llm/grid_stability/task/frankenml_llm.py": "1e6f8be2d16b0e1a81175fb4cb44d7497dfc17511a2256564916b11fba62fc93",
+    "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v21_rev1_quick_20261022/runs/optuna_llm/grid_stability/task/frankenml_models.py": "f1983b2f7157c04bffb8434ae297bbb06483ac5c2c6c8be3cdc73edd18082827",
+    "/home/lockr/projects/FrankenML_AlphaFuture2026/.local_setup/v21_threadfix_release/scripts/run_v15_llm_benchmark.py": "a0ee80fb4fe224e03f169968901ba8e2f06f3cb45bd4533fd2d9f50902b9a529",
+    "/home/lockr/projects/FrankenML_AlphaFuture2026/.local_setup/v21_threadfix_release/scripts/v20_benchmark_adapter.py": "0c92d582b87bc7dd69fa672a19bdbb73f5cea9462fc6a205c42e580354a2866b"
+  }
+}

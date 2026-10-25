@@ -1,0 +1,3615 @@
+[
+  {
+    "time": 1792659156.115493,
+    "event": "configuration",
+    "enabled": true,
+    "configured": true,
+    "toolkit_enabled": true,
+    "model": "minimax-m3.1-flash-free",
+    "max_calls": 12,
+    "max_output_tokens": 64000,
+    "api_format": "chat_completions",
+    "loop": "adaptive",
+    "features_enabled": true,
+    "thinking_mode": "default",
+    "thinking_override_applied": false,
+    "sdk": "AsyncOpenAI",
+    "server_output_token_limit_overridden": false,
+    "proxy_enabled": true,
+    "session_id": "frankenml-1e3ef91f4a72f3cc65d81ec1",
+    "missing": []
+  },
+  {
+    "time": 1792659163.410859,
+    "event": "request",
+    "purpose": "feature_hypothesis",
+    "call": 1,
+    "retry": 0,
+    "budget_status": {
+      "calls_remaining": 11,
+      "output_tokens_remaining": 64000,
+      "calls_reserved_for_review": 1,
+      "output_tokens_reserved_for_review": 3200,
+      "additional_reserved_calls": 1,
+      "review_due": false,
+      "can_start_research": true,
+      "can_start_codegen": true,
+      "soft_token_reserve": true,
+      "largest_observed_output_charge": 3200,
+      "final_review_attempted": false
+    },
+    "requested_output_tokens": null,
+    "unknown_usage_budget_charge": 3200,
+    "input_characters": 15505,
+    "prompt_characters": 19118,
+    "api_format": "chat_completions",
+    "thinking_mode": "default",
+    "model_requested": "minimax-m3.1-flash-free",
+    "payload_sha256": "8c331e4b7240d345b0a2c986d39086a9bd5fb3fa8ab94f776bd97ab1f4f85a63",
+    "message_sha256": "8c331e4b7240d345b0a2c986d39086a9bd5fb3fa8ab94f776bd97ab1f4f85a63",
+    "evidence_summary": {
+      "schema_version": 4,
+      "trial_evidence": [
+        {
+          "trial_id": "t003_13f6a04b",
+          "status": "ok",
+          "score": 0.7460154695455108,
+          "utility": 0.7460154695455108,
+          "diagnostic_keys": [
+            "metric",
+            "query_error_summary"
+          ]
+        }
+      ],
+      "research_result_evidence": [],
+      "observed_facts": [
+        {
+          "fact_id": "t003_13f6a04b:query_error_summary.mean_ndcg",
+          "value": 0.7460154695455108
+        },
+        {
+          "fact_id": "t003_13f6a04b:query_error_summary.queries",
+          "value": 194
+        },
+        {
+          "fact_id": "t003_13f6a04b:score",
+          "value": 0.7460154695455108
+        },
+        {
+          "fact_id": "t003_13f6a04b:status",
+          "value": "ok"
+        },
+        {
+          "fact_id": "t003_13f6a04b:utility",
+          "value": 0.7460154695455108
+        }
+      ],
+      "observed_facts_sha256": "2a78c1deb47e161e048bde13240d71649ca7254a64ff1adca18860bd5581c737",
+      "parent_ids": [],
+      "recent_ids": [],
+      "profile_keys": [
+        "dictionary",
+        "duplicates",
+        "feature_sample_records",
+        "group_signals",
+        "id_columns",
+        "metric",
+        "n_features",
+        "output_kind",
+        "rows",
+        "schema",
+        "selection_kind",
+        "selection_metric",
+        "shift",
+        "target",
+        "target_summary",
+        "task_metadata",
+        "task_type",
+        "temporal_history_hypothesis",
+        "temporal_signals",
+        "text_columns"
+      ],
+      "has_feature_error_slices": false,
+      "has_execution_error": false,
+      "parent_comparisons": []
+    },
+    "request_sha256": "9bafe03190507ab5d56543b31f0dc9202b487b884fa9fdd1ff9f59bd4819fa7e"
+  },
+  {
+    "time": 1792659163.4110868,
+    "event": "request_context",
+    "call": 1,
+    "purpose": "feature_hypothesis",
+    "payload_sha256": "8c331e4b7240d345b0a2c986d39086a9bd5fb3fa8ab94f776bd97ab1f4f85a63",
+    "payload": {
+      "task": {
+        "description": "# Sushi preference ranking for unseen respondents\n\nTask type: learning to rank. Group column: `query_id`, one respondent query with ten supplied candidate items. Training target: `relevance`, integer9 most preferred to0 least preferred. Exclude query_id and row_id from predictors and keep complete queries together for inner validation. item_catalog is an available categorical item descriptor; items may recur across respondents. Output finite scores, higher ranking first. Primary metric: NDCG@10, exponential gains2**relevance-1, logarithmic discounts, unweighted query mean and averaged ties. This is ranking supplied candidates for unseen respondents, not catalog retrieval.\n\nInput files relative to this document:\n- `data/train.csv`\n- `data/test.csv`\n- `data/data_dictionary.csv`\n- `data/sample_submission.csv`\n\nWrite `submission.csv` with exactly columns `row_id,score` in test row order. Row identifiers and query grouping keys are not predictors. All output values must be finite. Template values are placeholders, not true answers.\n",
+        "task_type": "ranking",
+        "research_contract": "verified_evidence_v1",
+        "target": "relevance",
+        "metric": "ndcg_at_10",
+        "selection_metric": "ndcg_at_10",
+        "task_metadata": {
+          "group_column": "query_id",
+          "metric_contract": {
+            "gain": "2**relevance - 1",
+            "discount": "log2(rank+1)",
+            "zero_ideal_dcg": 1.0,
+            "score_ties": "average"
+          },
+          "text_columns": []
+        },
+        "classes": [],
+        "validation": {
+          "kind": "query_group_holdout",
+          "seed": 20261027,
+          "requested_valid_fraction": 0.2,
+          "valid_fraction": 0.20082815734989648,
+          "n_train": 6170,
+          "n_valid": 1940,
+          "excluded_rows": 0,
+          "split_hash": "a5ae5c7371d97601d539e38118a76e9d7cc84a1843d7f14f9248a09fd1e96321",
+          "duplicate_overlap": 535,
+          "details": {
+            "group_column": "query_id",
+            "train_queries": 617,
+            "valid_queries": 194,
+            "query_overlap": 0,
+            "original_train_queries": 772
+          },
+          "target_distribution": {
+            "train": {
+              "mean": 4.5,
+              "std": 2.8722813232690143
+            },
+            "validation": {
+              "mean": 4.5,
+              "std": 2.8722813232690143
+            }
+          },
+          "confirmation": {
+            "kind": "reserved_query_confirmation",
+            "enabled": true,
+            "label_access": "one_final_locked_comparison_only",
+            "seed": 20261027,
+            "fraction_of_training_queries": 0.2,
+            "minimum_queries": 10,
+            "original_train_queries": 772,
+            "search_validation_queries": 194,
+            "fit_queries": 617,
+            "confirmation_queries": 155,
+            "fit_rows": 6170,
+            "confirmation_rows": 1550,
+            "confirmation_query_overlap_with_fit": 0,
+            "confirmation_query_overlap_with_search_validation": 0
+          },
+          "n_confirmation": 1550,
+          "pre_confirmation_split_hash": "fd948f2740e4cf2d48924e4d"
+        }
+      },
+      "profile": {
+        "task_type": "ranking",
+        "metric": "ndcg_at_10",
+        "target": "relevance",
+        "rows": {
+          "train": 9660,
+          "test": 2340
+        },
+        "n_features": 17,
+        "target_summary": {
+          "type": "ranking",
+          "scope": "search_training_only",
+          "mean": 4.5,
+          "std": 2.8722813232690143,
+          "quantiles": {
+            "0": 0.0,
+            "0.01": 0.0,
+            "0.1": 0.900000000000091,
+            "0.5": 4.5,
+            "0.9": 8.100000000000364,
+            "0.99": 9.0,
+            "1": 9.0
+          }
+        },
+        "duplicates": {
+          "train_duplicate_rows": 2213,
+          "train_rows_in_duplicate_groups": 3475,
+          "unique_train_feature_rows": 7447,
+          "conflicting_target_groups": 631,
+          "test_seen_in_train_count": 0,
+          "test_seen_in_train_fraction": 0.0,
+          "target_conflict_scope": "search_training_only"
+        },
+        "temporal_history_hypothesis": {
+          "eligible": false
+        },
+        "group_signals": [],
+        "output_kind": "ranking_scores",
+        "text_columns": [],
+        "selection_metric": "ndcg_at_10",
+        "selection_kind": "query_group_validation",
+        "task_metadata": {
+          "group_column": "query_id",
+          "metric_contract": {
+            "gain": "2**relevance - 1",
+            "discount": "log2(rank+1)",
+            "zero_ideal_dcg": 1.0,
+            "score_ties": "average"
+          },
+          "text_columns": []
+        },
+        "schema": [
+          {
+            "name": "gender",
+            "dtype": "category",
+            "train_fraction": 0.0,
+            "test_fraction": 0.0,
+            "declared_dtype": "category",
+            "role": "feature",
+            "unit": "source units"
+          },
+          {
+            "name": "age_band",
+            "dtype": "category",
+            "train_fraction": 0.0,
+            "test_fraction": 0.0,
+            "declared_dtype": "category",
+            "role": "feature",
+            "unit": "source units"
+          },
+          {
+            "name": "childhood_prefecture",
+            "dtype": "category",
+            "train_fraction": 0.0,
+            "test_fraction": 0.0,
+            "declared_dtype": "category",
+            "role": "feature",
+            "unit": "source units"
+          },
+          {
+            "name": "childhood_region",
+            "dtype": "category",
+            "train_fraction": 0.0,
+            "test_fraction": 0.0,
+            "declared_dtype": "category",
+            "role": "feature",
+            "unit": "source units"
+          },
+          {
+            "name": "childhood_east_west",
+            "dtype": "category",
+            "train_fraction": 0.0,
+            "test_fraction": 0.0,
+            "declared_dtype": "category",
+            "role": "feature",
+            "unit": "source units"
+          },
+          {
+            "name": "current_prefecture",
+            "dtype": "category",
+            "train_fraction": 0.0,
+            "test_fraction": 0.0,
+            "declared_dtype": "category",
+            "role": "feature",
+            "unit": "source units"
+          },
+          {
+            "name": "current_region",
+            "dtype": "category",
+            "train_fraction": 0.0,
+            "test_fraction": 0.0,
+            "declared_dtype": "category",
+            "role": "feature",
+            "unit": "source units"
+          },
+          {
+            "name": "current_east_west",
+            "dtype": "category",
+            "train_fraction": 0.0,
+            "test_fraction": 0.0,
+            "declared_dtype": "category",
+            "role": "feature",
+            "unit": "source units"
+          },
+          {
+            "name": "moved_prefecture",
+            "dtype": "category",
+            "train_fraction": 0.0,
+            "test_fraction": 0.0,
+            "declared_dtype": "category",
+            "role": "feature",
+            "unit": "source units"
+          },
+          {
+            "name": "item_style",
+            "dtype": "category",
+            "train_fraction": 0.0,
+            "test_fraction": 0.0,
+            "declared_dtype": "category",
+            "role": "feature",
+            "unit": "source units"
+          },
+          {
+            "name": "item_major_group",
+            "dtype": "category",
+            "train_fraction": 0.0,
+            "test_fraction": 0.0,
+            "declared_dtype": "category",
+            "role": "feature",
+            "unit": "source units"
+          },
+          {
+            "name": "item_minor_group",
+            "dtype": "category",
+            "train_fraction": 0.0,
+            "test_fraction": 0.0,
+            "declared_dtype": "category",
+            "role": "feature",
+            "unit": "source units"
+          },
+          {
+            "name": "item_oiliness",
+            "dtype": "float64",
+            "train_fraction": 0.0,
+            "test_fraction": 0.0,
+            "declared_dtype": "numeric",
+            "role": "feature",
+            "unit": "source units"
+          },
+          {
+            "name": "item_eating_frequency",
+            "dtype": "float64",
+            "train_fraction": 0.0,
+            "test_fraction": 0.0,
+            "declared_dtype": "numeric",
+            "role": "feature",
+            "unit": "source units"
+          },
+          {
+            "name": "item_price",
+            "dtype": "float64",
+            "train_fraction": 0.0,
+            "test_fraction": 0.0,
+            "declared_dtype": "numeric",
+            "role": "feature",
+            "unit": "source units"
+          },
+          {
+            "name": "item_shop_frequency",
+            "dtype": "float64",
+            "train_fraction": 0.0,
+            "test_fraction": 0.0,
+            "declared_dtype": "numeric",
+            "role": "feature",
+            "unit": "source units"
+          },
+          {
+            "name": "item_catalog",
+            "dtype": "category",
+            "train_fraction": 0.0,
+            "test_fraction": 0.0,
+            "declared_dtype": "category",
+            "role": "feature",
+            "unit": "source units"
+          }
+        ],
+        "id_columns": [
+          "row_id"
+        ],
+        "shift": {
+          "numeric": [
+            {
+              "column": "item_eating_frequency",
+              "train_min": 0.407894736842105,
+              "train_max": 2.34850640113798,
+              "train_median": 1.56623931623932,
+              "test_median": 1.57290322580645,
+              "standardized_median_shift": 0.007841934732477952,
+              "outside_train_range_fraction": 0.0
+            },
+            {
+              "column": "item_oiliness",
+              "train_min": 0.544273907910272,
+              "train_max": 3.73054755043228,
+              "train_median": 2.32380952380952,
+              "test_median": 2.32380952380952,
+              "standardized_median_shift": 0.0,
+              "outside_train_range_fraction": 0.0
+            },
+            {
+              "column": "item_price",
+              "train_min": 1.0,
+              "train_max": 4.48545454545455,
+              "train_median": 1.87472451790634,
+              "test_median": 1.87472451790634,
+              "standardized_median_shift": 0.0,
+              "outside_train_range_fraction": 0.0
+            },
+            {
+              "column": "item_shop_frequency",
+              "train_min": 0.04,
+              "train_max": 0.92,
+              "train_median": 0.56,
+              "test_median": 0.56,
+              "standardized_median_shift": 0.0,
+              "outside_train_range_fraction": 0.0
+            }
+          ],
+          "categorical": [
+            {
+              "column": "current_prefecture",
+              "train_unique": 45,
+              "test_unique": 37,
+              "unseen_test_fraction": 0.021367521367521368
+            },
+            {
+              "column": "childhood_prefecture",
+              "train_unique": 46,
+              "test_unique": 41,
+              "unseen_test_fraction": 0.017094017094017096
+            },
+            {
+              "column": "gender",
+              "train_unique": 2,
+              "test_unique": 2,
+              "unseen_test_fraction": 0.0
+            },
+            {
+              "column": "age_band",
+              "train_unique": 6,
+              "test_unique": 6,
+              "unseen_test_fraction": 0.0
+            },
+            {
+              "column": "childhood_region",
+              "train_unique": 11,
+              "test_unique": 10,
+              "unseen_test_fraction": 0.0
+            }
+          ]
+        },
+        "temporal_signals": [],
+        "feature_sample_records": [
+          {
+            "gender": "0",
+            "age_band": "2",
+            "childhood_prefecture": "12",
+            "childhood_region": "3",
+            "childhood_east_west": "0",
+            "current_prefecture": "27",
+            "current_region": "6",
+            "current_east_west": "1",
+            "moved_prefecture": "1",
+            "item_style": "1",
+            "item_major_group": "1",
+            "item_minor_group": "9"
+          },
+          {
+            "gender": "0",
+            "age_band": "2",
+            "childhood_prefecture": "12",
+            "childhood_region": "3",
+            "childhood_east_west": "0",
+            "current_prefecture": "27",
+            "current_region": "6",
+            "current_east_west": "1",
+            "moved_prefecture": "1",
+            "item_style": "1",
+            "item_major_group": "0",
+            "item_minor_group": "2"
+          }
+        ],
+        "dictionary": [
+          {
+            "feature": "row_id",
+            "role": "id",
+            "dtype": "string",
+            "description": "Stable output row identifier, never a predictor",
+            "unit": ""
+          },
+          {
+            "feature": "gender",
+            "role": "feature",
+            "dtype": "category",
+            "description": "Original observed source demographic or catalog descriptor, available for the supplied query/item",
+            "unit": "source units"
+          },
+          {
+            "feature": "age_band",
+            "role": "feature",
+            "dtype": "category",
+            "description": "Original observed source demographic or catalog descriptor, available for the supplied query/item",
+            "unit": "source units"
+          },
+          {
+            "feature": "childhood_prefecture",
+            "role": "feature",
+            "dtype": "category",
+            "description": "Original observed source demographic or catalog descriptor, available for the supplied query/item",
+            "unit": "source units"
+          },
+          {
+            "feature": "childhood_region",
+            "role": "feature",
+            "dtype": "category",
+            "description": "Original observed source demographic or catalog descriptor, available for the supplied query/item",
+            "unit": "source units"
+          },
+          {
+            "feature": "childhood_east_west",
+            "role": "feature",
+            "dtype": "category",
+            "description": "Original observed source demographic or catalog descriptor, available for the supplied query/item",
+            "unit": "source units"
+          },
+          {
+            "feature": "current_prefecture",
+            "role": "feature",
+            "dtype": "category",
+            "description": "Original observed source demographic or catalog descriptor, available for the supplied query/item",
+            "unit": "source units"
+          },
+          {
+            "feature": "current_region",
+            "role": "feature",
+            "dtype": "category",
+            "description": "Original observed source demographic or catalog descriptor, available for the supplied query/item",
+            "unit": "source units"
+          },
+          {
+            "feature": "current_east_west",
+            "role": "feature",
+            "dtype": "category",
+            "description": "Original observed source demographic or catalog descriptor, available for the supplied query/item",
+            "unit": "source units"
+          },
+          {
+            "feature": "moved_prefecture",
+            "role": "feature",
+            "dtype": "category",
+            "description": "Original observed source demographic or catalog descriptor, available for the supplied query/item",
+            "unit": "source units"
+          },
+          {
+            "feature": "item_style",
+            "role": "feature",
+            "dtype": "category",
+            "description": "Original observed source demographic or catalog descriptor, available for the supplied query/item",
+            "unit": "source units"
+          },
+          {
+            "feature": "item_major_group",
+            "role": "feature",
+            "dtype": "category",
+            "description": "Original observed source demographic or catalog descriptor, available for the supplied query/item",
+            "unit": "source units"
+          },
+          {
+            "feature": "item_minor_group",
+            "role": "feature",
+            "dtype": "category",
+            "description": "Original observed source demographic or catalog descriptor, available for the supplied query/item",
+            "unit": "source units"
+          },
+          {
+            "feature": "item_oiliness",
+            "role": "feature",
+            "dtype": "numeric",
+            "description": "Original observed source demographic or catalog descriptor, available for the supplied query/item",
+            "unit": "source units"
+          },
+          {
+            "feature": "item_eating_frequency",
+            "role": "feature",
+            "dtype": "numeric",
+            "description": "Original observed source demographic or catalog descriptor, available for the supplied query/item",
+            "unit": "source units"
+          },
+          {
+            "feature": "item_price",
+            "role": "feature",
+            "dtype": "numeric",
+            "description": "Original observed source demographic or catalog descriptor, available for the supplied query/item",
+            "unit": "source units"
+          },
+          {
+            "feature": "item_shop_frequency",
+            "role": "feature",
+            "dtype": "numeric",
+            "description": "Original observed source demographic or catalog descriptor, available for the supplied query/item",
+            "unit": "source units"
+          },
+          {
+            "feature": "item_catalog",
+            "role": "feature",
+            "dtype": "category",
+            "description": "Original observed source demographic or catalog descriptor, available for the supplied query/item",
+            "unit": "source units"
+          },
+          {
+            "feature": "query_id",
+            "role": "query_group",
+            "dtype": "string",
+            "description": "Complete respondent query; never a predictor; keep whole query in one validation partition",
+            "unit": "non-predictive query"
+          },
+          {
+            "feature": "relevance",
+            "role": "target",
+            "dtype": "numeric",
+            "description": "Original strict preference order encoded9 most preferred through0 least preferred among the supplied ten candidates",
+            "unit": "relevance"
+          }
+        ]
+      },
+      "research_skills": [],
+      "llm_budget": {
+        "calls_remaining": 12,
+        "output_tokens_remaining": 64000,
+        "calls_reserved_for_review": 1,
+        "output_tokens_reserved_for_review": 3200,
+        "additional_reserved_calls": 1,
+        "review_due": false,
+        "can_start_research": true,
+        "can_start_codegen": true,
+        "soft_token_reserve": true,
+        "largest_observed_output_charge": 3200,
+        "final_review_attempted": false
+      },
+      "request": "Choose one useful short novel row-wise feature hypothesis for this measured model. Model settings and validation remain exactly the same.",
+      "observed_facts": [
+        {
+          "fact_id": "t003_13f6a04b:query_error_summary.mean_ndcg",
+          "value": 0.7460154695455108
+        },
+        {
+          "fact_id": "t003_13f6a04b:query_error_summary.queries",
+          "value": 194
+        },
+        {
+          "fact_id": "t003_13f6a04b:score",
+          "value": 0.7460154695455108
+        },
+        {
+          "fact_id": "t003_13f6a04b:status",
+          "value": "ok"
+        },
+        {
+          "fact_id": "t003_13f6a04b:utility",
+          "value": 0.7460154695455108
+        }
+      ],
+      "measured_parent": {
+        "trial_id": "t003_13f6a04b",
+        "status": "ok",
+        "origin": "builtin",
+        "score": 0.7460154695455108,
+        "utility": 0.7460154695455108,
+        "elapsed_seconds": 1.6889282719930634,
+        "feature_requested": false,
+        "feature_executed": false,
+        "feature_applied": false,
+        "feature_cached": false,
+        "training_started": true,
+        "training_completed": true,
+        "best_iteration": 7,
+        "semantic_fingerprint": "50cf89e745e4d5e6",
+        "candidate": {
+          "family": "lightgbm_ranker",
+          "params": {
+            "n_estimators": 1000,
+            "num_leaves": 63,
+            "learning_rate": 0.04,
+            "min_child_samples": 30,
+            "max_depth": -1,
+            "colsample_bytree": 1.0,
+            "subsample": 1.0,
+            "subsample_freq": 0,
+            "reg_alpha": 0.0,
+            "reg_lambda": 3.0,
+            "early_stopping_rounds": 80,
+            "objective": "lambdarank",
+            "lambdarank_truncation_level": 13,
+            "lambdarank_norm": true
+          },
+          "features": {
+            "frequency_encoding": false,
+            "row_aggregates": false,
+            "drop_constant": true,
+            "numeric_coercion": true,
+            "parse_datetimes": false,
+            "missing_count": false,
+            "missing_indicators": false,
+            "numeric_coercion_threshold": 0.98,
+            "max_categories": 4096,
+            "min_category_count": 1,
+            "log_skew": false,
+            "category_interactions": false,
+            "pairwise": []
+          },
+          "target_transform": "none"
+        },
+        "recipe_complete": true,
+        "recipe_basis": "effective_config",
+        "hypothesis": "Higher capacity ranking trees on the same query split",
+        "top_features": {
+          "item_eating_frequency": 72.0,
+          "item_oiliness": 58.0,
+          "item_price": 38.0,
+          "item_catalog": 29.0,
+          "childhood_prefecture": 28.0,
+          "item_shop_frequency": 25.0,
+          "current_prefecture": 20.0,
+          "moved_prefecture": 10.0
+        },
+        "diagnostics": {
+          "metric": "ndcg_at_10",
+          "query_error_summary": {
+            "available": true,
+            "scope": "inner_validation_only",
+            "metric": "ndcg_at_10",
+            "queries": 194,
+            "zero_relevance_queries": 0,
+            "mean_ndcg": 0.7460154695455108,
+            "worst_quartile_ndcg": 0.5918619391594351,
+            "by_query_size": [
+              {
+                "query_size": "6..10",
+                "query_count": 194,
+                "mean_ndcg": 0.7460154695455108
+              }
+            ]
+          }
+        }
+      }
+    }
+  },
+  {
+    "time": 1792659176.3501823,
+    "event": "response",
+    "purpose": "feature_hypothesis",
+    "call": 1,
+    "retry": 0,
+    "budget_status": {
+      "calls_remaining": 11,
+      "output_tokens_remaining": 64000,
+      "calls_reserved_for_review": 1,
+      "output_tokens_reserved_for_review": 3200,
+      "additional_reserved_calls": 1,
+      "review_due": false,
+      "can_start_research": true,
+      "can_start_codegen": true,
+      "soft_token_reserve": true,
+      "largest_observed_output_charge": 3200,
+      "final_review_attempted": false
+    },
+    "requested_output_tokens": null,
+    "unknown_usage_budget_charge": 3200,
+    "input_characters": 15505,
+    "prompt_characters": 19118,
+    "api_format": "chat_completions",
+    "thinking_mode": "default",
+    "model_requested": "minimax-m3.1-flash-free",
+    "payload_sha256": "8c331e4b7240d345b0a2c986d39086a9bd5fb3fa8ab94f776bd97ab1f4f85a63",
+    "message_sha256": "8c331e4b7240d345b0a2c986d39086a9bd5fb3fa8ab94f776bd97ab1f4f85a63",
+    "evidence_summary": {
+      "schema_version": 4,
+      "trial_evidence": [
+        {
+          "trial_id": "t003_13f6a04b",
+          "status": "ok",
+          "score": 0.7460154695455108,
+          "utility": 0.7460154695455108,
+          "diagnostic_keys": [
+            "metric",
+            "query_error_summary"
+          ]
+        }
+      ],
+      "research_result_evidence": [],
+      "observed_facts": [
+        {
+          "fact_id": "t003_13f6a04b:query_error_summary.mean_ndcg",
+          "value": 0.7460154695455108
+        },
+        {
+          "fact_id": "t003_13f6a04b:query_error_summary.queries",
+          "value": 194
+        },
+        {
+          "fact_id": "t003_13f6a04b:score",
+          "value": 0.7460154695455108
+        },
+        {
+          "fact_id": "t003_13f6a04b:status",
+          "value": "ok"
+        },
+        {
+          "fact_id": "t003_13f6a04b:utility",
+          "value": 0.7460154695455108
+        }
+      ],
+      "observed_facts_sha256": "2a78c1deb47e161e048bde13240d71649ca7254a64ff1adca18860bd5581c737",
+      "parent_ids": [],
+      "recent_ids": [],
+      "profile_keys": [
+        "dictionary",
+        "duplicates",
+        "feature_sample_records",
+        "group_signals",
+        "id_columns",
+        "metric",
+        "n_features",
+        "output_kind",
+        "rows",
+        "schema",
+        "selection_kind",
+        "selection_metric",
+        "shift",
+        "target",
+        "target_summary",
+        "task_metadata",
+        "task_type",
+        "temporal_history_hypothesis",
+        "temporal_signals",
+        "text_columns"
+      ],
+      "has_feature_error_slices": false,
+      "has_execution_error": false,
+      "parent_comparisons": []
+    },
+    "request_sha256": "9bafe03190507ab5d56543b31f0dc9202b487b884fa9fdd1ff9f59bd4819fa7e",
+    "status": "error",
+    "http_status": 402,
+    "elapsed_seconds": 12.93947267299518,
+    "exception_type": "APIStatusError",
+    "usage": null,
+    "usage_complete": false,
+    "stop_reason": null,
+    "response_model": null,
+    "response_id": null,
+    "nontext_blocks_omitted": 0,
+    "response_excerpt": "",
+    "error": "Error code: 402 - {'error': {'type': 'server_error', 'message': 'Upstream request failed: Endpoint is unavailable.'}}"
+  },
+  {
+    "time": 1792659177.0792365,
+    "event": "request",
+    "purpose": "feature_hypothesis",
+    "call": 2,
+    "retry": 1,
+    "budget_status": {
+      "calls_remaining": 10,
+      "output_tokens_remaining": 60800,
+      "calls_reserved_for_review": 1,
+      "output_tokens_reserved_for_review": 3200,
+      "additional_reserved_calls": 1,
+      "review_due": false,
+      "can_start_research": true,
+      "can_start_codegen": true,
+      "soft_token_reserve": true,
+      "largest_observed_output_charge": 3200,
+      "final_review_attempted": false
+    },
+    "requested_output_tokens": null,
+    "unknown_usage_budget_charge": 3200,
+    "input_characters": 15505,
+    "prompt_characters": 19118,
+    "api_format": "chat_completions",
+    "thinking_mode": "default",
+    "model_requested": "minimax-m3.1-flash-free",
+    "payload_sha256": "1e0ad32be255ef2e57cac189821a24dc23d68e1a84b4b1bec5a61b8398065253",
+    "message_sha256": "1e0ad32be255ef2e57cac189821a24dc23d68e1a84b4b1bec5a61b8398065253",
+    "evidence_summary": {
+      "schema_version": 4,
+      "trial_evidence": [
+        {
+          "trial_id": "t003_13f6a04b",
+          "status": "ok",
+          "score": 0.7460154695455108,
+          "utility": 0.7460154695455108,
+          "diagnostic_keys": [
+            "metric",
+            "query_error_summary"
+          ]
+        }
+      ],
+      "research_result_evidence": [],
+      "observed_facts": [
+        {
+          "fact_id": "t003_13f6a04b:query_error_summary.mean_ndcg",
+          "value": 0.7460154695455108
+        },
+        {
+          "fact_id": "t003_13f6a04b:query_error_summary.queries",
+          "value": 194
+        },
+        {
+          "fact_id": "t003_13f6a04b:score",
+          "value": 0.7460154695455108
+        },
+        {
+          "fact_id": "t003_13f6a04b:status",
+          "value": "ok"
+        },
+        {
+          "fact_id": "t003_13f6a04b:utility",
+          "value": 0.7460154695455108
+        }
+      ],
+      "observed_facts_sha256": "2a78c1deb47e161e048bde13240d71649ca7254a64ff1adca18860bd5581c737",
+      "parent_ids": [],
+      "recent_ids": [],
+      "profile_keys": [
+        "dictionary",
+        "duplicates",
+        "feature_sample_records",
+        "group_signals",
+        "id_columns",
+        "metric",
+        "n_features",
+        "output_kind",
+        "rows",
+        "schema",
+        "selection_kind",
+        "selection_metric",
+        "shift",
+        "target",
+        "target_summary",
+        "task_metadata",
+        "task_type",
+        "temporal_history_hypothesis",
+        "temporal_signals",
+        "text_columns"
+      ],
+      "has_feature_error_slices": false,
+      "has_execution_error": false,
+      "parent_comparisons": []
+    },
+    "request_sha256": "e2990563f1a33f7c5bb0b4a11185271095dcc27109e6d67c6e98a856c8f2f7b5"
+  },
+  {
+    "time": 1792659177.0796106,
+    "event": "request_context",
+    "call": 2,
+    "purpose": "feature_hypothesis",
+    "payload_sha256": "1e0ad32be255ef2e57cac189821a24dc23d68e1a84b4b1bec5a61b8398065253",
+    "payload": {
+      "task": {
+        "description": "# Sushi preference ranking for unseen respondents\n\nTask type: learning to rank. Group column: `query_id`, one respondent query with ten supplied candidate items. Training target: `relevance`, integer9 most preferred to0 least preferred. Exclude query_id and row_id from predictors and keep complete queries together for inner validation. item_catalog is an available categorical item descriptor; items may recur across respondents. Output finite scores, higher ranking first. Primary metric: NDCG@10, exponential gains2**relevance-1, logarithmic discounts, unweighted query mean and averaged ties. This is ranking supplied candidates for unseen respondents, not catalog retrieval.\n\nInput files relative to this document:\n- `data/train.csv`\n- `data/test.csv`\n- `data/data_dictionary.csv`\n- `data/sample_submission.csv`\n\nWrite `submission.csv` with exactly columns `row_id,score` in test row order. Row identifiers and query grouping keys are not predictors. All output values must be finite. Template values are placeholders, not true answers.\n",
+        "task_type": "ranking",
+        "research_contract": "verified_evidence_v1",
+        "target": "relevance",
+        "metric": "ndcg_at_10",
+        "selection_metric": "ndcg_at_10",
+        "task_metadata": {
+          "group_column": "query_id",
+          "metric_contract": {
+            "gain": "2**relevance - 1",
+            "discount": "log2(rank+1)",
+            "zero_ideal_dcg": 1.0,
+            "score_ties": "average"
+          },
+          "text_columns": []
+        },
+        "classes": [],
+        "validation": {
+          "kind": "query_group_holdout",
+          "seed": 20261027,
+          "requested_valid_fraction": 0.2,
+          "valid_fraction": 0.20082815734989648,
+          "n_train": 6170,
+          "n_valid": 1940,
+          "excluded_rows": 0,
+          "split_hash": "a5ae5c7371d97601d539e38118a76e9d7cc84a1843d7f14f9248a09fd1e96321",
+          "duplicate_overlap": 535,
+          "details": {
+            "group_column": "query_id",
+            "train_queries": 617,
+            "valid_queries": 194,
+            "query_overlap": 0,
+            "original_train_queries": 772
+          },
+          "target_distribution": {
+            "train": {
+              "mean": 4.5,
+              "std": 2.8722813232690143
+            },
+            "validation": {
+              "mean": 4.5,
+              "std": 2.8722813232690143
+            }
+          },
+          "confirmation": {
+            "kind": "reserved_query_confirmation",
+            "enabled": true,
+            "label_access": "one_final_locked_comparison_only",
+            "seed": 20261027,
+            "fraction_of_training_queries": 0.2,
+            "minimum_queries": 10,
+            "original_train_queries": 772,
+            "search_validation_queries": 194,
+            "fit_queries": 617,
+            "confirmation_queries": 155,
+            "fit_rows": 6170,
+            "confirmation_rows": 1550,
+            "confirmation_query_overlap_with_fit": 0,
+            "confirmation_query_overlap_with_search_validation": 0
+          },
+          "n_confirmation": 1550,
+          "pre_confirmation_split_hash": "fd948f2740e4cf2d48924e4d"
+        }
+      },
+      "profile": {
+        "task_type": "ranking",
+        "metric": "ndcg_at_10",
+        "target": "relevance",
+        "rows": {
+          "train": 9660,
+          "test": 2340
+        },
+        "n_features": 17,
+        "target_summary": {
+          "type": "ranking",
+          "scope": "search_training_only",
+          "mean": 4.5,
+          "std": 2.8722813232690143,
+          "quantiles": {
+            "0": 0.0,
+            "0.01": 0.0,
+            "0.1": 0.900000000000091,
+            "0.5": 4.5,
+            "0.9": 8.100000000000364,
+            "0.99": 9.0,
+            "1": 9.0
+          }
+        },
+        "duplicates": {
+          "train_duplicate_rows": 2213,
+          "train_rows_in_duplicate_groups": 3475,
+          "unique_train_feature_rows": 7447,
+          "conflicting_target_groups": 631,
+          "test_seen_in_train_count": 0,
+          "test_seen_in_train_fraction": 0.0,
+          "target_conflict_scope": "search_training_only"
+        },
+        "temporal_history_hypothesis": {
+          "eligible": false
+        },
+        "group_signals": [],
+        "output_kind": "ranking_scores",
+        "text_columns": [],
+        "selection_metric": "ndcg_at_10",
+        "selection_kind": "query_group_validation",
+        "task_metadata": {
+          "group_column": "query_id",
+          "metric_contract": {
+            "gain": "2**relevance - 1",
+            "discount": "log2(rank+1)",
+            "zero_ideal_dcg": 1.0,
+            "score_ties": "average"
+          },
+          "text_columns": []
+        },
+        "schema": [
+          {
+            "name": "gender",
+            "dtype": "category",
+            "train_fraction": 0.0,
+            "test_fraction": 0.0,
+            "declared_dtype": "category",
+            "role": "feature",
+            "unit": "source units"
+          },
+          {
+            "name": "age_band",
+            "dtype": "category",
+            "train_fraction": 0.0,
+            "test_fraction": 0.0,
+            "declared_dtype": "category",
+            "role": "feature",
+            "unit": "source units"
+          },
+          {
+            "name": "childhood_prefecture",
+            "dtype": "category",
+            "train_fraction": 0.0,
+            "test_fraction": 0.0,
+            "declared_dtype": "category",
+            "role": "feature",
+            "unit": "source units"
+          },
+          {
+            "name": "childhood_region",
+            "dtype": "category",
+            "train_fraction": 0.0,
+            "test_fraction": 0.0,
+            "declared_dtype": "category",
+            "role": "feature",
+            "unit": "source units"
+          },
+          {
+            "name": "childhood_east_west",
+            "dtype": "category",
+            "train_fraction": 0.0,
+            "test_fraction": 0.0,
+            "declared_dtype": "category",
+            "role": "feature",
+            "unit": "source units"
+          },
+          {
+            "name": "current_prefecture",
+            "dtype": "category",
+            "train_fraction": 0.0,
+            "test_fraction": 0.0,
+            "declared_dtype": "category",
+            "role": "feature",
+            "unit": "source units"
+          },
+          {
+            "name": "current_region",
+            "dtype": "category",
+            "train_fraction": 0.0,
+            "test_fraction": 0.0,
+            "declared_dtype": "category",
+            "role": "feature",
+            "unit": "source units"
+          },
+          {
+            "name": "current_east_west",
+            "dtype": "category",
+            "train_fraction": 0.0,
+            "test_fraction": 0.0,
+            "declared_dtype": "category",
+            "role": "feature",
+            "unit": "source units"
+          },
+          {
+            "name": "moved_prefecture",
+            "dtype": "category",
+            "train_fraction": 0.0,
+            "test_fraction": 0.0,
+            "declared_dtype": "category",
+            "role": "feature",
+            "unit": "source units"
+          },
+          {
+            "name": "item_style",
+            "dtype": "category",
+            "train_fraction": 0.0,
+            "test_fraction": 0.0,
+            "declared_dtype": "category",
+            "role": "feature",
+            "unit": "source units"
+          },
+          {
+            "name": "item_major_group",
+            "dtype": "category",
+            "train_fraction": 0.0,
+            "test_fraction": 0.0,
+            "declared_dtype": "category",
+            "role": "feature",
+            "unit": "source units"
+          },
+          {
+            "name": "item_minor_group",
+            "dtype": "category",
+            "train_fraction": 0.0,
+            "test_fraction": 0.0,
+            "declared_dtype": "category",
+            "role": "feature",
+            "unit": "source units"
+          },
+          {
+            "name": "item_oiliness",
+            "dtype": "float64",
+            "train_fraction": 0.0,
+            "test_fraction": 0.0,
+            "declared_dtype": "numeric",
+            "role": "feature",
+            "unit": "source units"
+          },
+          {
+            "name": "item_eating_frequency",
+            "dtype": "float64",
+            "train_fraction": 0.0,
+            "test_fraction": 0.0,
+            "declared_dtype": "numeric",
+            "role": "feature",
+            "unit": "source units"
+          },
+          {
+            "name": "item_price",
+            "dtype": "float64",
+            "train_fraction": 0.0,
+            "test_fraction": 0.0,
+            "declared_dtype": "numeric",
+            "role": "feature",
+            "unit": "source units"
+          },
+          {
+            "name": "item_shop_frequency",
+            "dtype": "float64",
+            "train_fraction": 0.0,
+            "test_fraction": 0.0,
+            "declared_dtype": "numeric",
+            "role": "feature",
+            "unit": "source units"
+          },
+          {
+            "name": "item_catalog",
+            "dtype": "category",
+            "train_fraction": 0.0,
+            "test_fraction": 0.0,
+            "declared_dtype": "category",
+            "role": "feature",
+            "unit": "source units"
+          }
+        ],
+        "id_columns": [
+          "row_id"
+        ],
+        "shift": {
+          "numeric": [
+            {
+              "column": "item_eating_frequency",
+              "train_min": 0.407894736842105,
+              "train_max": 2.34850640113798,
+              "train_median": 1.56623931623932,
+              "test_median": 1.57290322580645,
+              "standardized_median_shift": 0.007841934732477952,
+              "outside_train_range_fraction": 0.0
+            },
+            {
+              "column": "item_oiliness",
+              "train_min": 0.544273907910272,
+              "train_max": 3.73054755043228,
+              "train_median": 2.32380952380952,
+              "test_median": 2.32380952380952,
+              "standardized_median_shift": 0.0,
+              "outside_train_range_fraction": 0.0
+            },
+            {
+              "column": "item_price",
+              "train_min": 1.0,
+              "train_max": 4.48545454545455,
+              "train_median": 1.87472451790634,
+              "test_median": 1.87472451790634,
+              "standardized_median_shift": 0.0,
+              "outside_train_range_fraction": 0.0
+            },
+            {
+              "column": "item_shop_frequency",
+              "train_min": 0.04,
+              "train_max": 0.92,
+              "train_median": 0.56,
+              "test_median": 0.56,
+              "standardized_median_shift": 0.0,
+              "outside_train_range_fraction": 0.0
+            }
+          ],
+          "categorical": [
+            {
+              "column": "current_prefecture",
+              "train_unique": 45,
+              "test_unique": 37,
+              "unseen_test_fraction": 0.021367521367521368
+            },
+            {
+              "column": "childhood_prefecture",
+              "train_unique": 46,
+              "test_unique": 41,
+              "unseen_test_fraction": 0.017094017094017096
+            },
+            {
+              "column": "gender",
+              "train_unique": 2,
+              "test_unique": 2,
+              "unseen_test_fraction": 0.0
+            },
+            {
+              "column": "age_band",
+              "train_unique": 6,
+              "test_unique": 6,
+              "unseen_test_fraction": 0.0
+            },
+            {
+              "column": "childhood_region",
+              "train_unique": 11,
+              "test_unique": 10,
+              "unseen_test_fraction": 0.0
+            }
+          ]
+        },
+        "temporal_signals": [],
+        "feature_sample_records": [
+          {
+            "gender": "0",
+            "age_band": "2",
+            "childhood_prefecture": "12",
+            "childhood_region": "3",
+            "childhood_east_west": "0",
+            "current_prefecture": "27",
+            "current_region": "6",
+            "current_east_west": "1",
+            "moved_prefecture": "1",
+            "item_style": "1",
+            "item_major_group": "1",
+            "item_minor_group": "9"
+          },
+          {
+            "gender": "0",
+            "age_band": "2",
+            "childhood_prefecture": "12",
+            "childhood_region": "3",
+            "childhood_east_west": "0",
+            "current_prefecture": "27",
+            "current_region": "6",
+            "current_east_west": "1",
+            "moved_prefecture": "1",
+            "item_style": "1",
+            "item_major_group": "0",
+            "item_minor_group": "2"
+          }
+        ],
+        "dictionary": [
+          {
+            "feature": "row_id",
+            "role": "id",
+            "dtype": "string",
+            "description": "Stable output row identifier, never a predictor",
+            "unit": ""
+          },
+          {
+            "feature": "gender",
+            "role": "feature",
+            "dtype": "category",
+            "description": "Original observed source demographic or catalog descriptor, available for the supplied query/item",
+            "unit": "source units"
+          },
+          {
+            "feature": "age_band",
+            "role": "feature",
+            "dtype": "category",
+            "description": "Original observed source demographic or catalog descriptor, available for the supplied query/item",
+            "unit": "source units"
+          },
+          {
+            "feature": "childhood_prefecture",
+            "role": "feature",
+            "dtype": "category",
+            "description": "Original observed source demographic or catalog descriptor, available for the supplied query/item",
+            "unit": "source units"
+          },
+          {
+            "feature": "childhood_region",
+            "role": "feature",
+            "dtype": "category",
+            "description": "Original observed source demographic or catalog descriptor, available for the supplied query/item",
+            "unit": "source units"
+          },
+          {
+            "feature": "childhood_east_west",
+            "role": "feature",
+            "dtype": "category",
+            "description": "Original observed source demographic or catalog descriptor, available for the supplied query/item",
+            "unit": "source units"
+          },
+          {
+            "feature": "current_prefecture",
+            "role": "feature",
+            "dtype": "category",
+            "description": "Original observed source demographic or catalog descriptor, available for the supplied query/item",
+            "unit": "source units"
+          },
+          {
+            "feature": "current_region",
+            "role": "feature",
+            "dtype": "category",
+            "description": "Original observed source demographic or catalog descriptor, available for the supplied query/item",
+            "unit": "source units"
+          },
+          {
+            "feature": "current_east_west",
+            "role": "feature",
+            "dtype": "category",
+            "description": "Original observed source demographic or catalog descriptor, available for the supplied query/item",
+            "unit": "source units"
+          },
+          {
+            "feature": "moved_prefecture",
+            "role": "feature",
+            "dtype": "category",
+            "description": "Original observed source demographic or catalog descriptor, available for the supplied query/item",
+            "unit": "source units"
+          },
+          {
+            "feature": "item_style",
+            "role": "feature",
+            "dtype": "category",
+            "description": "Original observed source demographic or catalog descriptor, available for the supplied query/item",
+            "unit": "source units"
+          },
+          {
+            "feature": "item_major_group",
+            "role": "feature",
+            "dtype": "category",
+            "description": "Original observed source demographic or catalog descriptor, available for the supplied query/item",
+            "unit": "source units"
+          },
+          {
+            "feature": "item_minor_group",
+            "role": "feature",
+            "dtype": "category",
+            "description": "Original observed source demographic or catalog descriptor, available for the supplied query/item",
+            "unit": "source units"
+          },
+          {
+            "feature": "item_oiliness",
+            "role": "feature",
+            "dtype": "numeric",
+            "description": "Original observed source demographic or catalog descriptor, available for the supplied query/item",
+            "unit": "source units"
+          },
+          {
+            "feature": "item_eating_frequency",
+            "role": "feature",
+            "dtype": "numeric",
+            "description": "Original observed source demographic or catalog descriptor, available for the supplied query/item",
+            "unit": "source units"
+          },
+          {
+            "feature": "item_price",
+            "role": "feature",
+            "dtype": "numeric",
+            "description": "Original observed source demographic or catalog descriptor, available for the supplied query/item",
+            "unit": "source units"
+          },
+          {
+            "feature": "item_shop_frequency",
+            "role": "feature",
+            "dtype": "numeric",
+            "description": "Original observed source demographic or catalog descriptor, available for the supplied query/item",
+            "unit": "source units"
+          },
+          {
+            "feature": "item_catalog",
+            "role": "feature",
+            "dtype": "category",
+            "description": "Original observed source demographic or catalog descriptor, available for the supplied query/item",
+            "unit": "source units"
+          },
+          {
+            "feature": "query_id",
+            "role": "query_group",
+            "dtype": "string",
+            "description": "Complete respondent query; never a predictor; keep whole query in one validation partition",
+            "unit": "non-predictive query"
+          },
+          {
+            "feature": "relevance",
+            "role": "target",
+            "dtype": "numeric",
+            "description": "Original strict preference order encoded9 most preferred through0 least preferred among the supplied ten candidates",
+            "unit": "relevance"
+          }
+        ]
+      },
+      "research_skills": [],
+      "llm_budget": {
+        "calls_remaining": 11,
+        "output_tokens_remaining": 60800,
+        "calls_reserved_for_review": 1,
+        "output_tokens_reserved_for_review": 3200,
+        "additional_reserved_calls": 1,
+        "review_due": false,
+        "can_start_research": true,
+        "can_start_codegen": true,
+        "soft_token_reserve": true,
+        "largest_observed_output_charge": 3200,
+        "final_review_attempted": false
+      },
+      "request": "Choose one useful short novel row-wise feature hypothesis for this measured model. Model settings and validation remain exactly the same.",
+      "observed_facts": [
+        {
+          "fact_id": "t003_13f6a04b:query_error_summary.mean_ndcg",
+          "value": 0.7460154695455108
+        },
+        {
+          "fact_id": "t003_13f6a04b:query_error_summary.queries",
+          "value": 194
+        },
+        {
+          "fact_id": "t003_13f6a04b:score",
+          "value": 0.7460154695455108
+        },
+        {
+          "fact_id": "t003_13f6a04b:status",
+          "value": "ok"
+        },
+        {
+          "fact_id": "t003_13f6a04b:utility",
+          "value": 0.7460154695455108
+        }
+      ],
+      "measured_parent": {
+        "trial_id": "t003_13f6a04b",
+        "status": "ok",
+        "origin": "builtin",
+        "score": 0.7460154695455108,
+        "utility": 0.7460154695455108,
+        "elapsed_seconds": 1.6889282719930634,
+        "feature_requested": false,
+        "feature_executed": false,
+        "feature_applied": false,
+        "feature_cached": false,
+        "training_started": true,
+        "training_completed": true,
+        "best_iteration": 7,
+        "semantic_fingerprint": "50cf89e745e4d5e6",
+        "candidate": {
+          "family": "lightgbm_ranker",
+          "params": {
+            "n_estimators": 1000,
+            "num_leaves": 63,
+            "learning_rate": 0.04,
+            "min_child_samples": 30,
+            "max_depth": -1,
+            "colsample_bytree": 1.0,
+            "subsample": 1.0,
+            "subsample_freq": 0,
+            "reg_alpha": 0.0,
+            "reg_lambda": 3.0,
+            "early_stopping_rounds": 80,
+            "objective": "lambdarank",
+            "lambdarank_truncation_level": 13,
+            "lambdarank_norm": true
+          },
+          "features": {
+            "frequency_encoding": false,
+            "row_aggregates": false,
+            "drop_constant": true,
+            "numeric_coercion": true,
+            "parse_datetimes": false,
+            "missing_count": false,
+            "missing_indicators": false,
+            "numeric_coercion_threshold": 0.98,
+            "max_categories": 4096,
+            "min_category_count": 1,
+            "log_skew": false,
+            "category_interactions": false,
+            "pairwise": []
+          },
+          "target_transform": "none"
+        },
+        "recipe_complete": true,
+        "recipe_basis": "effective_config",
+        "hypothesis": "Higher capacity ranking trees on the same query split",
+        "top_features": {
+          "item_eating_frequency": 72.0,
+          "item_oiliness": 58.0,
+          "item_price": 38.0,
+          "item_catalog": 29.0,
+          "childhood_prefecture": 28.0,
+          "item_shop_frequency": 25.0,
+          "current_prefecture": 20.0,
+          "moved_prefecture": 10.0
+        },
+        "diagnostics": {
+          "metric": "ndcg_at_10",
+          "query_error_summary": {
+            "available": true,
+            "scope": "inner_validation_only",
+            "metric": "ndcg_at_10",
+            "queries": 194,
+            "zero_relevance_queries": 0,
+            "mean_ndcg": 0.7460154695455108,
+            "worst_quartile_ndcg": 0.5918619391594351,
+            "by_query_size": [
+              {
+                "query_size": "6..10",
+                "query_count": 194,
+                "mean_ndcg": 0.7460154695455108
+              }
+            ]
+          }
+        }
+      }
+    }
+  },
+  {
+    "time": 1792659184.1756968,
+    "event": "response",
+    "purpose": "feature_hypothesis",
+    "call": 2,
+    "retry": 1,
+    "budget_status": {
+      "calls_remaining": 10,
+      "output_tokens_remaining": 60800,
+      "calls_reserved_for_review": 1,
+      "output_tokens_reserved_for_review": 3200,
+      "additional_reserved_calls": 1,
+      "review_due": false,
+      "can_start_research": true,
+      "can_start_codegen": true,
+      "soft_token_reserve": true,
+      "largest_observed_output_charge": 3200,
+      "final_review_attempted": false
+    },
+    "requested_output_tokens": null,
+    "unknown_usage_budget_charge": 3200,
+    "input_characters": 15505,
+    "prompt_characters": 19118,
+    "api_format": "chat_completions",
+    "thinking_mode": "default",
+    "model_requested": "minimax-m3.1-flash-free",
+    "payload_sha256": "1e0ad32be255ef2e57cac189821a24dc23d68e1a84b4b1bec5a61b8398065253",
+    "message_sha256": "1e0ad32be255ef2e57cac189821a24dc23d68e1a84b4b1bec5a61b8398065253",
+    "evidence_summary": {
+      "schema_version": 4,
+      "trial_evidence": [
+        {
+          "trial_id": "t003_13f6a04b",
+          "status": "ok",
+          "score": 0.7460154695455108,
+          "utility": 0.7460154695455108,
+          "diagnostic_keys": [
+            "metric",
+            "query_error_summary"
+          ]
+        }
+      ],
+      "research_result_evidence": [],
+      "observed_facts": [
+        {
+          "fact_id": "t003_13f6a04b:query_error_summary.mean_ndcg",
+          "value": 0.7460154695455108
+        },
+        {
+          "fact_id": "t003_13f6a04b:query_error_summary.queries",
+          "value": 194
+        },
+        {
+          "fact_id": "t003_13f6a04b:score",
+          "value": 0.7460154695455108
+        },
+        {
+          "fact_id": "t003_13f6a04b:status",
+          "value": "ok"
+        },
+        {
+          "fact_id": "t003_13f6a04b:utility",
+          "value": 0.7460154695455108
+        }
+      ],
+      "observed_facts_sha256": "2a78c1deb47e161e048bde13240d71649ca7254a64ff1adca18860bd5581c737",
+      "parent_ids": [],
+      "recent_ids": [],
+      "profile_keys": [
+        "dictionary",
+        "duplicates",
+        "feature_sample_records",
+        "group_signals",
+        "id_columns",
+        "metric",
+        "n_features",
+        "output_kind",
+        "rows",
+        "schema",
+        "selection_kind",
+        "selection_metric",
+        "shift",
+        "target",
+        "target_summary",
+        "task_metadata",
+        "task_type",
+        "temporal_history_hypothesis",
+        "temporal_signals",
+        "text_columns"
+      ],
+      "has_feature_error_slices": false,
+      "has_execution_error": false,
+      "parent_comparisons": []
+    },
+    "request_sha256": "e2990563f1a33f7c5bb0b4a11185271095dcc27109e6d67c6e98a856c8f2f7b5",
+    "status": "error",
+    "http_status": 402,
+    "elapsed_seconds": 7.096750954005984,
+    "exception_type": "APIStatusError",
+    "usage": null,
+    "usage_complete": false,
+    "stop_reason": null,
+    "response_model": null,
+    "response_id": null,
+    "nontext_blocks_omitted": 0,
+    "response_excerpt": "",
+    "error": "Error code: 402 - {'error': {'type': 'server_error', 'message': 'Upstream request failed: Endpoint is unavailable.'}}"
+  },
+  {
+    "time": 1792659185.3632817,
+    "event": "request",
+    "purpose": "feature_hypothesis",
+    "call": 3,
+    "retry": 2,
+    "budget_status": {
+      "calls_remaining": 9,
+      "output_tokens_remaining": 57600,
+      "calls_reserved_for_review": 1,
+      "output_tokens_reserved_for_review": 3200,
+      "additional_reserved_calls": 1,
+      "review_due": false,
+      "can_start_research": true,
+      "can_start_codegen": true,
+      "soft_token_reserve": true,
+      "largest_observed_output_charge": 3200,
+      "final_review_attempted": false
+    },
+    "requested_output_tokens": null,
+    "unknown_usage_budget_charge": 3200,
+    "input_characters": 15505,
+    "prompt_characters": 19118,
+    "api_format": "chat_completions",
+    "thinking_mode": "default",
+    "model_requested": "minimax-m3.1-flash-free",
+    "payload_sha256": "8a13788c4140bb97520881332d82b518f4a431fd6c350ed741cbfeec1c940f22",
+    "message_sha256": "8a13788c4140bb97520881332d82b518f4a431fd6c350ed741cbfeec1c940f22",
+    "evidence_summary": {
+      "schema_version": 4,
+      "trial_evidence": [
+        {
+          "trial_id": "t003_13f6a04b",
+          "status": "ok",
+          "score": 0.7460154695455108,
+          "utility": 0.7460154695455108,
+          "diagnostic_keys": [
+            "metric",
+            "query_error_summary"
+          ]
+        }
+      ],
+      "research_result_evidence": [],
+      "observed_facts": [
+        {
+          "fact_id": "t003_13f6a04b:query_error_summary.mean_ndcg",
+          "value": 0.7460154695455108
+        },
+        {
+          "fact_id": "t003_13f6a04b:query_error_summary.queries",
+          "value": 194
+        },
+        {
+          "fact_id": "t003_13f6a04b:score",
+          "value": 0.7460154695455108
+        },
+        {
+          "fact_id": "t003_13f6a04b:status",
+          "value": "ok"
+        },
+        {
+          "fact_id": "t003_13f6a04b:utility",
+          "value": 0.7460154695455108
+        }
+      ],
+      "observed_facts_sha256": "2a78c1deb47e161e048bde13240d71649ca7254a64ff1adca18860bd5581c737",
+      "parent_ids": [],
+      "recent_ids": [],
+      "profile_keys": [
+        "dictionary",
+        "duplicates",
+        "feature_sample_records",
+        "group_signals",
+        "id_columns",
+        "metric",
+        "n_features",
+        "output_kind",
+        "rows",
+        "schema",
+        "selection_kind",
+        "selection_metric",
+        "shift",
+        "target",
+        "target_summary",
+        "task_metadata",
+        "task_type",
+        "temporal_history_hypothesis",
+        "temporal_signals",
+        "text_columns"
+      ],
+      "has_feature_error_slices": false,
+      "has_execution_error": false,
+      "parent_comparisons": []
+    },
+    "request_sha256": "8ede81d436ab7b16f76743458d7a3fd9a404bcdcf2cf4e598fd7b8c677d253af"
+  },
+  {
+    "time": 1792659185.3635473,
+    "event": "request_context",
+    "call": 3,
+    "purpose": "feature_hypothesis",
+    "payload_sha256": "8a13788c4140bb97520881332d82b518f4a431fd6c350ed741cbfeec1c940f22",
+    "payload": {
+      "task": {
+        "description": "# Sushi preference ranking for unseen respondents\n\nTask type: learning to rank. Group column: `query_id`, one respondent query with ten supplied candidate items. Training target: `relevance`, integer9 most preferred to0 least preferred. Exclude query_id and row_id from predictors and keep complete queries together for inner validation. item_catalog is an available categorical item descriptor; items may recur across respondents. Output finite scores, higher ranking first. Primary metric: NDCG@10, exponential gains2**relevance-1, logarithmic discounts, unweighted query mean and averaged ties. This is ranking supplied candidates for unseen respondents, not catalog retrieval.\n\nInput files relative to this document:\n- `data/train.csv`\n- `data/test.csv`\n- `data/data_dictionary.csv`\n- `data/sample_submission.csv`\n\nWrite `submission.csv` with exactly columns `row_id,score` in test row order. Row identifiers and query grouping keys are not predictors. All output values must be finite. Template values are placeholders, not true answers.\n",
+        "task_type": "ranking",
+        "research_contract": "verified_evidence_v1",
+        "target": "relevance",
+        "metric": "ndcg_at_10",
+        "selection_metric": "ndcg_at_10",
+        "task_metadata": {
+          "group_column": "query_id",
+          "metric_contract": {
+            "gain": "2**relevance - 1",
+            "discount": "log2(rank+1)",
+            "zero_ideal_dcg": 1.0,
+            "score_ties": "average"
+          },
+          "text_columns": []
+        },
+        "classes": [],
+        "validation": {
+          "kind": "query_group_holdout",
+          "seed": 20261027,
+          "requested_valid_fraction": 0.2,
+          "valid_fraction": 0.20082815734989648,
+          "n_train": 6170,
+          "n_valid": 1940,
+          "excluded_rows": 0,
+          "split_hash": "a5ae5c7371d97601d539e38118a76e9d7cc84a1843d7f14f9248a09fd1e96321",
+          "duplicate_overlap": 535,
+          "details": {
+            "group_column": "query_id",
+            "train_queries": 617,
+            "valid_queries": 194,
+            "query_overlap": 0,
+            "original_train_queries": 772
+          },
+          "target_distribution": {
+            "train": {
+              "mean": 4.5,
+              "std": 2.8722813232690143
+            },
+            "validation": {
+              "mean": 4.5,
+              "std": 2.8722813232690143
+            }
+          },
+          "confirmation": {
+            "kind": "reserved_query_confirmation",
+            "enabled": true,
+            "label_access": "one_final_locked_comparison_only",
+            "seed": 20261027,
+            "fraction_of_training_queries": 0.2,
+            "minimum_queries": 10,
+            "original_train_queries": 772,
+            "search_validation_queries": 194,
+            "fit_queries": 617,
+            "confirmation_queries": 155,
+            "fit_rows": 6170,
+            "confirmation_rows": 1550,
+            "confirmation_query_overlap_with_fit": 0,
+            "confirmation_query_overlap_with_search_validation": 0
+          },
+          "n_confirmation": 1550,
+          "pre_confirmation_split_hash": "fd948f2740e4cf2d48924e4d"
+        }
+      },
+      "profile": {
+        "task_type": "ranking",
+        "metric": "ndcg_at_10",
+        "target": "relevance",
+        "rows": {
+          "train": 9660,
+          "test": 2340
+        },
+        "n_features": 17,
+        "target_summary": {
+          "type": "ranking",
+          "scope": "search_training_only",
+          "mean": 4.5,
+          "std": 2.8722813232690143,
+          "quantiles": {
+            "0": 0.0,
+            "0.01": 0.0,
+            "0.1": 0.900000000000091,
+            "0.5": 4.5,
+            "0.9": 8.100000000000364,
+            "0.99": 9.0,
+            "1": 9.0
+          }
+        },
+        "duplicates": {
+          "train_duplicate_rows": 2213,
+          "train_rows_in_duplicate_groups": 3475,
+          "unique_train_feature_rows": 7447,
+          "conflicting_target_groups": 631,
+          "test_seen_in_train_count": 0,
+          "test_seen_in_train_fraction": 0.0,
+          "target_conflict_scope": "search_training_only"
+        },
+        "temporal_history_hypothesis": {
+          "eligible": false
+        },
+        "group_signals": [],
+        "output_kind": "ranking_scores",
+        "text_columns": [],
+        "selection_metric": "ndcg_at_10",
+        "selection_kind": "query_group_validation",
+        "task_metadata": {
+          "group_column": "query_id",
+          "metric_contract": {
+            "gain": "2**relevance - 1",
+            "discount": "log2(rank+1)",
+            "zero_ideal_dcg": 1.0,
+            "score_ties": "average"
+          },
+          "text_columns": []
+        },
+        "schema": [
+          {
+            "name": "gender",
+            "dtype": "category",
+            "train_fraction": 0.0,
+            "test_fraction": 0.0,
+            "declared_dtype": "category",
+            "role": "feature",
+            "unit": "source units"
+          },
+          {
+            "name": "age_band",
+            "dtype": "category",
+            "train_fraction": 0.0,
+            "test_fraction": 0.0,
+            "declared_dtype": "category",
+            "role": "feature",
+            "unit": "source units"
+          },
+          {
+            "name": "childhood_prefecture",
+            "dtype": "category",
+            "train_fraction": 0.0,
+            "test_fraction": 0.0,
+            "declared_dtype": "category",
+            "role": "feature",
+            "unit": "source units"
+          },
+          {
+            "name": "childhood_region",
+            "dtype": "category",
+            "train_fraction": 0.0,
+            "test_fraction": 0.0,
+            "declared_dtype": "category",
+            "role": "feature",
+            "unit": "source units"
+          },
+          {
+            "name": "childhood_east_west",
+            "dtype": "category",
+            "train_fraction": 0.0,
+            "test_fraction": 0.0,
+            "declared_dtype": "category",
+            "role": "feature",
+            "unit": "source units"
+          },
+          {
+            "name": "current_prefecture",
+            "dtype": "category",
+            "train_fraction": 0.0,
+            "test_fraction": 0.0,
+            "declared_dtype": "category",
+            "role": "feature",
+            "unit": "source units"
+          },
+          {
+            "name": "current_region",
+            "dtype": "category",
+            "train_fraction": 0.0,
+            "test_fraction": 0.0,
+            "declared_dtype": "category",
+            "role": "feature",
+            "unit": "source units"
+          },
+          {
+            "name": "current_east_west",
+            "dtype": "category",
+            "train_fraction": 0.0,
+            "test_fraction": 0.0,
+            "declared_dtype": "category",
+            "role": "feature",
+            "unit": "source units"
+          },
+          {
+            "name": "moved_prefecture",
+            "dtype": "category",
+            "train_fraction": 0.0,
+            "test_fraction": 0.0,
+            "declared_dtype": "category",
+            "role": "feature",
+            "unit": "source units"
+          },
+          {
+            "name": "item_style",
+            "dtype": "category",
+            "train_fraction": 0.0,
+            "test_fraction": 0.0,
+            "declared_dtype": "category",
+            "role": "feature",
+            "unit": "source units"
+          },
+          {
+            "name": "item_major_group",
+            "dtype": "category",
+            "train_fraction": 0.0,
+            "test_fraction": 0.0,
+            "declared_dtype": "category",
+            "role": "feature",
+            "unit": "source units"
+          },
+          {
+            "name": "item_minor_group",
+            "dtype": "category",
+            "train_fraction": 0.0,
+            "test_fraction": 0.0,
+            "declared_dtype": "category",
+            "role": "feature",
+            "unit": "source units"
+          },
+          {
+            "name": "item_oiliness",
+            "dtype": "float64",
+            "train_fraction": 0.0,
+            "test_fraction": 0.0,
+            "declared_dtype": "numeric",
+            "role": "feature",
+            "unit": "source units"
+          },
+          {
+            "name": "item_eating_frequency",
+            "dtype": "float64",
+            "train_fraction": 0.0,
+            "test_fraction": 0.0,
+            "declared_dtype": "numeric",
+            "role": "feature",
+            "unit": "source units"
+          },
+          {
+            "name": "item_price",
+            "dtype": "float64",
+            "train_fraction": 0.0,
+            "test_fraction": 0.0,
+            "declared_dtype": "numeric",
+            "role": "feature",
+            "unit": "source units"
+          },
+          {
+            "name": "item_shop_frequency",
+            "dtype": "float64",
+            "train_fraction": 0.0,
+            "test_fraction": 0.0,
+            "declared_dtype": "numeric",
+            "role": "feature",
+            "unit": "source units"
+          },
+          {
+            "name": "item_catalog",
+            "dtype": "category",
+            "train_fraction": 0.0,
+            "test_fraction": 0.0,
+            "declared_dtype": "category",
+            "role": "feature",
+            "unit": "source units"
+          }
+        ],
+        "id_columns": [
+          "row_id"
+        ],
+        "shift": {
+          "numeric": [
+            {
+              "column": "item_eating_frequency",
+              "train_min": 0.407894736842105,
+              "train_max": 2.34850640113798,
+              "train_median": 1.56623931623932,
+              "test_median": 1.57290322580645,
+              "standardized_median_shift": 0.007841934732477952,
+              "outside_train_range_fraction": 0.0
+            },
+            {
+              "column": "item_oiliness",
+              "train_min": 0.544273907910272,
+              "train_max": 3.73054755043228,
+              "train_median": 2.32380952380952,
+              "test_median": 2.32380952380952,
+              "standardized_median_shift": 0.0,
+              "outside_train_range_fraction": 0.0
+            },
+            {
+              "column": "item_price",
+              "train_min": 1.0,
+              "train_max": 4.48545454545455,
+              "train_median": 1.87472451790634,
+              "test_median": 1.87472451790634,
+              "standardized_median_shift": 0.0,
+              "outside_train_range_fraction": 0.0
+            },
+            {
+              "column": "item_shop_frequency",
+              "train_min": 0.04,
+              "train_max": 0.92,
+              "train_median": 0.56,
+              "test_median": 0.56,
+              "standardized_median_shift": 0.0,
+              "outside_train_range_fraction": 0.0
+            }
+          ],
+          "categorical": [
+            {
+              "column": "current_prefecture",
+              "train_unique": 45,
+              "test_unique": 37,
+              "unseen_test_fraction": 0.021367521367521368
+            },
+            {
+              "column": "childhood_prefecture",
+              "train_unique": 46,
+              "test_unique": 41,
+              "unseen_test_fraction": 0.017094017094017096
+            },
+            {
+              "column": "gender",
+              "train_unique": 2,
+              "test_unique": 2,
+              "unseen_test_fraction": 0.0
+            },
+            {
+              "column": "age_band",
+              "train_unique": 6,
+              "test_unique": 6,
+              "unseen_test_fraction": 0.0
+            },
+            {
+              "column": "childhood_region",
+              "train_unique": 11,
+              "test_unique": 10,
+              "unseen_test_fraction": 0.0
+            }
+          ]
+        },
+        "temporal_signals": [],
+        "feature_sample_records": [
+          {
+            "gender": "0",
+            "age_band": "2",
+            "childhood_prefecture": "12",
+            "childhood_region": "3",
+            "childhood_east_west": "0",
+            "current_prefecture": "27",
+            "current_region": "6",
+            "current_east_west": "1",
+            "moved_prefecture": "1",
+            "item_style": "1",
+            "item_major_group": "1",
+            "item_minor_group": "9"
+          },
+          {
+            "gender": "0",
+            "age_band": "2",
+            "childhood_prefecture": "12",
+            "childhood_region": "3",
+            "childhood_east_west": "0",
+            "current_prefecture": "27",
+            "current_region": "6",
+            "current_east_west": "1",
+            "moved_prefecture": "1",
+            "item_style": "1",
+            "item_major_group": "0",
+            "item_minor_group": "2"
+          }
+        ],
+        "dictionary": [
+          {
+            "feature": "row_id",
+            "role": "id",
+            "dtype": "string",
+            "description": "Stable output row identifier, never a predictor",
+            "unit": ""
+          },
+          {
+            "feature": "gender",
+            "role": "feature",
+            "dtype": "category",
+            "description": "Original observed source demographic or catalog descriptor, available for the supplied query/item",
+            "unit": "source units"
+          },
+          {
+            "feature": "age_band",
+            "role": "feature",
+            "dtype": "category",
+            "description": "Original observed source demographic or catalog descriptor, available for the supplied query/item",
+            "unit": "source units"
+          },
+          {
+            "feature": "childhood_prefecture",
+            "role": "feature",
+            "dtype": "category",
+            "description": "Original observed source demographic or catalog descriptor, available for the supplied query/item",
+            "unit": "source units"
+          },
+          {
+            "feature": "childhood_region",
+            "role": "feature",
+            "dtype": "category",
+            "description": "Original observed source demographic or catalog descriptor, available for the supplied query/item",
+            "unit": "source units"
+          },
+          {
+            "feature": "childhood_east_west",
+            "role": "feature",
+            "dtype": "category",
+            "description": "Original observed source demographic or catalog descriptor, available for the supplied query/item",
+            "unit": "source units"
+          },
+          {
+            "feature": "current_prefecture",
+            "role": "feature",
+            "dtype": "category",
+            "description": "Original observed source demographic or catalog descriptor, available for the supplied query/item",
+            "unit": "source units"
+          },
+          {
+            "feature": "current_region",
+            "role": "feature",
+            "dtype": "category",
+            "description": "Original observed source demographic or catalog descriptor, available for the supplied query/item",
+            "unit": "source units"
+          },
+          {
+            "feature": "current_east_west",
+            "role": "feature",
+            "dtype": "category",
+            "description": "Original observed source demographic or catalog descriptor, available for the supplied query/item",
+            "unit": "source units"
+          },
+          {
+            "feature": "moved_prefecture",
+            "role": "feature",
+            "dtype": "category",
+            "description": "Original observed source demographic or catalog descriptor, available for the supplied query/item",
+            "unit": "source units"
+          },
+          {
+            "feature": "item_style",
+            "role": "feature",
+            "dtype": "category",
+            "description": "Original observed source demographic or catalog descriptor, available for the supplied query/item",
+            "unit": "source units"
+          },
+          {
+            "feature": "item_major_group",
+            "role": "feature",
+            "dtype": "category",
+            "description": "Original observed source demographic or catalog descriptor, available for the supplied query/item",
+            "unit": "source units"
+          },
+          {
+            "feature": "item_minor_group",
+            "role": "feature",
+            "dtype": "category",
+            "description": "Original observed source demographic or catalog descriptor, available for the supplied query/item",
+            "unit": "source units"
+          },
+          {
+            "feature": "item_oiliness",
+            "role": "feature",
+            "dtype": "numeric",
+            "description": "Original observed source demographic or catalog descriptor, available for the supplied query/item",
+            "unit": "source units"
+          },
+          {
+            "feature": "item_eating_frequency",
+            "role": "feature",
+            "dtype": "numeric",
+            "description": "Original observed source demographic or catalog descriptor, available for the supplied query/item",
+            "unit": "source units"
+          },
+          {
+            "feature": "item_price",
+            "role": "feature",
+            "dtype": "numeric",
+            "description": "Original observed source demographic or catalog descriptor, available for the supplied query/item",
+            "unit": "source units"
+          },
+          {
+            "feature": "item_shop_frequency",
+            "role": "feature",
+            "dtype": "numeric",
+            "description": "Original observed source demographic or catalog descriptor, available for the supplied query/item",
+            "unit": "source units"
+          },
+          {
+            "feature": "item_catalog",
+            "role": "feature",
+            "dtype": "category",
+            "description": "Original observed source demographic or catalog descriptor, available for the supplied query/item",
+            "unit": "source units"
+          },
+          {
+            "feature": "query_id",
+            "role": "query_group",
+            "dtype": "string",
+            "description": "Complete respondent query; never a predictor; keep whole query in one validation partition",
+            "unit": "non-predictive query"
+          },
+          {
+            "feature": "relevance",
+            "role": "target",
+            "dtype": "numeric",
+            "description": "Original strict preference order encoded9 most preferred through0 least preferred among the supplied ten candidates",
+            "unit": "relevance"
+          }
+        ]
+      },
+      "research_skills": [],
+      "llm_budget": {
+        "calls_remaining": 10,
+        "output_tokens_remaining": 57600,
+        "calls_reserved_for_review": 1,
+        "output_tokens_reserved_for_review": 3200,
+        "additional_reserved_calls": 1,
+        "review_due": false,
+        "can_start_research": true,
+        "can_start_codegen": true,
+        "soft_token_reserve": true,
+        "largest_observed_output_charge": 3200,
+        "final_review_attempted": false
+      },
+      "request": "Choose one useful short novel row-wise feature hypothesis for this measured model. Model settings and validation remain exactly the same.",
+      "observed_facts": [
+        {
+          "fact_id": "t003_13f6a04b:query_error_summary.mean_ndcg",
+          "value": 0.7460154695455108
+        },
+        {
+          "fact_id": "t003_13f6a04b:query_error_summary.queries",
+          "value": 194
+        },
+        {
+          "fact_id": "t003_13f6a04b:score",
+          "value": 0.7460154695455108
+        },
+        {
+          "fact_id": "t003_13f6a04b:status",
+          "value": "ok"
+        },
+        {
+          "fact_id": "t003_13f6a04b:utility",
+          "value": 0.7460154695455108
+        }
+      ],
+      "measured_parent": {
+        "trial_id": "t003_13f6a04b",
+        "status": "ok",
+        "origin": "builtin",
+        "score": 0.7460154695455108,
+        "utility": 0.7460154695455108,
+        "elapsed_seconds": 1.6889282719930634,
+        "feature_requested": false,
+        "feature_executed": false,
+        "feature_applied": false,
+        "feature_cached": false,
+        "training_started": true,
+        "training_completed": true,
+        "best_iteration": 7,
+        "semantic_fingerprint": "50cf89e745e4d5e6",
+        "candidate": {
+          "family": "lightgbm_ranker",
+          "params": {
+            "n_estimators": 1000,
+            "num_leaves": 63,
+            "learning_rate": 0.04,
+            "min_child_samples": 30,
+            "max_depth": -1,
+            "colsample_bytree": 1.0,
+            "subsample": 1.0,
+            "subsample_freq": 0,
+            "reg_alpha": 0.0,
+            "reg_lambda": 3.0,
+            "early_stopping_rounds": 80,
+            "objective": "lambdarank",
+            "lambdarank_truncation_level": 13,
+            "lambdarank_norm": true
+          },
+          "features": {
+            "frequency_encoding": false,
+            "row_aggregates": false,
+            "drop_constant": true,
+            "numeric_coercion": true,
+            "parse_datetimes": false,
+            "missing_count": false,
+            "missing_indicators": false,
+            "numeric_coercion_threshold": 0.98,
+            "max_categories": 4096,
+            "min_category_count": 1,
+            "log_skew": false,
+            "category_interactions": false,
+            "pairwise": []
+          },
+          "target_transform": "none"
+        },
+        "recipe_complete": true,
+        "recipe_basis": "effective_config",
+        "hypothesis": "Higher capacity ranking trees on the same query split",
+        "top_features": {
+          "item_eating_frequency": 72.0,
+          "item_oiliness": 58.0,
+          "item_price": 38.0,
+          "item_catalog": 29.0,
+          "childhood_prefecture": 28.0,
+          "item_shop_frequency": 25.0,
+          "current_prefecture": 20.0,
+          "moved_prefecture": 10.0
+        },
+        "diagnostics": {
+          "metric": "ndcg_at_10",
+          "query_error_summary": {
+            "available": true,
+            "scope": "inner_validation_only",
+            "metric": "ndcg_at_10",
+            "queries": 194,
+            "zero_relevance_queries": 0,
+            "mean_ndcg": 0.7460154695455108,
+            "worst_quartile_ndcg": 0.5918619391594351,
+            "by_query_size": [
+              {
+                "query_size": "6..10",
+                "query_count": 194,
+                "mean_ndcg": 0.7460154695455108
+              }
+            ]
+          }
+        }
+      }
+    }
+  },
+  {
+    "time": 1792659194.586545,
+    "event": "response",
+    "purpose": "feature_hypothesis",
+    "call": 3,
+    "retry": 2,
+    "budget_status": {
+      "calls_remaining": 9,
+      "output_tokens_remaining": 57600,
+      "calls_reserved_for_review": 1,
+      "output_tokens_reserved_for_review": 3200,
+      "additional_reserved_calls": 1,
+      "review_due": false,
+      "can_start_research": true,
+      "can_start_codegen": true,
+      "soft_token_reserve": true,
+      "largest_observed_output_charge": 3200,
+      "final_review_attempted": false
+    },
+    "requested_output_tokens": null,
+    "unknown_usage_budget_charge": 3200,
+    "input_characters": 15505,
+    "prompt_characters": 19118,
+    "api_format": "chat_completions",
+    "thinking_mode": "default",
+    "model_requested": "minimax-m3.1-flash-free",
+    "payload_sha256": "8a13788c4140bb97520881332d82b518f4a431fd6c350ed741cbfeec1c940f22",
+    "message_sha256": "8a13788c4140bb97520881332d82b518f4a431fd6c350ed741cbfeec1c940f22",
+    "evidence_summary": {
+      "schema_version": 4,
+      "trial_evidence": [
+        {
+          "trial_id": "t003_13f6a04b",
+          "status": "ok",
+          "score": 0.7460154695455108,
+          "utility": 0.7460154695455108,
+          "diagnostic_keys": [
+            "metric",
+            "query_error_summary"
+          ]
+        }
+      ],
+      "research_result_evidence": [],
+      "observed_facts": [
+        {
+          "fact_id": "t003_13f6a04b:query_error_summary.mean_ndcg",
+          "value": 0.7460154695455108
+        },
+        {
+          "fact_id": "t003_13f6a04b:query_error_summary.queries",
+          "value": 194
+        },
+        {
+          "fact_id": "t003_13f6a04b:score",
+          "value": 0.7460154695455108
+        },
+        {
+          "fact_id": "t003_13f6a04b:status",
+          "value": "ok"
+        },
+        {
+          "fact_id": "t003_13f6a04b:utility",
+          "value": 0.7460154695455108
+        }
+      ],
+      "observed_facts_sha256": "2a78c1deb47e161e048bde13240d71649ca7254a64ff1adca18860bd5581c737",
+      "parent_ids": [],
+      "recent_ids": [],
+      "profile_keys": [
+        "dictionary",
+        "duplicates",
+        "feature_sample_records",
+        "group_signals",
+        "id_columns",
+        "metric",
+        "n_features",
+        "output_kind",
+        "rows",
+        "schema",
+        "selection_kind",
+        "selection_metric",
+        "shift",
+        "target",
+        "target_summary",
+        "task_metadata",
+        "task_type",
+        "temporal_history_hypothesis",
+        "temporal_signals",
+        "text_columns"
+      ],
+      "has_feature_error_slices": false,
+      "has_execution_error": false,
+      "parent_comparisons": []
+    },
+    "request_sha256": "8ede81d436ab7b16f76743458d7a3fd9a404bcdcf2cf4e598fd7b8c677d253af",
+    "status": "error",
+    "http_status": 402,
+    "elapsed_seconds": 9.223477891995572,
+    "exception_type": "APIStatusError",
+    "usage": null,
+    "usage_complete": false,
+    "stop_reason": null,
+    "response_model": null,
+    "response_id": null,
+    "nontext_blocks_omitted": 0,
+    "response_excerpt": "",
+    "error": "Error code: 402 - {'error': {'type': 'server_error', 'message': 'Upstream request failed: Endpoint is unavailable.'}}"
+  },
+  {
+    "time": 1792659194.593364,
+    "event": "request",
+    "purpose": "planner",
+    "call": 4,
+    "retry": 0,
+    "budget_status": {
+      "calls_remaining": 8,
+      "output_tokens_remaining": 54400,
+      "calls_reserved_for_review": 1,
+      "output_tokens_reserved_for_review": 3200,
+      "additional_reserved_calls": 0,
+      "review_due": false,
+      "can_start_research": true,
+      "can_start_codegen": true,
+      "soft_token_reserve": true,
+      "largest_observed_output_charge": 3200,
+      "final_review_attempted": false
+    },
+    "requested_output_tokens": null,
+    "unknown_usage_budget_charge": 3200,
+    "input_characters": 13036,
+    "prompt_characters": 47566,
+    "api_format": "chat_completions",
+    "thinking_mode": "default",
+    "model_requested": "minimax-m3.1-flash-free",
+    "payload_sha256": "07a68ca8f905591cc4bef1142c2f38f5f1e817c6e27fa74b1969806286df9a4e",
+    "message_sha256": "07a68ca8f905591cc4bef1142c2f38f5f1e817c6e27fa74b1969806286df9a4e",
+    "evidence_summary": {
+      "schema_version": 4,
+      "trial_evidence": [
+        {
+          "trial_id": "t003_13f6a04b",
+          "status": "ok",
+          "score": 0.7460154695455108,
+          "utility": 0.7460154695455108,
+          "diagnostic_keys": [
+            "metric",
+            "query_error_summary"
+          ]
+        },
+        {
+          "trial_id": "t000_36f2877b",
+          "status": "ok",
+          "score": 0.7451666297308465,
+          "utility": 0.7451666297308465,
+          "diagnostic_keys": [
+            "metric",
+            "query_error_summary"
+          ]
+        },
+        {
+          "trial_id": "t001_2475660d",
+          "status": "ok",
+          "score": 0.7401581966537557,
+          "utility": 0.7401581966537557,
+          "diagnostic_keys": [
+            "metric",
+            "query_error_summary"
+          ]
+        },
+        {
+          "trial_id": "t002_19e77992",
+          "status": "ok",
+          "score": 0.7322371949257243,
+          "utility": 0.7322371949257243,
+          "diagnostic_keys": [
+            "metric",
+            "query_error_summary"
+          ]
+        }
+      ],
+      "research_result_evidence": [],
+      "observed_facts": [
+        {
+          "fact_id": "t000_36f2877b:query_error_summary.mean_ndcg",
+          "value": 0.7451666297308465
+        },
+        {
+          "fact_id": "t000_36f2877b:query_error_summary.queries",
+          "value": 194
+        },
+        {
+          "fact_id": "t000_36f2877b:score",
+          "value": 0.7451666297308465
+        },
+        {
+          "fact_id": "t000_36f2877b:status",
+          "value": "ok"
+        },
+        {
+          "fact_id": "t000_36f2877b:utility",
+          "value": 0.7451666297308465
+        },
+        {
+          "fact_id": "t001_2475660d:query_error_summary.mean_ndcg",
+          "value": 0.7401581966537557
+        },
+        {
+          "fact_id": "t001_2475660d:query_error_summary.queries",
+          "value": 194
+        },
+        {
+          "fact_id": "t001_2475660d:score",
+          "value": 0.7401581966537557
+        },
+        {
+          "fact_id": "t001_2475660d:status",
+          "value": "ok"
+        },
+        {
+          "fact_id": "t001_2475660d:utility",
+          "value": 0.7401581966537557
+        },
+        {
+          "fact_id": "t002_19e77992:query_error_summary.mean_ndcg",
+          "value": 0.7322371949257243
+        },
+        {
+          "fact_id": "t002_19e77992:query_error_summary.queries",
+          "value": 194
+        },
+        {
+          "fact_id": "t002_19e77992:score",
+          "value": 0.7322371949257243
+        },
+        {
+          "fact_id": "t002_19e77992:status",
+          "value": "ok"
+        },
+        {
+          "fact_id": "t002_19e77992:utility",
+          "value": 0.7322371949257243
+        },
+        {
+          "fact_id": "t003_13f6a04b:query_error_summary.mean_ndcg",
+          "value": 0.7460154695455108
+        },
+        {
+          "fact_id": "t003_13f6a04b:query_error_summary.queries",
+          "value": 194
+        },
+        {
+          "fact_id": "t003_13f6a04b:score",
+          "value": 0.7460154695455108
+        },
+        {
+          "fact_id": "t003_13f6a04b:status",
+          "value": "ok"
+        },
+        {
+          "fact_id": "t003_13f6a04b:utility",
+          "value": 0.7460154695455108
+        }
+      ],
+      "observed_facts_sha256": "6ef5381dab5c8cf1024b40dc7e02f05ae11505b7482f9d15607a7270fd1aaa89",
+      "parent_ids": [
+        "t003_13f6a04b",
+        "t000_36f2877b"
+      ],
+      "recent_ids": [
+        "t000_36f2877b",
+        "t001_2475660d",
+        "t002_19e77992",
+        "t003_13f6a04b"
+      ],
+      "profile_keys": [
+        "schema"
+      ],
+      "has_feature_error_slices": false,
+      "has_execution_error": false,
+      "parent_comparisons": [],
+      "research_memory": {
+        "archive_sha256": "7febcf38afaa1f8884f5f7354a45bf2864fd66f4b2d89259f3b0f67072b4233d",
+        "archive_file": "research_memory_7febcf38afaa1f8884f5f7354a45bf2864fd66f4b2d89259f3b0f67072b4233d.json",
+        "archive_persisted": true,
+        "history_sha256": "80d6573376defda122dc648957491d23a02641d478cbd7cc602044aa15bd0fae",
+        "research_results_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "latest_llm_parent_comparison": null,
+        "secondary_comparisons_total": 0,
+        "adverse_comparisons_total": 0,
+        "adverse_comparisons_visible": 0,
+        "all_adverse_comparisons_visible": true,
+        "omitted_adverse": {
+          "count": 0,
+          "identity_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "retrieval": "Persisted archive secondary_comparisons; no omitted outcome is assumed positive.",
+          "identities": []
+        },
+        "negative_secondary_comparisons": [],
+        "visible_comparisons_with_fold_details_omitted": 0
+      }
+    },
+    "request_sha256": "5594d8c425a4147dd679c4c05043ba97d0740bfc13c708accdbbce13911b75c8"
+  },
+  {
+    "time": 1792659194.5936322,
+    "event": "request_context",
+    "call": 4,
+    "purpose": "planner",
+    "payload_sha256": "07a68ca8f905591cc4bef1142c2f38f5f1e817c6e27fa74b1969806286df9a4e",
+    "payload": {
+      "task": {
+        "task_type": "ranking",
+        "metric": "ndcg_at_10",
+        "research_contract": "verified_evidence_v1"
+      },
+      "profile": {
+        "schema": [
+          {
+            "name": "gender",
+            "dtype": "category",
+            "role": "feature",
+            "unit": "source units"
+          },
+          {
+            "name": "age_band",
+            "dtype": "category",
+            "role": "feature",
+            "unit": "source units"
+          },
+          {
+            "name": "childhood_prefecture",
+            "dtype": "category",
+            "role": "feature",
+            "unit": "source units"
+          },
+          {
+            "name": "childhood_region",
+            "dtype": "category",
+            "role": "feature",
+            "unit": "source units"
+          },
+          {
+            "name": "childhood_east_west",
+            "dtype": "category",
+            "role": "feature",
+            "unit": "source units"
+          },
+          {
+            "name": "current_prefecture",
+            "dtype": "category",
+            "role": "feature",
+            "unit": "source units"
+          },
+          {
+            "name": "current_region",
+            "dtype": "category",
+            "role": "feature",
+            "unit": "source units"
+          },
+          {
+            "name": "current_east_west",
+            "dtype": "category",
+            "role": "feature",
+            "unit": "source units"
+          },
+          {
+            "name": "moved_prefecture",
+            "dtype": "category",
+            "role": "feature",
+            "unit": "source units"
+          },
+          {
+            "name": "item_style",
+            "dtype": "category",
+            "role": "feature",
+            "unit": "source units"
+          },
+          {
+            "name": "item_major_group",
+            "dtype": "category",
+            "role": "feature",
+            "unit": "source units"
+          },
+          {
+            "name": "item_minor_group",
+            "dtype": "category",
+            "role": "feature",
+            "unit": "source units"
+          },
+          {
+            "name": "item_oiliness",
+            "dtype": "float64",
+            "role": "feature",
+            "unit": "source units"
+          },
+          {
+            "name": "item_eating_frequency",
+            "dtype": "float64",
+            "role": "feature",
+            "unit": "source units"
+          },
+          {
+            "name": "item_price",
+            "dtype": "float64",
+            "role": "feature",
+            "unit": "source units"
+          },
+          {
+            "name": "item_shop_frequency",
+            "dtype": "float64",
+            "role": "feature",
+            "unit": "source units"
+          },
+          {
+            "name": "item_catalog",
+            "dtype": "category",
+            "role": "feature",
+            "unit": "source units"
+          }
+        ]
+      },
+      "parent_ids": [
+        "t003_13f6a04b",
+        "t000_36f2877b"
+      ],
+      "recent_ids": [
+        "t000_36f2877b",
+        "t001_2475660d",
+        "t002_19e77992",
+        "t003_13f6a04b"
+      ],
+      "evidence": [
+        {
+          "trial_id": "t003_13f6a04b",
+          "status": "ok",
+          "origin": "builtin",
+          "score": 0.7460154695455108,
+          "utility": 0.7460154695455108,
+          "best_iteration": 7,
+          "candidate": {
+            "family": "lightgbm_ranker",
+            "params": {
+              "n_estimators": 1000,
+              "num_leaves": 63,
+              "learning_rate": 0.04,
+              "min_child_samples": 30,
+              "max_depth": -1,
+              "colsample_bytree": 1.0,
+              "subsample": 1.0,
+              "subsample_freq": 0,
+              "reg_alpha": 0.0,
+              "reg_lambda": 3.0,
+              "early_stopping_rounds": 80,
+              "objective": "lambdarank",
+              "lambdarank_truncation_level": 13,
+              "lambdarank_norm": true
+            },
+            "features": {
+              "frequency_encoding": false,
+              "row_aggregates": false,
+              "drop_constant": true,
+              "numeric_coercion": true,
+              "parse_datetimes": false,
+              "missing_count": false,
+              "missing_indicators": false,
+              "numeric_coercion_threshold": 0.98,
+              "max_categories": 4096,
+              "min_category_count": 1,
+              "log_skew": false,
+              "category_interactions": false,
+              "pairwise": []
+            },
+            "target_transform": "none"
+          },
+          "recipe_complete": true,
+          "diagnostics": {
+            "metric": "ndcg_at_10",
+            "query_error_summary": {
+              "available": true,
+              "scope": "inner_validation_only",
+              "metric": "ndcg_at_10",
+              "queries": 194,
+              "zero_relevance_queries": 0,
+              "mean_ndcg": 0.7460154695455108,
+              "worst_quartile_ndcg": 0.5918619391594351,
+              "by_query_size": [
+                {
+                  "query_size": "6..10",
+                  "query_count": 194,
+                  "mean_ndcg": 0.7460154695455108
+                }
+              ]
+            }
+          }
+        },
+        {
+          "trial_id": "t000_36f2877b",
+          "status": "ok",
+          "origin": "builtin",
+          "score": 0.7451666297308465,
+          "utility": 0.7451666297308465,
+          "best_iteration": 53,
+          "candidate": {
+            "family": "lightgbm_ranker",
+            "params": {
+              "n_estimators": 800,
+              "num_leaves": 31,
+              "learning_rate": 0.05,
+              "min_child_samples": 20,
+              "max_depth": -1,
+              "colsample_bytree": 1.0,
+              "subsample": 1.0,
+              "subsample_freq": 0,
+              "reg_alpha": 0.0,
+              "reg_lambda": 0.0,
+              "early_stopping_rounds": 80,
+              "objective": "lambdarank",
+              "lambdarank_truncation_level": 13,
+              "lambdarank_norm": true
+            },
+            "features": {
+              "frequency_encoding": false,
+              "row_aggregates": false,
+              "drop_constant": true,
+              "numeric_coercion": true,
+              "parse_datetimes": false,
+              "missing_count": false,
+              "missing_indicators": false,
+              "numeric_coercion_threshold": 0.98,
+              "max_categories": 4096,
+              "min_category_count": 1,
+              "log_skew": false,
+              "category_interactions": false,
+              "pairwise": []
+            },
+            "target_transform": "none"
+          },
+          "recipe_complete": true,
+          "diagnostics": {
+            "metric": "ndcg_at_10",
+            "query_error_summary": {
+              "available": true,
+              "scope": "inner_validation_only",
+              "metric": "ndcg_at_10",
+              "queries": 194,
+              "zero_relevance_queries": 0,
+              "mean_ndcg": 0.7451666297308465,
+              "worst_quartile_ndcg": 0.6190310769484229,
+              "by_query_size": [
+                {
+                  "query_size": "6..10",
+                  "query_count": 194,
+                  "mean_ndcg": 0.7451666297308465
+                }
+              ]
+            }
+          }
+        },
+        {
+          "trial_id": "t001_2475660d",
+          "status": "ok",
+          "origin": "builtin",
+          "score": 0.7401581966537557,
+          "utility": 0.7401581966537557,
+          "best_iteration": 93,
+          "candidate": {
+            "family": "catboost_ranker",
+            "params": {
+              "iterations": 700,
+              "depth": 6,
+              "learning_rate": 0.05,
+              "l2_leaf_reg": 5.0,
+              "early_stopping_rounds": 80
+            },
+            "features": {
+              "frequency_encoding": false,
+              "row_aggregates": false,
+              "drop_constant": true,
+              "numeric_coercion": true,
+              "parse_datetimes": false,
+              "missing_count": false,
+              "missing_indicators": false,
+              "numeric_coercion_threshold": 0.98,
+              "max_categories": 4096,
+              "min_category_count": 1,
+              "log_skew": false,
+              "category_interactions": false,
+              "pairwise": []
+            },
+            "target_transform": "none"
+          },
+          "recipe_complete": true,
+          "diagnostics": {
+            "metric": "ndcg_at_10",
+            "query_error_summary": {
+              "available": true,
+              "scope": "inner_validation_only",
+              "metric": "ndcg_at_10",
+              "queries": 194,
+              "zero_relevance_queries": 0,
+              "mean_ndcg": 0.7401581966537557,
+              "worst_quartile_ndcg": 0.5806558069840009,
+              "by_query_size": [
+                {
+                  "query_size": "6..10",
+                  "query_count": 194,
+                  "mean_ndcg": 0.7401581966537557
+                }
+              ]
+            }
+          }
+        },
+        {
+          "trial_id": "t002_19e77992",
+          "status": "ok",
+          "origin": "builtin",
+          "score": 0.7322371949257243,
+          "utility": 0.7322371949257243,
+          "best_iteration": 4,
+          "candidate": {
+            "family": "lightgbm_ranker",
+            "params": {
+              "n_estimators": 1000,
+              "num_leaves": 15,
+              "learning_rate": 0.035,
+              "min_child_samples": 10,
+              "max_depth": -1,
+              "colsample_bytree": 1.0,
+              "subsample": 1.0,
+              "subsample_freq": 0,
+              "reg_alpha": 0.0,
+              "reg_lambda": 5.0,
+              "early_stopping_rounds": 80,
+              "objective": "lambdarank",
+              "lambdarank_truncation_level": 13,
+              "lambdarank_norm": true
+            },
+            "features": {
+              "frequency_encoding": false,
+              "row_aggregates": false,
+              "drop_constant": true,
+              "numeric_coercion": true,
+              "parse_datetimes": false,
+              "missing_count": false,
+              "missing_indicators": false,
+              "numeric_coercion_threshold": 0.98,
+              "max_categories": 4096,
+              "min_category_count": 1,
+              "log_skew": false,
+              "category_interactions": false,
+              "pairwise": []
+            },
+            "target_transform": "none"
+          },
+          "recipe_complete": true,
+          "diagnostics": {
+            "metric": "ndcg_at_10",
+            "query_error_summary": {
+              "available": true,
+              "scope": "inner_validation_only",
+              "metric": "ndcg_at_10",
+              "queries": 194,
+              "zero_relevance_queries": 0,
+              "mean_ndcg": 0.7322371949257243,
+              "worst_quartile_ndcg": 0.5949614228267157,
+              "by_query_size": [
+                {
+                  "query_size": "6..10",
+                  "query_count": 194,
+                  "mean_ndcg": 0.7322371949257243
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "budget": {
+        "remaining_wall_seconds": 10572.77,
+        "refit_reserve_seconds": 300.0,
+        "review_reserve_seconds": 180.0,
+        "trial_slots_remaining": 68,
+        "max_new_candidates": 1,
+        "pending_candidates": 0,
+        "secondary_fit_slots_remaining": 8
+      },
+      "llm_budget": {
+        "calls_remaining": 9,
+        "output_tokens_remaining": 54400,
+        "calls_reserved_for_review": 1,
+        "output_tokens_reserved_for_review": 3200,
+        "additional_reserved_calls": 0,
+        "review_due": false,
+        "can_start_research": true,
+        "can_start_codegen": true,
+        "soft_token_reserve": true,
+        "largest_observed_output_charge": 3200,
+        "final_review_attempted": false
+      },
+      "research_skills": [
+        {
+          "id": "hypothesis_validation",
+          "sha256": "a7f412ce63f89ba931c6c55e75f66727a5314a4f256c405e58e15163b58be12f",
+          "tools": [
+            "inspect_trial"
+          ]
+        },
+        {
+          "id": "inspect_before_transform",
+          "sha256": "e7f25a4471cf46d57991595f56de5802300d529750dc4cb88eb5a782d7e83915",
+          "tools": [
+            "inspect_data",
+            "inspect_trial"
+          ]
+        }
+      ],
+      "experiment_ledger": {
+        "scope": "all attempted trials in this run, summarized; no cross-task learned weights",
+        "total_trials": 4,
+        "family_count": 2,
+        "adverse_comparisons_total": 0,
+        "failures_total": 0,
+        "best_by_family": [
+          {
+            "trial_id": "t003_13f6a04b",
+            "family": "lightgbm_ranker",
+            "score": 0.7460154695455108,
+            "utility": 0.7460154695455108,
+            "semantic_fingerprint": "50cf89e745e4d5e6"
+          },
+          {
+            "trial_id": "t001_2475660d",
+            "family": "catboost_ranker",
+            "score": 0.7401581966537557,
+            "utility": 0.7401581966537557,
+            "semantic_fingerprint": "2fd8f593f8e23bb7"
+          }
+        ],
+        "adverse_parent_comparisons": [],
+        "failed_trials": [],
+        "omitted_adverse_comparisons": 0,
+        "omitted_failures": 0,
+        "retrieval": "inspect_trial returns the exact saved recipe/outcome for an observed trial_id",
+        "omitted_family_bests": 0
+      },
+      "research_results": [],
+      "parent_comparisons": [],
+      "recent_proposal_rejections": [],
+      "llm_time_allowance_seconds": 180.0,
+      "request": "Choose ONE affordable model experiment OR ONE research action to resolve a measured uncertainty. Read research_memory, research_results and the experiment ledger, including negative/mixed folds and latest LLM parent delta. State the observed weakness separately from the mechanism. For follow-ups use parent_id plus minimal overrides, preserving untouched features and code exactly; do not retype parent lists. Do not repeat failed ideas. Use validate_recipe_pair for split uncertainty, ablate_feature_code for a locked code/no-code comparison, inspect_trial for exact recipe/code pages, inspect_data or inspect_errors for supported column diagnostics. Prefer supported fitted features. Return {\"candidates\":[one candidate]}, {\"research_actions\":[one action]}, or {\"candidates\":[]}.",
+      "research_memory": {
+        "schema_version": 1,
+        "archive_sha256": "7febcf38afaa1f8884f5f7354a45bf2864fd66f4b2d89259f3b0f67072b4233d",
+        "history_sha256": "80d6573376defda122dc648957491d23a02641d478cbd7cc602044aa15bd0fae",
+        "research_results_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "scope": "Adaptive development only; ancestry is structural, not causal.",
+        "latest_llm_parent_comparison": null,
+        "negative_secondary_comparisons": [],
+        "secondary_comparisons_total": 0,
+        "adverse_comparisons_total": 0,
+        "adverse_comparisons_visible": 0,
+        "all_adverse_comparisons_visible": true,
+        "omitted_adverse": {
+          "count": 0,
+          "identity_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "retrieval": "Persisted archive secondary_comparisons; no omitted outcome is assumed positive.",
+          "identities": []
+        },
+        "visible_comparisons_with_fold_details_omitted": 0,
+        "archive_file": "research_memory_7febcf38afaa1f8884f5f7354a45bf2864fd66f4b2d89259f3b0f67072b4233d.json",
+        "archive_persisted": true
+      },
+      "context_truncated": true,
+      "observed_facts": [
+        {
+          "fact_id": "t000_36f2877b:query_error_summary.mean_ndcg",
+          "value": 0.7451666297308465
+        },
+        {
+          "fact_id": "t000_36f2877b:query_error_summary.queries",
+          "value": 194
+        },
+        {
+          "fact_id": "t000_36f2877b:score",
+          "value": 0.7451666297308465
+        },
+        {
+          "fact_id": "t000_36f2877b:status",
+          "value": "ok"
+        },
+        {
+          "fact_id": "t000_36f2877b:utility",
+          "value": 0.7451666297308465
+        },
+        {
+          "fact_id": "t001_2475660d:query_error_summary.mean_ndcg",
+          "value": 0.7401581966537557
+        },
+        {
+          "fact_id": "t001_2475660d:query_error_summary.queries",
+          "value": 194
+        },
+        {
+          "fact_id": "t001_2475660d:score",
+          "value": 0.7401581966537557
+        },
+        {
+          "fact_id": "t001_2475660d:status",
+          "value": "ok"
+        },
+        {
+          "fact_id": "t001_2475660d:utility",
+          "value": 0.7401581966537557
+        },
+        {
+          "fact_id": "t002_19e77992:query_error_summary.mean_ndcg",
+          "value": 0.7322371949257243
+        },
+        {
+          "fact_id": "t002_19e77992:query_error_summary.queries",
+          "value": 194
+        },
+        {
+          "fact_id": "t002_19e77992:score",
+          "value": 0.7322371949257243
+        },
+        {
+          "fact_id": "t002_19e77992:status",
+          "value": "ok"
+        },
+        {
+          "fact_id": "t002_19e77992:utility",
+          "value": 0.7322371949257243
+        },
+        {
+          "fact_id": "t003_13f6a04b:query_error_summary.mean_ndcg",
+          "value": 0.7460154695455108
+        },
+        {
+          "fact_id": "t003_13f6a04b:query_error_summary.queries",
+          "value": 194
+        },
+        {
+          "fact_id": "t003_13f6a04b:score",
+          "value": 0.7460154695455108
+        },
+        {
+          "fact_id": "t003_13f6a04b:status",
+          "value": "ok"
+        },
+        {
+          "fact_id": "t003_13f6a04b:utility",
+          "value": 0.7460154695455108
+        }
+      ],
+      "decision_options": {
+        "items": [
+          {
+            "recipe_fingerprint": "2fd8f593f8e23bb7",
+            "state": "primary_only",
+            "trial_ids": [
+              "t001_2475660d"
+            ],
+            "omitted_trial_ids": 0,
+            "research_ids": [],
+            "options": [
+              "inspect",
+              "validate",
+              "retain_baseline"
+            ],
+            "delivered_fact_ids": [
+              "t001_2475660d:query_error_summary.mean_ndcg",
+              "t001_2475660d:query_error_summary.queries",
+              "t001_2475660d:score",
+              "t001_2475660d:status"
+            ],
+            "omitted_fact_ids": 1,
+            "evidence_available": true,
+            "eligible_for_final_comparison": false,
+            "publication_authorized": false
+          },
+          {
+            "recipe_fingerprint": "50cf89e745e4d5e6",
+            "state": "primary_only",
+            "trial_ids": [
+              "t003_13f6a04b"
+            ],
+            "omitted_trial_ids": 0,
+            "research_ids": [],
+            "options": [
+              "inspect",
+              "validate",
+              "retain_baseline"
+            ],
+            "delivered_fact_ids": [
+              "t003_13f6a04b:query_error_summary.mean_ndcg",
+              "t003_13f6a04b:query_error_summary.queries",
+              "t003_13f6a04b:score",
+              "t003_13f6a04b:status"
+            ],
+            "omitted_fact_ids": 1,
+            "evidence_available": true,
+            "eligible_for_final_comparison": false,
+            "publication_authorized": false
+          }
+        ],
+        "omitted_count": 2,
+        "source_sha256": "b628119a5a09b70e7f5cdc2c0a4d83d9d632b5bba4c93915a1c942372254391a",
+        "scope": "Options are not decisions; valid citations cannot promote a recipe."
+      }
+    }
+  },
+  {
+    "time": 1792659201.8183794,
+    "event": "response",
+    "purpose": "planner",
+    "call": 4,
+    "retry": 0,
+    "budget_status": {
+      "calls_remaining": 8,
+      "output_tokens_remaining": 54400,
+      "calls_reserved_for_review": 1,
+      "output_tokens_reserved_for_review": 3200,
+      "additional_reserved_calls": 0,
+      "review_due": false,
+      "can_start_research": true,
+      "can_start_codegen": true,
+      "soft_token_reserve": true,
+      "largest_observed_output_charge": 3200,
+      "final_review_attempted": false
+    },
+    "requested_output_tokens": null,
+    "unknown_usage_budget_charge": 3200,
+    "input_characters": 13036,
+    "prompt_characters": 47566,
+    "api_format": "chat_completions",
+    "thinking_mode": "default",
+    "model_requested": "minimax-m3.1-flash-free",
+    "payload_sha256": "07a68ca8f905591cc4bef1142c2f38f5f1e817c6e27fa74b1969806286df9a4e",
+    "message_sha256": "07a68ca8f905591cc4bef1142c2f38f5f1e817c6e27fa74b1969806286df9a4e",
+    "evidence_summary": {
+      "schema_version": 4,
+      "trial_evidence": [
+        {
+          "trial_id": "t003_13f6a04b",
+          "status": "ok",
+          "score": 0.7460154695455108,
+          "utility": 0.7460154695455108,
+          "diagnostic_keys": [
+            "metric",
+            "query_error_summary"
+          ]
+        },
+        {
+          "trial_id": "t000_36f2877b",
+          "status": "ok",
+          "score": 0.7451666297308465,
+          "utility": 0.7451666297308465,
+          "diagnostic_keys": [
+            "metric",
+            "query_error_summary"
+          ]
+        },
+        {
+          "trial_id": "t001_2475660d",
+          "status": "ok",
+          "score": 0.7401581966537557,
+          "utility": 0.7401581966537557,
+          "diagnostic_keys": [
+            "metric",
+            "query_error_summary"
+          ]
+        },
+        {
+          "trial_id": "t002_19e77992",
+          "status": "ok",
+          "score": 0.7322371949257243,
+          "utility": 0.7322371949257243,
+          "diagnostic_keys": [
+            "metric",
+            "query_error_summary"
+          ]
+        }
+      ],
+      "research_result_evidence": [],
+      "observed_facts": [
+        {
+          "fact_id": "t000_36f2877b:query_error_summary.mean_ndcg",
+          "value": 0.7451666297308465
+        },
+        {
+          "fact_id": "t000_36f2877b:query_error_summary.queries",
+          "value": 194
+        },
+        {
+          "fact_id": "t000_36f2877b:score",
+          "value": 0.7451666297308465
+        },
+        {
+          "fact_id": "t000_36f2877b:status",
+          "value": "ok"
+        },
+        {
+          "fact_id": "t000_36f2877b:utility",
+          "value": 0.7451666297308465
+        },
+        {
+          "fact_id": "t001_2475660d:query_error_summary.mean_ndcg",
+          "value": 0.7401581966537557
+        },
+        {
+          "fact_id": "t001_2475660d:query_error_summary.queries",
+          "value": 194
+        },
+        {
+          "fact_id": "t001_2475660d:score",
+          "value": 0.7401581966537557
+        },
+        {
+          "fact_id": "t001_2475660d:status",
+          "value": "ok"
+        },
+        {
+          "fact_id": "t001_2475660d:utility",
+          "value": 0.7401581966537557
+        },
+        {
+          "fact_id": "t002_19e77992:query_error_summary.mean_ndcg",
+          "value": 0.7322371949257243
+        },
+        {
+          "fact_id": "t002_19e77992:query_error_summary.queries",
+          "value": 194
+        },
+        {
+          "fact_id": "t002_19e77992:score",
+          "value": 0.7322371949257243
+        },
+        {
+          "fact_id": "t002_19e77992:status",
+          "value": "ok"
+        },
+        {
+          "fact_id": "t002_19e77992:utility",
+          "value": 0.7322371949257243
+        },
+        {
+          "fact_id": "t003_13f6a04b:query_error_summary.mean_ndcg",
+          "value": 0.7460154695455108
+        },
+        {
+          "fact_id": "t003_13f6a04b:query_error_summary.queries",
+          "value": 194
+        },
+        {
+          "fact_id": "t003_13f6a04b:score",
+          "value": 0.7460154695455108
+        },
+        {
+          "fact_id": "t003_13f6a04b:status",
+          "value": "ok"
+        },
+        {
+          "fact_id": "t003_13f6a04b:utility",
+          "value": 0.7460154695455108
+        }
+      ],
+      "observed_facts_sha256": "6ef5381dab5c8cf1024b40dc7e02f05ae11505b7482f9d15607a7270fd1aaa89",
+      "parent_ids": [
+        "t003_13f6a04b",
+        "t000_36f2877b"
+      ],
+      "recent_ids": [
+        "t000_36f2877b",
+        "t001_2475660d",
+        "t002_19e77992",
+        "t003_13f6a04b"
+      ],
+      "profile_keys": [
+        "schema"
+      ],
+      "has_feature_error_slices": false,
+      "has_execution_error": false,
+      "parent_comparisons": [],
+      "research_memory": {
+        "archive_sha256": "7febcf38afaa1f8884f5f7354a45bf2864fd66f4b2d89259f3b0f67072b4233d",
+        "archive_file": "research_memory_7febcf38afaa1f8884f5f7354a45bf2864fd66f4b2d89259f3b0f67072b4233d.json",
+        "archive_persisted": true,
+        "history_sha256": "80d6573376defda122dc648957491d23a02641d478cbd7cc602044aa15bd0fae",
+        "research_results_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "latest_llm_parent_comparison": null,
+        "secondary_comparisons_total": 0,
+        "adverse_comparisons_total": 0,
+        "adverse_comparisons_visible": 0,
+        "all_adverse_comparisons_visible": true,
+        "omitted_adverse": {
+          "count": 0,
+          "identity_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "retrieval": "Persisted archive secondary_comparisons; no omitted outcome is assumed positive.",
+          "identities": []
+        },
+        "negative_secondary_comparisons": [],
+        "visible_comparisons_with_fold_details_omitted": 0
+      }
+    },
+    "request_sha256": "5594d8c425a4147dd679c4c05043ba97d0740bfc13c708accdbbce13911b75c8",
+    "status": "error",
+    "http_status": 402,
+    "elapsed_seconds": 7.225246697998955,
+    "exception_type": "APIStatusError",
+    "usage": null,
+    "usage_complete": false,
+    "stop_reason": null,
+    "response_model": null,
+    "response_id": null,
+    "nontext_blocks_omitted": 0,
+    "response_excerpt": "",
+    "error": "Error code: 402 - {'error': {'type': 'server_error', 'message': 'Upstream request failed: Endpoint is unavailable.'}}"
+  },
+  {
+    "time": 1792659217.3237348,
+    "event": "final_review",
+    "status": "unavailable_or_invalid",
+    "failures": [
+      {
+        "category": "api_unavailable_or_budget",
+        "stage": "review"
+      }
+    ],
+    "budget_status": {
+      "calls_remaining": 8,
+      "output_tokens_remaining": 51200,
+      "calls_reserved_for_review": 1,
+      "output_tokens_reserved_for_review": 3200,
+      "additional_reserved_calls": 0,
+      "review_due": false,
+      "can_start_research": true,
+      "can_start_codegen": true,
+      "soft_token_reserve": true,
+      "largest_observed_output_charge": 3200,
+      "final_review_attempted": false
+    }
+  }
+]

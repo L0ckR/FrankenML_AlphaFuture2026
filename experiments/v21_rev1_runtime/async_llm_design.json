@@ -1,0 +1,93 @@
+{
+  "schema_version": 1,
+  "status": "FUTURE_DESIGN_ONLY_NOT_IMPLEMENTED_OR_MEASURED",
+  "scope": "Read-only audit frozen V21 quick archive; one design JSON only. No benchmark/source/protocol changes, model fits, API calls or outer reads.",
+  "user_steering": "Будущий harness делает LLM наблюдателем и ограниченным контроллером процесса; текущий quick-прогон остаётся неизменным.",
+  "frozen_source": {
+    "archive": "submissions/frankenml_solution_v21_rev1_experimental_flat.zip",
+    "sha256": "b7928c6cb0f0a932176ef73a97a6fa685876be9fe2824df7f2102d9ec25f5a10"
+  },
+  "observed_current_contract": [
+    {
+      "source": "frankenml_engine.py:1658-1758",
+      "fact": "Engine.run синхронно вызывает coding/planner перед graph.next и run_trial; после trial записывает результат, обновляет graph и selection. Обучения моделей последовательно запускаются через trusted worker."
+    },
+    {
+      "source": "frankenml_llm.py:997-1018,1074",
+      "fact": "SDK использует AsyncOpenAI и asyncio.wait_for, но _chat вызывает asyncio.run и ждёт результат: внутреннее async API сейчас не даёт одновременного продвижения Engine."
+    },
+    {
+      "source": "frankenml_engine.py:1293-1363; frankenml_llm.py:1381-1508",
+      "fact": "propose одновременно строит контекст, вызывает HTTP, проверяет evidence/parent/code, меняет counters/pending_research_actions; затем Engine исполняет tool и enqueue. Нельзя просто отправить весь _ask в поток над общими history/graph."
+    },
+    {
+      "source": "frankenml_llm.py:1020-1155,1510-1565",
+      "fact": "_chat меняет call/token counters, last request/failure, retry state и журналы; request provenance нужен свежему response, а не унаследованному candidate.evidence_audit."
+    },
+    {
+      "source": "frankenml_engine.py:1004-1049,1426-1455; frankenml_llm.py:906-940",
+      "fact": "Уже есть резервы follow-up fit, final review, refit и calls/tokens. Planner закрывается после финального confirmation; это сохраняется в будущей схеме."
+    }
+  ],
+  "minimal_harness_design": {
+    "ownership": "Единственный owner в Engine меняет graph, records, decisions, trial IDs, Optuna associations, budgets, journals и публикацию. LLM видит снимки и возвращает предложения; она не получает доступ к процессам, файловой системе, меткам confirmation или внешнему оценщику.",
+    "parallelism": "Не больше одного HTTP-запроса в полёте и одного ML worker. Во время HTTP выполняется следующий допустимый builtin trial. CPU/memory limits остаются общими; дополнительные параллельные model fits не вводятся.",
+    "transport_boundary": "Разделить подготовку/dispatch/consume: owner фиксирует сериализованный payload и резервирует attempt; background asyncio transport выполняет только HTTP с абсолютным timeout и возвращает immutable envelope. Проверка схемы, claims, parent override, кода, counters и запись событий выполняются owner в safe points между trials. Каждая retry требует отдельного admission; скрытых запросов в фоне нет.",
+    "observer_snapshot": [
+      "snapshot_id/hash, task/split identity, точный request/payload/evidence hash, номера включённых completed trials и research results, exact parent recipe/code hashes",
+      "bounded process status: running/finished, elapsed, общий deadline, sampled RSS/CPU, pending recipe IDs, оставшиеся trial/API/token/secondary-fit бюджеты и refit/review reserve",
+      "профиль распределений и диагностика только разрешённых development данных; точные labels/срезы только через существующие audited инструменты",
+      "незавершённый worker имеет status=running; отсутствие итоговой метрики не превращается в плохой результат или наблюдаемый факт"
+    ],
+    "actions": "Начальный набор: inspect завершённого trial/result, propose точного parent-based recipe, request существующего bounded research tool, retain automatic anchor. Harness сам проверяет стоимость/доступность и назначает очередь. Произвольный shell, изменение split/лимитов, прямой kill/publish и управление refit не предоставляются.",
+    "phased_scope": "Сначала overlapped ordinary planner. Для propose_code→feature_coder/repair применить тот же immutable envelope и отдельные резервы; зависимый рецепт ждёт материализации кода, пока допускаются независимые builtin fits. Не объявлять все LLM-фазы асинхронными до реализации и проверки каждого пути.",
+    "safe_points": "Consume после graph.observe/сохранения trial; затем revalidate и enqueue. Если builtin queue пуста, допускается ограниченное ожидание уже запущенного запроса. Перед final checks/review/confirmation все ordinary requests завершаются либо отменяются/объявляются late; после selection lock предложения не исполняются. Final review строится по последнему фактическому состоянию."
+  },
+  "stale_response_policy": [
+    "Claims проверяются только против действительно отправленного snapshot. Более свежие факты не добавляются задним числом к доказательствам старого ответа.",
+    "Не отклонять любой ответ из-за появления нового unrelated trial: неизменившийся exact parent остаётся допустимым. Повторно проверить live dedup, parent/split/code identity, task compatibility, текущую decision eligibility и стоимость.",
+    "Если после snapshot появились релевантные отрицательные результаты, failure/repair или exact-recipe rejection, не считать старый ответ подтверждением их учёта. Записать stale evidence IDs и потребовать нового рассмотрения/проверки до обучения затронутого действия. Changed descendant не получает inherited pass и не вызывает запрет всей семьи.",
+    "Queue duplicate или недоступное действие даёт bounded rejection с исходными call/request/snapshot IDs и actionable recipe identity. No silent rebasing, no stale inherited call attribution.",
+    "Поздний/cancelled ответ учитывается как attempted/provider usage, но не как accepted/executed candidate; получить HTTP success недостаточно для trained или selected provenance."
+  ],
+  "budget_and_shutdown": [
+    "Резервировать call slot и консервативный token charge до dispatch; фактический charge засчитывается ровно один раз. Неизвестные токены timeout/cancelled запроса остаются unknown с учётным charge, а не нулём. Server-controlled output ceiling остаётся soft.",
+    "Абсолютный HTTP deadline ограничить общим deadline минус актуальные review/refit/publication/follow-up резервы. При обучении во время HTTP оставить хотя бы один исполнимый follow-up trial slot, иначе результат станет неиспользуемым советом.",
+    "Recompute fit allowance/reserve на каждом safe point; ещё один builtin trial не должен съесть защищённые fit/review slots. Если реальные costs выросли, явно cancel/expire pending request и сохранить автоматический output.",
+    "Cancellation coroutine закрывает клиент и имеет bounded drain. Future.cancel не считать остановкой уже работающего thread/request. Supervisor process-tree hard deadline остаётся последней защитой; provider tokens после отмены могут быть неизвестны.",
+    "LLM не останавливает baseline worker по свободному суждению о промежуточной метрике. Первоначально отменяются только pending HTTP при deadline/lock; существующие deterministic worker/resource guards сохраняются."
+  ],
+  "required_invariants_and_tests": [
+    "Fake transport с latch: независимый builtin trial завершился между request_started и response_received; одновременно не более одного HTTP и одного ML worker.",
+    "Во время запроса добавить trial и отрицательный secondary result: snapshot bytes/hash не меняются; unrelated progress допустим, relevant stale proposal не исполняется без проверки; future facts нельзя процитировать.",
+    "Ответ с exact parent/code, atomic code deletion и унаследованным старым call: сохраняются правильные parent hashes и свежие dispatch IDs; graph duplicate не приводит к повторному fit.",
+    "Fake clock: исчерпание trial slots, рост refit cost, slow body/timeout, schema retry и provider error не превышают shared call/token/secondary/CPU/wall caps; unknown usage не обнуляется.",
+    "На cancellation/late response/final lock нет enqueue, записи частичного selection или второго confirmation read; refit/CSV/provenance по-прежнему происходят только через owner.",
+    "Context pressure 8k/18k сохраняет обязательные failure/negative/parent/code facts либо explicit omissions; наличие нового process snapshot не вытесняет обязательные evidence facts молча.",
+    "Toolkit-off/no-key/offline пути не создают transport workers или provider attempts; deterministic mocked completion schedule воспроизводит очередь и audit logs.",
+    "No API/ML/real datasets для contract tests; будущая интеграционная проверка отдельно использует synthetic worker и mocked transport перед live исследованием."
+  ],
+  "future_measurement": {
+    "ablation": "Новый заранее замороженный sync-vs-observer-async эксперимент: одинаковые archive/config кроме scheduler flag, данные/splits/seed, CPU/RAM/wall ceiling, primary/secondary limits, provider/model/call/token limits и final selection guards. Никакого изменения текущей quick-серии или подмены её receipts.",
+    "logs": "request dispatch/finish/consume/cancel timestamps, snapshot IDs, model intervals, accepted/stale/duplicate decisions, budgets reserved/charged, physical fits, selected ancestry и explicit stopping reason. API wall и model wall могут перекрываться и не складываются в elapsed.",
+    "interpretation": "Отдельно измерять overlap, CPU utilization и валидные feedback→fit cycles. Экономия ожидания не доказывает улучшение качества; различия порядка моделей/ответов меняют search path. Качество — только после общего complete-attempt barrier, с failures в знаменателе; без SOTA/Grandmaster claims."
+  },
+  "pilot_constraints_to_retest": [
+    {
+      "observation": "Both regression live runs spent about120s on the feature hypothesis and then skipped the coder; largest observed output charge made the remaining quick24k token budget inadmissible.",
+      "future_requirement": "Budget the complete hypothesis→code→fit→validation path before dispatch. Measure all phases; asynchronous HTTP alone does not resolve token admission."
+    },
+    {
+      "observation": "Original regression offline ended at129s of300 after15primaryfits. Refit reserve includes expensive family-diverse finalists even when the eventual selected refits are cheap.",
+      "future_requirement": "Make stopping reasons and candidate-level affordable finalization choices explicit. Test reserve accuracy without compromising a complete final prediction."
+    },
+    {
+      "observation": "Banknote used all8secondaryfit slots on a four-fold comparison of two built-in candidates, then trained one LLM proposal.",
+      "future_requirement": "Distinguish exploration CV from confirmation of a newly proposed recipe. Plan secondary-fit slots so useful new proposals can still be evaluated; do not infer a particular task would improve."
+    },
+    {
+      "observation": "No Optuna proposals were trained on either original offline task within the quick budget; enabling a policy is not evidence of adaptive optimization.",
+      "future_requirement": "Log actual optimizer proposals and startup/adaptive phases per study, together with trial admission and executed worker counts."
+    }
+  ]
+}

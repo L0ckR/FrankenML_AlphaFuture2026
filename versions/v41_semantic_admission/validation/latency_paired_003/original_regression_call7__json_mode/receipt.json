@@ -1,0 +1,278 @@
+{
+  "case": "original_regression_call7",
+  "policy": "json_mode",
+  "source": {
+    "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v40_three_hour_20261024/comparison_three_hour/runs/s20261028/v40/original_regression/task/frankenml_runs/20261024T204114_36c88d6c57d1440bb7907919b89e0625/llm_events.jsonl",
+    "sha256": "7e91ef6fb0f4d419f0908573693be14dc91edbe123fba36d4c275119e320b4c8",
+    "call": 7,
+    "projection": "editable_parent_ids_ordinary_models_only",
+    "original_parent_ids": [
+      "t018_4770b5e0",
+      "t017_8d4dfac9"
+    ],
+    "delivered_parent_ids": [
+      "t018_4770b5e0",
+      "t017_8d4dfac9"
+    ],
+    "all_other_payload_fields_unchanged": true
+  },
+  "directed_protocol_case": false,
+  "native_body_sha256": "f7017e217f9584f77737b240bdecae63fd048f9f4e0bf1c088cb17ad310719a1",
+  "payload_sha256": "a3c65cd5182c2000556b08eb02e85529e81d0aea38d3f3d0e0f0752fa0a33b18",
+  "thinking_disabled": false,
+  "deadline_seconds": 120,
+  "sdk_retries": 0,
+  "no_model_fits": true,
+  "outer_labels_read": false,
+  "payload_chars": 51696,
+  "stop_reason": "stop",
+  "input_tokens": 29099,
+  "output_tokens": 3018,
+  "reasoning_tokens": 2519,
+  "response_model": "mimo-v2.6-flash",
+  "visible_response": "{\"candidates\":[{\"parent_id\":\"t018_4770b5e0\",\"overrides\":{\"target_transform\":\"log1p\"},\"hypothesis\":\"The leading xgboost recipe overpredicts the lowest target decile (mean bias +13.29) and cold rows (bias +4.85); log1p training penalizes relative error and inversion yields median-like predictions, which should pull small-target predictions down. Refuted if primary RMSE fails to beat 30.37 or low-decile bias persists.\",\"evidence_claims\":[{\"fact_id\":\"t018_4770b5e0:score\",\"value\":30.367121446214266},{\"fact_id\":\"t018_4770b5e0:temporal_history.key.0.cold.bias\",\"value\":4.845012138791008},{\"fact_id\":\"t018_4770b5e0:temporal_history.key.0.cold.rows\",\"value\":2821}]},{\"parent_id\":\"t018_4770b5e0\",\"overrides\":{\"features\":{\"category_interactions\":[[\"building_class\",\"facility_type\"]]}},\"hypothesis\":\"Cold rows (2821 of 12946, squared-error fraction 0.62) lack a historical baseline and show +4.85 overprediction; a building_class x facility_type cross lets the tree split on building-type-specific energy levels the 5-column history key cannot express. Refuted if primary RMSE does not improve over 30.37 or cold-row bias grows.\",\"evidence_claims\":[{\"fact_id\":\"t018_4770b5e0:score\",\"value\":30.367121446214266},{\"fact_id\":\"t018_4770b5e0:temporal_history.key.0.cold.squared_error_fraction\",\"value\":0.6207128964678982},{\"fact_id\":\"t018_4770b5e0:temporal_history.key.0.cold_rows\",\"value\":2821}]}]}",
+  "accepted": [
+    {
+      "family": "xgboost",
+      "params": {
+        "n_estimators": 1200,
+        "max_depth": 6,
+        "learning_rate": 0.05,
+        "min_child_weight": 5.0,
+        "subsample": 0.8,
+        "colsample_bytree": 0.9,
+        "reg_alpha": 0.05,
+        "reg_lambda": 5.0,
+        "max_bin": 256,
+        "early_stopping_rounds": 75
+      },
+      "features": {
+        "temporal_history": {
+          "time_column": "Year_Factor",
+          "keys": [
+            [
+              "floor_area",
+              "building_class",
+              "State_Factor",
+              "facility_type",
+              "year_built"
+            ]
+          ],
+          "smoothing": 2.0,
+          "residual_baseline": "last_mean"
+        },
+        "domain_weighting": "none",
+        "frequency_encoding": false,
+        "row_aggregates": false,
+        "drop_constant": true,
+        "numeric_coercion": true,
+        "parse_datetimes": false,
+        "missing_count": true,
+        "missing_indicators": true,
+        "numeric_coercion_threshold": 0.98,
+        "max_categories": 4096,
+        "min_category_count": 1,
+        "log_skew": false,
+        "category_interactions": [
+          [
+            "building_class",
+            "facility_type"
+          ]
+        ],
+        "pairwise": []
+      },
+      "target_transform": "none",
+      "class_weight_power": 0.0,
+      "hypothesis": "Cold rows (2821 of 12946, squared-error fraction 0.62) lack a historical baseline and show +4.85 overprediction; a building_class x facility_type cross lets the tree split on building-type-specific energy levels the 5-column history key cannot express. Refuted if primary RMSE does not improve over 30.37 or cold-row bias grows.",
+      "parent_id": "t018_4770b5e0",
+      "reference_ids": [],
+      "origin": "llm",
+      "evidence_claims": [
+        {
+          "fact_id": "t018_4770b5e0:score",
+          "value": 30.367121446214266
+        },
+        {
+          "fact_id": "t018_4770b5e0:temporal_history.key.0.cold.squared_error_fraction",
+          "value": 0.6207128964678982
+        },
+        {
+          "fact_id": "t018_4770b5e0:temporal_history.key.0.cold_rows",
+          "value": 2821
+        }
+      ],
+      "column_validation": {
+        "status": "deferred",
+        "reason": "requires_actual_temporal_representation"
+      },
+      "evidence_audit": {
+        "status": "passed",
+        "passed": true,
+        "checks": [
+          {
+            "claim_index": 0,
+            "passed": true,
+            "fact_id": "t018_4770b5e0:score",
+            "observed_value": 30.367121446214266,
+            "claimed_value": 30.367121446214266
+          },
+          {
+            "claim_index": 1,
+            "passed": true,
+            "fact_id": "t018_4770b5e0:temporal_history.key.0.cold.squared_error_fraction",
+            "observed_value": 0.6207128964678982,
+            "claimed_value": 0.6207128964678982
+          },
+          {
+            "claim_index": 2,
+            "passed": true,
+            "fact_id": "t018_4770b5e0:temporal_history.key.0.cold_rows",
+            "observed_value": 2821,
+            "claimed_value": 2821
+          }
+        ],
+        "errors": [],
+        "claims_checked": 3,
+        "facts_available": 128,
+        "claim_requirement_active": true,
+        "scope": "Structured observed-fact citations only; free-form reasoning and causal claims are not verified.",
+        "request_body_sha256": "f7017e217f9584f77737b240bdecae63fd048f9f4e0bf1c088cb17ad310719a1",
+        "response_sha256": "1603e01185dea11240058e1cf0dfc8411b5829f5393ccbe9eb44554541a47b5f",
+        "call": 1,
+        "purpose": "planner",
+        "provider_mode": "live"
+      },
+      "effective_config": {
+        "family": "xgboost",
+        "params": {
+          "n_estimators": 1200,
+          "max_depth": 6,
+          "learning_rate": 0.05,
+          "min_child_weight": 5.0,
+          "subsample": 0.8,
+          "colsample_bytree": 0.9,
+          "reg_alpha": 0.05,
+          "reg_lambda": 5.0,
+          "max_bin": 256,
+          "early_stopping_rounds": 75
+        },
+        "features": {
+          "temporal_history": {
+            "time_column": "Year_Factor",
+            "keys": [
+              [
+                "floor_area",
+                "building_class",
+                "State_Factor",
+                "facility_type",
+                "year_built"
+              ]
+            ],
+            "smoothing": 2.0,
+            "residual_baseline": "last_mean"
+          },
+          "domain_weighting": "none",
+          "frequency_encoding": false,
+          "row_aggregates": false,
+          "drop_constant": true,
+          "numeric_coercion": true,
+          "parse_datetimes": false,
+          "missing_count": true,
+          "missing_indicators": true,
+          "numeric_coercion_threshold": 0.98,
+          "max_categories": 4096,
+          "min_category_count": 1,
+          "log_skew": false,
+          "category_interactions": [
+            [
+              "building_class",
+              "facility_type"
+            ]
+          ],
+          "pairwise": [],
+          "max_category_interactions": 6,
+          "interaction_max_cardinality": 4096
+        },
+        "target_transform": "none"
+      },
+      "proposal_parent_diff": {
+        "semantic_change": true,
+        "changes": [
+          {
+            "path": "features.category_interactions",
+            "before": false,
+            "after": [
+              [
+                "building_class",
+                "facility_type"
+              ]
+            ]
+          },
+          {
+            "path": "features.interaction_max_cardinality",
+            "before_present": false,
+            "after": 4096
+          },
+          {
+            "path": "features.max_category_interactions",
+            "before_present": false,
+            "after": 6
+          }
+        ],
+        "candidate_fingerprint": "f9a932e5b39b8bc0",
+        "parent_fingerprint": "57ae6eb43e1db992"
+      },
+      "proposal_provenance": {
+        "schema_version": 1,
+        "stage": "planner_acceptance_before_queue",
+        "raw_proposal_sha256": "48e3a6911535d5e65c9a8d9bd5477af1c21b4417ef013fdf003fce6250a04558",
+        "resolved_recipe_sha256": "0c62b83c06086faa9a4ee93d36737d0db229b14b21c9080c05fb515b89f65063",
+        "normalized_recipe_sha256": "11fc854fd321d0e877aaf0133b1e6713c6de63320b09e2b8adaa9d8d823c91d1",
+        "raw_parent_id": "t018_4770b5e0",
+        "proposal_index": 1,
+        "call": 1,
+        "request_sha256": null,
+        "documented_normalizations": []
+      }
+    }
+  ],
+  "actions": [],
+  "rejections": [
+    {
+      "stage": "parser",
+      "reason": "incompatible_recipe_semantics",
+      "rejection_index": 0,
+      "fingerprint": null,
+      "parent_id": "t018_4770b5e0",
+      "proposal_call": 1,
+      "request_sha256": null,
+      "proposal_sha256": "35ca4f613c899ba2a4fc32398530c6e370a7e78fe3aa1c6258c4b3e467627f51",
+      "intent": {
+        "source": "requested_recipe",
+        "changes": [
+          {
+            "path": "family",
+            "requested": "xgboost"
+          },
+          {
+            "path": "params.n_estimators",
+            "requested": 1200
+          },
+          {
+            "path": "params.max_depth",
+            "requested": 6
+          }
+        ],
+        "omitted_changes": 27,
+        "identity_sha256": "ad464a2bb200fc6b8ef7b021bbd9b79c9eb4fe7027247794f89f95838536b393"
+      },
+      "error": "Historical residuals require rmse/mae regression with target_transform=none; explicitly disable the inherited residual_baseline before changing target space",
+      "error_truncated": false,
+      "error_sha256": "8cad8bdd60742e7b3e24075095eaa258849df8e88469d336556e5feadd7fc007",
+      "record_id": "1536e8526b2128d69a547f7bc2a2519d4c7c49eb3929da0194bc0d2accb607b1"
+    }
+  ],
+  "passed": false,
+  "wall_seconds": 51.06058236100944,
+  "completed_utc": "2026-10-24T22:52:55.824458+00:00"
+}

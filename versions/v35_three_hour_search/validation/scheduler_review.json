@@ -1,0 +1,73 @@
+{
+  "schema_version": 1,
+  "created_utc": "2026-10-24T17:41:06.327230+00:00",
+  "owner": "three_hour_scheduler_review",
+  "status": "implemented_functionally_verified_quality_unmeasured",
+  "scope": "reserve gap, pending LLM primary dispatch ranking, bounded idle recovery",
+  "frozen_predecessors_modified": false,
+  "provider_calls": 0,
+  "model_fits": 0,
+  "external_results_read": false,
+  "changes": [
+    {
+      "file": "src/frankenml_sequential.py",
+      "behavior": "When ordinary candidate selection returns none, offer the reserved whole-blend helper its already preflighted one attempt before declaring exhaustion. Success and terminal failure both return to search with recalculated reservations. No new final confirmation or retry path. Idle decisions log measured remaining wall and estimated reserve/allowance separately. Empty queues wait only for bounded provider/role cooldowns <=60s. Nested failed-wall budget deferral/exhaustion never causes long idle waits or stale semantic-retry spins; ready model work still proceeds. Budget-blocked no-work exit is explicit, with both policy and recovery reasons recorded."
+    },
+    {
+      "file": "src/frankenml_search.py",
+      "behavior": "After unchanged three-anchor warmup, rank ready explicit LLM proposals by completed same-primary-split source evidence tier and estimated primary wall cost. Every third external dispatch preserves oldest affordable proposal. Unknown prospective gain remains null; model claims and confidence do not rank. Whole blends do not inherit a weak component quality tier. Existing Engine cycle admission/refit guards remain authoritative."
+    }
+  ],
+  "verification": [
+    {
+      "command": "PYTHONDONTWRITEBYTECODE=1 OMP_NUM_THREADS=1 approvedPython -m unittest discover -s versions/v35_three_hour_search/tests -p test_scheduler_v35.py",
+      "tests": 18,
+      "passed": 18,
+      "elapsed_unittest_seconds": 1.269,
+      "model_fits": 0,
+      "api_calls": 0
+    },
+    {
+      "method": "V35 modules preloaded then archived test modules loaded read-only: test_sequential_search_v28, test_search_expansion_v18, test_search_features",
+      "tests": 46,
+      "passed": 46,
+      "elapsed_unittest_seconds": 7.416,
+      "model_fits": 0,
+      "api_calls": 0
+    }
+  ],
+  "prior_fixture_failure_preserved_as_history": {
+    "first_new_test_run_tests": 12,
+    "passed": 10,
+    "failed": 1,
+    "errors": 1,
+    "causes": [
+      "Synthetic nested ensemble fixture copied scheduling fields instead of locked executable recipe; fixture corrected to _locked_recipe.",
+      "Test confused helper invocations with physical attempts; last-slot helper invocation may safely return false. Assertion corrected, physical attempt remains exactly one."
+    ],
+    "production_fix_needed_for_these_test_failures": false
+  },
+  "limitations": [
+    "Ranking estimates primary cost only, not complete lifecycle expected utility or calibrated gain probability. The Engine still enforces lifecycle reservations.",
+    "Parent improvement does not predict improvement of its child; it is a bounded ordering heuristic. Unknown candidates retain an exploration opportunity.",
+    "Ready queue remains bounded and existing adverse family allocation policy is unchanged.",
+    "Elapsed primary costs can differ across parameter regimes; this change does not claim a trained runtime predictor.",
+    "Tests establish dispatch/reservation invariants on synthetic metadata, not metric improvement.",
+    "When no model/research/ensemble action is ready and failure budget is deferred, the run can finish before three hours rather than idle until a later recovery tranche; this stop is explicitly identified."
+  ],
+  "evidence": [
+    {
+      "path": "versions/v35_three_hour_search/src/frankenml_sequential.py",
+      "sha256": "7bd1616d6142ce15579cea0ead72d902e8388f6e935489fcb92fee5c9f51f649"
+    },
+    {
+      "path": "versions/v35_three_hour_search/src/frankenml_search.py",
+      "sha256": "f97d2a0d40fa028a26bef8537b10247548e7a92d1237d6fc2fa6cdaee1e788f6"
+    },
+    {
+      "path": "versions/v35_three_hour_search/tests/test_scheduler_v35.py",
+      "sha256": "cc8e93ebec9735f90930a4daddceda0256c5c47cce1fcfb10079abb9ee48b3fb"
+    }
+  ],
+  "updated_utc": "2026-10-24T17:45:57.522679+00:00"
+}

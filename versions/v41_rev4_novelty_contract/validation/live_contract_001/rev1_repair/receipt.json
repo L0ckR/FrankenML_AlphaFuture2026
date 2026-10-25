@@ -1,0 +1,408 @@
+{
+  "case": "rev1_repair",
+  "source": {
+    "logs": {
+      "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v41_rev1_three_hour_20261024/comparison_three_hour/runs/s20261028/v41/original_regression/task/frankenml_runs/20261024T231455_a71f0ccfbad2456a97cb63b6251a7518/llm_events.jsonl",
+      "sha256": "5c85125d46eb53b8762d67519e8a38b641ef700dc3d452e4911aa19795cca052"
+    },
+    "events": {
+      "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v41_rev1_three_hour_20261024/comparison_three_hour/runs/s20261028/v41/original_regression/task/frankenml_runs/20261024T231455_a71f0ccfbad2456a97cb63b6251a7518/events.jsonl",
+      "sha256": "7be71405cd39dcccc38638bbedd5870f049a4e1f95ace72138e96349ff864c59"
+    },
+    "trials": {
+      "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v41_rev1_three_hour_20261024/comparison_three_hour/runs/s20261028/v41/original_regression/task/frankenml_runs/20261024T231455_a71f0ccfbad2456a97cb63b6251a7518/trials.json",
+      "sha256": "82cde90fec1609ebfc179d55e0ad7724cd63422803090152cf35e5aca1e812f8"
+    },
+    "profile": {
+      "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v41_rev1_three_hour_20261024/comparison_three_hour/runs/s20261028/v41/original_regression/task/frankenml_runs/20261024T231455_a71f0ccfbad2456a97cb63b6251a7518/profile.json",
+      "sha256": "9ad777eea381686bb3336588d0b2bc52adad23f2accec00b15cbe6260701a20f"
+    },
+    "call": 2,
+    "captured_time": 1792883737.192131,
+    "all_history_completed_before_request": true,
+    "captured_payload_sha256": "ba12816eca7efe8f76d71e91ddc93a04b2a603c11866f1b73abc3ee180f8add0"
+  },
+  "native_body": {
+    "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/versions/v41_rev4_novelty_contract/validation/live_contract_001/rev1_repair/native_body.json",
+    "sha256": "0731085d952385600a0e1a81d4fee5423c27b8406810a807bcd57d3c3be7d0a2"
+  },
+  "native_body_sha256": "a6ae45633e088140527ee73afd30ecabd810e762e3c086423ae9666fc244a38d",
+  "payload": {
+    "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/versions/v41_rev4_novelty_contract/validation/live_contract_001/rev1_repair/payload.json",
+    "sha256": "3fffde62a25bd5b5a13661b092ac3d69e963458aac4be6730b781d175c09a343"
+  },
+  "actual_live_calls": 1,
+  "sdk_retries": 0,
+  "absolute_timeout_seconds": 120,
+  "fits": 0,
+  "outer_data_read": false,
+  "passed": true,
+  "stop_reason": "stop",
+  "input_tokens": 30627,
+  "output_tokens": 525,
+  "reasoning_tokens": 0,
+  "response_model": "mimo-v2.6-flash",
+  "visible_response": "{\"candidates\":[{\"parent_id\":\"t006_8c73230e\",\"overrides\":{\"cleaning\":{\"method\":\"iqr\",\"action\":\"downweight\",\"max_fraction\":0.05,\"columns\":\"auto\",\"threshold\":3}},\"hypothesis\":\"Cold-history rows have much higher error (RMSE 52.69 vs 26.32 warm in t006) and the low-target decile shows strong overprediction; mild IQR-based downweighting of atypical training rows may reduce squared-error domination by outliers and lower validation RMSE. Refuted if the paired comparison against t006 shows no RMSE gain.\",\"evidence_claims\":[{\"fact_id\":\"t006_8c73230e:score\",\"value\":33.862973292156845},{\"fact_id\":\"t006_8c73230e:temporal_history.key.0.cold.rmse\",\"value\":52.68771665915412},{\"fact_id\":\"t006_8c73230e:temporal_history.key.0.warm.rmse\",\"value\":26.320169916563856}]},{\"parent_id\":\"t005_27a1efac\",\"overrides\":{\"features\":{\"missing_indicators\":true,\"missing_count\":true}},\"hypothesis\":\"t003/t006 error slices flag missingness slices (e.g. year_built missing, loss_ratio 1.71 in t006), and the current recipe disables missing indicators; adding missing_count and missing_indicators may let the model separate missing-value groups and reduce slice loss. Refuted if the paired comparison against t005 shows no RMSE gain.\",\"evidence_claims\":[{\"fact_id\":\"t005_27a1efac:score\",\"value\":34.077832491548676},{\"fact_id\":\"t005_27a1efac:parent_comparison.utility_delta\",\"value\":9.909334476878804},{\"fact_id\":\"t006_8c73230e:score\",\"value\":33.862973292156845}]}]}",
+  "accepted": [
+    {
+      "family": "catboost",
+      "params": {
+        "iterations": 1200,
+        "depth": 6,
+        "learning_rate": 0.055,
+        "l2_leaf_reg": 5.0,
+        "border_count": 128
+      },
+      "features": {
+        "temporal_history": {
+          "time_column": "Year_Factor",
+          "keys": [
+            [
+              "floor_area",
+              "building_class",
+              "State_Factor",
+              "facility_type",
+              "year_built"
+            ]
+          ],
+          "smoothing": 2.0
+        }
+      },
+      "target_transform": "none",
+      "class_weight_power": 0.0,
+      "hypothesis": "Cold-history rows have much higher error (RMSE 52.69 vs 26.32 warm in t006) and the low-target decile shows strong overprediction; mild IQR-based downweighting of atypical training rows may reduce squared-error domination by outliers and lower validation RMSE. Refuted if the paired comparison against t006 shows no RMSE gain.",
+      "parent_id": "t006_8c73230e",
+      "reference_ids": [],
+      "origin": "llm",
+      "evidence_claims": [
+        {
+          "fact_id": "t006_8c73230e:score",
+          "value": 33.862973292156845
+        },
+        {
+          "fact_id": "t006_8c73230e:temporal_history.key.0.cold.rmse",
+          "value": 52.68771665915412
+        },
+        {
+          "fact_id": "t006_8c73230e:temporal_history.key.0.warm.rmse",
+          "value": 26.320169916563856
+        }
+      ],
+      "cleaning": {
+        "method": "iqr",
+        "action": "downweight",
+        "columns": "auto",
+        "max_fraction": 0.05,
+        "min_rows": 20,
+        "min_per_class": 2,
+        "downweight_factor": 0.25,
+        "threshold": 3.0
+      },
+      "column_validation": {
+        "status": "deferred",
+        "reason": "requires_actual_temporal_representation"
+      },
+      "evidence_audit": {
+        "status": "passed",
+        "passed": true,
+        "checks": [
+          {
+            "claim_index": 0,
+            "passed": true,
+            "fact_id": "t006_8c73230e:score",
+            "observed_value": 33.862973292156845,
+            "claimed_value": 33.862973292156845
+          },
+          {
+            "claim_index": 1,
+            "passed": true,
+            "fact_id": "t006_8c73230e:temporal_history.key.0.cold.rmse",
+            "observed_value": 52.68771665915412,
+            "claimed_value": 52.68771665915412
+          },
+          {
+            "claim_index": 2,
+            "passed": true,
+            "fact_id": "t006_8c73230e:temporal_history.key.0.warm.rmse",
+            "observed_value": 26.320169916563856,
+            "claimed_value": 26.320169916563856
+          }
+        ],
+        "errors": [],
+        "claims_checked": 3,
+        "facts_available": 146,
+        "claim_requirement_active": true,
+        "scope": "Structured observed-fact citations only; free-form reasoning and causal claims are not verified.",
+        "call": 1,
+        "request_sha256": "75b18416ca39ba48619e8f131f5eb737b73498b857668c5f731f73e8c7c229df",
+        "observed_facts_sha256": "43a922afa6d94c7baa534ab9812bbec3659ae04ccb09e6e78133e2a7989e76a3"
+      },
+      "effective_config": {
+        "family": "catboost",
+        "params": {
+          "iterations": 1200,
+          "depth": 6,
+          "learning_rate": 0.055,
+          "l2_leaf_reg": 5.0,
+          "random_strength": 0.5,
+          "border_count": 128,
+          "early_stopping_rounds": 75
+        },
+        "features": {
+          "temporal_history": {
+            "time_column": "Year_Factor",
+            "keys": [
+              [
+                "floor_area",
+                "building_class",
+                "State_Factor",
+                "facility_type",
+                "year_built"
+              ]
+            ],
+            "smoothing": 2.0
+          },
+          "domain_weighting": "none",
+          "frequency_encoding": false,
+          "row_aggregates": false,
+          "drop_constant": true,
+          "numeric_coercion": true,
+          "parse_datetimes": false,
+          "missing_count": false,
+          "missing_indicators": false,
+          "numeric_coercion_threshold": 0.98,
+          "max_categories": 4096,
+          "min_category_count": 1,
+          "log_skew": false,
+          "category_interactions": false,
+          "pairwise": []
+        },
+        "cleaning": {
+          "method": "iqr",
+          "action": "downweight",
+          "columns": "auto",
+          "max_fraction": 0.05,
+          "min_rows": 20,
+          "min_per_class": 2,
+          "downweight_factor": 0.25,
+          "threshold": 3.0
+        },
+        "target_transform": "none"
+      },
+      "proposal_parent_diff": {
+        "semantic_change": true,
+        "changes": [
+          {
+            "path": "cleaning",
+            "before_present": false,
+            "after": {
+              "method": "iqr",
+              "action": "downweight",
+              "columns": "auto",
+              "max_fraction": 0.05,
+              "min_rows": 20,
+              "min_per_class": 2,
+              "downweight_factor": 0.25,
+              "threshold": 3.0
+            }
+          }
+        ],
+        "candidate_fingerprint": "89f95927b4870235",
+        "parent_fingerprint": "7af5ad2756be7769"
+      },
+      "proposal_provenance": {
+        "schema_version": 1,
+        "stage": "planner_acceptance_before_queue",
+        "raw_proposal_sha256": "3f4722aec4442dca54f5ea43043968f39efda04cebf8fef6fd1303adeb671ec9",
+        "resolved_recipe_sha256": "da5a425d897a75005fb5e22744d5695eb4e1a2920cfe5e6f54583819137e7770",
+        "normalized_recipe_sha256": "4995bfdfa476fff018be4fdc0c377808b1cd2e63ba03c0475dfcf191999c4ee9",
+        "raw_parent_id": "t006_8c73230e",
+        "proposal_index": 0,
+        "call": 1,
+        "request_sha256": "75b18416ca39ba48619e8f131f5eb737b73498b857668c5f731f73e8c7c229df",
+        "documented_normalizations": []
+      }
+    },
+    {
+      "family": "lightgbm",
+      "params": {
+        "n_estimators": 1500,
+        "num_leaves": 63,
+        "learning_rate": 0.04,
+        "min_child_samples": 35,
+        "reg_lambda": 5.0,
+        "colsample_bytree": 0.9
+      },
+      "features": {
+        "temporal_history": {
+          "time_column": "Year_Factor",
+          "keys": [
+            [
+              "floor_area",
+              "building_class",
+              "State_Factor",
+              "facility_type",
+              "year_built"
+            ]
+          ],
+          "smoothing": 2.0
+        },
+        "missing_indicators": true,
+        "missing_count": true
+      },
+      "target_transform": "none",
+      "class_weight_power": 0.0,
+      "hypothesis": "t003/t006 error slices flag missingness slices (e.g. year_built missing, loss_ratio 1.71 in t006), and the current recipe disables missing indicators; adding missing_count and missing_indicators may let the model separate missing-value groups and reduce slice loss. Refuted if the paired comparison against t005 shows no RMSE gain.",
+      "parent_id": "t005_27a1efac",
+      "reference_ids": [],
+      "origin": "llm",
+      "evidence_claims": [
+        {
+          "fact_id": "t005_27a1efac:score",
+          "value": 34.077832491548676
+        },
+        {
+          "fact_id": "t005_27a1efac:parent_comparison.utility_delta",
+          "value": 9.909334476878804
+        },
+        {
+          "fact_id": "t006_8c73230e:score",
+          "value": 33.862973292156845
+        }
+      ],
+      "column_validation": {
+        "status": "deferred",
+        "reason": "requires_actual_temporal_representation"
+      },
+      "evidence_audit": {
+        "status": "passed",
+        "passed": true,
+        "checks": [
+          {
+            "claim_index": 0,
+            "passed": true,
+            "fact_id": "t005_27a1efac:score",
+            "observed_value": 34.077832491548676,
+            "claimed_value": 34.077832491548676
+          },
+          {
+            "claim_index": 1,
+            "passed": true,
+            "fact_id": "t005_27a1efac:parent_comparison.utility_delta",
+            "observed_value": 9.909334476878804,
+            "claimed_value": 9.909334476878804
+          },
+          {
+            "claim_index": 2,
+            "passed": true,
+            "fact_id": "t006_8c73230e:score",
+            "observed_value": 33.862973292156845,
+            "claimed_value": 33.862973292156845
+          }
+        ],
+        "errors": [],
+        "claims_checked": 3,
+        "facts_available": 146,
+        "claim_requirement_active": true,
+        "scope": "Structured observed-fact citations only; free-form reasoning and causal claims are not verified.",
+        "call": 1,
+        "request_sha256": "75b18416ca39ba48619e8f131f5eb737b73498b857668c5f731f73e8c7c229df",
+        "observed_facts_sha256": "43a922afa6d94c7baa534ab9812bbec3659ae04ccb09e6e78133e2a7989e76a3"
+      },
+      "effective_config": {
+        "family": "lightgbm",
+        "params": {
+          "n_estimators": 1500,
+          "learning_rate": 0.04,
+          "num_leaves": 63,
+          "min_child_samples": 35,
+          "colsample_bytree": 0.9,
+          "subsample": 0.85,
+          "subsample_freq": 1,
+          "reg_alpha": 0.05,
+          "reg_lambda": 5.0,
+          "max_bin": 255,
+          "max_depth": -1,
+          "min_child_weight": 0.001,
+          "min_split_gain": 0.0,
+          "early_stopping_rounds": 75,
+          "residual_loss": "squared"
+        },
+        "features": {
+          "temporal_history": {
+            "time_column": "Year_Factor",
+            "keys": [
+              [
+                "floor_area",
+                "building_class",
+                "State_Factor",
+                "facility_type",
+                "year_built"
+              ]
+            ],
+            "smoothing": 2.0
+          },
+          "missing_indicators": true,
+          "missing_count": true,
+          "domain_weighting": "none",
+          "frequency_encoding": false,
+          "row_aggregates": false,
+          "drop_constant": true,
+          "numeric_coercion": true,
+          "parse_datetimes": false,
+          "numeric_coercion_threshold": 0.98,
+          "max_categories": 4096,
+          "min_category_count": 1,
+          "log_skew": false,
+          "category_interactions": false,
+          "pairwise": []
+        },
+        "target_transform": "none"
+      },
+      "proposal_parent_diff": {
+        "semantic_change": true,
+        "changes": [
+          {
+            "path": "features.missing_count",
+            "before": false,
+            "after": true
+          },
+          {
+            "path": "features.missing_indicators",
+            "before": false,
+            "after": true
+          }
+        ],
+        "candidate_fingerprint": "da7ec07c8e79b410",
+        "parent_fingerprint": "7272968130fa3ac0"
+      },
+      "proposal_provenance": {
+        "schema_version": 1,
+        "stage": "planner_acceptance_before_queue",
+        "raw_proposal_sha256": "c6da3ccc1e4be7583bd2c92d8eb4b87bab9eec8a5c76d2fab535e9334d993286",
+        "resolved_recipe_sha256": "414caca73b68b52b54351cfe79a1f55f755e68261f84cd91513c3fa24227042b",
+        "normalized_recipe_sha256": "414caca73b68b52b54351cfe79a1f55f755e68261f84cd91513c3fa24227042b",
+        "raw_parent_id": "t005_27a1efac",
+        "proposal_index": 1,
+        "call": 1,
+        "request_sha256": "75b18416ca39ba48619e8f131f5eb737b73498b857668c5f731f73e8c7c229df",
+        "documented_normalizations": []
+      }
+    }
+  ],
+  "actions": [],
+  "rejections": [],
+  "raw_rejections": 0,
+  "max_batch_obeyed": true,
+  "citations_bound": true,
+  "accepted_fingerprints": [
+    "89f95927b4870235",
+    "da7ec07c8e79b410"
+  ],
+  "pending_semantic_fingerprints": [],
+  "delivered_pending_semantic_fingerprints": [],
+  "no_pending_duplicates": true,
+  "no_measured_duplicates": true,
+  "wall_seconds": 11.742897648990038,
+  "completed_utc": "2026-10-24T23:29:33.928607+00:00"
+}

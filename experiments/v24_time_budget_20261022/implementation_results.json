@@ -1,0 +1,80 @@
+{
+  "created_at_utc": "2026-10-22T17:30:17.346938+00:00",
+  "version": "v24_time_budget",
+  "implemented": [
+    "Time-budget mode is the default; explicit numeric overrides remain binding.",
+    "Rolling reservation covers LLM hypothesis, optional code, primary fit, matched checks and feedback; final review and completion remain reserved.",
+    "Before continuing, cost estimates are refreshed from observed model and API runtimes.",
+    "Old count defaults remain available only in count mode; time mode uses high emergency caps.",
+    "Long histories and recipe ancestry support emergency-scale trials without recursive traversal overflow.",
+    "Retained prediction storage has a conservative admission guard; this is not a total-RSS guarantee."
+  ],
+  "requirements_changed": false,
+  "default_resources": {
+    "threads": 8,
+    "memory_mb": 32768,
+    "wall_seconds": 10620
+  },
+  "production_network": "Only configured organizer LLM API; no runtime search or downloads added.",
+  "tests": {
+    "count": 1190,
+    "status": "OK",
+    "seconds": 75.26,
+    "log": "full_suite_final.log"
+  },
+  "archive": {
+    "path": "frankenml_v24_time_candidate_flat.zip",
+    "sha256": "95998dc258f791a9be2f985f86fc28aa3e61fbb80bdd119dca14058da5b8c447",
+    "status": "experimental_time_policy_candidate_not_quality_winner"
+  },
+  "live": {
+    "status": "passed_runtime",
+    "wall_seconds": 497.32916330199805,
+    "engine_wall_seconds": 496.59853350999765,
+    "budget_seconds": 600,
+    "returncode": 0,
+    "primary_trials_attempted": 236,
+    "primary_trials_successful": 236,
+    "secondary_fits": 16,
+    "llm_model": "mimo-v2.6-flash",
+    "llm_http_calls": 8,
+    "llm_parsed_calls": 6,
+    "llm_parse_errors": 2,
+    "llm_rejected_proposals": {
+      "feature_request_schema": 1
+    },
+    "final_review_status": "accepted",
+    "final_review_fact_claims_checked": 24,
+    "search_stop_reason": "wall_reserve",
+    "max_launcher_tree_rss_mb": 534.69921875,
+    "full_refit_enabled": false,
+    "outer_evaluation_performed": false,
+    "quality_gain_established": false,
+    "notes": [
+      "Synthetic runtime check on 600 training rows and 160 prediction rows, not a quality benchmark.",
+      "The configured deadline is a ceiling; conservative reserves can end search before it.",
+      "Three coordinator feedback cycles closed; this is not three successfully accepted LLM decisions.",
+      "Eight HTTP calls returned successfully, six parsed successfully; one parsed proposal was rejected by schema.",
+      "No fresh full-budget 2h57m quality comparison was run in this change."
+    ]
+  },
+  "subset_screening": {
+    "status": "researched_and_designed_not_implemented",
+    "research": "subset_screening_research.json",
+    "conclusion": "Multi-fidelity screening is valid; no universal minimum sample size guarantees generalization. Finalists must be tested at full fidelity."
+  },
+  "limitations": [
+    "Full official container was not rebuilt; installed directly used pinned versions and allowed imports were verified.",
+    "No higher competition score or quality improvement is established by this runtime smoke."
+  ],
+  "independent_live_audit": {
+    "path": "live_time_smoke/live_audit.json",
+    "sha256": "5412853afb03b58b846adc4235491fb30094ba2fd21d79eb81348f4d34b9b2e7",
+    "status": "passed_runtime",
+    "final_llm_ancestry_weight": 0.0,
+    "submission_shape": [
+      160,
+      1
+    ]
+  }
+}

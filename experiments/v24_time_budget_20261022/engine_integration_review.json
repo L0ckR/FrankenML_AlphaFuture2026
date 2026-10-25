@@ -1,0 +1,55 @@
+{
+  "schema_version": 1,
+  "created_at": "2026-10-22T17:18:42.240798+00:00",
+  "scope": "Independent source review and metadata-only capacity tests; no API, estimator fits, raw data or evaluator reads.",
+  "sources_at_review": {
+    "src/frankenml_config.py": "fabcda8cb22ea2027d9ed5dff7a69a03aff45c6184f49e1cd45ba728bfaf2f67",
+    "src/frankenml_engine.py": "c8237c13f040bbb05ec72c2b99c4d981fda5c28d8203e795606bc60ef43a113d",
+    "src/frankenml_async.py": "d02e83c4a51a21a4ba36a3392970a0b66bddbcf7bc8b252c83ea8cd5130a7f0b",
+    "src/frankenml_harness.py": "2337af59ceb613b0bb08c63aa5126209563a8a65e2b44b1120764b4942ed58c6",
+    "tests/test_harness_capacity_v24.py": "f9614d22efec8818b9ef7182e30c17b635a059507b0a44c27328584ec6469500",
+    "src/frankenml_tuning.py": "c0890c4cc8f445997170cb20180f44791b76322fd4a89fb77f8b3fb3ee575d44",
+    "src/frankenml_search.py": "d9292658e7e1b922abe7912485b90821834b0aed144a940ee58c2512b91c3b6c"
+  },
+  "source_changes_owned": [
+    "src/frankenml_harness.py",
+    "tests/test_harness_capacity_v24.py"
+  ],
+  "blocking_findings": [
+    {
+      "status": "resolved_in_reviewed_source",
+      "original": "History above2048 records and lifecycle above4096 intervals raised exceptions before the new10000 primary emergency ceiling. Recursive ancestry also rejected valid chains above256 records.",
+      "change": "History and iterative complete ancestry bounded at10000; observation hash-only metadata at16MiB; lifecycle at65536 with constant-time seen identity checks. No relevant identity or adverse evidence truncation."
+    }
+  ],
+  "verification": {
+    "command": "env PYTHONDONTWRITEBYTECODE=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONPATH=tests:src taskset -c15 nice -n19 .venv/bin/python -m unittest test_harness_capacity_v24 test_harness_admission_v23 -v",
+    "tests": 37,
+    "new_tests": 7,
+    "passed": 37,
+    "seconds": 2.386,
+    "boundaries": [
+      "10000-record real observation retains all hashes and excludes raw profile",
+      "1200-level actual snapshot and candidate revalidation; mutation of first ancestor rejected",
+      "10000-level iterative ancestry with shared references",
+      "unknown ancestors, cycles and references above16 reject",
+      "65536 real lifecycle start/finish events, duplicate and overflow reject",
+      "Observation above16MiB rejects",
+      "All30 prior admission, adverse evidence, lease and journal tests pass"
+    ]
+  },
+  "other_review_results": [
+    "No concrete additional blocker found in time-default Config, explicit primary/secondary limits, default sync adaptive coordinator routing, reserved review/refit budgets or fresh-cost continuation promotion.",
+    "Time warmup uses3 measured attempts rather than a fraction of the large emergency ceiling. Planner still requires a successful parent before admission.",
+    "Config/Engine changes do not relax supervised confirmation or publication eligibility. These remain separate from admission and measured paired diagnostics.",
+    "New storage gate explicitly estimates retained prediction arrays only; worker RSS enforcement remains separate.",
+    "Optuna MAX_TOTAL_ASKS200 remains a local proposer cap. Graph.next proceeds to mutations and family expansion when it returns None; no global stop inferred.",
+    "Legacy sync loop remains a compatibility path. Time adaptive sync and async use the complete-cycle coordinator; this review does not claim identical behavior across legacy/adaptive modes."
+  ],
+  "limitations": [
+    "No benchmark, API or quality improvement measured by this review.",
+    "Timing reservations are conservative estimates with hard worker/HTTP timeouts, not guarantees of fit completion.",
+    "Bounded metadata and storage guards can still stop work; exhaustion must not be reported as sufficient search or optimality.",
+    "Reviewed file hashes record a point in concurrent development, not a frozen release."
+  ]
+}

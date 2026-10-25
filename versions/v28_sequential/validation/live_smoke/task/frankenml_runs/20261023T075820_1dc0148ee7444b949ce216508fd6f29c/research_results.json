@@ -1,0 +1,448 @@
+[
+  {
+    "trial_id": "research_000",
+    "tool": "validate_recipe_pair",
+    "action": {
+      "tool": "validate_recipe_pair",
+      "trial_id": "t003_0941186d",
+      "baseline_trial_id": "t000_626acf70"
+    },
+    "status": "ok",
+    "score": null,
+    "utility": null,
+    "scope": "adaptive diagnostic on supplied training data; never outer/test labels",
+    "evidence_audit": null,
+    "reason": "Bounded automatic eligibility check against the strongest pure-builtin single recipe",
+    "acceptance_criterion": null,
+    "initiator": "automatic_midsearch_check",
+    "validation_plan": {
+      "available": true,
+      "status": "available",
+      "scope": "primary_training_only",
+      "purpose": "additional_development_diagnostics",
+      "seed": 20261028,
+      "requested_folds": 2,
+      "bounded_max_folds": 2,
+      "primary_training_rows": 384,
+      "primary_validation_rows_excluded": 96,
+      "source_signature": "3b62edf97da940af24c084193f19499c2e076c491d5d4ceb1db7f59b716cae22",
+      "n_components": 384,
+      "explicit_groups": false,
+      "primary_validation_labels_used": false,
+      "class_coverage_policy": "every_primary_training_class_on_both_sides",
+      "n_classes": 3,
+      "rejected_folds": [],
+      "limitations": [
+        "Secondary folds reuse primary training data and provide adaptive development evidence, not unseen test evidence.",
+        "Fold scores are correlated; their mean/minimum and sign consistency do not establish statistical significance.",
+        "These splits do not form an OOF feature contract and do not change primary model selection.",
+        "Exact duplicate grouping does not identify every latent entity or near-duplicate; supply known groups when available."
+      ],
+      "cv_requested": false,
+      "full_cv_coverage": false,
+      "validation_scheme": "legacy_additional_holdouts",
+      "kind": "stratified_component_holdout",
+      "independent_components_per_class": [
+        147,
+        125,
+        112
+      ],
+      "stratification_n_splits": 5,
+      "folds_created": 2,
+      "validation_coverage": {
+        "rows_covered": 154,
+        "primary_training_rows": 384,
+        "fraction": 0.4010416666666667,
+        "rows_validated_more_than_once": 0,
+        "validation_sets_disjoint": true,
+        "every_primary_training_row_exactly_once": false
+      },
+      "requested_folds_complete": true,
+      "plan_identity_sha256": "03dd7bbea5a616d24765792c8ea4d9085b670db7079f3d28985ec4264e5bbdcd",
+      "reason": null
+    },
+    "wall_reservations": {
+      "feedback_seconds": 24.0,
+      "followup_fit_seconds": 10.0,
+      "refit_and_review_seconds": 58.53125,
+      "tool_budget_seconds": 60.0
+    },
+    "per_fit_time_cap_seconds": 15.0,
+    "evaluations": {
+      "candidate": [
+        {
+          "fold_id": "secondary_01",
+          "fit_trial_id": "research_000_f0_candidate",
+          "split_hash": "26df0bfb5d3da4b32f69cb846f2c2026db51de14758be718a56cc432e20075f2",
+          "status": "ok",
+          "metric": "macro_f1",
+          "score": 0.9366636931311328,
+          "time_cap_seconds": 15.0,
+          "cached_fit": false,
+          "execution_identity": {
+            "recipe": {
+              "family": "lightgbm",
+              "params": {
+                "n_estimators": 1200,
+                "learning_rate": 0.05,
+                "num_leaves": 31,
+                "min_child_samples": 25,
+                "colsample_bytree": 0.9,
+                "subsample": 0.85,
+                "subsample_freq": 1,
+                "reg_alpha": 0.05,
+                "reg_lambda": 2.0,
+                "max_bin": 127,
+                "max_depth": -1,
+                "min_child_weight": 0.001,
+                "min_split_gain": 0.0,
+                "early_stopping_rounds": 75,
+                "residual_loss": "squared"
+              },
+              "features": {
+                "pairwise": [
+                  {
+                    "left": "first_signal",
+                    "right": "second_signal",
+                    "op": "difference"
+                  }
+                ],
+                "domain_weighting": "none",
+                "frequency_encoding": false,
+                "row_aggregates": false,
+                "drop_constant": true,
+                "numeric_coercion": true,
+                "parse_datetimes": false,
+                "missing_count": false,
+                "missing_indicators": false,
+                "numeric_coercion_threshold": 0.98,
+                "max_categories": 4096,
+                "min_category_count": 1,
+                "log_skew": false,
+                "category_interactions": false,
+                "max_pairwise_features": 12
+              },
+              "target_transform": "none",
+              "class_weight_power": 0.0
+            },
+            "split_hash": "26df0bfb5d3da4b32f69cb846f2c2026db51de14758be718a56cc432e20075f2",
+            "seed": 20261028,
+            "threads": 1,
+            "memory_mb": 4096,
+            "time_cap_seconds": 15.0
+          },
+          "execution_identity_sha256": "f1d78c31415afd0a62087bd601cea2775a00bf0e0f29644f28c8b8667ff791fc"
+        },
+        {
+          "fold_id": "secondary_02",
+          "fit_trial_id": "research_000_f1_candidate",
+          "split_hash": "1d396b66aefc9b345a5869b1870b04d19102f77ca08dc489aa88583d4706724c",
+          "status": "ok",
+          "metric": "macro_f1",
+          "score": 0.9034595034595035,
+          "time_cap_seconds": 15.0,
+          "cached_fit": false,
+          "execution_identity": {
+            "recipe": {
+              "family": "lightgbm",
+              "params": {
+                "n_estimators": 1200,
+                "learning_rate": 0.05,
+                "num_leaves": 31,
+                "min_child_samples": 25,
+                "colsample_bytree": 0.9,
+                "subsample": 0.85,
+                "subsample_freq": 1,
+                "reg_alpha": 0.05,
+                "reg_lambda": 2.0,
+                "max_bin": 127,
+                "max_depth": -1,
+                "min_child_weight": 0.001,
+                "min_split_gain": 0.0,
+                "early_stopping_rounds": 75,
+                "residual_loss": "squared"
+              },
+              "features": {
+                "pairwise": [
+                  {
+                    "left": "first_signal",
+                    "right": "second_signal",
+                    "op": "difference"
+                  }
+                ],
+                "domain_weighting": "none",
+                "frequency_encoding": false,
+                "row_aggregates": false,
+                "drop_constant": true,
+                "numeric_coercion": true,
+                "parse_datetimes": false,
+                "missing_count": false,
+                "missing_indicators": false,
+                "numeric_coercion_threshold": 0.98,
+                "max_categories": 4096,
+                "min_category_count": 1,
+                "log_skew": false,
+                "category_interactions": false,
+                "max_pairwise_features": 12
+              },
+              "target_transform": "none",
+              "class_weight_power": 0.0
+            },
+            "split_hash": "1d396b66aefc9b345a5869b1870b04d19102f77ca08dc489aa88583d4706724c",
+            "seed": 20261028,
+            "threads": 1,
+            "memory_mb": 4096,
+            "time_cap_seconds": 15.0
+          },
+          "execution_identity_sha256": "81af5dff939c0eced452ff7072070054f9015365dc446abb31b332dd6b50db88"
+        }
+      ],
+      "baseline": [
+        {
+          "fold_id": "secondary_01",
+          "fit_trial_id": "research_000_f0_baseline",
+          "split_hash": "26df0bfb5d3da4b32f69cb846f2c2026db51de14758be718a56cc432e20075f2",
+          "status": "ok",
+          "metric": "macro_f1",
+          "score": 0.9034391534391535,
+          "time_cap_seconds": 15.0,
+          "cached_fit": false,
+          "execution_identity": {
+            "recipe": {
+              "family": "lightgbm",
+              "params": {
+                "n_estimators": 1200,
+                "learning_rate": 0.05,
+                "num_leaves": 31,
+                "min_child_samples": 25,
+                "colsample_bytree": 0.9,
+                "subsample": 0.85,
+                "subsample_freq": 1,
+                "reg_alpha": 0.05,
+                "reg_lambda": 2.0,
+                "max_bin": 127,
+                "max_depth": -1,
+                "min_child_weight": 0.001,
+                "min_split_gain": 0.0,
+                "early_stopping_rounds": 75,
+                "residual_loss": "squared"
+              },
+              "features": {
+                "domain_weighting": "none",
+                "frequency_encoding": false,
+                "row_aggregates": false,
+                "drop_constant": true,
+                "numeric_coercion": true,
+                "parse_datetimes": false,
+                "missing_count": false,
+                "missing_indicators": false,
+                "numeric_coercion_threshold": 0.98,
+                "max_categories": 4096,
+                "min_category_count": 1,
+                "log_skew": false,
+                "category_interactions": false,
+                "pairwise": []
+              },
+              "target_transform": "none",
+              "class_weight_power": 0.0
+            },
+            "split_hash": "26df0bfb5d3da4b32f69cb846f2c2026db51de14758be718a56cc432e20075f2",
+            "seed": 20261028,
+            "threads": 1,
+            "memory_mb": 4096,
+            "time_cap_seconds": 15.0
+          },
+          "execution_identity_sha256": "81722c66de34d2c2a7bab9706ff40f9f590d35745f9fbbcb74d273d7db57ac3e"
+        },
+        {
+          "fold_id": "secondary_02",
+          "fit_trial_id": "research_000_f1_baseline",
+          "split_hash": "1d396b66aefc9b345a5869b1870b04d19102f77ca08dc489aa88583d4706724c",
+          "status": "ok",
+          "metric": "macro_f1",
+          "score": 0.9190645955351838,
+          "time_cap_seconds": 15.0,
+          "cached_fit": false,
+          "execution_identity": {
+            "recipe": {
+              "family": "lightgbm",
+              "params": {
+                "n_estimators": 1200,
+                "learning_rate": 0.05,
+                "num_leaves": 31,
+                "min_child_samples": 25,
+                "colsample_bytree": 0.9,
+                "subsample": 0.85,
+                "subsample_freq": 1,
+                "reg_alpha": 0.05,
+                "reg_lambda": 2.0,
+                "max_bin": 127,
+                "max_depth": -1,
+                "min_child_weight": 0.001,
+                "min_split_gain": 0.0,
+                "early_stopping_rounds": 75,
+                "residual_loss": "squared"
+              },
+              "features": {
+                "domain_weighting": "none",
+                "frequency_encoding": false,
+                "row_aggregates": false,
+                "drop_constant": true,
+                "numeric_coercion": true,
+                "parse_datetimes": false,
+                "missing_count": false,
+                "missing_indicators": false,
+                "numeric_coercion_threshold": 0.98,
+                "max_categories": 4096,
+                "min_category_count": 1,
+                "log_skew": false,
+                "category_interactions": false,
+                "pairwise": []
+              },
+              "target_transform": "none",
+              "class_weight_power": 0.0
+            },
+            "split_hash": "1d396b66aefc9b345a5869b1870b04d19102f77ca08dc489aa88583d4706724c",
+            "seed": 20261028,
+            "threads": 1,
+            "memory_mb": 4096,
+            "time_cap_seconds": 15.0
+          },
+          "execution_identity_sha256": "4e1dad315b8356c93777cee1ccfe69d3bebaa219d7e7779eeea706b8d4062f94"
+        }
+      ]
+    },
+    "new_training_performed": true,
+    "actual_model_fits": 4,
+    "reused_model_fits": 0,
+    "diagnostics": {
+      "validation_audit": {
+        "available": true,
+        "scope": "paired_secondary_development_folds",
+        "folds": [
+          {
+            "fold_id": "secondary_01",
+            "split_hash": "26df0bfb5d3da4b32f69cb846f2c2026db51de14758be718a56cc432e20075f2",
+            "candidate_status": "ok",
+            "parent_status": "ok",
+            "available": true,
+            "candidate_score": 0.9366636931311328,
+            "parent_score": 0.9034391534391535,
+            "metric": "macro_f1",
+            "candidate_utility": 0.9366636931311328,
+            "parent_utility": 0.9034391534391535,
+            "utility_gain": 0.03322453969197936
+          },
+          {
+            "fold_id": "secondary_02",
+            "split_hash": "1d396b66aefc9b345a5869b1870b04d19102f77ca08dc489aa88583d4706724c",
+            "candidate_status": "ok",
+            "parent_status": "ok",
+            "available": true,
+            "candidate_score": 0.9034595034595035,
+            "parent_score": 0.9190645955351838,
+            "metric": "macro_f1",
+            "candidate_utility": 0.9034595034595035,
+            "parent_utility": 0.9190645955351838,
+            "utility_gain": -0.015605092075680282
+          }
+        ],
+        "paired_folds": 2,
+        "missing_or_failed_folds": 0,
+        "requested_folds": 2,
+        "unobserved_requested_folds": 0,
+        "complete_requested_folds": true,
+        "validation_scheme": "legacy_additional_holdouts",
+        "full_cv_coverage": false,
+        "mean_utility_gain": 0.008809723808149539,
+        "std_utility_gain": 0.02441481588382982,
+        "std_ddof": 0,
+        "min_utility_gain": -0.015605092075680282,
+        "max_utility_gain": 0.03322453969197936,
+        "improved_folds": 1,
+        "worsened_folds": 1,
+        "unchanged_folds": 0,
+        "stability": "mixed",
+        "fold_weighting": "equal_successfully_paired_folds",
+        "statistical_significance_established": false,
+        "limitations": [
+          "Secondary folds reuse primary training data and provide adaptive development evidence, not unseen test evidence.",
+          "Fold scores are correlated; their mean/minimum and sign consistency do not establish statistical significance.",
+          "These splits do not form an OOF feature contract and do not change primary model selection.",
+          "Exact duplicate grouping does not identify every latent entity or near-duplicate; supply known groups when available."
+        ]
+      }
+    },
+    "elapsed_seconds": 3.79012812700239
+  },
+  {
+    "trial_id": "research_001",
+    "tool": "validate_recipe_pair",
+    "action": {
+      "tool": "validate_recipe_pair",
+      "trial_id": "t006_4403317a",
+      "baseline_trial_id": "t000_626acf70"
+    },
+    "status": "unavailable",
+    "score": null,
+    "utility": null,
+    "scope": "adaptive diagnostic on supplied training data; never outer/test labels",
+    "evidence_audit": null,
+    "reason": "Insufficient budget for a paired comparison while preserving feedback, follow-up fit, review and refit",
+    "acceptance_criterion": null,
+    "initiator": "automatic_finalist_check",
+    "validation_plan": {
+      "available": true,
+      "status": "available",
+      "scope": "primary_training_only",
+      "purpose": "additional_development_diagnostics",
+      "seed": 20261028,
+      "requested_folds": 2,
+      "bounded_max_folds": 2,
+      "primary_training_rows": 384,
+      "primary_validation_rows_excluded": 96,
+      "source_signature": "3b62edf97da940af24c084193f19499c2e076c491d5d4ceb1db7f59b716cae22",
+      "n_components": 384,
+      "explicit_groups": false,
+      "primary_validation_labels_used": false,
+      "class_coverage_policy": "every_primary_training_class_on_both_sides",
+      "n_classes": 3,
+      "rejected_folds": [],
+      "limitations": [
+        "Secondary folds reuse primary training data and provide adaptive development evidence, not unseen test evidence.",
+        "Fold scores are correlated; their mean/minimum and sign consistency do not establish statistical significance.",
+        "These splits do not form an OOF feature contract and do not change primary model selection.",
+        "Exact duplicate grouping does not identify every latent entity or near-duplicate; supply known groups when available."
+      ],
+      "cv_requested": false,
+      "full_cv_coverage": false,
+      "validation_scheme": "legacy_additional_holdouts",
+      "kind": "stratified_component_holdout",
+      "independent_components_per_class": [
+        147,
+        125,
+        112
+      ],
+      "stratification_n_splits": 5,
+      "folds_created": 2,
+      "validation_coverage": {
+        "rows_covered": 154,
+        "primary_training_rows": 384,
+        "fraction": 0.4010416666666667,
+        "rows_validated_more_than_once": 0,
+        "validation_sets_disjoint": true,
+        "every_primary_training_row_exactly_once": false
+      },
+      "requested_folds_complete": true,
+      "plan_identity_sha256": "03dd7bbea5a616d24765792c8ea4d9085b670db7079f3d28985ec4264e5bbdcd",
+      "reason": null
+    },
+    "wall_reservations": {
+      "feedback_seconds": 0.0,
+      "followup_fit_seconds": 0.0,
+      "refit_and_review_seconds": 58.53125,
+      "tool_budget_seconds": 4.524754933001532
+    },
+    "elapsed_seconds": 0.051091432993416674
+  }
+]

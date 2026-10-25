@@ -1,0 +1,93 @@
+"""Trusted ML worker. Generated Python is never executed in this process.
+
+    python -m frankenml_worker request.json
+
+The planner can propose whitelisted model settings; the worker owns all training
+and the parent owns scoring. Custom feature programs run in a separate process
+with feature-only inputs, through sandbox.transform_features_isolated.
+"""
+from __future__ import annotations
+
+import json
+import os
+import pickle
+import sys
+import time
+import traceback
+from pathlib import Path
+
+
+def main(request_path: Path):
+    request = json.loads(Path(request_path).read_text())
+    toolkit_enabled = request.get("toolkit_enabled", True)
+    if not isinstance(toolkit_enabled, bool):
+        raise ValueError("Trusted toolkit_enabled must be Boolean")
+    os.environ["FRANKEN_LLM_TOOLKIT"] = "1" if toolkit_enabled else "0"
+    directory = Path(request["work_dir"]).resolve()
+    started = time.monotonic()
+    threads = int(request.get("threads", 8))
+    for name in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "NUMEXPR_NUM_THREADS"):
+        os.environ[name] = str(threads)
+    os.environ["MPLCONFIGDIR"] = str(directory / "mpl_config")
+    from frankenml_sandbox import install_worker_isolation
+    isolation = install_worker_isolation(directory, Path(request["package_root"]), generated_code=False)
+    # Inputs come from the engine, not from generated code or a remote source.
+    with (directory / "input.pkl").open("rb") as inp:
+        data = pickle.load(inp)
+    from threadpoolctl import threadpool_limits
+    from frankenml_models import fit_predict
+    import numpy as np
+
+    with threadpool_limits(limits=threads):
+        result = fit_predict(
+            data["X_train"], data["y_train"], data.get("X_valid"), data["X_test"],
+            y_valid=data.get("y_valid"), task_type=request["task_type"],
+            metric=request["metric"], n_classes=request.get("n_classes", 0),
+            candidate=request["candidate"], seed=request["seed"], threads=threads,
+            max_seconds=request["max_seconds"],
+            groups_train=data.get("groups_train"), groups_valid=data.get("groups_valid"),
+            task_metadata=request.get("task_metadata"),
+        )
+    outputs = {"test_pred": result["test_pred"]}
+    if result.get("valid_pred") is not None:
+        outputs["valid_pred"] = result["valid_pred"]
+    if data.get("X_confirmation") is not None:
+        # Prediction-only rows: no confirmation labels or metric enter fitting.
+        if request["task_type"] != "ranking":
+            raise ValueError("Confirmation transport is restricted to query ranking")
+        outputs["confirmation_pred"] = result["model"].predict(data["X_confirmation"])
+    if request["task_type"] == "anomaly_detection" and data.get("X_valid") is not None:
+        from frankenml_anomaly import perturbation_probe
+        try:
+            result.setdefault("metadata", {})["perturbation_probe"] = perturbation_probe(
+                result["model"], data["X_train"], data["X_valid"], result["valid_pred"], request["seed"])
+        except (ValueError, TypeError, ArithmeticError) as exc:
+            result.setdefault("metadata", {})["perturbation_probe"] = {
+                "available": False, "reason": type(exc).__name__}
+    np.savez_compressed(directory / "predictions.npz", **outputs)
+    if request.get("save_model", True):
+        # The parent never unpickles a file produced by arbitrary Python.
+        with (directory / "model.pkl").open("wb") as out:
+            pickle.dump(result["model"], out, protocol=pickle.HIGHEST_PROTOCOL)
+    report = {k: result.get(k) for k in ("best_iteration", "feature_importance", "fit_seconds", "metadata")}
+    report["actual_training_rows"] = len(data["X_train"])
+    report["actual_training_target_rows"] = len(data["y_train"]) if data["y_train"] is not None else 0
+    report["actual_validation_rows"] = len(data["X_valid"]) if data.get("X_valid") is not None else 0
+    report["actual_test_rows"] = len(data["X_test"])
+    report["actual_confirmation_rows"] = len(data["X_confirmation"]) if data.get("X_confirmation") is not None else 0
+    report["worker_elapsed_seconds"] = time.monotonic() - started
+    report["toolkit_enabled"] = toolkit_enabled
+    report["isolation"] = isolation
+    from frankenml_journal import atomic_json
+    atomic_json(directory / "result.json", report)
+    print(json.dumps({"status": "ok", "seconds": report["worker_elapsed_seconds"],
+                      "best_iteration": report["best_iteration"]}), flush=True)
+
+
+if __name__ == "__main__":
+    try:
+        main(Path(sys.argv[1]))
+    except Exception:
+        traceback.print_exc()
+        raise
+

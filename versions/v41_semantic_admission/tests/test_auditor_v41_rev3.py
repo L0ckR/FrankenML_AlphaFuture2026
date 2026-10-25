@@ -1,0 +1,282 @@
+"""Offline wire/body and unchanged qualification guard checks."""
+import copy
+import hashlib
+import importlib.util
+import json
+import os
+from pathlib import Path
+import tempfile
+import time
+import unittest
+from unittest.mock import patch
+
+ROOT = Path(__file__).resolve().parents[3]
+spec = importlib.util.spec_from_file_location("_test_v41_qualifier", ROOT / "scripts/audit_v41_rev3_tools.py")
+audit = importlib.util.module_from_spec(spec); spec.loader.exec_module(audit)
+ARCHIVE = ROOT / "submissions/frankenml_solution_v41_rev8_temporal_admission_candidate_flat.zip"
+
+
+class NativeWireTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory(); self.addCleanup(self.tmp.cleanup)
+        self.modules = audit.consumer_module().archive_modules(ARCHIVE, audit.ARCHIVE_SHA256["v41"])
+        _, self.llm = self.modules.__enter__(); self.addCleanup(self.modules.__exit__, None, None, None)
+        self.env = patch.dict(os.environ, {"OPENAI_API_KEY": "synthetic-offline-only",
+            "OPENAI_MODEL": "mimo-v2.6-flash", "OPENAI_BASE_URL": "https://opencode.ai/inference/go/openai/v1",
+            "FRANKEN_LLM_WIRE_POLICY": "fast_json"}, clear=True)
+        self.env.start(); self.addCleanup(self.env.stop)
+        self.task = {"task_type": "regression", "metric": "rmse", "research_contract": "verified_evidence_v1"}
+
+    def fixture(self, retry=False):
+        planner = self.llm.Planner(self.task, Path(self.tmp.name) / str(time.monotonic_ns()),
+            time.monotonic() + 10800, loop="adaptive")
+        calls = []
+        async def reply(body, timeout):
+            calls.append(body)
+            text = '{"child":{}}' if retry and len(calls) == 1 else '{"candidates":[]}'
+            return {"model": "mimo-v2.6-flash", "choices": [{"message": {"content": text}, "finish_reason": "stop"}],
+                "usage": {"prompt_tokens": 2, "completion_tokens": 2}}
+        with patch.object(planner, "_sdk_chat", side_effect=reply), patch.object(self.llm, "_http_request", side_effect=AssertionError("network forbidden")):
+            planner._chat("planner", {"task": self.task, "observed_facts": []})
+        return [json.loads(line) for line in (planner.work_dir / "llm_events.jsonl").read_text().splitlines()], planner.summary()
+
+    def proof(self, events, usage):
+        return audit.native_json_wire_audit(events, self.llm, task=self.task, usage=usage)
+
+    def test_exact_native_body_and_schema_retry_are_recomputed(self):
+        for retry in (False, True):
+            events, usage = self.fixture(retry)
+            proof = self.proof(events, usage)
+            self.assertTrue(proof["passed"], proof)
+            self.assertEqual(len(proof["verified_requests"]), 2 if retry else 1)
+
+    def test_both_digests_and_payload_are_mandatory(self):
+        for key in ("request_sha256", "wire_body_sha256", "payload_sha256", "message_sha256"):
+            events, usage = self.fixture()
+            next(e for e in events if e["event"] == "request")[key] = "0" * 64
+            self.assertFalse(self.proof(events, usage)["passed"], key)
+
+    def test_policy_cap_deadline_and_default_reasoning_are_affirmative(self):
+        for key, value in (("wire_policy_requested", "auto"), ("wire_policy_effective", "json_mode"),
+                ("response_format", None), ("thinking_override_applied", False),
+                ("requested_output_tokens", 16384), ("request_timeout_seconds", 121),
+                ("completion_limit_parameter", "max_tokens"), ("model_requested", "other")):
+            events, usage = self.fixture(); next(e for e in events if e["event"] == "request")[key] = value
+            self.assertFalse(self.proof(events, usage)["passed"], key)
+
+    def test_resealed_context_cannot_forge_original_body(self):
+        events, usage = self.fixture(); context = next(e for e in events if e["event"] == "request_context")
+        context["payload"]["invented"] = 1
+        digest = hashlib.sha256(json.dumps(context["payload"], ensure_ascii=False, separators=(",", ":")).encode()).hexdigest()
+        context["payload_sha256"] = digest
+        next(e for e in events if e["event"] == "request")["payload_sha256"] = digest
+        self.assertFalse(self.proof(events, usage)["passed"])
+
+    def test_duplicate_context_and_unbound_retry_rejected(self):
+        events, usage = self.fixture(); events.append(copy.deepcopy(next(e for e in events if e["event"] == "request_context")))
+        self.assertFalse(self.proof(events, usage)["passed"])
+        events, usage = self.fixture(True)
+        next(e for e in events if e["event"] == "response" and e["status"] == "error")["recovery_kind"] = "transient"
+        self.assertFalse(self.proof(events, usage)["passed"])
+
+    def test_summary_and_configuration_cannot_contradict_wire(self):
+        events, usage = self.fixture(); usage["thinking_override_applied"] = False
+        self.assertFalse(self.proof(events, usage)["passed"])
+        events, usage = self.fixture(); next(e for e in events if e["event"] == "configuration")["wire_policy_default"] = "baseline"
+        self.assertFalse(self.proof(events, usage)["passed"])
+
+
+class InheritanceTests(unittest.TestCase):
+    def test_exact_archive_and_all_historical_dependencies_remain_pinned(self):
+        audit.verify_dependencies()
+        self.assertIn("native_json_wire_integrity", audit.REQUIRED_CHECKS)
+        self.assertIn("repair_provenance", audit.REQUIRED_CHECKS)
+        self.assertIn("component_publication_integrity", audit.REQUIRED_CHECKS)
+        tools = audit.private_tools(audit.ARCHIVE_SHA256["v41"])
+        self.assertEqual(tools.V32_ARCHIVE_SHA256, audit.ARCHIVE_SHA256["v41"])
+        with self.assertRaises(ValueError): audit.private_tools("1a3fe5fe4906dcac0a24189046eb629aa952f6481be81f05dc597b5926ee1a54")
+
+    def test_missing_ancestry_remains_failure(self):
+        row = {"trial_id": "a", "status": "ok", "worker_started": True, "training_completed": True,
+            "candidate": {"parent_id": "missing"}}
+        self.assertFalse(audit.selected_ancestry_audit([row], {"members": [{"trial_id": "a", "weight": 1.}]} )["passed"])
+
+    def test_atomic_sources_really_match_successor_archive(self):
+        inherited = audit._base()
+        atomic = inherited.load_pinned(ROOT / "scripts/audit_v36_atomic_ensemble.py", "_test_v41_atomic")
+        inventory = atomic._archive(ARCHIVE, audit.ARCHIVE_SHA256["v41"])
+        self.assertEqual(len(inventory), 57)
+
+
+class SavedTransformNormalizationTests(unittest.TestCase):
+    def setUp(self):
+        fixture = json.loads((ROOT / "experiments/v37_transport_research_20261024/cases/original_regression_call10.json").read_text())
+        self.work = ROOT / Path(fixture["source_log"]).parent
+        self.events = [json.loads(line) for line in (self.work / "llm_events.jsonl").read_text().splitlines()]
+        self.trials = {r["trial_id"]: r for r in json.loads((self.work / "trials.json").read_text())}
+        self.tools = audit.private_tools(audit.ARCHIVE_SHA256["v41"])
+        _, self.modern, _ = self.tools._readers(audit.ARCHIVE_SHA256["v41"])
+        self.modern._strict_intent_matches = self.modern._intent_matches
+
+    def fixture(self, identity):
+        accepted = copy.deepcopy(self.trials[identity]["candidate"])
+        parsed, _, _ = self.modern._wire(accepted["evidence_audit"], self.events)
+        raw = parsed["candidates"][accepted["proposal_provenance"]["proposal_index"]]
+        return raw, accepted
+
+    def proof(self, raw, accepted, events=None):
+        return audit.fitted_order_normalization_proof(raw, accepted, self.trials,
+            self.events if events is None else events, self.modern, self.tools)
+
+    def test_three_actual_order_cases_need_exact_source_receipts(self):
+        for identity in ("t007_31422b5e", "t016_45c856cd", "t038_5e7c70bd"):
+            raw, accepted = self.fixture(identity)
+            self.assertFalse(self.modern._strict_intent_matches(raw, accepted, self.trials))
+            self.assertTrue(self.proof(raw, accepted)["passed"], self.proof(raw, accepted))
+
+    def test_missing_provenance_parent_claims_and_event_remain_failures(self):
+        for mutation in ("missing", "parent", "claim", "event"):
+            raw, accepted = self.fixture("t007_31422b5e"); events = copy.deepcopy(self.events)
+            if mutation == "missing": accepted.pop("proposal_provenance")
+            if mutation == "parent": accepted["parent_id"] = "not_observed"
+            if mutation == "claim": accepted["evidence_claims"][0]["value"] = -9999
+            if mutation == "event": events = [e for e in events if e.get("event") != "proposal_normalized"]
+            self.assertFalse(self.proof(raw, accepted, events)["passed"], mutation)
+
+    def test_actual_value_change_is_not_order_even_with_resealed_receipt(self):
+        raw, accepted = self.fixture("t007_31422b5e"); events = copy.deepcopy(self.events)
+        old = copy.deepcopy(accepted["proposal_provenance"])
+        accepted["features"]["fitted_transforms"]["numeric"][0]["n_quantiles"] = 64
+        accepted["proposal_provenance"]["normalized_recipe_sha256"] = self.tools.canonical_sha(
+            {k:v for k,v in accepted.items() if k in self.tools._RECIPE_KEYS})
+        for event in events:
+            if event.get("event") == "proposal_normalized" and event.get("provenance") == old:
+                event["provenance"] = copy.deepcopy(accepted["proposal_provenance"])
+        self.assertFalse(self.proof(raw, accepted, events)["passed"])
+
+
+class FeedbackObserverTests(unittest.TestCase):
+    def test_stale_or_changed_numeric_context_is_not_feedback(self):
+        path = ROOT / "scripts/observe_v41_rev3_early_chain.py"
+        spec = importlib.util.spec_from_file_location("_early_feedback_stale", path)
+        observer = importlib.util.module_from_spec(spec); spec.loader.exec_module(observer)
+        row = {"trial_id": "t1", "score": 1.25, "utility": -1.25}
+        payload = {"observed_facts": [{"fact_id": "t1:score", "value": 1.25}, {"fact_id": "t1:utility", "value": -1.25}]}
+        digest = hashlib.sha256(json.dumps(payload, ensure_ascii=False, separators=(",", ":")).encode()).hexdigest()
+        events = [{"event": "request_context", "call": 2, "time": 99., "payload": payload, "payload_sha256": digest},
+            {"event": "request", "call": 2, "payload_sha256": digest, "request_sha256": "body"},
+            {"event": "response", "call": 2, "request_sha256": "body", "status": "ok", "response_model": "mimo-v2.6-flash"}]
+        self.assertEqual(observer.numeric_feedback(row, events, 1, completed_time=100.)["status"], "pending_feedback")
+        events[0]["time"] = 101.
+        self.assertEqual(observer.numeric_feedback(row, events, 1, completed_time=100.)["status"], "complete")
+        # Re-sealing changed context bytes cannot substitute a different worker score.
+        payload["observed_facts"][0]["value"] = 1.24
+        digest = hashlib.sha256(json.dumps(payload, ensure_ascii=False, separators=(",", ":")).encode()).hexdigest()
+        events[0]["payload_sha256"] = events[1]["payload_sha256"] = digest
+        self.assertEqual(observer.numeric_feedback(row, events, 1, completed_time=100.)["status"], "pending_feedback")
+        payload["observed_facts"][0]["value"] = row["score"]
+        self.assertEqual(observer.numeric_feedback(row, events, 1, completed_time=100.)["status"], "pending_feedback")
+
+    def test_numeric_values_not_trial_id_and_successful_reply_are_required(self):
+        path = ROOT / "scripts/observe_v41_rev3_early_chain.py"
+        spec = importlib.util.spec_from_file_location("_early_feedback_test", path)
+        observer = importlib.util.module_from_spec(spec); spec.loader.exec_module(observer)
+        row = {"trial_id": "t1", "score": 1.25, "utility": -1.25}
+        payload = {"observed_facts": [{"fact_id": "t1:score", "value": 1.25}, {"fact_id": "t1:utility", "value": -1.25}]}
+        digest = hashlib.sha256(json.dumps(payload, ensure_ascii=False, separators=(",", ":")).encode()).hexdigest()
+        events = [{"event": "request_context", "call": 2, "payload": payload, "payload_sha256": digest},
+            {"event": "request", "call": 2, "payload_sha256": digest, "request_sha256": "body"},
+            {"event": "response", "call": 2, "request_sha256": "body", "status": "ok", "response_model": "mimo-v2.6-flash"}]
+        self.assertEqual(observer.numeric_feedback(row, events, 1)["status"], "complete")
+        self.assertEqual(observer.numeric_feedback(row, events, 1, completed_time=1)["status"], "pending_feedback")
+        events[-1]["status"] = "error"
+        self.assertEqual(observer.numeric_feedback(row, events, 1)["status"], "delivered_response_pending_or_failed")
+        payload["observed_facts"][0]["value"] = 9
+        self.assertEqual(observer.numeric_feedback(row, events, 1)["status"], "pending_feedback")
+
+    def test_duplicate_score_cannot_replace_missing_utility(self):
+        path = ROOT / "scripts/observe_v41_rev3_early_chain.py"
+        spec = importlib.util.spec_from_file_location("_early_feedback_duplicates", path)
+        observer = importlib.util.module_from_spec(spec); spec.loader.exec_module(observer)
+        payload = {"observed_facts": [{"fact_id": "t1:score", "value": 1.25}] * 2}
+        digest = hashlib.sha256(json.dumps(payload, ensure_ascii=False, separators=(",", ":")).encode()).hexdigest()
+        events = [{"event": "request_context", "call": 2, "payload": payload, "payload_sha256": digest},
+            {"event": "request", "call": 2, "payload_sha256": digest, "request_sha256": "body"},
+            {"event": "response", "call": 2, "request_sha256": "body", "status": "ok", "response_model": "mimo-v2.6-flash"}]
+        self.assertEqual(observer.numeric_feedback({"trial_id": "t1", "score": 1.25, "utility": -1.25}, events, 1)["status"], "pending_feedback")
+
+
+class CapturedNumericOnlyNormalizationTests(unittest.TestCase):
+    def setUp(self):
+        self.work = next((ROOT / "experiments/v41_three_hour_20261024/comparison_three_hour/runs/s20261028/v41/original_classification_shift/task/frankenml_runs").glob("*"))
+        self.events = [json.loads(line) for line in (self.work / "llm_events.jsonl").read_text().splitlines()]
+        self.trials = {r["trial_id"]: r for r in json.loads((self.work / "trials.json").read_text())}
+        self.tools = audit.private_tools(audit.ARCHIVE_SHA256["v41"])
+        _, self.modern, _ = self.tools._readers(audit.ARCHIVE_SHA256["v41"])
+        self.modern._strict_intent_matches = self.modern._intent_matches
+        self.accepted = copy.deepcopy(self.trials["t003_15c602af"]["candidate"])
+        parsed, _, _ = self.modern._wire(self.accepted["evidence_audit"], self.events)
+        self.raw = parsed["candidates"][0]
+
+    def proof(self):
+        return audit.fitted_order_normalization_proof(self.raw, self.accepted, self.trials,
+            self.events, self.modern, self.tools)
+
+    def reseal_accepted_only(self):
+        old = copy.deepcopy(self.accepted["proposal_provenance"])
+        self.accepted["proposal_provenance"]["normalized_recipe_sha256"] = self.tools.canonical_sha(
+            {k:v for k,v in self.accepted.items() if k in self.tools._RECIPE_KEYS})
+        for event in self.events:
+            if event.get("event") == "proposal_normalized" and event.get("provenance") == old:
+                event["provenance"] = copy.deepcopy(self.accepted["proposal_provenance"])
+
+    def test_actual_numeric_only_missing_groups_is_exact_source_normalization(self):
+        self.assertNotIn("groups", self.raw["overrides"]["features"]["fitted_transforms"])
+        self.assertEqual(self.accepted["features"]["fitted_transforms"]["groups"], [])
+        proof = self.proof()
+        self.assertTrue(proof["passed"], proof)
+        self.assertEqual(proof["rule"], "fitted_transform_declaration_order_and_absent_empty_numeric_or_groups_only")
+
+    def test_nonempty_added_groups_still_rejected_with_resealed_normalization(self):
+        self.accepted["features"]["fitted_transforms"]["groups"] = [{"by":["proto"],"columns":["smean"],"statistics":["mean"]}]
+        self.reseal_accepted_only()
+        self.assertFalse(self.proof()["passed"])
+
+    def test_wrong_groups_type_still_rejected_with_resealed_normalization(self):
+        self.accepted["features"]["fitted_transforms"]["groups"] = None
+        self.reseal_accepted_only()
+        self.assertFalse(self.proof()["passed"])
+
+    def test_no_sorting_selected_columns_under_transform_exception(self):
+        self.accepted["features"]["selected_columns"].sort()
+        self.reseal_accepted_only()
+        self.assertFalse(self.proof()["passed"])
+
+    def test_numeric_value_change_still_rejected_with_resealed_normalization(self):
+        self.accepted["features"]["fitted_transforms"]["numeric"][0]["n_quantiles"] = 64
+        self.reseal_accepted_only()
+        self.assertFalse(self.proof()["passed"])
+
+    def test_extra_numeric_transform_still_rejected(self):
+        self.accepted["features"]["fitted_transforms"]["numeric"].append({"column":"rate","kind":"quantile_normal","n_quantiles":128})
+        self.reseal_accepted_only()
+        self.assertFalse(self.proof()["passed"])
+
+    def test_missing_and_forged_provenance_still_rejected(self):
+        original = copy.deepcopy(self.accepted)
+        self.accepted.pop("proposal_provenance")
+        self.assertFalse(self.proof()["passed"])
+        self.accepted = original
+        self.accepted["proposal_provenance"]["resolved_recipe_sha256"] = "0" * 64
+        self.assertFalse(self.proof()["passed"])
+
+    def test_changed_parent_and_claim_still_rejected(self):
+        original = copy.deepcopy(self.accepted)
+        self.accepted["parent_id"] = "t001_1e7919b1"
+        self.assertFalse(self.proof()["passed"])
+        self.accepted = original
+        self.accepted["evidence_claims"][0]["value"] += 0.01
+        self.assertFalse(self.proof()["passed"])
+
+
+if __name__ == "__main__": unittest.main()

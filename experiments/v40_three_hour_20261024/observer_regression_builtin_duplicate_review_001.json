@@ -1,0 +1,173 @@
+{
+  "schema": "v40_builtin_duplicate_reachability_review_v1",
+  "status": "target_actually_trained_no_starvation",
+  "created_epoch": 1792874898.4130912,
+  "target_semantic_fingerprint": "df4e79a2bbaa33d6",
+  "target_catalogue_effective_config": {
+    "family": "lightgbm",
+    "params": {
+      "n_estimators": 1500,
+      "learning_rate": 0.04,
+      "num_leaves": 63,
+      "min_child_samples": 35,
+      "colsample_bytree": 0.9,
+      "subsample": 0.85,
+      "subsample_freq": 1,
+      "reg_alpha": 0.05,
+      "reg_lambda": 5.0,
+      "max_bin": 255,
+      "max_depth": -1,
+      "min_child_weight": 0.001,
+      "min_split_gain": 0.0,
+      "early_stopping_rounds": 75,
+      "residual_loss": "fair"
+    },
+    "features": {
+      "temporal_history": {
+        "time_column": "Year_Factor",
+        "keys": [
+          [
+            "floor_area",
+            "building_class",
+            "State_Factor",
+            "facility_type",
+            "year_built"
+          ]
+        ],
+        "smoothing": 2.0,
+        "residual_baseline": "last_mean"
+      },
+      "domain_weighting": "none",
+      "frequency_encoding": false,
+      "row_aggregates": false,
+      "drop_constant": true,
+      "numeric_coercion": true,
+      "parse_datetimes": false,
+      "missing_count": false,
+      "missing_indicators": false,
+      "numeric_coercion_threshold": 0.98,
+      "max_categories": 4096,
+      "min_category_count": 1,
+      "log_skew": false,
+      "category_interactions": false,
+      "pairwise": []
+    },
+    "target_transform": "none"
+  },
+  "duplicate_rejections": [
+    {
+      "wall_time": 1792874624.546265,
+      "reason": "builtin_duplicate",
+      "semantic_fingerprint": "df4e79a2bbaa33d6",
+      "exact_target_effective_config": true
+    },
+    {
+      "wall_time": 1792874711.1932824,
+      "reason": "builtin_duplicate",
+      "semantic_fingerprint": "df4e79a2bbaa33d6",
+      "exact_target_effective_config": true
+    }
+  ],
+  "contexts": [
+    {
+      "call": 3,
+      "payload_sha256": "8cb8d7e206a11065d6604e5ed9f085062273846b658c21e13dc30716a7a2fed7",
+      "pending_catalogue_present": false,
+      "pending_catalogue_omission": {
+        "reason": "whole_item_exceeds_context_budget",
+        "source_sha256": "409a18f201bd5e158cd2d3719224fb0cec413153400f97e1fa3de49ce7d6e0f6",
+        "source_characters": 12735,
+        "executable": false,
+        "item_count": 13
+      },
+      "explicit_previous_duplicate_feedback": false
+    },
+    {
+      "call": 4,
+      "payload_sha256": "b50c2ce30b1e885371bb508aeb7bb8762fb167685d16f555b6313bd9bee2e3f2",
+      "pending_catalogue_present": false,
+      "pending_catalogue_omission": {
+        "reason": "whole_item_exceeds_context_budget",
+        "source_sha256": "409a18f201bd5e158cd2d3719224fb0cec413153400f97e1fa3de49ce7d6e0f6",
+        "source_characters": 12735,
+        "executable": false,
+        "item_count": 13
+      },
+      "explicit_previous_duplicate_feedback": true
+    }
+  ],
+  "actual_trials_count": 18,
+  "actual_trained_target": {
+    "trial_id": "t017_8d4dfac9",
+    "semantic_fingerprint": "df4e79a2bbaa33d6",
+    "origin": "builtin",
+    "status": "ok",
+    "score": 30.79619442465367,
+    "utility": -30.79619442465367,
+    "elapsed_seconds": 4.682945195003413,
+    "worker_started": true,
+    "training_started": true,
+    "training_completed": true
+  },
+  "physical_worker_evidence": {
+    "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v40_three_hour_20261024/comparison_three_hour/runs/s20261028/v40/original_regression/task/frankenml_runs/20261024T204114_36c88d6c57d1440bb7907919b89e0625/trials/t017_8d4dfac9/evidence.json",
+    "sha256": "8612368ebf6441fecf6a11f7a10f366456b803722d77ad46b78f7ed2678aa22e"
+  },
+  "source_findings": {
+    "enqueue_duplicate_does_not_mark_seen_or_remove_builtin": true,
+    "builtins_receive_priority_after_two_consecutive_external_fits": true,
+    "engine_skips_normal_planning_when_builtin_turn_due": true,
+    "sequential_loop_returns_to_next_after_bounded_planning": true,
+    "prompt_does_not_require_resubmitting_builtin_catalogue_recipes": true
+  },
+  "efficiency_limitations": [
+    "Calls3/4 explicitly omitted the whole pending catalogue; call3 could not inspect these recipes in that request.",
+    "Call4 carried explicit duplicate feedback, but MiMo repeated the same effective recipe.",
+    "Both calls also produced another accepted, trained recipe; their full wall time cannot be attributed solely to the duplicate.",
+    "A compact pending fingerprint/intent directory could reduce repeated duplicates in a later revision, without changing fit/selection guards."
+  ],
+  "assessment": "Ordinary duplicate suppression followed by actual builtin dispatch. No evidence of unreachable recipes or starvation. Training success and primary RMSE do not imply paired admission, final selection or outer quality.",
+  "stop_basis_from_this_finding": false,
+  "api_calls": 0,
+  "fits_by_observer": 0,
+  "external_data_read": false,
+  "live_processes_modified": false,
+  "source_snapshot_sha256": {
+    "trials.json": "f04234cd7b5380e3d4646af8f28a8485410c7a9ae83863b1cc46e44b51abbabd",
+    "events.jsonl": "8e480ed88c1b81593d030586973cee234793adee315bd19bc7b796be6930d65c",
+    "llm_events.jsonl": "f7e130e7ef5a7f0459da37c689178e192536dda94c4fccc5d5c5462ed0a8492a"
+  },
+  "evidence_files": [
+    {
+      "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/versions/v40_lossless_context/validation/actual_payload_001/actual_graph_materialization.json",
+      "sha256": "3e94190092c9332f81410875b8fe674e1bc01dd243b1984e1305a58a7f6a894b"
+    },
+    {
+      "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v40_three_hour_20261024/comparison_three_hour/runs/s20261028/v40/original_regression/task/frankenml_runs/20261024T204114_36c88d6c57d1440bb7907919b89e0625/trials/t017_8d4dfac9/evidence.json",
+      "sha256": "8612368ebf6441fecf6a11f7a10f366456b803722d77ad46b78f7ed2678aa22e"
+    },
+    {
+      "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/versions/v40_lossless_context/src/frankenml_search.py",
+      "sha256": "3fd0594325b93ca94965fffad3fff29d5074ae13e64ad100d627a7886f6ca24a"
+    },
+    {
+      "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/versions/v40_lossless_context/src/frankenml_engine.py",
+      "sha256": "06e54ea48f59f5707aff910e7be9f4467220ad97bf741be2409fe3a859f97cc6"
+    },
+    {
+      "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/versions/v40_lossless_context/src/frankenml_sequential.py",
+      "sha256": "dab2685e30e5aa84c5573f6d244cf586a6661395a7a9b62eefc4429844ab7e12"
+    },
+    {
+      "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/versions/v40_lossless_context/src/frankenml_llm.py",
+      "sha256": "51a7129d8e671ed5ce744e52e03ea20ad4e1eb168ebe412579ea446e550fe374"
+    }
+  ],
+  "source_lines": {
+    "enqueue_duplicate": "frankenml_search.py:657-677",
+    "builtin_fair_turn": "frankenml_search.py:1360-1375",
+    "dispatch_conditions": "frankenml_search.py:1436-1455",
+    "planning_skip": "frankenml_engine.py:2079-2082",
+    "bounded_dispatch_loop": "frankenml_sequential.py:192-208"
+  }
+}

@@ -1,0 +1,219 @@
+{
+  "schema_version": 1,
+  "seed": 20261028,
+  "cases": {
+    "sgemm_runtime": {
+      "case_directory": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v26_20261023/data_r2/cases/sgemm_runtime",
+      "metadata": {
+        "name": "sgemm_runtime",
+        "title": "SGEMM runtime regression on kernel parameters",
+        "task_type": "regression",
+        "metric": "rmse",
+        "target": "runtime_ms",
+        "output_column": "runtime_ms",
+        "output_kind": "regression",
+        "group_column": "configuration_group",
+        "text_columns": [],
+        "statement": "Predict mean execution time in milliseconds from the 14 supplied kernel configuration parameters. The four repeated runtime measurements define the target and are not predictors. The evaluation metric is RMSE in raw milliseconds.",
+        "source": {
+          "provider": "UCI Machine Learning Repository, dataset440",
+          "page": "https://archive.ics.uci.edu/dataset/440/sgemm+gpu+kernel+performance",
+          "url": "https://archive.ics.uci.edu/static/public/440/sgemm+gpu+kernel+performance.zip",
+          "citation": "Paredes and Ballester-Ripoll (2017), DOI10.24432/C5MK70",
+          "license": "CC BY4.0",
+          "source_sha256": {
+            "sgemm.zip": "8d3ee0d82708df11b54debc6a4fbade77c604a047f019fa7940413032eb7b096"
+          }
+        },
+        "split": {
+          "kind": "x_only_sha256_sample_then_configuration_group_holdout",
+          "seed": 20261028,
+          "seed_retries": 0,
+          "labels_used_for_split": false,
+          "source_rows": 241600,
+          "maximum_sampled_groups": 40000,
+          "test_group_fraction": 0.2,
+          "group_overlap": 0,
+          "sampling_rule": "First40000 unique predictor groups by SHA256(source_sample:seed:group). Firstceil(0.2*groups) by SHA256(outer_split:seed:group) become test.",
+          "train_indices_sha256": "d30c92766a6dbf8046436373a1050f1ba43fa430177f583d276b4e02aa7a2541",
+          "test_indices_sha256": "3a3f17a9b2c5b8bab80615dbadb92a48cd6647fa02e80cb08e7d532fb538512a",
+          "train_row_ids_sha256": "51f67173b1b335a2544e336e218855529d487a7192d3daaf671a5db1d2965322",
+          "test_row_ids_sha256": "ef45d7c4b0a75ee94cd7af18f9dd1ea13e5c4c4ae2db5b651c93d4f4f61db69a"
+        },
+        "transforms": [
+          "Exact 14 source predictors, no fitted feature engineering",
+          "Target is the arithmetic mean of four source timing measurements",
+          "Whole exact-predictor groups are sampled/split without labels"
+        ],
+        "limitations": [
+          "One GPU/hardware context; held-out configurations, not transfer to new hardware",
+          "Fixed40000-group subset for the local budget; no full-corpus or global SOTA claim",
+          "Public historical corpus may be present in LLM pretraining"
+        ],
+        "class_labels": null,
+        "id_columns": [
+          "row_id"
+        ],
+        "output_columns": [
+          "row_id",
+          "runtime_ms"
+        ],
+        "train_rows": 32000,
+        "test_rows": 8000,
+        "n_features": 14,
+        "data_dir": "data",
+        "time_column": null,
+        "evaluator_path": "/home/lockr/projects/FrankenML_AlphaFuture2026/.local_setup/v26_holdout/evaluator_r2/sgemm_runtime.npz",
+        "evaluator_sha256": "204215bd4ecea95ff371b397a495feb56b079d2dff5c4d5b727188fae1af88c2",
+        "task_sha256": "ff7fafce43ad30188d6ec02f0a5a9f50722b6838a0db40f1bf35c6a86dbf0dad",
+        "case_sha256": {
+          "data/data_dictionary.csv": "42e7a51c8b665ceb58d9b3973b7058200d619404ea7399dcbf6dc26346ac5c8a",
+          "data/sample_submission.csv": "a3abf67e8a642f2dd6537036ec2653b491ba8675a37d7e2e41ea33c3457cd02b",
+          "data/test.csv": "2b16ebe68642bbbb8646b486fac2e20b9cb183714c649377d59727f63de0045b",
+          "data/train.csv": "1e556745d0ee265a2bc4f4182dadbe26430e8cb6500409ac4c1b6429f207d466"
+        },
+        "preparation_script_sha256": "cb78c2ef27275cba54e00180eb62e88f56b96b34a218fb82d24f4e4bf57eb6df",
+        "diagnostic": false,
+        "fresh_holdout": true,
+        "independent_holdout": false,
+        "audit_labels_previously_revealed": false,
+        "evaluation_scope": "preselected_locally_unused_fixed_public_source_holdout",
+        "outer_labels_reopened_after_sealing": false,
+        "models_run_during_preparation": false
+      },
+      "input_sha256": {
+        "data/data_dictionary.csv": "42e7a51c8b665ceb58d9b3973b7058200d619404ea7399dcbf6dc26346ac5c8a",
+        "data/sample_submission.csv": "a3abf67e8a642f2dd6537036ec2653b491ba8675a37d7e2e41ea33c3457cd02b",
+        "data/test.csv": "2b16ebe68642bbbb8646b486fac2e20b9cb183714c649377d59727f63de0045b",
+        "data/train.csv": "1e556745d0ee265a2bc4f4182dadbe26430e8cb6500409ac4c1b6429f207d466",
+        "metadata.json": "65185d15db6b0473c372cb70bb164e062107569788caa3f475b31276e757188a",
+        "task.md": "ff7fafce43ad30188d6ec02f0a5a9f50722b6838a0db40f1bf35c6a86dbf0dad"
+      },
+      "evaluator_path": "/home/lockr/projects/FrankenML_AlphaFuture2026/.local_setup/v26_holdout/evaluator_r2/sgemm_runtime.npz",
+      "evaluator_sha256": "204215bd4ecea95ff371b397a495feb56b079d2dff5c4d5b727188fae1af88c2"
+    },
+    "twenty_newsgroups_text": {
+      "case_directory": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v26_20261023/data_r2/cases/twenty_newsgroups_text",
+      "metadata": {
+        "name": "twenty_newsgroups_text",
+        "title": "Twenty Newsgroups topic classification from cleaned raw text",
+        "task_type": "classification",
+        "metric": "macro_f1",
+        "target": "topic",
+        "output_column": "topic",
+        "output_kind": "class_labels",
+        "class_labels": [
+          "alt.atheism",
+          "comp.graphics",
+          "comp.os.ms-windows.misc",
+          "comp.sys.ibm.pc.hardware",
+          "comp.sys.mac.hardware",
+          "comp.windows.x",
+          "misc.forsale",
+          "rec.autos",
+          "rec.motorcycles",
+          "rec.sport.baseball",
+          "rec.sport.hockey",
+          "sci.crypt",
+          "sci.electronics",
+          "sci.med",
+          "sci.space",
+          "soc.religion.christian",
+          "talk.politics.guns",
+          "talk.politics.mideast",
+          "talk.politics.misc",
+          "talk.religion.misc"
+        ],
+        "group_column": "message_group",
+        "text_columns": [
+          "message"
+        ],
+        "statement": "Classify the message into one of the 20 training topic labels. message is raw text with metadata headers, signatures and quoted passages removed. Predict the original string topic label. Paths, dates, authors and original message identifiers are not predictors.",
+        "source": {
+          "provider": "20 Newsgroups by-date corpus, Jason Rennie distribution",
+          "page": "https://people.csail.mit.edu/jrennie/20Newsgroups/",
+          "url": "https://people.csail.mit.edu/jrennie/20Newsgroups/20news-bydate.tar.gz",
+          "identical_official_sklearn_mirror": "https://ndownloader.figshare.com/files/5975967",
+          "documentation": "https://scikit-learn.org/stable/datasets/real_world.html#the-20-newsgroups-text-dataset",
+          "source_sha256": {
+            "20news-bydate.tar.gz": "8f1b2514ca22a5ade8fbb9cfa5727df95fa587f4c87b786e15c759fa66d95610"
+          },
+          "license_note": "Public research corpus distributed by its maintainers; no additional redistribution license asserted."
+        },
+        "split": {
+          "kind": "official_bydate_with_predictor_only_duplicate_purge",
+          "seed": 20261028,
+          "seed_retries": 0,
+          "labels_used_for_split": false,
+          "source_train_rows": 11314,
+          "source_test_rows": 7532,
+          "training_rows_purged_for_test_text_overlap": 314,
+          "outer_text_group_overlap": 0,
+          "train_indices_sha256": "83c699e0457898eb8efa4216f18636374eb4804476abb211a89a7dbd8d1b2a5f",
+          "test_indices_sha256": "7783c65358b41b3b010fd6a520473f604379196b44506aa8f188972da8cd406c",
+          "train_row_ids_sha256": "f8426c745e2208e0edd3eb7ec17e1037f531498654111749b97ffa80ffb5008e",
+          "test_row_ids_sha256": "46a77cdb38ff4ba626195813e4ff489592acf3aaacb5e3b9192bc4f1d962faf3"
+        },
+        "transforms": [
+          "Latin1 decoding of official archive messages",
+          "Installed sklearn strip_newsgroup_header, strip_newsgroup_footer, strip_newsgroup_quoting in that order",
+          "Keep official test partition including empty cleaned messages; discard overlapping normalized-text groups only from train",
+          "No semantic cleanup, tokenization, fitted features, author/date/filename predictors"
+        ],
+        "limitations": [
+          "A text-only table, not a mixed text/numeric benchmark",
+          "Heuristic quote/footer removal can leave empty messages or residual corpus artifacts",
+          "Normalized duplicate groups do not guarantee removal of paraphrases or related threads",
+          "One historical by-date split; not claimed absent from LLM pretraining"
+        ],
+        "id_columns": [
+          "row_id"
+        ],
+        "output_columns": [
+          "row_id",
+          "topic"
+        ],
+        "train_rows": 11000,
+        "test_rows": 7532,
+        "n_features": 1,
+        "data_dir": "data",
+        "time_column": null,
+        "evaluator_path": "/home/lockr/projects/FrankenML_AlphaFuture2026/.local_setup/v26_holdout/evaluator_r2/twenty_newsgroups_text.npz",
+        "evaluator_sha256": "d418021fe60e16319fcdcba6f06c02863e6a0bce8156b218ac20149e1217a973",
+        "task_sha256": "2371a4a31659f4c36e3b30c0c386f8d827914222e3a955e683558d51aba0ed09",
+        "case_sha256": {
+          "data/data_dictionary.csv": "2ad3db5370744c8cda4f3631685852e613f1c697cf27fbc70df02991ab3db4e3",
+          "data/sample_submission.csv": "367c22addc6dfe73a54d2d87663f13028f344c86dd6a58f999566add7ccb0205",
+          "data/test.csv": "9fa70c45728435272110eacc9ebd2aca274632b2f6decf84b5f3af4abd5ecd36",
+          "data/train.csv": "4fe08470686bd37ca4302d4885d948a9baa24c15d327f296489d00176cdd431b"
+        },
+        "preparation_script_sha256": "cb78c2ef27275cba54e00180eb62e88f56b96b34a218fb82d24f4e4bf57eb6df",
+        "diagnostic": false,
+        "fresh_holdout": true,
+        "independent_holdout": false,
+        "audit_labels_previously_revealed": false,
+        "evaluation_scope": "preselected_locally_unused_fixed_public_source_holdout",
+        "outer_labels_reopened_after_sealing": false,
+        "models_run_during_preparation": false
+      },
+      "input_sha256": {
+        "data/data_dictionary.csv": "2ad3db5370744c8cda4f3631685852e613f1c697cf27fbc70df02991ab3db4e3",
+        "data/sample_submission.csv": "367c22addc6dfe73a54d2d87663f13028f344c86dd6a58f999566add7ccb0205",
+        "data/test.csv": "9fa70c45728435272110eacc9ebd2aca274632b2f6decf84b5f3af4abd5ecd36",
+        "data/train.csv": "4fe08470686bd37ca4302d4885d948a9baa24c15d327f296489d00176cdd431b",
+        "metadata.json": "c31b91556b3e47eedeb8010e9103d23c1c27010768c8a1acf2ccbabb09964b67",
+        "task.md": "2371a4a31659f4c36e3b30c0c386f8d827914222e3a955e683558d51aba0ed09"
+      },
+      "evaluator_path": "/home/lockr/projects/FrankenML_AlphaFuture2026/.local_setup/v26_holdout/evaluator_r2/twenty_newsgroups_text.npz",
+      "evaluator_sha256": "d418021fe60e16319fcdcba6f06c02863e6a0bce8156b218ac20149e1217a973"
+    }
+  },
+  "models_run_during_preparation": false,
+  "provider_calls": 0,
+  "preparation_script_sha256": "cb78c2ef27275cba54e00180eb62e88f56b96b34a218fb82d24f4e4bf57eb6df",
+  "source_selection_sha256": "742947d7e793bdd2affa299a3691ae141bab559a6259922570975aeeb599cbe7",
+  "preparation_started": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v26_20261023/data_r2/preparation_started_cb78c2ef2727.json",
+  "schema_amendment_sha256": "d8c36058ffaed1150bb8724c492fde93bb6f39ec4031b852196e23682ada4b38",
+  "outer_labels_reopened_after_sealing": false,
+  "selection_based_on_agent_performance": false
+}

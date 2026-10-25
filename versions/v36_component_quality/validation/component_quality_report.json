@@ -1,0 +1,210 @@
+{
+  "schema_version": 1,
+  "created_utc": "2026-10-24T18:23:05.627854+00:00",
+  "version": "v36_component_quality",
+  "status": "component_improvements_implemented_and_offline_verified",
+  "user_target": {
+    "user_quote": "возьми отложенную выборку в эксперименте и чтобы на ней агент дал 0.30 RMSE",
+    "recorded_utc": "2026-10-24T18:12:10.612427+00:00",
+    "interpretation": "RMSE<=0.30 on the existing experiment external diagnostic split, in the original target scale; no silent renormalization",
+    "previous_raw_rmse_target": 30,
+    "frozen_v35_protocol_unchanged": true,
+    "selection_labels_policy": "external split not used for candidate fitting or adaptive model selection; previously exposed development diagnostic"
+  },
+  "quality_targets": {
+    "raw_rmse_max": 0.3,
+    "macro_f1_min": 0.68
+  },
+  "quality_result": {
+    "raw_rmse_target_0_30": "not_demonstrated",
+    "macro_f1_target_0_68": "not_demonstrated",
+    "v36_original_task_metrics": "not_measured",
+    "qualified_live_llm": false,
+    "external_split": "Previously exposed experiment development diagnostic; labels not used for fitting or adaptive selection."
+  },
+  "components": [
+    {
+      "component": "data_splits",
+      "criterion": "Преобразования обучаются только на fit; временные, group и duplicate границы соблюдаются.",
+      "result": "Проверены границы и утечки; обоснованного дефекта алгоритма не найдено.",
+      "algorithm_changed": false,
+      "evidence": [
+        "validation_components.json"
+      ],
+      "next_quality_gate": "На будущих измерениях сохранять исходные временные/групповые разбиения; не подменять их случайной CV."
+    },
+    {
+      "component": "llm_evidence",
+      "criterion": "LLM получает конкретную причину отказа и результаты предыдущих экспериментов в пределах реального контекста.",
+      "result": "Точные source-bound причины отказа citations сохраняются; используется фактическая compact JSON длина; переполнение обязательного контекста завершается явным отказом до HTTP.",
+      "algorithm_changed": true,
+      "evidence": [
+        "llm_components.json",
+        "llm_validation_independent_review.json"
+      ],
+      "next_quality_gate": "На следующей отдельной проверке измерить реальные отклонения, полезные принятые идеи и feedback после их обучения; mock replay не заменяет живую LLM."
+    },
+    {
+      "component": "idea_scheduling",
+      "criterion": "Расписание учитывает физические проверки, измеренное время, корректный кэш и резерв финализации.",
+      "result": "Cache-off парная проверка считает два fit; кэш проверяет фактическую идентичность и успешность worker; явно недопустимые записи не переиспользуются.",
+      "algorithm_changed": true,
+      "unchanged": "Эвристика ранжирования идей, exploration и модельные defaults наследуются от V35.",
+      "evidence": [
+        "scheduler_components.json",
+        "scheduler_cross_review.json"
+      ],
+      "next_quality_gate": "Калибровать ошибку предсказанной стоимости по измеренным временам и оценивать прирост на секунду на внутренних splits; не объявлять математическую оптимальность."
+    },
+    {
+      "component": "execution",
+      "criterion": "Некорректный численный результат нельзя представить как успешный fit; измерения фаз имеют точный смысл.",
+      "result": "NaN/Inf, ошибочная форма/число строк и недопустимые вероятности отвергаются до публикации; добавлены интервалы wall-time фаз worker.",
+      "algorithm_changed": true,
+      "evidence": [
+        "model_execution_components.json",
+        "model_worker_independent_review.json"
+      ],
+      "next_quality_gate": "После текущей серии отдельно проверить реальные fit/refit изменённых путей в точном архиве; в этом этапе использованы fake estimators и mock worker."
+    },
+    {
+      "component": "validation_selection",
+      "criterion": "Selection следует измеренному whole-recipe gain; confirmation не переиспользуется и не пересеивается.",
+      "result": "Проверены chronology, подтверждение, final lock и невозможность выбора неизмеренного mix; shared validity учитывает фактическое поле worker_isolation.",
+      "algorithm_changed": "Только предикат явной недопустимости execution; критерий выбора и splits не изменены.",
+      "evidence": [
+        "validation_components.json",
+        "llm_validation_independent_review.json"
+      ],
+      "next_quality_gate": "Считать primary/secondary/confirmation отдельно, без обещания переносимости на внешний diagnostic split."
+    },
+    {
+      "component": "refit_prediction",
+      "criterion": "Публикуемый прогноз происходит из выбранной модели и имеет полное доказательство соответствующего fit/refit.",
+      "result": "Проверяются execution flags, purpose, source, evidence hash, состав и веса; full-refit counters не скрывают deadline/capacity failure; checkpoint сохраняется.",
+      "algorithm_changed": true,
+      "evidence": [
+        "validation_components.json",
+        "llm_validation_independent_review.json"
+      ],
+      "next_quality_gate": "Отдельный source-bound полный аудит нового архива обязателен до qualification. Старый аудитор нельзя выдать за аудит V36."
+    },
+    {
+      "component": "stage_observability",
+      "criterion": "Различать запрос, успешный ответ, предложение, реальное обучение и последующую обратную связь.",
+      "result": "Добавлен read-only stage_chain observer, подавляющий bodies, секреты и scores; на metadata V35 различены sent/answered feedback.",
+      "algorithm_changed": "Новый диагностический инструмент вне submission.",
+      "evidence": [
+        "model_execution_components.json",
+        "model_worker_independent_review.json",
+        "live_stage_observation.json"
+      ],
+      "next_quality_gate": "Наблюдатель не устанавливает qualification, причинное влияние feedback либо метрику качества."
+    }
+  ],
+  "verification": {
+    "combined_tests": {
+      "count": 84,
+      "passed": 84,
+      "failed": 0,
+      "elapsed_seconds": 1.668,
+      "breakdown": {
+        "native_outputs": 11,
+        "worker_publication_timing": 4,
+        "metadata_observer": 6,
+        "llm_context_feedback": 14,
+        "scheduler_cache": 19,
+        "data_validation_refit": 30
+      },
+      "log": "validation/all_components.log",
+      "sha256": "f98c4771a4396d74d530f8953d849a12eb2d9c9f7b174fc74e04e16a37f36630"
+    },
+    "exact_archive_imports": {
+      "status": "PASS",
+      "modules": 56,
+      "sha256": "cff00b98bbfbfae924b6e2ed4416fcf2fac08dbb69700a6e592a2a1b70758323"
+    },
+    "historical_llm_suite": {
+      "count": 32,
+      "passed": 30,
+      "failed_assertions": 2,
+      "errors": 0,
+      "reasons": [
+        "Historical schema_version4 expectation versus existing V35/V36 schema5.",
+        "Historical mandatory-overcapacity review expected accepted HTTP; V35 raised and V36 now explicitly declines."
+      ],
+      "raw_failures_preserved": true,
+      "tests_modified": false
+    },
+    "separate_confirmation_transport_regressions": {
+      "count": 5,
+      "passed": 5,
+      "sha256": "428ce12e165833863bf980a609b48d3faecc0a39732ad369c7f27e966499d97f"
+    },
+    "live_api_calls_for_v36": 0,
+    "predictive_model_training_for_v36": 0,
+    "original_task_fits_for_v36": 0,
+    "small_synthetic_feature_transform_fit_tests": true,
+    "external_labels_or_original_prediction_contents_read": false,
+    "independent_reviews": [
+      "model_worker_independent_review.json",
+      "scheduler_cross_review.json",
+      "llm_validation_independent_review.json"
+    ]
+  },
+  "archive": {
+    "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/submissions/frankenml_solution_v36_component_quality_candidate_flat.zip",
+    "files": 56,
+    "bytes": 2173731,
+    "sha256": "1a3fe5fe4906dcac0a24189046eb629aa952f6481be81f05dc597b5926ee1a54"
+  },
+  "changed_source_files": [
+    "frankenml_context.py",
+    "frankenml_decisions.py",
+    "frankenml_engine.py",
+    "frankenml_llm.py",
+    "frankenml_models.py",
+    "frankenml_secondary_budget.py",
+    "frankenml_sequential.py",
+    "frankenml_submission_state.py",
+    "frankenml_worker.py"
+  ],
+  "immutable_v35": {
+    "verified_all_56_base_source_hashes": true,
+    "verified_protocol_runner_qualifier_archive_hashes": {
+      "experiments/v35_three_hour_20261024/comparison_three_hour/comparison_plan.json": "401be99296c9b8d5210724a621912e497bc145050093e82e88563e5d42e534a1",
+      "submissions/frankenml_solution_v35_three_hour_search_candidate_flat.zip": "89e68d46e41dee54d0993c327710a7b59642d187b7fc6e915b093612539f6631",
+      "scripts/run_v35_comparison.py": "1640ee373baef77868edbae78afa2f7bdd0d94b6cdda61bdd8945003f4386c9d",
+      "scripts/audit_v35_tools.py": "886a1234f2b74fd4c1ea44cfe3640cf7a6f1e1b8f5acf26745c6a833ed34fe7a"
+    },
+    "live_processes_verified_at": "2026-10-24T18:21:31.824861+00:00",
+    "boot_namespace_pid_start_ticks_match": true,
+    "status": "still_running",
+    "duplicate_attempt_or_probe_launched": false
+  },
+  "next_stages_in_order": [
+    "Let existing V35 complete; read its external results only after both receipts and all registered processes exit. Apply its frozen rule separately from new user target0.30.",
+    "Before any V36 original-task launch, add source-bound qualifier and bounded real worker/refit integration of the exact archive. Do not run overlapping original-task studies.",
+    "Use one selected candidate and a three-hour per-task budget. Evaluate idea quality using internal validation and measured cost; reserve confirmation/refit time.",
+    "Report held-out raw RMSE against0.30 and macro-F1 against0.68 without normalization, holdout tuning, or claiming independent holdout evidence."
+  ],
+  "limits": [
+    "These changes improve correctness and observability; predictive quality and optimal efficiency are not established.",
+    "The boundary defects were reproduced with controlled counterfactual tests, not claimed to have occurred in active V35.",
+    "Data/feature/split/confirmation algorithms with no demonstrated defect were preserved.",
+    "V36 is an offline-verified candidate, not a promoted winner or a running experiment."
+  ],
+  "evidence_sha256": {
+    "exact_archive_imports.json": "cff00b98bbfbfae924b6e2ed4416fcf2fac08dbb69700a6e592a2a1b70758323",
+    "live_stage_observation.json": "dd59562f31e9d6441a0cab79eb85ba659ec2a14ee510517f102325bf11ca1faa",
+    "llm_components.json": "8990c6fcd01d3f42ed49351873b61fab23235fc7f2c95a951d34b1be26ca06c4",
+    "llm_validation_independent_review.json": "8d74fcbbbd4e0849db1341e650fd11a3190a565b2f743706ff3c523079e7baa1",
+    "model_execution_components.json": "e92beda18afacc89fbb3a5445dce136c63d7e35ab2472154520b2592b57f7f01",
+    "model_worker_independent_review.json": "fdeaeb3e7f0dba0ab2115282f87abfd3e471bbf289052a84f17a2f5c401efa66",
+    "scheduler_components.json": "bd49f2cbb4f85bc8c2030e1f155a9a7b9ce2ee042365535e611ff84874736ba6",
+    "scheduler_cross_review.json": "cfe054f242eea1f9b897758bd43e72e6457b067a885309305ae87b8afcebd4b2",
+    "validation_components.json": "29ee326bd841619e22c734036c980c8679611f201918efa1626c3f08c45bfe4c"
+  },
+  "component_plan_sha256": "6924021872d2a63bec9ae64de99deba97ea38361639eaeca8d8cb5d9d5e8c7aa",
+  "release_sha256": "660aaae40ef44b29f15f61dcf0fe1169329e51c19a3abb187f69f3bea82a5678"
+}

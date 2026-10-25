@@ -1,0 +1,257 @@
+{
+  "case": "original_regression_call7",
+  "policy": "json_mode",
+  "source": {
+    "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v40_three_hour_20261024/comparison_three_hour/runs/s20261028/v40/original_regression/task/frankenml_runs/20261024T204114_36c88d6c57d1440bb7907919b89e0625/llm_events.jsonl",
+    "sha256": "7e91ef6fb0f4d419f0908573693be14dc91edbe123fba36d4c275119e320b4c8",
+    "call": 7
+  },
+  "directed_protocol_case": false,
+  "native_body_sha256": "9e4be2993707c56a5a3cab904bc4d7e106adcd5015ff4c7927d2bdee2aeb3674",
+  "payload_sha256": "a3c65cd5182c2000556b08eb02e85529e81d0aea38d3f3d0e0f0752fa0a33b18",
+  "thinking_disabled": false,
+  "deadline_seconds": 120,
+  "sdk_retries": 0,
+  "no_model_fits": true,
+  "outer_labels_read": false,
+  "payload_chars": 51696,
+  "stop_reason": "stop",
+  "input_tokens": 29040,
+  "output_tokens": 6144,
+  "reasoning_tokens": 5526,
+  "response_model": "mimo-v2.6-flash",
+  "visible_response": "{\"candidates\":[{\"parent_id\":\"t018_4770b5e0\",\"overrides\":{\"features\":{\"category_interactions\":[[\"State_Factor\",\"building_class\"]]}},\"hypothesis\":\"Observed weakness: t018 overpredicts cold-history rows (bias +4.845) and this overprediction concentrates in state-associated slices. A single bounded State_Factor x building_class interaction gives the model a direct state-specific building-class split to reduce that overprediction; refuted if its paired anchor admission gain is non-positive or its primary score exceeds 30.367121446214266.\",\"evidence_claims\":[{\"fact_id\":\"t018_4770b5e0:score\",\"value\":30.367121446214266},{\"fact_id\":\"t018_4770b5e0:temporal_history.key.0.cold.bias\",\"value\":4.845012138791008}]},{\"parent_id\":null,\"family\":\"extra_trees\",\"params\":{\"n_estimators\":800,\"max_depth\":null,\"min_samples_leaf\":20,\"max_features\":0.9,\"bootstrap\":true,\"max_samples\":0.8,\"criterion\":\"squared_error\",\"early_stopping_rounds\":75},\"features\":{\"temporal_history\":{\"time_column\":\"Year_Factor\",\"keys\":[[\"floor_area\",\"building_class\",\"State_Factor\",\"facility_type\",\"year_built\"]],\"smoothing\":2.0,\"residual_baseline\":\"last_mean\"},\"missing_count\":true,\"missing_indicators\":true,\"domain_weighting\":\"none\",\"frequency_encoding\":false,\"row_aggregates\":false,\"drop_constant\":true,\"numeric_coercion\":true,\"parse_datetimes\":false,\"numeric_coercion_threshold\":0.98,\"max_categories\":4096,\"min_category_count\":1,\"log_skew\":false,\"category_interactions\":false,\"pairwise\":[]},\"target_transform\":\"none\",\"class_weight_power\":0.0,\"hypothesis\":\"The temporal-history representation already transfers across boosted learners, but randomized ExtraTrees is an untested family in this run. Training the identical history/missing-indicator representation with ExtraTrees tests whether bagged random splits complement boosting; refuted if its primary score is worse than 30.367121446214266 or its anchor admission gain is non-positive.\",\"evidence_claims\":[{\"fact_id\":\"t018_4770b5e0:score\",\"value\":30.367121446214266},{\"fact_id\":\"t019_17c7fcfe:score\",\"value\":31.482633381342076}]}]}",
+  "accepted": [
+    {
+      "family": "xgboost",
+      "params": {
+        "n_estimators": 1200,
+        "max_depth": 6,
+        "learning_rate": 0.05,
+        "min_child_weight": 5.0,
+        "subsample": 0.8,
+        "colsample_bytree": 0.9,
+        "reg_alpha": 0.05,
+        "reg_lambda": 5.0,
+        "max_bin": 256,
+        "early_stopping_rounds": 75
+      },
+      "features": {
+        "temporal_history": {
+          "time_column": "Year_Factor",
+          "keys": [
+            [
+              "floor_area",
+              "building_class",
+              "State_Factor",
+              "facility_type",
+              "year_built"
+            ]
+          ],
+          "smoothing": 2.0,
+          "residual_baseline": "last_mean"
+        },
+        "domain_weighting": "none",
+        "frequency_encoding": false,
+        "row_aggregates": false,
+        "drop_constant": true,
+        "numeric_coercion": true,
+        "parse_datetimes": false,
+        "missing_count": true,
+        "missing_indicators": true,
+        "numeric_coercion_threshold": 0.98,
+        "max_categories": 4096,
+        "min_category_count": 1,
+        "log_skew": false,
+        "category_interactions": [
+          [
+            "State_Factor",
+            "building_class"
+          ]
+        ],
+        "pairwise": []
+      },
+      "target_transform": "none",
+      "class_weight_power": 0.0,
+      "hypothesis": "Observed weakness: t018 overpredicts cold-history rows (bias +4.845) and this overprediction concentrates in state-associated slices. A single bounded State_Factor x building_class interaction gives the model a direct state-specific building-class split to reduce that overprediction; refuted if its paired anchor admission gain is non-positive or its primary score exceeds 30.367121446214266.",
+      "parent_id": "t018_4770b5e0",
+      "reference_ids": [],
+      "origin": "llm",
+      "evidence_claims": [
+        {
+          "fact_id": "t018_4770b5e0:score",
+          "value": 30.367121446214266
+        },
+        {
+          "fact_id": "t018_4770b5e0:temporal_history.key.0.cold.bias",
+          "value": 4.845012138791008
+        }
+      ],
+      "column_validation": {
+        "status": "deferred",
+        "reason": "requires_actual_temporal_representation"
+      },
+      "evidence_audit": {
+        "status": "passed",
+        "passed": true,
+        "checks": [
+          {
+            "claim_index": 0,
+            "passed": true,
+            "fact_id": "t018_4770b5e0:score",
+            "observed_value": 30.367121446214266,
+            "claimed_value": 30.367121446214266
+          },
+          {
+            "claim_index": 1,
+            "passed": true,
+            "fact_id": "t018_4770b5e0:temporal_history.key.0.cold.bias",
+            "observed_value": 4.845012138791008,
+            "claimed_value": 4.845012138791008
+          }
+        ],
+        "errors": [],
+        "claims_checked": 2,
+        "facts_available": 128,
+        "claim_requirement_active": true,
+        "scope": "Structured observed-fact citations only; free-form reasoning and causal claims are not verified.",
+        "request_body_sha256": "9e4be2993707c56a5a3cab904bc4d7e106adcd5015ff4c7927d2bdee2aeb3674",
+        "response_sha256": "277d146e9fcefc27c5d9688d5bd4e02517b61b1deeb812ac67a06fb8613c837b",
+        "call": 1,
+        "purpose": "planner",
+        "provider_mode": "live"
+      },
+      "effective_config": {
+        "family": "xgboost",
+        "params": {
+          "n_estimators": 1200,
+          "max_depth": 6,
+          "learning_rate": 0.05,
+          "min_child_weight": 5.0,
+          "subsample": 0.8,
+          "colsample_bytree": 0.9,
+          "reg_alpha": 0.05,
+          "reg_lambda": 5.0,
+          "max_bin": 256,
+          "early_stopping_rounds": 75
+        },
+        "features": {
+          "temporal_history": {
+            "time_column": "Year_Factor",
+            "keys": [
+              [
+                "floor_area",
+                "building_class",
+                "State_Factor",
+                "facility_type",
+                "year_built"
+              ]
+            ],
+            "smoothing": 2.0,
+            "residual_baseline": "last_mean"
+          },
+          "domain_weighting": "none",
+          "frequency_encoding": false,
+          "row_aggregates": false,
+          "drop_constant": true,
+          "numeric_coercion": true,
+          "parse_datetimes": false,
+          "missing_count": true,
+          "missing_indicators": true,
+          "numeric_coercion_threshold": 0.98,
+          "max_categories": 4096,
+          "min_category_count": 1,
+          "log_skew": false,
+          "category_interactions": [
+            [
+              "State_Factor",
+              "building_class"
+            ]
+          ],
+          "pairwise": [],
+          "max_category_interactions": 6,
+          "interaction_max_cardinality": 4096
+        },
+        "target_transform": "none"
+      },
+      "proposal_parent_diff": {
+        "semantic_change": true,
+        "changes": [
+          {
+            "path": "features.category_interactions",
+            "before": false,
+            "after": [
+              [
+                "State_Factor",
+                "building_class"
+              ]
+            ]
+          },
+          {
+            "path": "features.interaction_max_cardinality",
+            "before_present": false,
+            "after": 4096
+          },
+          {
+            "path": "features.max_category_interactions",
+            "before_present": false,
+            "after": 6
+          }
+        ],
+        "candidate_fingerprint": "cc55e73c12b7fe10",
+        "parent_fingerprint": "57ae6eb43e1db992"
+      },
+      "proposal_provenance": {
+        "schema_version": 1,
+        "stage": "planner_acceptance_before_queue",
+        "raw_proposal_sha256": "e5f6cea0859100995d91992f2088c6d801b461324ab00a07aa542082b7314b91",
+        "resolved_recipe_sha256": "118211feadb613a4f2548480b989340e4da60fece50f567e5e2e0dadac9d38fe",
+        "normalized_recipe_sha256": "e3b84174371112af1ad53b9c816512562a53908db6b47c863331e7ac10a5ffba",
+        "raw_parent_id": "t018_4770b5e0",
+        "proposal_index": 0,
+        "call": 1,
+        "request_sha256": null,
+        "documented_normalizations": []
+      }
+    }
+  ],
+  "actions": [],
+  "rejections": [
+    {
+      "stage": "parser",
+      "reason": "feature_request_schema",
+      "rejection_index": 1,
+      "fingerprint": null,
+      "parent_id": null,
+      "proposal_call": 1,
+      "request_sha256": null,
+      "proposal_sha256": "5a91d14609270b5214b517471ef9b769aa02af1826d6e2f24a96f397aea10bf1",
+      "intent": {
+        "source": "requested_recipe",
+        "changes": [
+          {
+            "path": "family",
+            "requested": "extra_trees"
+          },
+          {
+            "path": "params.n_estimators",
+            "requested": 800
+          },
+          {
+            "path": "params.max_depth",
+            "requested": null
+          }
+        ],
+        "omitted_changes": 26,
+        "identity_sha256": "d8accfec765ecfe811868ecf9579fd8b58ed84eed66a9603413f6135c8e0c3c3"
+      },
+      "error": "Unsupported params controls: early_stopping_rounds",
+      "error_truncated": false,
+      "error_sha256": "13d6aa523b04eec5390b03bec6f6937eaacf4864f1b4e9368853b0675c1b03a7",
+      "record_id": "a1eb3844a945d2912ee15570ab667add30dadc19533e94ea644d04e0e955735b"
+    }
+  ],
+  "passed": false,
+  "wall_seconds": 101.59033048299898,
+  "completed_utc": "2026-10-24T22:46:58.540716+00:00"
+}

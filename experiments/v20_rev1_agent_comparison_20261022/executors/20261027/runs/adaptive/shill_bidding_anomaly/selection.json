@@ -1,0 +1,121 @@
+{
+  "weights": [
+    0.75,
+    0.0,
+    0.0,
+    0.25
+  ],
+  "score": null,
+  "single_best_score": null,
+  "single_best_trial": "t000_7427be3a",
+  "postprocess": {
+    "kind": "identity"
+  },
+  "selection_guard": {
+    "kind": "fixed_bounded_label_free_exploration",
+    "baseline_weight": 0.75,
+    "exploratory_weight_cap": 0.25,
+    "admitted_trial_ids": [
+      "t003_bb765696"
+    ],
+    "rejected": [],
+    "labels_used": false,
+    "quality_selected": false,
+    "limitation": "Stability and nondegeneracy do not establish detection quality; exploration may hurt."
+  },
+  "members": [
+    {
+      "trial_id": "t000_7427be3a",
+      "weight": 0.75,
+      "candidate": {
+        "family": "anomaly_ensemble",
+        "params": {
+          "n_estimators": 200,
+          "max_samples": 256,
+          "include_lof": false
+        },
+        "features": {},
+        "hypothesis": "Fixed anchor: equal-weight training-percentile isolation and empirical-tail scores, without label-based selection",
+        "class_weight_power": 0.0,
+        "target_transform": "none",
+        "reference_ids": []
+      },
+      "best_iteration": null,
+      "trial_seconds": 1.1136724899988621
+    },
+    {
+      "trial_id": "t003_bb765696",
+      "weight": 0.25,
+      "candidate": {
+        "family": "anomaly_ensemble",
+        "params": {
+          "n_estimators": 200,
+          "max_samples": 256,
+          "include_lof": false
+        },
+        "features": {},
+        "target_transform": "none",
+        "class_weight_power": 0.0,
+        "hypothesis": "The parent's top-scored rows show their strongest median elevations in Bidding_Ratio and Bidder_Tendency. Their geometric mean is a bounded interaction that is high when both measures are elevated but comparatively low for a one-feature spike, so it may provide the ensemble with additional separation for jointly extreme bidding behavior. This is falsifiable: the unchanged held-out split should improve over the parent if the interaction adds useful unusualness signal, and the hypothesis should otherwise be rejected. No improvement is claimed here because external quality is not observable in this run; the parent's 0.8188 perturbation rank correlation describes sensitivity only and is not evidence of anomaly quality.",
+        "parent_id": "t000_7427be3a",
+        "reference_ids": [
+          "t000_7427be3a"
+        ],
+        "origin": "llm",
+        "evidence_claims": [
+          {
+            "fact_id": "t000_7427be3a:anomaly.perturbation_probe.rank_correlation",
+            "value": 0.8188069931497686
+          },
+          {
+            "fact_id": "t000_7427be3a:anomaly.external_quality_observable",
+            "value": false
+          }
+        ],
+        "feature_request": "Add one row-wise feature: sqrt(Bidding_Ratio * Bidder_Tendency), while leaving all built-in features and parent model parameters unchanged.",
+        "changed_component": "generated_features",
+        "evidence_audit": {
+          "status": "passed",
+          "passed": true,
+          "checks": [
+            {
+              "claim_index": 0,
+              "passed": true,
+              "fact_id": "t000_7427be3a:anomaly.perturbation_probe.rank_correlation",
+              "observed_value": 0.8188069931497686,
+              "claimed_value": 0.8188069931497686
+            },
+            {
+              "claim_index": 1,
+              "passed": true,
+              "fact_id": "t000_7427be3a:anomaly.external_quality_observable",
+              "observed_value": false,
+              "claimed_value": false
+            }
+          ],
+          "errors": [],
+          "claims_checked": 2,
+          "facts_available": 8,
+          "claim_requirement_active": true,
+          "scope": "Structured observed-fact citations only; free-form reasoning and causal claims are not verified.",
+          "call": 1,
+          "request_sha256": "ba8c09f04e050181ef3874cdd6e3e55bcc296c8184433d406493321fdd2c44e7",
+          "observed_facts_sha256": "f79ae6b70dce81c48b2d02cee60344e44cb39226bb56c245a25cfc732a819059"
+        },
+        "feature_code": "import numpy as np\n\ndef transform(X):\n    X = X.copy()\n    X[\"Bidding_Ratio_x_Bidder_Tendency\"] = np.sqrt(X[\"Bidding_Ratio\"] * X[\"Bidder_Tendency\"])\n    return X\n"
+      },
+      "best_iteration": null,
+      "trial_seconds": 1.4358204969903454
+    }
+  ],
+  "pre_refit_score": null,
+  "score_scope": "inner_predictions_of_original_fits_not_full_refit_quality",
+  "refit_selection": {
+    "complete": true,
+    "members_changed": false,
+    "original_trial_ids": [
+      "t000_7427be3a",
+      "t003_bb765696"
+    ]
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "status": "PASS",
+  "reviewer": "root independent source review",
+  "archive_sha256": "267c9534cf21bfd2a626be885c731f34e2637a524f06123dcb18e56c09c18f22",
+  "changed_files": [
+    "frankenml_context.py",
+    "frankenml_models.py",
+    "frankenml_research.py",
+    "frankenml_supervised_features.py"
+  ],
+  "unchanged_guard_files": {
+    "frankenml_engine.py": "06e54ea48f59f5707aff910e7be9f4467220ad97bf741be2409fe3a859f97cc6",
+    "frankenml_decisions.py": "5322e56fb9fd53c2e94ecf3f2cdccb42abde711a17ce6af9107b00256d56b87c",
+    "frankenml_validation.py": "5d005345a434669b11cd70235da1342223171726d125d0a759c41765744251ae",
+    "frankenml_confirmation.py": "629bd34364f7f24241c7349bd278aed9fab0b95c496579c496d5adb2e3a72c61",
+    "frankenml_sequential_validation.py": "e5a7e38c78a4c470f4a7791fcf39bf790a904e7c6399c0189230efb32c68bbb2",
+    "frankenml_submission_state.py": "42b183e9296d0f7c5f24be542f9384b94808d9d7153ad55dfa8e066df6a9c553",
+    "frankenml_ensemble.py": "c55024b0d290c6f6573cdc66f1b6dfa3cca5bb8a113001fe717feb9d909e3b04",
+    "frankenml_secondary_budget.py": "1d6d39741e7dedf4c0347e70bb76a2af2b407991f8bfb4e9d9997a68fdf47479"
+  },
+  "findings": [
+    "Fit-defined zero-warm-history guard uses only training counts for the first declared history key, matching the offset key.",
+    "Prediction reads effective baseline persisted in ModelBundle; same-period/future labels remain excluded.",
+    "Fair objective stays fair under raw-target fallback, with training-only raw-target MAD and explicit metadata.",
+    "Refit recomputes support from supplied new training rows. Query rows and validation labels cannot enable residual mode.",
+    "Support diagnostics survive context compaction and typed observed facts; no admission thresholds, temporal splits, LLM wire or budget changes."
+  ],
+  "corrected_before_freeze": [
+    {
+      "artifact": "submissions/frankenml_solution_v38_history_support_candidate_flat.zip",
+      "sha256": "31a532b02b34b4de0b0659188b05674af772eee49f08b1bc5b4024a1d88655d3",
+      "issue": "Loss metadata initially inferred absolute/squared for nonboosting families; corrected to family_defined. Old package and tests retained, not launched."
+    }
+  ],
+  "limitations": [
+    "Only zero warm training support is guarded. Scarce nonzero history still requires quality validation.",
+    "No repaired quality inferred from structural test success.",
+    "Separate original temporal fit/refit proof and live chain required before claiming execution readiness or LLM usage."
+  ],
+  "no_external_results_read": true
+}

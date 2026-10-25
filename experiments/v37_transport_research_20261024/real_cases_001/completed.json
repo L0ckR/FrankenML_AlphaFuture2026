@@ -1,0 +1,358 @@
+{
+  "completed_utc": "2026-10-24T19:11:20.557155+00:00",
+  "records": [
+    {
+      "case": "original_classification_shift_call5",
+      "case_sha256": "0b552a510d36565a2193ad69b8a989b7216e26f520443e442acd9cd4ad1d54c8",
+      "profile": "json_mode",
+      "body_sha256": "795381fd94e9fed732057e368e3de90772b502feeb53b10f04beff669de81307",
+      "source_context_reused_exactly": true,
+      "outer_data_read": false,
+      "no_training": true,
+      "original_error": "Duplicate JSON key: parent_id",
+      "request_options": {
+        "response_format": {
+          "type": "json_object"
+        }
+      },
+      "deadline_seconds": 120,
+      "sdk_retries": 0,
+      "source_sha256": "41731318d5fccdbf6e49ce6c09ed6926b0d2ef42eedf7ea279156a635c4beb34",
+      "response_model": "mimo-v2.6-flash",
+      "response_id": "7cf65ca9-977f-40ed-9562-171b40d9da1d_2b71b50a3e31472796c5bcf9bfa03280",
+      "stop_reason": "stop",
+      "reasoning_tokens": 1702,
+      "input_tokens": 25051,
+      "output_tokens": 2070,
+      "visible_response": "{\"candidates\":[{\"parent_id\":\"t006_d1c9eef0\",\"overrides\":{\"class_weight_power\":0.9},\"hypothesis\":\"t006 leads the frontier (macro_f1 0.6287) yet its diagnostics show Backdoor and Analysis recall near the floor, so raising class_weight_power from 0.5 to 0.9 should upweight these rare classes in training and lift macro_f1. Refuted if the child's same-split macro_f1 does not exceed t006's.\",\"evidence_claims\":[{\"fact_id\":\"t006_d1c9eef0:score\",\"value\":0.6287159880461965},{\"fact_id\":\"t006_d1c9eef0:status\",\"value\":\"ok\"}]},{\"parent_id\":\"t006_d1c9eef0\",\"overrides\":{\"params\":{\"min_child_samples\":12}},\"hypothesis\":\"t006's min_child_samples=35 likely forces rare Backdoor/Analysis rows into mixed leaves, suppressing their recall; lowering it to 12 allows purer small rare-class leaves while leaving all other settings unchanged. Refuted if the child's same-split macro_f1 does not exceed t006's.\",\"evidence_claims\":[{\"fact_id\":\"t006_d1c9eef0:score\",\"value\":0.6287159880461965},{\"fact_id\":\"t007_75ed0bdc:parent_comparison.utility_delta\",\"value\":-0.0002450408377366875}]}]}",
+      "validation": {
+        "nonempty": true,
+        "syntax_and_envelope_valid": true,
+        "all_claims_valid": true,
+        "basic_recipe_contract_valid": true,
+        "errors": [],
+        "item_count": 2,
+        "full_engine_admission_checked": false,
+        "proposed_tools": []
+      },
+      "passed": true,
+      "wall_seconds": 48.463682736997725,
+      "completed_utc": "2026-10-24T19:08:21.693901+00:00"
+    },
+    {
+      "case": "original_classification_shift_call5",
+      "case_sha256": "0b552a510d36565a2193ad69b8a989b7216e26f520443e442acd9cd4ad1d54c8",
+      "profile": "fast_json",
+      "body_sha256": "31acae95aac3ba5c59d0556012cdcf1b8a7094b8860a28938bed74b480b04819",
+      "source_context_reused_exactly": true,
+      "outer_data_read": false,
+      "no_training": true,
+      "original_error": "Duplicate JSON key: parent_id",
+      "request_options": {
+        "response_format": {
+          "type": "json_object"
+        },
+        "thinking": {
+          "type": "disabled"
+        }
+      },
+      "deadline_seconds": 120,
+      "sdk_retries": 0,
+      "source_sha256": "41731318d5fccdbf6e49ce6c09ed6926b0d2ef42eedf7ea279156a635c4beb34",
+      "response_model": "mimo-v2.6-flash",
+      "response_id": "a099b6bc-a89f-488e-b26f-41c40e3c00e4_4b7c1c13e8484936b4f4ef00a0a8e0d3",
+      "stop_reason": "stop",
+      "reasoning_tokens": 0,
+      "input_tokens": 25053,
+      "output_tokens": 639,
+      "visible_response": "{\"candidates\":[{\"parent_id\":\"t006_d1c9eef0\",\"overrides\":{\"params\":{\"n_estimators\":1500,\"learning_rate\":0.04,\"num_leaves\":63,\"min_child_samples\":20,\"colsample_bytree\":0.9,\"subsample\":0.85,\"subsample_freq\":1,\"reg_alpha\":0.05,\"reg_lambda\":5.0,\"max_bin\":255,\"max_depth\":-1,\"min_child_weight\":0.001,\"min_split_gain\":0.0,\"early_stopping_rounds\":75,\"residual_loss\":\"squared\"},\"class_weight_power\":0.7},\"hypothesis\":\"Observed weakness: t006's weakest classes are Backdoor (recall 0.087, f1 0.103) and Analysis (recall 0.104, f1 0.149), so raising class_weight_power from 0.5 to 0.7 while lowering min_child_samples from 35 to 20 may create more splits that recover these rare classes; a lower inner macro_f1 than t006's 0.6287 refutes this.\",\"evidence_claims\":[{\"fact_id\":\"t006_d1c9eef0:score\",\"value\":0.6287159880461965},{\"fact_id\":\"t006_d1c9eef0:status\",\"value\":\"ok\"},{\"fact_id\":\"t012_3a8d741e:parent_comparison.utility_delta\",\"value\":-0.0017722179483726785}]},{\"parent_id\":\"t006_d1c9eef0\",\"overrides\":{\"features\":{\"pairwise\":[{\"left\":\"smean\",\"right\":\"sload\",\"op\":\"ratio\"},{\"left\":\"sbytes\",\"right\":\"dbytes\",\"op\":\"ratio\"},{\"left\":\"spkts\",\"right\":\"dpkts\",\"op\":\"ratio\"}],\"max_pairwise_features\":6}},\"hypothesis\":\"Observed weakness: every lightgbm child shows smean>=100 at loss_ratio about 2.0 and sload>=8.89e7 at about 1.83, so train-only byte/packet/rate ratios may separate those high-loss rows; a lower inner macro_f1 than t006's 0.6287 refutes this.\",\"evidence_claims\":[{\"fact_id\":\"t006_d1c9eef0:score\",\"value\":0.6287159880461965},{\"fact_id\":\"t006_d1c9eef0:status\",\"value\":\"ok\"},{\"fact_id\":\"t010_451c8b0b:score\",\"value\":0.6262976512035388}]}]}",
+      "validation": {
+        "nonempty": true,
+        "syntax_and_envelope_valid": true,
+        "all_claims_valid": true,
+        "basic_recipe_contract_valid": true,
+        "errors": [],
+        "item_count": 2,
+        "full_engine_admission_checked": false,
+        "proposed_tools": []
+      },
+      "passed": true,
+      "wall_seconds": 9.349116091994802,
+      "completed_utc": "2026-10-24T19:08:31.047780+00:00"
+    },
+    {
+      "case": "original_regression_call11",
+      "case_sha256": "4dbca74dab3c201e55ddccbb1185c0de2c8a6550205e3b406c86cb8760e58ad4",
+      "profile": "fast_json",
+      "body_sha256": "07686ba065dfa2533f15a427e4e7eb861437fa5f0a8bd894a5811748ceb11abc",
+      "source_context_reused_exactly": true,
+      "outer_data_read": false,
+      "no_training": true,
+      "original_error": "Invalid complete JSON at line 1, column 1145: Expecting ',' delimiter. Return the whole corrected response.",
+      "request_options": {
+        "response_format": {
+          "type": "json_object"
+        },
+        "thinking": {
+          "type": "disabled"
+        }
+      },
+      "deadline_seconds": 120,
+      "sdk_retries": 0,
+      "source_sha256": "41731318d5fccdbf6e49ce6c09ed6926b0d2ef42eedf7ea279156a635c4beb34",
+      "response_model": "mimo-v2.6-flash",
+      "response_id": "48f6387a-2dab-4cfc-b172-004f4575f80d_40538ea9c2ed4b5c9e45be5a0f0614fa",
+      "stop_reason": "stop",
+      "reasoning_tokens": 0,
+      "input_tokens": 29534,
+      "output_tokens": 317,
+      "visible_response": "{\"candidates\":[{\"parent_id\":\"t020_b121c7d7\",\"overrides\":{\"feature_request\":\"Add one row-wise numeric column 'heating_cooling_ratio' computed per row as heating_degree_days_c divided by (cooling_degree_days_c + 1.0), using float division; if either input is missing, output NaN; keep all other output columns unchanged.\"},\"hypothesis\":\"Cold rows without temporal history carry 0.644 of squared error with RMSE 53.09 vs 20.84 on warm rows, and the heating/cooling degree-day balance is a direct climate-load proxy the blend's top error slices (high heating_degree_days, fog, low monthly temps) point to; this ratio may help the trees split cold-climate buildings more accurately.\",\"evidence_claims\":[{\"fact_id\":\"t019_74976f70:temporal_history.key.0.cold.squared_error_fraction\",\"value\":0.6438339462961096},{\"fact_id\":\"t019_74976f70:temporal_history.key.0.cold.rmse\",\"value\":53.087236296148944},{\"fact_id\":\"t020_b121c7d7:score\",\"value\":30.034192651548008}]}]}",
+      "validation": {
+        "nonempty": true,
+        "syntax_and_envelope_valid": true,
+        "all_claims_valid": true,
+        "basic_recipe_contract_valid": true,
+        "errors": [],
+        "item_count": 1,
+        "full_engine_admission_checked": false,
+        "proposed_tools": []
+      },
+      "passed": true,
+      "wall_seconds": 8.994974899003864,
+      "completed_utc": "2026-10-24T19:08:40.047567+00:00"
+    },
+    {
+      "case": "original_regression_call11",
+      "case_sha256": "4dbca74dab3c201e55ddccbb1185c0de2c8a6550205e3b406c86cb8760e58ad4",
+      "profile": "json_mode",
+      "body_sha256": "5a64a12a7685c0e2a2752f417e5bece1e5c7a37dd2d9955d8f893d72d815516b",
+      "source_context_reused_exactly": true,
+      "outer_data_read": false,
+      "no_training": true,
+      "original_error": "Invalid complete JSON at line 1, column 1145: Expecting ',' delimiter. Return the whole corrected response.",
+      "request_options": {
+        "response_format": {
+          "type": "json_object"
+        }
+      },
+      "deadline_seconds": 120,
+      "sdk_retries": 0,
+      "source_sha256": "41731318d5fccdbf6e49ce6c09ed6926b0d2ef42eedf7ea279156a635c4beb34",
+      "response_model": "mimo-v2.6-flash",
+      "response_id": "4299c0e5-e250-4ede-ae4b-d582d2e13b82_38c8b98dc59c4dbcaebac7fb84da5443",
+      "stop_reason": "stop",
+      "reasoning_tokens": 1648,
+      "input_tokens": 29532,
+      "output_tokens": 2190,
+      "visible_response": "{\"candidates\":[{\"parent_id\":null,\"family\":\"histgb\",\"params\":{\"max_iter\":1200,\"learning_rate\":0.05,\"max_leaf_nodes\":31,\"min_samples_leaf\":20,\"l2_regularization\":2.0,\"max_bins\":255,\"early_stopping_rounds\":75},\"features\":{\"temporal_history\":{\"time_column\":\"Year_Factor\",\"keys\":[[\"floor_area\",\"building_class\",\"State_Factor\",\"facility_type\",\"year_built\"]],\"smoothing\":2.0,\"residual_baseline\":\"last_mean\"},\"missing_count\":true,\"missing_indicators\":true},\"target_transform\":\"none\",\"class_weight_power\":0.0,\"hypothesis\":\"HistGB is an unexplored boosting learner with its own missing-value handling; combined with the last_mean temporal baseline that helped the LightGBM line, it may add a genuinely different inductive bias near the 30-31 RMSE cluster instead of another near-identical tree mutation. Refuted if its inner RMSE exceeds 31.6 (the catboost best), showing the new family adds nothing.\",\"evidence_claims\":[{\"fact_id\":\"t019_74976f70:temporal_history.key.0.cold.squared_error_fraction\",\"value\":0.6438339462961096},{\"fact_id\":\"t020_b121c7d7:score\",\"value\":30.034192651548008}]},{\"parent_id\":\"t019_74976f70\",\"overrides\":{\"features\":{\"missing_count\":true,\"missing_indicators\":true}},\"hypothesis\":\"The LightGBM parent t019 lacks missing_count/missing_indicators; adding them mirrors the measured +0.15 gain of the same toggle in the t013->t014 LightGBM lineage and targets the missing energy_star_rating/feature gaps behind cold-row error. Refuted if the child score worsens versus t019's 30.88 on the same split.\",\"evidence_claims\":[{\"fact_id\":\"t019_74976f70:score\",\"value\":30.884240294866785},{\"fact_id\":\"t014_bed9e477:parent_comparison.utility_delta\",\"value\":0.1514878113464171}]}]}",
+      "validation": {
+        "nonempty": true,
+        "syntax_and_envelope_valid": true,
+        "all_claims_valid": true,
+        "basic_recipe_contract_valid": true,
+        "errors": [],
+        "item_count": 2,
+        "full_engine_admission_checked": false,
+        "proposed_tools": []
+      },
+      "passed": true,
+      "wall_seconds": 47.91661912300333,
+      "completed_utc": "2026-10-24T19:09:27.970310+00:00"
+    },
+    {
+      "case": "original_classification_shift_call5",
+      "case_sha256": "0b552a510d36565a2193ad69b8a989b7216e26f520443e442acd9cd4ad1d54c8",
+      "profile": "baseline",
+      "body_sha256": "86b87486c7369b4266622cfe276b1137705eb1b264b239accaa4733325304ded",
+      "source_context_reused_exactly": true,
+      "outer_data_read": false,
+      "no_training": true,
+      "original_error": "Duplicate JSON key: parent_id",
+      "request_options": {},
+      "deadline_seconds": 120,
+      "sdk_retries": 0,
+      "source_sha256": "41731318d5fccdbf6e49ce6c09ed6926b0d2ef42eedf7ea279156a635c4beb34",
+      "response_model": "mimo-v2.6-flash",
+      "response_id": "b117dabe-44f2-4b14-9e06-e5582f83eb92_49968568f80b466fb14b88361220c6ff",
+      "stop_reason": "stop",
+      "reasoning_tokens": 2053,
+      "input_tokens": 25051,
+      "output_tokens": 2720,
+      "visible_response": "{\"candidates\":[{\"parent_id\":\"t006_d1c9eef0\",\"overrides\":{\"class_weight_power\":1.0},\"hypothesis\":\"Observed weakness: t006's rare classes Backdoor (f1 0.103, recall 0.087) and Analysis (f1 0.149, recall 0.104) drag macro_f1 far below accuracy 0.817, and t004 at class_weight_power 0.8 reached higher recalls (0.127/0.230) at the cost of precision, suggesting stronger class weighting trades precision for rare-class recall. Raising t006's weight from 0.5 to 1.0 should lift those recalls enough to raise macro_f1; it is refuted if the child's inner macro_f1 fails to exceed the parent's 0.6287.\",\"evidence_claims\":[{\"fact_id\":\"t006_d1c9eef0:score\",\"value\":0.6287159880461965},{\"fact_id\":\"t004_1f501225:score\",\"value\":0.6179525994398849}]},{\"parent_id\":null,\"family\":\"histgb\",\"params\":{\"n_estimators\":1000,\"learning_rate\":0.05,\"max_depth\":8,\"min_samples_leaf\":30,\"l2_regularization\":1.0,\"early_stopping_rounds\":75},\"features\":{\"category_interactions\":[[\"proto\",\"state\"],[\"proto\",\"service\"]],\"max_category_interactions\":6,\"interaction_max_cardinality\":4096,\"domain_weighting\":\"none\",\"frequency_encoding\":false,\"row_aggregates\":false,\"drop_constant\":true,\"numeric_coercion\":true,\"parse_datetimes\":false,\"missing_count\":false,\"missing_indicators\":false,\"numeric_coercion_threshold\":0.98,\"max_categories\":4096,\"min_category_count\":1,\"log_skew\":false,\"pairwise\":[]},\"target_transform\":\"none\",\"class_weight_power\":0.5,\"hypothesis\":\"Unexplored learner: HistGB has zero attempts while LightGBM/XGBoost/CatBoost/ExtraTrees are measured, and it uses a different binning/histogram split learner on the same representation that produced the run's best score. Testing it with t006's proven features and 0.5 class weight probes whether its split handling resolves the recurring class 3-vs-2 confusion better; it is refuted if its inner macro_f1 trails t006's 0.6287.\",\"evidence_claims\":[{\"fact_id\":\"t006_d1c9eef0:score\",\"value\":0.6287159880461965},{\"fact_id\":\"t004_1f501225:score\",\"value\":0.6179525994398849}]}]}",
+      "validation": {
+        "nonempty": true,
+        "syntax_and_envelope_valid": true,
+        "all_claims_valid": true,
+        "basic_recipe_contract_valid": true,
+        "errors": [],
+        "item_count": 2,
+        "full_engine_admission_checked": false,
+        "proposed_tools": []
+      },
+      "passed": true,
+      "wall_seconds": 40.638495936000254,
+      "completed_utc": "2026-10-24T19:10:08.614196+00:00"
+    },
+    {
+      "case": "original_regression_call11",
+      "case_sha256": "4dbca74dab3c201e55ddccbb1185c0de2c8a6550205e3b406c86cb8760e58ad4",
+      "profile": "baseline",
+      "body_sha256": "2aafb71103223ac325a29a069b4c5f8bc2373e036cf7d7db6af8b0fd82145e56",
+      "source_context_reused_exactly": true,
+      "outer_data_read": false,
+      "no_training": true,
+      "original_error": "Invalid complete JSON at line 1, column 1145: Expecting ',' delimiter. Return the whole corrected response.",
+      "request_options": {},
+      "deadline_seconds": 120,
+      "sdk_retries": 0,
+      "source_sha256": "41731318d5fccdbf6e49ce6c09ed6926b0d2ef42eedf7ea279156a635c4beb34",
+      "response_model": "mimo-v2.6-flash",
+      "response_id": "6683c310-d801-4d57-8fc0-6ed91d571bf0_1f13727ec42c467d9beb88b41865fc69",
+      "stop_reason": "stop",
+      "reasoning_tokens": 1052,
+      "input_tokens": 29532,
+      "output_tokens": 1723,
+      "visible_response": "{\"candidates\":[{\"parent_id\":\"t019_74976f70\",\"overrides\":{\"features\":{\"missing_indicators\":true,\"missing_count\":true}},\"hypothesis\":\"t019's cold rows (2821 rows with no temporal history) carry 0.644 of squared error with RMSE 53.09 vs 20.84 warm; adding missing indicators/count lets the boosted trees split explicitly on absent history columns, targeting that overrepresented error mass. Refuted if this child's paired score fails to beat t019's 30.8842 on the same splits.\",\"evidence_claims\":[{\"fact_id\":\"t019_74976f70:temporal_history.key.0.cold.squared_error_fraction\",\"value\":0.6438339462961096},{\"fact_id\":\"t019_74976f70:temporal_history.key.0.cold.rmse\",\"value\":53.087236296148944},{\"fact_id\":\"t019_74976f70:score\",\"value\":30.884240294866785},{\"fact_id\":\"t014_bed9e477:parent_comparison.utility_delta\",\"value\":0.1514878113464171}]},{\"parent_id\":null,\"family\":\"histgb\",\"params\":{\"n_estimators\":600,\"learning_rate\":0.05,\"max_depth\":-1,\"min_samples_leaf\":30,\"l2_regularization\":1.0,\"max_bins\":255,\"early_stopping_rounds\":75},\"features\":{\"temporal_history\":{\"time_column\":\"Year_Factor\",\"keys\":[[\"floor_area\",\"building_class\",\"State_Factor\",\"facility_type\",\"year_built\"]],\"smoothing\":2.0,\"residual_baseline\":\"last_mean\"},\"missing_indicators\":true,\"missing_count\":true},\"target_transform\":\"none\",\"class_weight_power\":0.0,\"hypothesis\":\"HistGB is an unattempted learner with native missing-value handling; pairing it with the temporal-history last_mean representation that drives the best scores tests whether the family assumption, not just the representation, is limiting. Refuted if its primary RMSE fails to approach the 30.88-30.91 top pair.\",\"evidence_claims\":[{\"fact_id\":\"t019_74976f70:score\",\"value\":30.884240294866785},{\"fact_id\":\"t017_887b50a3:score\",\"value\":30.913594512955807},{\"fact_id\":\"t019_74976f70:temporal_history.key.0.cold.squared_error_fraction\",\"value\":0.6438339462961096}]}]}",
+      "validation": {
+        "nonempty": true,
+        "syntax_and_envelope_valid": true,
+        "all_claims_valid": true,
+        "basic_recipe_contract_valid": true,
+        "errors": [],
+        "item_count": 2,
+        "full_engine_admission_checked": false,
+        "proposed_tools": []
+      },
+      "passed": true,
+      "wall_seconds": 33.10723178800254,
+      "completed_utc": "2026-10-24T19:10:41.725189+00:00"
+    },
+    {
+      "case": "original_regression_call2",
+      "case_sha256": "9a6d77e85b7d3e863b0eeea5a6f9f7b55a55282d043ea7f09bababaea64cf730",
+      "profile": "fast_json",
+      "body_sha256": "0123b21acf1a59c3f1f22abfcdb5951df2a22e510d23dd82ddf36a5a4810ac5d",
+      "source_context_reused_exactly": true,
+      "outer_data_read": false,
+      "no_training": true,
+      "original_error": "TimeoutError",
+      "request_options": {
+        "response_format": {
+          "type": "json_object"
+        },
+        "thinking": {
+          "type": "disabled"
+        }
+      },
+      "deadline_seconds": 120,
+      "sdk_retries": 0,
+      "source_sha256": "41731318d5fccdbf6e49ce6c09ed6926b0d2ef42eedf7ea279156a635c4beb34",
+      "response_model": "mimo-v2.6-flash",
+      "response_id": "f237ab40-f884-426b-9092-359c52f19e95_bb9bc99283ec4ba99ee5a88fe219b229",
+      "stop_reason": "stop",
+      "reasoning_tokens": 0,
+      "input_tokens": 22102,
+      "output_tokens": 339,
+      "visible_response": "{\"candidates\":[{\"parent_id\":\"t005_0e48f748\",\"overrides\":{\"features\":{\"temporal_history\":{\"time_column\":\"Year_Factor\",\"keys\":[[\"floor_area\",\"building_class\",\"State_Factor\",\"facility_type\"]],\"smoothing\":2.0,\"lag_columns\":\"auto\",\"lag_max_columns\":4}},\"hypothesis\":\"t005's 2616 cold history rows carry 47.6% of squared error at RMSE 54.6 with +9.55 overprediction bias; adding past-only lag features from the same keys gives the model entity-level prior-period signals beyond the smoothed mean, which may reduce cold-row overprediction.\",\"evidence_claims\":[{\"fact_id\":\"t005_0e48f748:score\",\"value\":35.57030630866832},{\"fact_id\":\"t005_0e48f748:temporal_history.key.0.cold.rmse\",\"value\":54.61800781197541},{\"fact_id\":\"t005_0e48f748:temporal_history.key.0.cold.bias\",\"value\":9.554877637995732},{\"fact_id\":\"t005_0e48f748:temporal_history.key.0.cold.squared_error_fraction\",\"value\":0.4764294918932806}]}}]}",
+      "validation": {
+        "nonempty": true,
+        "syntax_and_envelope_valid": true,
+        "all_claims_valid": false,
+        "basic_recipe_contract_valid": false,
+        "errors": [
+          "citation_rejected_0"
+        ],
+        "item_count": 1,
+        "full_engine_admission_checked": false,
+        "proposed_tools": []
+      },
+      "passed": false,
+      "wall_seconds": 7.4018793380091665,
+      "completed_utc": "2026-10-24T19:10:49.131275+00:00"
+    },
+    {
+      "case": "original_regression_call8",
+      "case_sha256": "e7159e6faffa1c646c6a9c5a82a38fb22231ea21953ecded43d1e4792f5e3383",
+      "profile": "fast_json",
+      "body_sha256": "5be1a5c5504383e8c34722d1939a96b8421355528d1f8916ea9b47fd6704262f",
+      "source_context_reused_exactly": true,
+      "outer_data_read": false,
+      "no_training": true,
+      "original_error": "TimeoutError",
+      "request_options": {
+        "response_format": {
+          "type": "json_object"
+        },
+        "thinking": {
+          "type": "disabled"
+        }
+      },
+      "deadline_seconds": 120,
+      "sdk_retries": 0,
+      "source_sha256": "41731318d5fccdbf6e49ce6c09ed6926b0d2ef42eedf7ea279156a635c4beb34",
+      "response_model": "mimo-v2.6-flash",
+      "response_id": "37e17bcf-3e30-419c-a213-4e39fefb9bff_114e9a7873ee4affb55a559ceeba7ddd",
+      "stop_reason": "stop",
+      "reasoning_tokens": 0,
+      "input_tokens": 32683,
+      "output_tokens": 467,
+      "visible_response": "{\"candidates\":[{\"parent_id\":\"t017_887b50a3\",\"overrides\":{\"params\":{\"max_depth\":4,\"learning_rate\":0.05,\"subsample\":0.75,\"colsample_bytree\":0.8,\"reg_alpha\":0.5,\"reg_lambda\":10.0,\"min_child_weight\":5.0}},\"hypothesis\":\"t017's lowest-decile overprediction (bias +16.8) and the october/november cold-slice loss ratios (3.50/2.08) suggest fitting variance on cold rows; stronger L2, higher min_child_weight and shallower trees should reduce that overprediction while keeping the winning representation intact.\",\"evidence_claims\":[{\"fact_id\":\"t017_887b50a3:score\",\"value\":30.913594512955807},{\"fact_id\":\"t017_887b50a3:temporal_history.key.0.cold.rmse\",\"value\":51.703503059107085},{\"fact_id\":\"t017_887b50a3:temporal_history.key.0.cold.squared_error_fraction\",\"value\":0.6095486992867992}]},{\"parent_id\":\"t017_887b50a3\",\"overrides\":{\"params\":{\"learning_rate\":0.03,\"n_estimators\":2400,\"early_stopping_rounds\":150}},\"hypothesis\":\"t017 stopped at iteration 54 of 1200; a slower learning rate with a longer horizon tests whether underfitting from early stopping limits the xgboost line's score.\",\"evidence_claims\":[{\"fact_id\":\"t017_887b50a3:score\",\"value\":30.913594512955807},{\"fact_id\":\"t017_887b50a3:status\",\"value\":\"ok\"}]}]}",
+      "validation": {
+        "nonempty": true,
+        "syntax_and_envelope_valid": true,
+        "all_claims_valid": true,
+        "basic_recipe_contract_valid": true,
+        "errors": [],
+        "item_count": 2,
+        "full_engine_admission_checked": false,
+        "proposed_tools": []
+      },
+      "passed": true,
+      "wall_seconds": 13.554353357001673,
+      "completed_utc": "2026-10-24T19:11:02.691259+00:00"
+    },
+    {
+      "case": "original_regression_call10",
+      "case_sha256": "aebea88196968dbd945225a1e441bdf30ef32902b661e29068eb2fb033401f52",
+      "profile": "fast_json",
+      "body_sha256": "4b80f58a5602a4c707fcb3dd03407f57b20ce08ee13093b8ced32dd5b5c1ad3a",
+      "source_context_reused_exactly": true,
+      "outer_data_read": false,
+      "no_training": true,
+      "original_error": "TimeoutError",
+      "request_options": {
+        "response_format": {
+          "type": "json_object"
+        },
+        "thinking": {
+          "type": "disabled"
+        }
+      },
+      "deadline_seconds": 120,
+      "sdk_retries": 0,
+      "source_sha256": "41731318d5fccdbf6e49ce6c09ed6926b0d2ef42eedf7ea279156a635c4beb34",
+      "response_model": "mimo-v2.6-flash",
+      "response_id": "417e7636-9ac8-4486-9a91-8d3bf9d73d26_d5baacdd97f348078db1ad10344334e7",
+      "stop_reason": "stop",
+      "reasoning_tokens": 0,
+      "input_tokens": 29476,
+      "output_tokens": 1053,
+      "visible_response": "{\"candidates\":[{\"parent_id\":\"t020_b121c7d7\",\"overrides\":{\"ensemble\":{\"method\":\"blend\",\"members\":[{\"trial_id\":\"t017_887b50a3\",\"recipe\":{\"family\":\"xgboost\",\"params\":{\"n_estimators\":1200,\"learning_rate\":0.05,\"max_depth\":6,\"min_child_weight\":1.0,\"subsample\":0.85,\"colsample_bytree\":0.9,\"reg_alpha\":0.05,\"reg_lambda\":2.0,\"max_bin\":127,\"early_stopping_rounds\":75,\"best_iteration\":54},\"features\":{\"temporal_history\":{\"time_column\":\"Year_Factor\",\"keys\":[[\"floor_area\",\"building_class\",\"State_Factor\",\"facility_type\",\"year_built\"]],\"smoothing\":2.0,\"residual_baseline\":\"mean\"},\"missing_indicators\":true,\"missing_count\":true,\"domain_weighting\":\"none\",\"frequency_encoding\":false,\"row_aggregates\":false,\"drop_constant\":true,\"numeric_coercion\":true,\"parse_datetimes\":false,\"numeric_coercion_threshold\":0.98,\"max_categories\":4096,\"min_category_count\":1,\"log_skew\":false,\"category_interactions\":false,\"pairwise\":[]},\"target_transform\":\"none\",\"class_weight_power\":0.0}},{\"trial_id\":\"t018_195b92af\",\"recipe\":{\"family\":\"catboost\",\"params\":{\"iterations\":1200,\"depth\":6,\"learning_rate\":0.055,\"l2_leaf_reg\":5.0,\"random_strength\":0.5,\"border_count\":128,\"early_stopping_rounds\":75,\"best_iteration\":532},\"features\":{\"temporal_history\":{\"time_column\":\"Year_Factor\",\"keys\":[[\"floor_area\",\"building_class\",\"State_Factor\",\"facility_type\",\"year_built\"]],\"smoothing\":2.0,\"residual_baseline\":\"last_mean\"},\"domain_weighting\":\"none\",\"frequency_encoding\":false,\"row_aggregates\":false,\"drop_constant\":true,\"numeric_coercion\":true,\"parse_datetimes\":false,\"missing_count\":false,\"missing_indicators\":false,\"numeric_coercion_threshold\":0.98,\"max_categories\":4096,\"min_category_count\":1,\"log_skew\":false,\"category_interactions\":false,\"pairwise\":[]},\"target_transform\":\"none\",\"class_weight_power\":0.0}}],\"weights\":[0.5,0.5]}},\"hypothesis\":\"The xgboost+lightgbm blend (t020, RMSE 30.034) beats either member alone because the members' errors differ; replacing the lightgbm member with the catboost member tests whether a third distinct learner with residual_loss default and last_mean baseline lowers RMSE further versus t020's blend.\",\"evidence_claims\":[{\"fact_id\":\"t020_b121c7d7:score\",\"value\":30.034192651548008},{\"fact_id\":\"t017_887b50a3:score\",\"value\":30.913594512955807},{\"fact_id\":\"t019_74976f70:score\",\"value\":30.884240294866785},{\"fact_id\":\"t018_195b92af:score\",\"value\":31.602718214459546}]},{\"parent_id\":\"t017_887b50a3\",\"overrides\":{\"features\":{\"fitted_transforms\":{\"numeric\":[],\"groups\":[{\"by\":[\"State_Factor\"],\"columns\":[\"energy_star_rating\",\"floor_area\",\"year_built\"],\"statistics\":[\"mean\",\"count\",\"deviation\"]}]}}},\"hypothesis\":\"State_2 rows show loss_ratio 1.80 with overprediction +6.90 in t020's error slices; adding train-only State_Factor group context (energy_star_rating/floor_area/year_built) to t017 tests whether explicit state-level baselines reduce that slice versus the unmodified parent.\",\"evidence_claims\":[{\"fact_id\":\"t017_887b50a3:score\",\"value\":30.913594512955807},{\"fact_id\":\"t019_74976f70:temporal_history.key.0.cold.squared_error_fraction\",\"value\":0.6438339462961096},{\"fact_id\":\"t016_45c856cd:parent_comparison.utility_delta\",\"value\":-0.3514568963295126}]}]}",
+      "validation": {
+        "nonempty": true,
+        "syntax_and_envelope_valid": true,
+        "all_claims_valid": true,
+        "basic_recipe_contract_valid": true,
+        "errors": [],
+        "item_count": 2,
+        "full_engine_admission_checked": false,
+        "proposed_tools": []
+      },
+      "passed": true,
+      "wall_seconds": 17.859823054008302,
+      "completed_utc": "2026-10-24T19:11:20.556637+00:00"
+    }
+  ],
+  "no_model_quality_claim": true,
+  "controlled_causal_latency_claim": false
+}

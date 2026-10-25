@@ -1,0 +1,142 @@
+{
+  "schema": "v41_rev3_reviewable_protocol_draft_v1",
+  "status": "PRELAUNCH_PROOFS_UNDER_FINAL_REVIEW",
+  "design": {
+    "schema_version": 1,
+    "purpose": "v41_rev3_temporal_admission_three_hour_original_tasks",
+    "orchestration_revision": "v41_rev3",
+    "model_revision": "v41_rev8",
+    "settings": {
+      "seconds": 10620,
+      "threads": 8,
+      "memory_mb": 24576,
+      "policy": "portfolio",
+      "refit": true,
+      "trial_seconds": 720,
+      "trials": 10000,
+      "secondary_fits": 40000,
+      "llm_max_calls": 1000,
+      "llm_max_tokens": 16000000
+    },
+    "outer_wall_seconds": 10800,
+    "seeds": [
+      20261028
+    ],
+    "schedule": [
+      {
+        "arm": "v41",
+        "case": "original_regression",
+        "seed": 20261028,
+        "replicate": 0,
+        "batch": 0,
+        "pool": 0,
+        "cpus": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "attempt_id": "s20261028/v41/original_regression"
+      },
+      {
+        "arm": "v41",
+        "case": "original_classification_shift",
+        "seed": 20261028,
+        "replicate": 0,
+        "batch": 0,
+        "pool": 1,
+        "cpus": [
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "attempt_id": "s20261028/v41/original_classification_shift"
+      }
+    ],
+    "attempt_count": 2,
+    "concurrency": 2,
+    "outer_read_barrier": 2,
+    "no_retry": true,
+    "no_resume": true,
+    "model_fallback": false,
+    "fail_stop_monitor_required": true,
+    "monitor_poll_seconds": 2.0,
+    "wire_policy": {
+      "model": "mimo-v2.6-flash",
+      "wire_limit_parameter": "max_completion_tokens",
+      "wire_limit": 8192,
+      "timeout_seconds": 120.0,
+      "sdk_max_retries": 0,
+      "wire_policy_requested": "fast_json",
+      "wire_policy_effective": "fast_json",
+      "response_format": {
+        "type": "json_object"
+      },
+      "thinking_mode": "default",
+      "thinking_override_applied": true
+    },
+    "promotion_rule": {
+      "all_2_qualified_required": true,
+      "historical_nonworse_each_task": true,
+      "target_rmse_raw": 0.3,
+      "target_macro_f1": 0.68,
+      "scope": "single_candidate_single_seed_development_check_not_robust_paired_comparison"
+    },
+    "machine_budget_seconds": 43200,
+    "attempt_audit_grace_seconds": 300,
+    "launch_entry_reserve_seconds": 300,
+    "user_extension_policy": "explicit_record_only_one_wave_original_clock_retained",
+    "planned_agent_wave_seconds": 10800,
+    "engine_budget_seconds": 10620,
+    "startup_and_publication_margin_seconds": 180,
+    "exposure_status": {
+      "original_regression": "previously_exposed_development_diagnostics",
+      "original_classification_shift": "previously_exposed_development_diagnostics"
+    },
+    "preceding_series": "cancelled_by_explicit_user_request_preserved_not_resumed",
+    "old_external_results_read_for_new_design": false,
+    "historical_controls": "previously_pinned_qualified_v28_no_new_control_fits",
+    "selected_llm_weight_required": false,
+    "forced_tabm_or_ensemble": false,
+    "causal_scope": "single_candidate_development_observation_no_component_attribution",
+    "metric_scale": "original_raw_rmse_and_macro_f1_no_rescaling"
+  },
+  "archive": {
+    "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/submissions/frankenml_solution_v41_rev8_temporal_admission_candidate_flat.zip",
+    "sha256": "cd505d5f49312aecacb42e94b33d4a73ddede34839b9289425aaa90b66cfa197"
+  },
+  "contracts": {
+    "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v41_rev3_three_hour_20261024/preparation_001/contracts.json",
+    "sha256": "ff1a4a88d201a6efd79258dcdc9da8f7ed67035d20747e53b6df595e7a7e71c3"
+  },
+  "machine_readiness": {
+    "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v41_rev3_three_hour_20261024/machine_readiness_final.json",
+    "sha256": "816163d3b8762ca7007826cdd807b24728ebbfb6f713cfd159dcc0c9c446540e"
+  },
+  "original_deadline_can_dispatch_now": false,
+  "original_clock_reset": false,
+  "authorization_record_required_for_new_window": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v41_rev3_three_hour_20261024/user_extension_authorization.json",
+  "authorization_record_exists": false,
+  "frozen_protocol_created": false,
+  "launch_started": false,
+  "api_calls_by_assembler": 0,
+  "candidate_quality_not_yet_measured_on_external_holdout": true,
+  "qualifier": {
+    "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/scripts/audit_v41_rev3_tools.py",
+    "sha256": "ad2b2679e5141025ec24157a06fb08cf9bfc5fb922ffc4636fc009ee7662a2bb"
+  },
+  "runner": {
+    "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/scripts/run_v41_rev3_comparison.py",
+    "sha256": "6704569bbe67c0df60860fc42dfb025f367b12540d4b863eebf8c5d6e1fb08c1"
+  },
+  "created_utc": "2026-10-24T23:54:39.477935+00:00"
+}

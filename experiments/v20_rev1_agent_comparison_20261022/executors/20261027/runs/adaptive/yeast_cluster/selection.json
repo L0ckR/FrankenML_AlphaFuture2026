@@ -1,0 +1,95 @@
+{
+  "weights": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+  ],
+  "score": 0.21294644474983215,
+  "single_best_score": 0.21294644474983215,
+  "single_best_trial": "t012_814261bc",
+  "postprocess": {
+    "kind": "identity"
+  },
+  "members": [
+    {
+      "trial_id": "t012_814261bc",
+      "weight": 1.0,
+      "candidate": {
+        "family": "kmeans",
+        "params": {
+          "n_init": 10,
+          "max_iter": 200,
+          "n_clusters": 10
+        },
+        "features": {
+          "scaling": "standard",
+          "log1p": true
+        },
+        "target_transform": "none",
+        "class_weight_power": 0.0,
+        "hypothesis": "Vary fitted model geometry while keeping the evaluator geometry fixed",
+        "parent_id": "t003_75bafc27",
+        "reference_ids": [],
+        "origin": "builtin",
+        "evidence_claims": [
+          {
+            "fact_id": "t000_306b2106:score",
+            "value": 0.208421990275383
+          }
+        ],
+        "feature_request": "Append `localization_specificity = max(mit, erl, pox, vac, nuc) - second_largest(mit, erl, pox, vac, nuc)` to each row while retaining all eight parent descriptors unchanged.",
+        "changed_component": "geometry",
+        "evidence_audit": {
+          "status": "passed",
+          "passed": true,
+          "checks": [
+            {
+              "claim_index": 0,
+              "passed": true,
+              "fact_id": "t000_306b2106:score",
+              "observed_value": 0.208421990275383,
+              "claimed_value": 0.208421990275383
+            }
+          ],
+          "errors": [],
+          "claims_checked": 1,
+          "facts_available": 3,
+          "claim_requirement_active": true,
+          "scope": "Structured observed-fact citations only; free-form reasoning and causal claims are not verified.",
+          "call": 1,
+          "request_sha256": "fa60f351360a12d9b8008d2d491bf071b228bb7a01f831f01e374f5fcb280fc3",
+          "observed_facts_sha256": "b70af80113d5067f9bf4618279ee1b84ed31e77a3a4ca78a6a55bb77db059f9a"
+        },
+        "feature_code": "def transform(X):\n    import numpy as np\n    X = X.copy()\n    localization = X[[\"mit\", \"erl\", \"pox\", \"vac\", \"nuc\"]].to_numpy(dtype=float)\n    ranked = np.sort(localization, axis=1)\n    X[\"localization_specificity\"] = ranked[:, -1] - ranked[:, -2]\n    return X",
+        "parent_origin": "llm"
+      },
+      "best_iteration": null,
+      "trial_seconds": 0.851585005002562
+    }
+  ],
+  "pre_refit_score": 0.21294644474983215,
+  "score_scope": "inner_predictions_of_original_fits_not_full_refit_quality",
+  "refit_selection": {
+    "complete": true,
+    "members_changed": false,
+    "original_trial_ids": [
+      "t012_814261bc"
+    ]
+  }
+}

@@ -1,0 +1,129 @@
+{
+  "observed_utc": "2026-10-24T01:17:46.342503+00:00",
+  "case": "original_regression",
+  "plan_sha256": "fac22f3420246563abe010152ada4a6acaf04ba409c9d72ba03e6bf542f14dc8",
+  "new_observed_request_errors": [
+    {
+      "time": 1792803986.3398066,
+      "event": "response",
+      "purpose": "planner",
+      "call": 9,
+      "status": "error",
+      "error": "No valid JSON object or list in response",
+      "exception_type": "ValueError",
+      "retry": 0,
+      "request_timeout_seconds": 120.0,
+      "elapsed_seconds": 28.027009077999537,
+      "http_status": null,
+      "usage": {
+        "completion_tokens": 1005,
+        "prompt_tokens": 28515,
+        "total_tokens": 29520,
+        "completion_tokens_details": {
+          "reasoning_tokens": 372
+        },
+        "prompt_tokens_details": {
+          "cached_tokens": 14336
+        }
+      },
+      "stop_reason": "stop",
+      "latency_cause": "response_received",
+      "timeout_scope": null,
+      "recovery_kind": "schema",
+      "next_retry_seconds": 0.0
+    },
+    {
+      "time": 1792803986.3411052,
+      "event": "request_outcome",
+      "purpose": "planner",
+      "call": 9,
+      "status": "error",
+      "request_timeout_seconds": 120.0,
+      "elapsed_seconds": 28.028340551998554,
+      "response_received": true,
+      "recovery": {
+        "next_retry_seconds": 0.0,
+        "provider_failures": 0,
+        "role_failures": {
+          "planner": 1
+        },
+        "block_reason": null,
+        "scope": "Transient cooldowns expire automatically; schema failures are role-local.",
+        "request_policy": {
+          "policy": "wall_budget_v30",
+          "request_ceiling_seconds": 120.0,
+          "role_ceiling_seconds": 150.0,
+          "failed_wall_seconds": 268.1863,
+          "cancelled_wall_seconds": 0.0,
+          "failed_wall_credit_seconds": 128.2476,
+          "failed_wall_capacity_seconds": 180.0,
+          "failed_wall_refill_per_second": 0.1,
+          "next_retry_seconds": 0.0,
+          "review_wall_budget_independent": true,
+          "caller_allowance_excludes_owner_reservations": true
+        }
+      }
+    },
+    {
+      "time": 1792804424.4676733,
+      "event": "response",
+      "purpose": "planner",
+      "call": 14,
+      "status": "error",
+      "error": "TimeoutError",
+      "exception_type": "TimeoutError",
+      "retry": 0,
+      "request_timeout_seconds": 120.0,
+      "elapsed_seconds": 120.10279973800061,
+      "http_status": null,
+      "usage": null,
+      "stop_reason": null,
+      "latency_cause": "unobserved",
+      "timeout_scope": "total_request_deadline_or_transport_timeout",
+      "recovery_kind": "transient",
+      "next_retry_seconds": 680.426
+    },
+    {
+      "time": 1792804424.468403,
+      "event": "request_outcome",
+      "purpose": "planner",
+      "call": 14,
+      "status": "error",
+      "request_timeout_seconds": 120.0,
+      "elapsed_seconds": 120.10352400400006,
+      "response_received": false,
+      "recovery": {
+        "next_retry_seconds": 680.4248,
+        "provider_failures": 1,
+        "role_failures": {},
+        "block_reason": "provider_cooldown",
+        "scope": "Transient cooldowns expire automatically; schema failures are role-local.",
+        "request_policy": {
+          "policy": "wall_budget_v30",
+          "request_ceiling_seconds": 120.0,
+          "role_ceiling_seconds": 150.0,
+          "failed_wall_seconds": 388.2891,
+          "cancelled_wall_seconds": 0.0,
+          "failed_wall_credit_seconds": 51.9575,
+          "failed_wall_capacity_seconds": 180.0,
+          "failed_wall_refill_per_second": 0.1,
+          "next_retry_seconds": 680.4248,
+          "review_wall_budget_independent": true,
+          "caller_allowance_excludes_owner_reservations": true
+        }
+      }
+    }
+  ],
+  "interpretation": {
+    "call9": "Received response could not be parsed as a valid JSON object or list. Later calls10-13 returned valid successful responses; this is a recovered request failure, not a terminal study failure.",
+    "call14": "Local absolute120-second deadline raised TimeoutError without a response; server or network root cause unobserved."
+  },
+  "successful_responses": 10,
+  "terminal_attempt_failure": false,
+  "classification_terminal_passed": true,
+  "classification_live_responses": 3,
+  "classification_trained_llm_trials": 1,
+  "external_labels_or_prediction_contents_read": false,
+  "intervention": "none; frozen protocol/code unchanged, no manual retry",
+  "notification_decision": "DONT_NOTIFY; individual request failures bounded and recovered, first batch continues. Previously reported timeout limitation remains."
+}

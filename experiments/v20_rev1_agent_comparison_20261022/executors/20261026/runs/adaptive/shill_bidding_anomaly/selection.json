@@ -1,0 +1,132 @@
+{
+  "weights": [
+    0.75,
+    0.0,
+    0.0,
+    0.25
+  ],
+  "score": null,
+  "single_best_score": null,
+  "single_best_trial": "t000_7427be3a",
+  "postprocess": {
+    "kind": "identity"
+  },
+  "selection_guard": {
+    "kind": "fixed_bounded_label_free_exploration",
+    "baseline_weight": 0.75,
+    "exploratory_weight_cap": 0.25,
+    "admitted_trial_ids": [
+      "t003_91866ed0"
+    ],
+    "rejected": [],
+    "labels_used": false,
+    "quality_selected": false,
+    "limitation": "Stability and nondegeneracy do not establish detection quality; exploration may hurt."
+  },
+  "members": [
+    {
+      "trial_id": "t000_7427be3a",
+      "weight": 0.75,
+      "candidate": {
+        "family": "anomaly_ensemble",
+        "params": {
+          "n_estimators": 200,
+          "max_samples": 256,
+          "include_lof": false
+        },
+        "features": {},
+        "hypothesis": "Fixed anchor: equal-weight training-percentile isolation and empirical-tail scores, without label-based selection",
+        "class_weight_power": 0.0,
+        "target_transform": "none",
+        "reference_ids": []
+      },
+      "best_iteration": null,
+      "trial_seconds": 1.1346499280043645
+    },
+    {
+      "trial_id": "t003_91866ed0",
+      "weight": 0.25,
+      "candidate": {
+        "family": "anomaly_ensemble",
+        "params": {
+          "n_estimators": 200,
+          "max_samples": 256,
+          "include_lof": false
+        },
+        "features": {},
+        "target_transform": "none",
+        "class_weight_power": 0.0,
+        "hypothesis": "The measured parent's top-scoring rows are jointly shifted upward on both Bidder_Tendency and Bidding_Ratio, with top-score median-minus-rest contrasts of 3.0096 and 2.4352 train IQR respectively. Their bounded geometric-mean interaction may make simultaneous elevation of these two source bidding-behavior measurements explicit in the unchanged ensemble's tail scores, potentially improving the ranking of joint extremes. This is a falsifiable hypothesis, not evidence of an AUC gain: the parent was nondegenerate, used no labels, and had no observable external quality.",
+        "parent_id": "t000_7427be3a",
+        "reference_ids": [
+          "t000_7427be3a"
+        ],
+        "origin": "llm",
+        "evidence_claims": [
+          {
+            "fact_id": "t000_7427be3a:anomaly.nondegenerate",
+            "value": true
+          },
+          {
+            "fact_id": "t000_7427be3a:anomaly.labels_used",
+            "value": false
+          },
+          {
+            "fact_id": "t000_7427be3a:anomaly.external_quality_observable",
+            "value": false
+          }
+        ],
+        "feature_request": "Add one row-wise feature: BiddingCoIntensity = sqrt(Bidder_Tendency * Bidding_Ratio).",
+        "changed_component": "generated_features",
+        "evidence_audit": {
+          "status": "passed",
+          "passed": true,
+          "checks": [
+            {
+              "claim_index": 0,
+              "passed": true,
+              "fact_id": "t000_7427be3a:anomaly.nondegenerate",
+              "observed_value": true,
+              "claimed_value": true
+            },
+            {
+              "claim_index": 1,
+              "passed": true,
+              "fact_id": "t000_7427be3a:anomaly.labels_used",
+              "observed_value": false,
+              "claimed_value": false
+            },
+            {
+              "claim_index": 2,
+              "passed": true,
+              "fact_id": "t000_7427be3a:anomaly.external_quality_observable",
+              "observed_value": false,
+              "claimed_value": false
+            }
+          ],
+          "errors": [],
+          "claims_checked": 3,
+          "facts_available": 8,
+          "claim_requirement_active": true,
+          "scope": "Structured observed-fact citations only; free-form reasoning and causal claims are not verified.",
+          "call": 1,
+          "request_sha256": "a8e9be114ed085527a54107ee1d75b2ae99016a83681c720696d6e602ef84a49",
+          "observed_facts_sha256": "f364985ddfedd293540bddc792211f0047f5e84df2fb3666dea48a9aa4045809"
+        },
+        "feature_code": "import numpy as np\n\ndef transform(X):\n    out = X.copy()\n    out[\"BiddingCoIntensity\"] = np.sqrt(out[\"Bidder_Tendency\"] * out[\"Bidding_Ratio\"])\n    return out"
+      },
+      "best_iteration": null,
+      "trial_seconds": 1.351340358989546
+    }
+  ],
+  "pre_refit_score": null,
+  "score_scope": "inner_predictions_of_original_fits_not_full_refit_quality",
+  "refit_selection": {
+    "complete": true,
+    "members_changed": false,
+    "original_trial_ids": [
+      "t000_7427be3a",
+      "t003_91866ed0"
+    ]
+  }
+}

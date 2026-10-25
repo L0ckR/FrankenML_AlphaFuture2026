@@ -1,0 +1,126 @@
+{
+  "schema_version": 1,
+  "created_utc": "2026-10-24T19:14:36.584751+00:00",
+  "scope": "Independent architecture-level adaptation; not an exact numerical reproduction or a comparable SOTA claim",
+  "primary_source": {
+    "title": "A Deep Learning Approach for Intelligent Intrusion Detection",
+    "author": "Ziad Amgad",
+    "type": "Bachelor thesis, German University in Cairo",
+    "submission_date": "2025-05-29",
+    "url": "https://enoshscience.com/wp-content/uploads/2025/06/Ziad_Amgad__IDS_thesis.pdf",
+    "accessed_date": "2026-10-24",
+    "pages": 59,
+    "retrieval": "Read using web PDF reader. Direct archival download returned HTTP406; no local PDF or unverifiable PDF hash claimed.",
+    "reported_ten_class_results": [
+      {
+        "family": "TabNet",
+        "macro_f1": 0.831,
+        "weighted_f1": 0.854,
+        "accuracy": 0.857,
+        "epochs": 100,
+        "approximate_training_minutes": 24,
+        "pdf_pages_1_based": [
+          46,
+          47
+        ]
+      },
+      {
+        "family": "CNN-BiLSTM",
+        "macro_f1": 0.9,
+        "weighted_f1": 0.912,
+        "accuracy": 0.913,
+        "epochs": 69,
+        "approximate_training_minutes": 100,
+        "pdf_pages_1_based": [
+          48,
+          49
+        ]
+      }
+    ],
+    "protocol_evidence": {
+      "split": "stratified 80/20 after described preprocessing",
+      "preprocessing": "RUS, ADASYN, ENN, correlation filter, MI filter, scaling",
+      "tabnet_test_rows": 52745,
+      "tabnet_test_shellcode_support": 7574,
+      "tabnet_test_worms_support": 7982,
+      "cnn_test_rows": 52745,
+      "cnn_test_shellcode_support": 7603,
+      "cnn_test_worms_support": 8144,
+      "inference": "Resampling before split is a leakage risk suggested by narrative order and unusual test supports; cannot establish exact execution without author code.",
+      "internal_inconsistency": "Summary describes SMOTE/RUS; methods describe RUS/ADASYN/ENN."
+    },
+    "author_training_code_found": false,
+    "exact_numerical_reproduction_possible_from_available_material": false
+  },
+  "code_sources": [
+    {
+      "url": "https://github.com/dreamquark-ai/tabnet",
+      "tag": "v4.1.0",
+      "commit": "02f394f039024a16eec6ce548e2cb9961b65c18b",
+      "license": "MIT",
+      "local_notice": "vendor/TABNET_LICENSE",
+      "use": "Unmodified upstream TabNet implementation; selected thesis dimensions and optimizer settings"
+    },
+    {
+      "url": "https://pypi.org/pypi/imbalanced-learn/0.12.4/json",
+      "version": "0.12.4",
+      "license": "MIT",
+      "local_notice": "vendor/IMBALANCED_LEARN_LICENSE",
+      "use": "Unmodified RUS/ADASYN/ENN implementation from pinned wheel; all file and wheel hashes in vendor_manifest.json"
+    },
+    {
+      "implementation": "CNN-BiLSTM independently written in source_adapter.py using installed PyTorch",
+      "upstream_author_code_copied": false,
+      "third_party_model_code_license_required": false
+    }
+  ],
+  "adaptation_choices_and_deviations": [
+    "Exact V36 seed20261028 fit/valid/confirmation indices replace the published random 80/20 population. All transformations and synthetic descendants learn only from the active training subset.",
+    "No new data, public targets, external labels, class removal or rare-class test resampling. Missing training targets fail instead of assuming Normal.",
+    "Keep existing duplicate-disjoint groups and conflicting labels; do not discard rows to imitate source duplicate handling.",
+    "Median numeric imputation and explicit missing/unknown categorical codes are fit-only. Categorical vocabulary sorted; unseen category -1.",
+    "IQR replacement uses 1.5 fences and the fit median; zero-IQR predictors remain finite. Absolute skew above1 uses signed log1p; negative-skew transformation was underspecified.",
+    "Stable column-order greedy absolute Pearson threshold .75; unspecified domain interaction/ratio features are omitted, rather than guessed.",
+    "RUS caps any class above the fit class-count 75th percentile, bounded32..20000; ADASYN targets this common count, then ENN(all,3,all). Exact source sampling ratios are unavailable. This differs from source RUS targeting Normal.",
+    "ADASYN uses ordinal numeric categories, so synthetic fractional categorical codes can occur. No score-dependent correction, fallback sampler or retry. Unsupported density/rounding, class loss, or absent fit classes mark that pipeline unavailable.",
+    "MI threshold .01 after resampling; StandardScaler fit after the MI filter. Both query transforms are batch independent.",
+    "TabNet implementation version fixed4.1.0; unspecified source library version, weight initialization and seed cannot be replicated. Default mask/sparsity settings retained.",
+    "CNN translated from described Keras layers to PyTorch. Padding=same, maxpool2, BN eps.001/momentum.01, Adam eps1e-7; initializers and optimizer numerical behavior are not bit-identical to Keras.",
+    "CNN treats the feature axis as a sequence, not traffic chronology. Fewer than4 selected features are zero-padded for pooling. Singleton final batches use fixed BN statistics.",
+    "TabNet batch1024/virtual128; reduce physical batch by1 only when required to avoid a singleton final BatchNorm batch. All rows retained.",
+    "Search uses fixed valid logloss for checkpoint selection, patience10 and at most100epochs. Completed epochs only can be published after a time boundary.",
+    "Per-architecture search receives25% of whole study wall budget. This is shorter than source CNN runtime; record actual complete epochs, with no claim to have completed the published training duration.",
+    "One fixed GPU CatBoost comparison anchor is not a source reproduction. Primary macro-F1 selects one completed family; only it and this anchor receive one locked confirmation comparison.",
+    "A failed confirmation comparison falls back only to the prospectively fixed anchor. Final selected recipe retrains all allowed train rows with locked epochs/trees and new fit-only preprocessing; no validation stopping or fallback on failed refit.",
+    "Local benchmark and prior results were previously exposed. Outer evaluation is development diagnostics, not an independent holdout or official UNSW test."
+  ],
+  "rejected_comparisons": [
+    {
+      "url": "https://github.com/nakul-cloud/UNSW-NB15-Binary-and-Multiclass-Intrusion-Detection-using-Traditional-ML",
+      "reason": "Previously examined nine-class result omits Shellcode; different pooled/random partition. Not ten-class macro-F1 evidence for this task."
+    },
+    {
+      "url": "https://github.com/ihmorol/unsw-nb15-handling-binary-multiclass-ids",
+      "reason": "Search-index claims cannot be reproduced because repository and GitHub API returned404."
+    },
+    {
+      "url": "https://github.com/YeaishTurj/cyber-attack-detection-unsw",
+      "commit": "94bde0caaec31a92ca25e02225207aeb1b157a21",
+      "reported_macro_f1": 0.6695,
+      "reason": "Not above .68; inconsistent class-count description and no repository LICENSE found. No code copied."
+    },
+    {
+      "url": "https://www.iieta.org/journals/ijsse/paper/10.18280/ijsse.160714",
+      "reported_macro_f1": 0.5916,
+      "reason": "Pooled official train/test split; not stronger exact-partition evidence."
+    }
+  ],
+  "sota_assessment": {
+    "comparable_verified_sota_score": null,
+    "published_claims_are_not_our_targets_reproduced": true,
+    "what_this_study_can_establish": "Whether these implemented full core pipelines provide measured benefit on our exact duplicate-disjoint development partitions within the allocated budget."
+  },
+  "downloads_during_fit": false,
+  "sealed_runtime_modified": false,
+  "vendor_manifest": "vendor_manifest.json"
+}

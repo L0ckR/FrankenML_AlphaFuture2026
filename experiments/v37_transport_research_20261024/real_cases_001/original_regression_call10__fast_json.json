@@ -1,0 +1,41 @@
+{
+  "case": "original_regression_call10",
+  "case_sha256": "aebea88196968dbd945225a1e441bdf30ef32902b661e29068eb2fb033401f52",
+  "profile": "fast_json",
+  "body_sha256": "4b80f58a5602a4c707fcb3dd03407f57b20ce08ee13093b8ced32dd5b5c1ad3a",
+  "source_context_reused_exactly": true,
+  "outer_data_read": false,
+  "no_training": true,
+  "original_error": "TimeoutError",
+  "request_options": {
+    "response_format": {
+      "type": "json_object"
+    },
+    "thinking": {
+      "type": "disabled"
+    }
+  },
+  "deadline_seconds": 120,
+  "sdk_retries": 0,
+  "source_sha256": "41731318d5fccdbf6e49ce6c09ed6926b0d2ef42eedf7ea279156a635c4beb34",
+  "response_model": "mimo-v2.6-flash",
+  "response_id": "417e7636-9ac8-4486-9a91-8d3bf9d73d26_d5baacdd97f348078db1ad10344334e7",
+  "stop_reason": "stop",
+  "reasoning_tokens": 0,
+  "input_tokens": 29476,
+  "output_tokens": 1053,
+  "visible_response": "{\"candidates\":[{\"parent_id\":\"t020_b121c7d7\",\"overrides\":{\"ensemble\":{\"method\":\"blend\",\"members\":[{\"trial_id\":\"t017_887b50a3\",\"recipe\":{\"family\":\"xgboost\",\"params\":{\"n_estimators\":1200,\"learning_rate\":0.05,\"max_depth\":6,\"min_child_weight\":1.0,\"subsample\":0.85,\"colsample_bytree\":0.9,\"reg_alpha\":0.05,\"reg_lambda\":2.0,\"max_bin\":127,\"early_stopping_rounds\":75,\"best_iteration\":54},\"features\":{\"temporal_history\":{\"time_column\":\"Year_Factor\",\"keys\":[[\"floor_area\",\"building_class\",\"State_Factor\",\"facility_type\",\"year_built\"]],\"smoothing\":2.0,\"residual_baseline\":\"mean\"},\"missing_indicators\":true,\"missing_count\":true,\"domain_weighting\":\"none\",\"frequency_encoding\":false,\"row_aggregates\":false,\"drop_constant\":true,\"numeric_coercion\":true,\"parse_datetimes\":false,\"numeric_coercion_threshold\":0.98,\"max_categories\":4096,\"min_category_count\":1,\"log_skew\":false,\"category_interactions\":false,\"pairwise\":[]},\"target_transform\":\"none\",\"class_weight_power\":0.0}},{\"trial_id\":\"t018_195b92af\",\"recipe\":{\"family\":\"catboost\",\"params\":{\"iterations\":1200,\"depth\":6,\"learning_rate\":0.055,\"l2_leaf_reg\":5.0,\"random_strength\":0.5,\"border_count\":128,\"early_stopping_rounds\":75,\"best_iteration\":532},\"features\":{\"temporal_history\":{\"time_column\":\"Year_Factor\",\"keys\":[[\"floor_area\",\"building_class\",\"State_Factor\",\"facility_type\",\"year_built\"]],\"smoothing\":2.0,\"residual_baseline\":\"last_mean\"},\"domain_weighting\":\"none\",\"frequency_encoding\":false,\"row_aggregates\":false,\"drop_constant\":true,\"numeric_coercion\":true,\"parse_datetimes\":false,\"missing_count\":false,\"missing_indicators\":false,\"numeric_coercion_threshold\":0.98,\"max_categories\":4096,\"min_category_count\":1,\"log_skew\":false,\"category_interactions\":false,\"pairwise\":[]},\"target_transform\":\"none\",\"class_weight_power\":0.0}}],\"weights\":[0.5,0.5]}},\"hypothesis\":\"The xgboost+lightgbm blend (t020, RMSE 30.034) beats either member alone because the members' errors differ; replacing the lightgbm member with the catboost member tests whether a third distinct learner with residual_loss default and last_mean baseline lowers RMSE further versus t020's blend.\",\"evidence_claims\":[{\"fact_id\":\"t020_b121c7d7:score\",\"value\":30.034192651548008},{\"fact_id\":\"t017_887b50a3:score\",\"value\":30.913594512955807},{\"fact_id\":\"t019_74976f70:score\",\"value\":30.884240294866785},{\"fact_id\":\"t018_195b92af:score\",\"value\":31.602718214459546}]},{\"parent_id\":\"t017_887b50a3\",\"overrides\":{\"features\":{\"fitted_transforms\":{\"numeric\":[],\"groups\":[{\"by\":[\"State_Factor\"],\"columns\":[\"energy_star_rating\",\"floor_area\",\"year_built\"],\"statistics\":[\"mean\",\"count\",\"deviation\"]}]}}},\"hypothesis\":\"State_2 rows show loss_ratio 1.80 with overprediction +6.90 in t020's error slices; adding train-only State_Factor group context (energy_star_rating/floor_area/year_built) to t017 tests whether explicit state-level baselines reduce that slice versus the unmodified parent.\",\"evidence_claims\":[{\"fact_id\":\"t017_887b50a3:score\",\"value\":30.913594512955807},{\"fact_id\":\"t019_74976f70:temporal_history.key.0.cold.squared_error_fraction\",\"value\":0.6438339462961096},{\"fact_id\":\"t016_45c856cd:parent_comparison.utility_delta\",\"value\":-0.3514568963295126}]}]}",
+  "validation": {
+    "nonempty": true,
+    "syntax_and_envelope_valid": true,
+    "all_claims_valid": true,
+    "basic_recipe_contract_valid": true,
+    "errors": [],
+    "item_count": 2,
+    "full_engine_admission_checked": false,
+    "proposed_tools": []
+  },
+  "passed": true,
+  "wall_seconds": 17.859823054008302,
+  "completed_utc": "2026-10-24T19:11:20.556637+00:00"
+}

@@ -1,0 +1,220 @@
+{
+  "case": "v41_rev7_temporal_failure",
+  "source": {
+    "logs": {
+      "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v41_rev2_three_hour_20261024/comparison_three_hour/runs/s20261028/v41/original_regression/task/frankenml_runs/20261024T234413_40b1e4bdb3824233bce1b419861e0bc4/llm_events.jsonl",
+      "sha256": "a317cde58ee07117bf089a82b998a49c5a81d17fa0203ee5e0928c39064e791a"
+    },
+    "events": {
+      "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v41_rev2_three_hour_20261024/comparison_three_hour/runs/s20261028/v41/original_regression/task/frankenml_runs/20261024T234413_40b1e4bdb3824233bce1b419861e0bc4/events.jsonl",
+      "sha256": "39bfb58e4ee860ba699138021ce33d5401a7e0a4541ba8ac82db72c1461332cf"
+    },
+    "trials": {
+      "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v41_rev2_three_hour_20261024/comparison_three_hour/runs/s20261028/v41/original_regression/task/frankenml_runs/20261024T234413_40b1e4bdb3824233bce1b419861e0bc4/trials.json",
+      "sha256": "235ae020b4bb68f612bd42dd31200a3fb99e5f49501ea04941b4236930958183"
+    },
+    "profile": {
+      "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v41_rev2_three_hour_20261024/comparison_three_hour/runs/s20261028/v41/original_regression/task/frankenml_runs/20261024T234413_40b1e4bdb3824233bce1b419861e0bc4/profile.json",
+      "sha256": "9ad777eea381686bb3336588d0b2bc52adad23f2accec00b15cbe6260701a20f"
+    },
+    "call": 4,
+    "captured_time": 1792885510.6423402,
+    "all_history_completed_before_request": true,
+    "captured_payload_sha256": "a00952d53b79973e9c62c1da5a63debde860a0835113af49a69d52c3a9db6e2e"
+  },
+  "native_body": {
+    "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/versions/v41_rev8_temporal_admission/validation/live_failure_contract_001/v41_rev7_temporal_failure/native_body.json",
+    "sha256": "8370d034db11601acde05aa8ac64915aca68ee02d14d6b46e764fed6916ef558"
+  },
+  "native_body_sha256": "7cd7cb6da3edfdc4440fb41ea6d15a54a88fae3727ec5a8b03e72fbf907f9658",
+  "payload": {
+    "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/versions/v41_rev8_temporal_admission/validation/live_failure_contract_001/v41_rev7_temporal_failure/payload.json",
+    "sha256": "81bf5c31cea3666e18c28661758c93a5cdf4fcb532f2fca52d8090d3d0bd6ed6"
+  },
+  "actual_live_calls": 1,
+  "sdk_retries": 0,
+  "absolute_timeout_seconds": 120,
+  "fits": 0,
+  "outer_data_read": false,
+  "passed": true,
+  "stop_reason": "stop",
+  "input_tokens": 32751,
+  "output_tokens": 269,
+  "reasoning_tokens": 0,
+  "response_model": "mimo-v2.6-flash",
+  "visible_response": "{\"candidates\":[{\"parent_id\":\"t007_2d4f3036\",\"overrides\":{\"target_transform\":\"log1p\"},\"hypothesis\":\"Cold rows (20% of validation) contribute ~49% of squared error with +9.96 overprediction bias and the lowest target decile shows +24.9 bias, plausibly from squaring large errors on a right-skewed target; log1p training may shrink high-target bias. Refuted if the child's validation RMSE is not lower than t007's 35.31.\",\"evidence_claims\":[{\"fact_id\":\"t007_2d4f3036:score\",\"value\":35.31052459445391},{\"fact_id\":\"t007_2d4f3036:temporal_history.key.0.cold.bias\",\"value\":9.960900849157719},{\"fact_id\":\"t007_2d4f3036:temporal_history.key.0.cold.squared_error_fraction\",\"value\":0.48922426659390694}]}]}",
+  "accepted": [
+    {
+      "family": "lightgbm",
+      "params": {
+        "n_estimators": 1500,
+        "num_leaves": 63,
+        "learning_rate": 0.04,
+        "min_child_samples": 35,
+        "reg_lambda": 5.0,
+        "colsample_bytree": 0.9
+      },
+      "features": {
+        "temporal_history": {
+          "time_column": "Year_Factor",
+          "keys": [
+            [
+              "floor_area",
+              "building_class",
+              "State_Factor",
+              "facility_type"
+            ]
+          ],
+          "smoothing": 2.0
+        },
+        "missing_indicators": true
+      },
+      "target_transform": "log1p",
+      "class_weight_power": 0.0,
+      "hypothesis": "Cold rows (20% of validation) contribute ~49% of squared error with +9.96 overprediction bias and the lowest target decile shows +24.9 bias, plausibly from squaring large errors on a right-skewed target; log1p training may shrink high-target bias. Refuted if the child's validation RMSE is not lower than t007's 35.31.",
+      "parent_id": "t007_2d4f3036",
+      "reference_ids": [],
+      "origin": "llm",
+      "evidence_claims": [
+        {
+          "fact_id": "t007_2d4f3036:score",
+          "value": 35.31052459445391
+        },
+        {
+          "fact_id": "t007_2d4f3036:temporal_history.key.0.cold.bias",
+          "value": 9.960900849157719
+        },
+        {
+          "fact_id": "t007_2d4f3036:temporal_history.key.0.cold.squared_error_fraction",
+          "value": 0.48922426659390694
+        }
+      ],
+      "column_validation": {
+        "status": "deferred",
+        "reason": "requires_actual_temporal_representation"
+      },
+      "evidence_audit": {
+        "status": "passed",
+        "passed": true,
+        "checks": [
+          {
+            "claim_index": 0,
+            "passed": true,
+            "fact_id": "t007_2d4f3036:score",
+            "observed_value": 35.31052459445391,
+            "claimed_value": 35.31052459445391
+          },
+          {
+            "claim_index": 1,
+            "passed": true,
+            "fact_id": "t007_2d4f3036:temporal_history.key.0.cold.bias",
+            "observed_value": 9.960900849157719,
+            "claimed_value": 9.960900849157719
+          },
+          {
+            "claim_index": 2,
+            "passed": true,
+            "fact_id": "t007_2d4f3036:temporal_history.key.0.cold.squared_error_fraction",
+            "observed_value": 0.48922426659390694,
+            "claimed_value": 0.48922426659390694
+          }
+        ],
+        "errors": [],
+        "claims_checked": 3,
+        "facts_available": 117,
+        "claim_requirement_active": true,
+        "scope": "Structured observed-fact citations only; free-form reasoning and causal claims are not verified.",
+        "call": 1,
+        "request_sha256": "0c3ba1b26a02136931c919d1403b3867c2bed483ca0e2eb81ebd7ece54a1898b",
+        "observed_facts_sha256": "9becb5ad95328e0d623f61356273c6dcd8cb77f5c7d0defcac11ec4e819682c8"
+      },
+      "effective_config": {
+        "family": "lightgbm",
+        "params": {
+          "n_estimators": 1500,
+          "learning_rate": 0.04,
+          "num_leaves": 63,
+          "min_child_samples": 35,
+          "colsample_bytree": 0.9,
+          "subsample": 0.85,
+          "subsample_freq": 1,
+          "reg_alpha": 0.05,
+          "reg_lambda": 5.0,
+          "max_bin": 255,
+          "max_depth": -1,
+          "min_child_weight": 0.001,
+          "min_split_gain": 0.0,
+          "early_stopping_rounds": 75,
+          "residual_loss": "squared"
+        },
+        "features": {
+          "temporal_history": {
+            "time_column": "Year_Factor",
+            "keys": [
+              [
+                "floor_area",
+                "building_class",
+                "State_Factor",
+                "facility_type"
+              ]
+            ],
+            "smoothing": 2.0
+          },
+          "missing_indicators": true,
+          "domain_weighting": "none",
+          "frequency_encoding": false,
+          "row_aggregates": false,
+          "drop_constant": true,
+          "numeric_coercion": true,
+          "parse_datetimes": false,
+          "missing_count": false,
+          "numeric_coercion_threshold": 0.98,
+          "max_categories": 4096,
+          "min_category_count": 1,
+          "log_skew": false,
+          "category_interactions": false,
+          "pairwise": []
+        },
+        "target_transform": "log1p"
+      },
+      "proposal_parent_diff": {
+        "semantic_change": true,
+        "changes": [
+          {
+            "path": "target_transform",
+            "before": "none",
+            "after": "log1p"
+          }
+        ],
+        "candidate_fingerprint": "2f754a77e6e396fa",
+        "parent_fingerprint": "19dcc799c1e3d46a"
+      },
+      "proposal_provenance": {
+        "schema_version": 1,
+        "stage": "planner_acceptance_before_queue",
+        "raw_proposal_sha256": "4a655dcf24a1272075bbcab3525e8ed1d3b949624cf516c34bffec33313f5bcc",
+        "resolved_recipe_sha256": "0d1972035c3b24635a9f38c94eab2565415f4d8d5d75bb329665c09285a280d4",
+        "normalized_recipe_sha256": "0d1972035c3b24635a9f38c94eab2565415f4d8d5d75bb329665c09285a280d4",
+        "raw_parent_id": "t007_2d4f3036",
+        "proposal_index": 0,
+        "call": 1,
+        "request_sha256": "0c3ba1b26a02136931c919d1403b3867c2bed483ca0e2eb81ebd7ece54a1898b",
+        "documented_normalizations": []
+      }
+    }
+  ],
+  "actions": [],
+  "rejections": [],
+  "raw_rejections": 0,
+  "max_batch_obeyed": true,
+  "citations_bound": true,
+  "accepted_fingerprints": [
+    "2f754a77e6e396fa"
+  ],
+  "pending_semantic_fingerprints": [],
+  "delivered_pending_semantic_fingerprints": [],
+  "no_pending_duplicates": true,
+  "no_measured_duplicates": true,
+  "wall_seconds": 6.315799239004264,
+  "completed_utc": "2026-10-24T23:49:17.752830+00:00"
+}
