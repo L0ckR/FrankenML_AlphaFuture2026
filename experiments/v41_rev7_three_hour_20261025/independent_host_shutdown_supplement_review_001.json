@@ -1,0 +1,80 @@
+{
+  "schema": "v41_rev7_independent_host_shutdown_supplement_review_v1",
+  "created_utc": "2026-10-25T17:34:41.247984+00:00",
+  "status": "PASS_INDEPENDENT_SYSTEM_SHUTDOWN_CONFIRMATION",
+  "source_evidence": {
+    "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v41_rev7_three_hour_20261025/host_shutdown_journal_001.json",
+    "sha256": "a532d37cb50f7a4a3567720ce074ecf250f3cf7fd86cf36e5634f15e48e56709"
+  },
+  "preserved_prior_independent_report": {
+    "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v41_rev7_three_hour_20261025/independent_host_incarnation_review_001.json",
+    "sha256": "427e31912a623eba7af388ba7f1cb28dc828e846c947bc531882dba3caf88594"
+  },
+  "independently_executed_query": [
+    "journalctl",
+    "-b",
+    "2e60b1631e6e4ab98cb266b9e2d21961",
+    "_PID=1",
+    "--since",
+    "2026-10-25 15:13:20 UTC",
+    "--until",
+    "2026-10-25 15:14:00 UTC",
+    "--no-pager",
+    "-o",
+    "json",
+    "-g",
+    "Reached target shutdown.target|Reached target poweroff.target|Shutting down|Stopped target multi-user.target"
+  ],
+  "query_returncode": 0,
+  "query_stderr_present": false,
+  "independently_observed_records": [
+    {
+      "boot_id": "2e60b1631e6e4ab98cb266b9e2d21961",
+      "pid": 1,
+      "realtime_microseconds": 1792941229613435,
+      "timestamp_utc": "2026-10-25T15:13:49.613435+00:00",
+      "message": "Stopped target multi-user.target - Multi-User System."
+    },
+    {
+      "boot_id": "2e60b1631e6e4ab98cb266b9e2d21961",
+      "pid": 1,
+      "realtime_microseconds": 1792941233587482,
+      "timestamp_utc": "2026-10-25T15:13:53.587482+00:00",
+      "message": "Reached target shutdown.target - System Shutdown."
+    },
+    {
+      "boot_id": "2e60b1631e6e4ab98cb266b9e2d21961",
+      "pid": 1,
+      "realtime_microseconds": 1792941233597790,
+      "timestamp_utc": "2026-10-25T15:13:53.597790+00:00",
+      "message": "Reached target poweroff.target - System Power Off."
+    },
+    {
+      "boot_id": "2e60b1631e6e4ab98cb266b9e2d21961",
+      "pid": 1,
+      "realtime_microseconds": 1792941233600157,
+      "timestamp_utc": "2026-10-25T15:13:53.600157+00:00",
+      "message": "Shutting down."
+    }
+  ],
+  "records_exactly_match_root_evidence": true,
+  "confirmed_findings": [
+    "The registered old kernel boot recorded a systemd PID1 shutdown sequence.",
+    "Multi-user target stopped at 2026-10-25T15:13:49.613435Z; shutdown and power-off targets were reached at 15:13:53.587482Z and 15:13:53.597790Z; PID1 logged Shutting down at 15:13:53.600157Z.",
+    "These primary records strengthen the earlier current-boot/absent-process evidence: a system shutdown was occurring just after the last persisted watcher heartbeat."
+  ],
+  "remaining_unknowns": [
+    "Who or what initiated system shutdown.",
+    "Exact termination timestamps and exit statuses of individual experiment workers.",
+    "Whether another worker fault occurred before the recorded shutdown."
+  ],
+  "interpretation_limits": "This supplement narrows the prior unknown cause/time to a directly logged system shutdown interval. It does not establish the initiator or exact worker exit times. The original report is preserved unchanged; this does not create terminal receipts or qualify the interrupted wave.",
+  "original_report_modified": false,
+  "frozen_artifacts_modified": false,
+  "external_labels_or_prediction_contents_read": false,
+  "fits": 0,
+  "api_calls": 0,
+  "launches": 0,
+  "signals": 0,
+  "evaluations": 0
+}

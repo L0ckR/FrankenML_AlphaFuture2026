@@ -1,0 +1,127 @@
+{
+  "schema": "v41_rev16_independent_live_semantic_review_v1",
+  "created_utc": "2026-10-25T20:30:52.824251+00:00",
+  "status": "PASS_FOR_PLANNED_BOUNDED_FITS",
+  "candidate_sha256": "ee64e493c9cc00bfccb29ca74badca07e2d0ecbbf604361b796bde42dfab5b0d",
+  "automated_exact_replay": {
+    "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/versions/v41_rev16_child_metadata_wire/validation/independent_live_review_001.json",
+    "sha256": "9e8bf1a277ec1f42af1a771367903cabb16fa860351a21bed29544a63d4244a6"
+  },
+  "cases": [
+    {
+      "case": "regression_failed_parent_context",
+      "HTTP_seconds": 6.004721950999965,
+      "recorder_wall_seconds": 6.153453493000029,
+      "new_recipe_changes": [
+        {
+          "path": "cleaning",
+          "before_present": false,
+          "after": {
+            "method": "iqr",
+            "action": "downweight",
+            "columns": "auto",
+            "max_fraction": 0.05,
+            "min_rows": 20,
+            "min_per_class": 2,
+            "downweight_factor": 0.25,
+            "threshold": 3.0
+          }
+        }
+      ],
+      "parent_id": "t007_d274dd48",
+      "fresh_metadata_lift_used": false,
+      "citations_bound": true,
+      "no_pending_or_measured_duplicates": true,
+      "one_native_request_no_retry": true,
+      "actual_fit_not_yet_reviewed": true,
+      "receipt": {
+        "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/versions/v41_rev16_child_metadata_wire/validation/bounded_repair_001/live_feature_contract_001/decision_01/regression_failed_parent_context/receipt.json",
+        "sha256": "0ad4e24f2f44a80f7c68ce1728e1a1b7da0d985423af2a48713e7e6a5deff8e3"
+      }
+    },
+    {
+      "case": "classification_late_planner_context",
+      "HTTP_seconds": 8.594366595999986,
+      "recorder_wall_seconds": 8.66457398,
+      "new_recipe_changes": [
+        {
+          "path": "features.fitted_transforms.groups",
+          "before": [],
+          "after": [
+            {
+              "by": [
+                "proto"
+              ],
+              "columns": [
+                "sload",
+                "smean"
+              ],
+              "statistics": [
+                "mean",
+                "count"
+              ]
+            }
+          ]
+        },
+        {
+          "path": "features.fitted_transforms.numeric",
+          "before": [
+            {
+              "column": "sload",
+              "kind": "quantile_normal",
+              "n_quantiles": 128
+            },
+            {
+              "column": "smean",
+              "kind": "quantile_normal",
+              "n_quantiles": 128
+            }
+          ],
+          "after": [
+            {
+              "column": "dload",
+              "kind": "quantile_normal",
+              "n_quantiles": 128
+            },
+            {
+              "column": "dmean",
+              "kind": "quantile_normal",
+              "n_quantiles": 128
+            },
+            {
+              "column": "sload",
+              "kind": "quantile_normal",
+              "n_quantiles": 128
+            },
+            {
+              "column": "smean",
+              "kind": "quantile_normal",
+              "n_quantiles": 128
+            }
+          ]
+        }
+      ],
+      "parent_id": "t003_87b4e33d",
+      "fresh_metadata_lift_used": false,
+      "citations_bound": true,
+      "no_pending_or_measured_duplicates": true,
+      "one_native_request_no_retry": true,
+      "actual_fit_not_yet_reviewed": true,
+      "receipt": {
+        "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/versions/v41_rev16_child_metadata_wire/validation/bounded_repair_001/live_feature_contract_001/decision_01/classification_late_planner_context/receipt.json",
+        "sha256": "de01d37eafe6ea04161af408570b9aff073a5934d666be94cd1ecece9a77076a"
+      }
+    }
+  ],
+  "API_calls_by_reviewer": 0,
+  "fits_by_reviewer": 0,
+  "outer_data_read": false,
+  "historical_raw_FAIL_preserved": true,
+  "new_full_wave_authorized": false,
+  "limitations": [
+    "Two fresh proposals used canonical sibling metadata; relocation is independently covered by exact saved offline replay, not exercised by these two fresh responses.",
+    "Regression freely selected IQR downweighting, not the exact saved include_target_trend recipe.",
+    "Classification new deltas are dload/dmean quantile transforms and proto group mean/count; sload/smean quantile transforms and model hyperparameters were inherited.",
+    "No quality, paired gain or full-run stability inferred before actual fits."
+  ]
+}

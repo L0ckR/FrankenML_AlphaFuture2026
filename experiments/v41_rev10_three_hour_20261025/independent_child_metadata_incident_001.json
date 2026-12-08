@@ -1,0 +1,191 @@
+{
+  "schema": "v41_rev15_independent_child_metadata_incident_v1",
+  "created_utc": "2026-10-25T19:24:40.701317+00:00",
+  "call": 5,
+  "request_sha256": "00c1bc0e52d270e55c14e1d4a48d579046869c6b160275d18f1df789c9b56eea",
+  "archive_sha256": "0a07bf5a677d707b16e3cf3d59fff8dd5c5911d48bc6468cc724c2c33ae3e4da",
+  "source_records": {
+    "llm_events": {
+      "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v41_rev10_three_hour_20261025/comparison_three_hour/runs/s20261028/v41/original_regression/task/frankenml_runs/20261025T191945_ffbc21f512b94999a65ed5c1dfabee65/llm_events.jsonl",
+      "sha256": "d79446c33cfec72c60cdb987c63e788edef6c8871050b12206a4941697142766"
+    },
+    "trials": {
+      "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v41_rev10_three_hour_20261025/comparison_three_hour/runs/s20261028/v41/original_regression/task/frankenml_runs/20261025T191945_ffbc21f512b94999a65ed5c1dfabee65/trials.json",
+      "sha256": "e95349d3abd264ce929ae78d6de321e2a1504c54215076bfacabdd1f9d040193"
+    }
+  },
+  "original_raw_proposal": {
+    "parent_id": "t007_d274dd48",
+    "overrides": {
+      "features": {
+        "temporal_history": {
+          "time_column": "Year_Factor",
+          "keys": [
+            [
+              "floor_area",
+              "building_class",
+              "State_Factor",
+              "facility_type"
+            ]
+          ],
+          "smoothing": 2.0,
+          "lag_columns": "auto",
+          "lag_max_columns": 1,
+          "include_target_trend": true
+        }
+      },
+      "hypothesis": "Cold-history rows still show rmse 54.37 versus 28.15 on warm rows; the past-only two-period target trend within each entity key may help the model extrapolate for entities lacking full history. Refuted if the child fails to improve on t007 on admission splits.",
+      "evidence_claims": [
+        {
+          "fact_id": "t007_d274dd48:temporal_history.key.0.cold.rmse",
+          "value": 54.37430560251584
+        },
+        {
+          "fact_id": "t007_d274dd48:temporal_history.key.0.warm.rmse",
+          "value": 28.145007561260854
+        },
+        {
+          "fact_id": "t007_d274dd48:score",
+          "value": 35.064324277248225
+        }
+      ]
+    }
+  },
+  "raw_failure_preserved": true,
+  "api_calls": 0,
+  "fits": 0,
+  "outer_data_reads": 0,
+  "receipts_modified": false,
+  "status": "CAUSE_CONFIRMED_COUNTERFACTUAL_CANONICAL_ADMISSION_PASS",
+  "original_error": "Overrides contain unsupported keys; family cannot change",
+  "offending_override_keys": [
+    "evidence_claims",
+    "hypothesis"
+  ],
+  "family_change_requested": false,
+  "root_cause": "Only non-executable hypothesis/evidence_claims were nested one level too deep under overrides. Generic resolver error conflates unsupported metadata keys with a family change.",
+  "prompt_already_explicit": {
+    "sibling_rule": true,
+    "close_overrides_before_metadata": true,
+    "allowed_override_keys": [
+      "class_weight_power",
+      "cleaning",
+      "feature_code",
+      "feature_code_sha256",
+      "feature_request",
+      "features",
+      "max_class_weight",
+      "params",
+      "target_transform"
+    ],
+    "required_sibling_keys": [
+      "parent_id",
+      "overrides",
+      "hypothesis",
+      "evidence_claims"
+    ]
+  },
+  "counterfactual": {
+    "scope": "Offline diagnostic only, not a change to frozen parser or historical acceptance. Lift two unambiguous metadata fields to missing sibling locations, then use unchanged production validators. No training, scheduling or API.",
+    "canonical_proposal": {
+      "parent_id": "t007_d274dd48",
+      "overrides": {
+        "features": {
+          "temporal_history": {
+            "time_column": "Year_Factor",
+            "keys": [
+              [
+                "floor_area",
+                "building_class",
+                "State_Factor",
+                "facility_type"
+              ]
+            ],
+            "smoothing": 2.0,
+            "lag_columns": "auto",
+            "lag_max_columns": 1,
+            "include_target_trend": true
+          }
+        }
+      },
+      "evidence_claims": [
+        {
+          "fact_id": "t007_d274dd48:temporal_history.key.0.cold.rmse",
+          "value": 54.37430560251584
+        },
+        {
+          "fact_id": "t007_d274dd48:temporal_history.key.0.warm.rmse",
+          "value": 28.145007561260854
+        },
+        {
+          "fact_id": "t007_d274dd48:score",
+          "value": 35.064324277248225
+        }
+      ],
+      "hypothesis": "Cold-history rows still show rmse 54.37 versus 28.15 on warm rows; the past-only two-period target trend within each entity key may help the model extrapolate for entities lacking full history. Refuted if the child fails to improve on t007 on admission splits."
+    },
+    "resolved_family": "lightgbm",
+    "feature_patch_preserved_exact": true,
+    "hypothesis_preserved_exact": true,
+    "claims_preserved_exact": true,
+    "column_validation": {
+      "status": "deferred",
+      "reason": "requires_actual_temporal_representation"
+    },
+    "citation_audit": {
+      "status": "passed",
+      "passed": true,
+      "checks": [
+        {
+          "claim_index": 0,
+          "passed": true,
+          "fact_id": "t007_d274dd48:temporal_history.key.0.cold.rmse",
+          "observed_value": 54.37430560251584,
+          "claimed_value": 54.37430560251584
+        },
+        {
+          "claim_index": 1,
+          "passed": true,
+          "fact_id": "t007_d274dd48:temporal_history.key.0.warm.rmse",
+          "observed_value": 28.145007561260854,
+          "claimed_value": 28.145007561260854
+        },
+        {
+          "claim_index": 2,
+          "passed": true,
+          "fact_id": "t007_d274dd48:score",
+          "observed_value": 35.064324277248225,
+          "claimed_value": 35.064324277248225
+        }
+      ],
+      "errors": [],
+      "claims_checked": 3,
+      "facts_available": 124,
+      "claim_requirement_active": true,
+      "scope": "Structured observed-fact citations only; free-form reasoning and causal claims are not verified."
+    },
+    "effective_config_passed": true,
+    "quality_or_novelty_not_measured": true
+  },
+  "failure_latch": {
+    "semantic_failure_time": 1792956124.1225817,
+    "request_outcome_transport_ok": true,
+    "no_subsequent_regression_api_request": true,
+    "planning_stop_reason": "terminal_admission_failure",
+    "retry_allowed": false
+  },
+  "recommendation": {
+    "scope": "New isolated revision only; never mutate frozen failed wave.",
+    "change": "Narrow lossless child metadata lift before unchanged parent inheritance and full validators, with raw/canonical hashes and explicit exact source/target operations.",
+    "reject": [
+      "duplicate or conflicting metadata locations, even if equal",
+      "missing or unseen/failed parent",
+      "standalone/mixed child recipe",
+      "invalid hypothesis/evidence types",
+      "executable control relocation",
+      "unknown override keys or implicit family changes",
+      "multiple decisions or any existing citation/column/semantic failure"
+    ],
+    "limits": "Prompt already says correct locations; another prose-only fix does not guarantee compliance. This counterfactual does not show quality gain or future end-to-end reliability."
+  }
+}

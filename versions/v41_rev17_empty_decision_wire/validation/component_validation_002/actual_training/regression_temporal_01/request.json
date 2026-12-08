@@ -1,0 +1,193 @@
+{
+  "work_dir": "/home/lockr/projects/FrankenML_AlphaFuture2026/versions/v41_rev17_empty_decision_wire/validation/component_validation_002/actual_training/regression_temporal_01",
+  "package_root": "/home/lockr/projects/FrankenML_AlphaFuture2026/versions/v41_rev17_empty_decision_wire/validation/component_validation_002/actual_training/exact_zip",
+  "candidate": {
+    "family": "lightgbm",
+    "params": {
+      "n_estimators": 1500,
+      "num_leaves": 63,
+      "learning_rate": 0.04,
+      "min_child_samples": 35,
+      "reg_lambda": 5.0,
+      "colsample_bytree": 0.9
+    },
+    "features": {
+      "temporal_history": {
+        "time_column": "Year_Factor",
+        "keys": [
+          [
+            "floor_area",
+            "building_class",
+            "State_Factor",
+            "facility_type"
+          ]
+        ],
+        "smoothing": 2.0,
+        "lag_columns": "auto"
+      }
+    },
+    "target_transform": "none",
+    "class_weight_power": 0.0,
+    "hypothesis": "t007's low-target deciles show +23.7 bias and the energy_star_rating<47 slice has loss_ratio 1.68, suggesting a small set of outlying training rows inflates squared error; IQR downweighting of up to 5% of training rows targets those without changing features or params. Refuted if the child's paired admission gain vs t007 is non-positive.",
+    "parent_id": "t007_d274dd48",
+    "reference_ids": [],
+    "origin": "llm",
+    "evidence_claims": [
+      {
+        "fact_id": "t007_d274dd48:score",
+        "value": 35.064324277248225
+      },
+      {
+        "fact_id": "t007_d274dd48:status",
+        "value": "ok"
+      }
+    ],
+    "cleaning": {
+      "method": "iqr",
+      "action": "downweight",
+      "columns": "auto",
+      "max_fraction": 0.05,
+      "min_rows": 20,
+      "min_per_class": 2,
+      "downweight_factor": 0.25,
+      "threshold": 3.0
+    },
+    "column_validation": {
+      "status": "deferred",
+      "reason": "requires_actual_temporal_representation"
+    },
+    "evidence_audit": {
+      "status": "passed",
+      "passed": true,
+      "checks": [
+        {
+          "claim_index": 0,
+          "passed": true,
+          "fact_id": "t007_d274dd48:score",
+          "observed_value": 35.064324277248225,
+          "claimed_value": 35.064324277248225
+        },
+        {
+          "claim_index": 1,
+          "passed": true,
+          "fact_id": "t007_d274dd48:status",
+          "observed_value": "ok",
+          "claimed_value": "ok"
+        }
+      ],
+      "errors": [],
+      "claims_checked": 2,
+      "facts_available": 124,
+      "claim_requirement_active": true,
+      "scope": "Structured observed-fact citations only; free-form reasoning and causal claims are not verified.",
+      "call": 1,
+      "request_sha256": "8f147f4b67006b050bb165a4d321e69fbacbd29b6ef72eaffc642943323be1a8",
+      "observed_facts_sha256": "1c5e2002bcff17a4400326caea4ce5a5d0a45a51b048ab80d28bdface4d247b3"
+    },
+    "effective_config": {
+      "family": "lightgbm",
+      "params": {
+        "n_estimators": 1500,
+        "learning_rate": 0.04,
+        "num_leaves": 63,
+        "min_child_samples": 35,
+        "colsample_bytree": 0.9,
+        "subsample": 0.85,
+        "subsample_freq": 1,
+        "reg_alpha": 0.05,
+        "reg_lambda": 5.0,
+        "max_bin": 255,
+        "max_depth": -1,
+        "min_child_weight": 0.001,
+        "min_split_gain": 0.0,
+        "early_stopping_rounds": 75,
+        "residual_loss": "squared"
+      },
+      "features": {
+        "temporal_history": {
+          "time_column": "Year_Factor",
+          "keys": [
+            [
+              "floor_area",
+              "building_class",
+              "State_Factor",
+              "facility_type"
+            ]
+          ],
+          "smoothing": 2.0,
+          "lag_columns": "auto",
+          "lag_max_columns": 1
+        },
+        "domain_weighting": "none",
+        "frequency_encoding": false,
+        "row_aggregates": false,
+        "drop_constant": true,
+        "numeric_coercion": true,
+        "parse_datetimes": false,
+        "missing_count": false,
+        "missing_indicators": false,
+        "numeric_coercion_threshold": 0.98,
+        "max_categories": 4096,
+        "min_category_count": 1,
+        "log_skew": false,
+        "category_interactions": false,
+        "pairwise": []
+      },
+      "cleaning": {
+        "method": "iqr",
+        "action": "downweight",
+        "columns": "auto",
+        "max_fraction": 0.05,
+        "min_rows": 20,
+        "min_per_class": 2,
+        "downweight_factor": 0.25,
+        "threshold": 3.0
+      },
+      "target_transform": "none"
+    },
+    "proposal_parent_diff": {
+      "semantic_change": true,
+      "changes": [
+        {
+          "path": "cleaning",
+          "before_present": false,
+          "after": {
+            "method": "iqr",
+            "action": "downweight",
+            "columns": "auto",
+            "max_fraction": 0.05,
+            "min_rows": 20,
+            "min_per_class": 2,
+            "downweight_factor": 0.25,
+            "threshold": 3.0
+          }
+        }
+      ],
+      "candidate_fingerprint": "d954bf6bc4c80660",
+      "parent_fingerprint": "b75c4895f7fbddc1"
+    },
+    "proposal_provenance": {
+      "schema_version": 1,
+      "stage": "planner_acceptance_before_queue",
+      "raw_proposal_sha256": "408d8e7cc30de7f86308b79feeca918429ffa8b6ad0433db5e0948a3cc0bbd28",
+      "resolved_recipe_sha256": "8bed832b5159e751c824e336653cdc00bd1638370ff2e7c53a4b799afe820601",
+      "normalized_recipe_sha256": "f3ff5d7cb01557228740f3db6d5f0ae91a6e31930a1c8cc0d16eae3962c3234d",
+      "raw_parent_id": "t007_d274dd48",
+      "proposal_index": 0,
+      "call": 1,
+      "request_sha256": "8f147f4b67006b050bb165a4d321e69fbacbd29b6ef72eaffc642943323be1a8",
+      "documented_normalizations": []
+    }
+  },
+  "task_type": "regression",
+  "metric": "rmse",
+  "n_classes": 0,
+  "seed": 20261028,
+  "threads": 1,
+  "max_seconds": 150.0,
+  "save_model": true,
+  "toolkit_enabled": true,
+  "task_metadata": {
+    "text_columns": []
+  }
+}

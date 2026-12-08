@@ -1,0 +1,110 @@
+{
+  "schema": "v41_rev17_component_feedback_facts_draft_v1",
+  "status": "AUTHOR_FACTS_DRAFT_NOT_INDEPENDENT_REVIEW",
+  "created_utc": "2026-10-25T21:29:44.262759+00:00",
+  "source_summary": {
+    "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/versions/v41_rev17_empty_decision_wire/validation/component_validation_002/numeric_feedback/summary.json",
+    "sha256": "dc36206f5009d32a0f9e5f73229b611edb18fc2e8dda6c930734bbde66555792"
+  },
+  "current_live_calls": 4,
+  "current_http_seconds": [
+    8.988203889000033,
+    6.5727703669999755,
+    4.4807194939999135,
+    7.465478736000023
+  ],
+  "current_http_sum_seconds": 27.507172485999945,
+  "current_http_median_seconds": 7.019124551499999,
+  "feedback_http_sum_seconds": 11.946198229999936,
+  "rows": [
+    {
+      "case": "regression_measured_feedback",
+      "http_seconds": 4.4807194939999135,
+      "wrapper_wall_seconds": 4.578815549999945,
+      "raw_receipt": {
+        "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/versions/v41_rev17_empty_decision_wire/validation/component_validation_002/numeric_feedback/regression_measured_feedback/receipt.json",
+        "sha256": "07d3a1f704508bf5c27bb3e165edb0257077d7207a5c185c4b55cbd5951f955d"
+      },
+      "assessment": {
+        "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/versions/v41_rev17_empty_decision_wire/validation/component_validation_002/numeric_feedback/regression_measured_feedback/feedback_assessment.json",
+        "sha256": "4a77eb38ad3225dc9b45bc0c85e6f75ab2403cbcbaa09a4311e900cd921b07be"
+      },
+      "transport_passed": true,
+      "semantic_admission_passed": true,
+      "numeric_delivery_passed": true,
+      "fresh_citations": [
+        {
+          "fact_id": "bounded_regression_primary:parent_comparison.utility_delta",
+          "value": 0.10842298497603053
+        },
+        {
+          "fact_id": "bounded_regression_primary:training_cleaning.affected_rows",
+          "value": 1102
+        }
+      ],
+      "proposed_change": {
+        "semantic_change": true,
+        "changes": [
+          {
+            "path": "cleaning",
+            "before_present": false,
+            "after": {
+              "method": "iqr",
+              "action": "downweight",
+              "columns": "auto",
+              "max_fraction": 0.05,
+              "min_rows": 20,
+              "min_per_class": 2,
+              "downweight_factor": 0.1,
+              "threshold": 4.5
+            }
+          }
+        ],
+        "candidate_fingerprint": "72fa392d8be32f6c",
+        "parent_fingerprint": "b75c4895f7fbddc1"
+      },
+      "followup_trained": false
+    },
+    {
+      "case": "classification_measured_feedback",
+      "http_seconds": 7.465478736000023,
+      "wrapper_wall_seconds": 7.534398665999561,
+      "raw_receipt": {
+        "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/versions/v41_rev17_empty_decision_wire/validation/component_validation_002/numeric_feedback/classification_measured_feedback/receipt.json",
+        "sha256": "a602da14eeda3d957086630d52cc5a67894b38abf6c6b5a0d8f36af69cf5255b"
+      },
+      "assessment": {
+        "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/versions/v41_rev17_empty_decision_wire/validation/component_validation_002/numeric_feedback/classification_measured_feedback/feedback_assessment.json",
+        "sha256": "20cf30f95f58a64f471c5cfabd28f410ad9eddc40e74abcca8e55d2534714f61"
+      },
+      "transport_passed": true,
+      "semantic_admission_passed": true,
+      "numeric_delivery_passed": true,
+      "fresh_citations": [
+        {
+          "fact_id": "bounded_classification_primary:parent_comparison.utility_delta",
+          "value": -0.0030915422633046585
+        }
+      ],
+      "proposed_change": {
+        "semantic_change": true,
+        "changes": [
+          {
+            "path": "class_weight_power",
+            "before": 0.75,
+            "after": 0.65
+          }
+        ],
+        "candidate_fingerprint": "8d0380323085e47b",
+        "parent_fingerprint": "b5f82a92353db404"
+      },
+      "followup_trained": false
+    }
+  ],
+  "regression_limitation": "Fresh numeric facts and both newly measured temporal-window comparisons were delivered. Reply explicitly cites fresh primary delta and affected-row count but also quotes prior research_000 stability/min-fold result. This does not establish comprehension of the new first-window failure, successful temporal admission, or a fresh regression proposal before fit.",
+  "classification_scope": "Fresh current class proposal trained, exact fresh decline was delivered and explicitly cited. Next .65 proposal is untrained.",
+  "causal_use_of_feedback_claimed": false,
+  "full_run_quality_claimed": false,
+  "new_fit_count": 0,
+  "external_data_read": false
+}

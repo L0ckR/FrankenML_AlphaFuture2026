@@ -1,0 +1,135 @@
+{
+  "schema": "mimo_go_native_schema_capability_review_v1",
+  "created_utc": "2026-10-25T00:34:27.951702+00:00",
+  "status": "DOCUMENTED_JSON_OBJECT_NATIVE_JSON_SCHEMA_UNCONFIRMED",
+  "model": "mimo-v2.6-flash",
+  "route": "https://opencode.ai/inference/go/openai/v1/chat/completions",
+  "scope": {
+    "public_documentation_reads": true,
+    "model_api_calls": 0,
+    "fits": 0,
+    "credentials_accessed": false,
+    "external_task_data_read": false,
+    "frozen_files_modified": false
+  },
+  "sources": [
+    {
+      "url": "https://mimo.mi.com/docs/en-US/quick-start/usage-guide/text-generation/structured-output",
+      "authority": "Xiaomi MiMo official",
+      "findings": [
+        "Names mimo-v2.6-flash among supported models.",
+        "Documents response_format type json_object.",
+        "Explicitly says JSON syntax does not enforce application fields, types or nesting; recommends local validation."
+      ]
+    },
+    {
+      "url": "https://mimo.mi.com/docs/en-US/api/chat/openai-api",
+      "authority": "Xiaomi MiMo official",
+      "findings": [
+        "Response format reference exposes text and JSON object variants, with no documented json_schema variant.",
+        "Function tool strict=true is documented for a JSON Schema subset.",
+        "Only auto tool_choice is supported; other values are removed and act as auto.",
+        "Tool-call arguments still require local validation; neither forced selection nor exact Go proxy enforcement was tested here."
+      ]
+    },
+    {
+      "url": "https://opencode.ai/v2/docs/console/go/",
+      "authority": "OpenCode official",
+      "findings": [
+        "Lists mimo-v2.6-flash at the exact Go Chat Completions endpoint.",
+        "Does not document per-model native json_schema enforcement."
+      ]
+    },
+    {
+      "url": "https://github.com/anomalyco/models.dev/blob/dev/providers/opencode-go/models/mimo-v2.6-flash.toml",
+      "authority": "OpenCode-owned model registry",
+      "findings": [
+        "Maps Go model to Xiaomi base model and describes Go as upstream passthrough.",
+        "Declares exact Go base URL and reasoning_content compatibility; no explicit response_format json_schema capability."
+      ]
+    },
+    {
+      "url": "https://github.com/anomalyco/models.dev/blob/dev/providers/xiaomi/models/mimo-v2.6-flash.toml",
+      "authority": "OpenCode-owned model registry",
+      "findings": [
+        "Declares tools supported, strict true, and choice restricted to auto.",
+        "Comments identify structured output as response_format json_object.",
+        "Generic structured_output=true must not be treated as proof of json_schema support."
+      ]
+    },
+    {
+      "url": "https://opencode.ai/docs/sdk/",
+      "authority": "OpenCode official SDK",
+      "findings": [
+        "SDK/v2 format json_schema uses a StructuredOutput tool and local validation retries.",
+        "This is an agent-server API, not evidence that the Go raw Chat Completions endpoint supports native response_format json_schema."
+      ]
+    }
+  ],
+  "conclusions": {
+    "native_response_format_json_schema": "Not confirmed by primary sources; do not enable automatically or claim support.",
+    "strict_function_tool": "Documented upstream; candidate mechanism for a separate exact-route experiment, not verified Go enforcement.",
+    "forced_tool_choice": "Documented unsupported upstream; required/named may silently become auto.",
+    "current_failure_compatibility": "Valid JSON with misplaced features.cleaning is consistent with the documented syntax-only json_object guarantee."
+  },
+  "source_files": [
+    {
+      "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/versions/v41_rev9_openrouter_reasoning/src/frankenml_providers.py",
+      "sha256": "f2e250243380770389fbb7a4ce05428fe9b770a5e82cd50f0f0293a97f367d3a"
+    },
+    {
+      "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/versions/v41_rev9_openrouter_reasoning/src/frankenml_llm.py",
+      "sha256": "1e434a166bb4b3d975c6f293f551d96e75b17d0d72ef8933ac973dd902c6cca4"
+    },
+    {
+      "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/versions/v41_rev9_openrouter_reasoning/src/frankenml_candidates.py",
+      "sha256": "321310a82a2c7fcf6f2f405044ec630ed8b3c6372cf01a7443a91d1e2b56cf0b"
+    }
+  ],
+  "code_inspection": [
+    {
+      "file": "frankenml_providers.py",
+      "lines": [
+        76,
+        108,
+        196,
+        250
+      ],
+      "finding": "resolve_wire_policy/request_parts currently select json_object; sdk_request_arguments validates provider extensions; response_parts consumes content only and does not decode tool_calls."
+    },
+    {
+      "file": "frankenml_llm.py",
+      "lines": [
+        595,
+        1072,
+        1184,
+        1831,
+        1894,
+        1938,
+        1965
+      ],
+      "finding": "Role-specific output validation, planner envelope, dynamic response constraints and source-bound wire logging already exist. Native schema or tool arguments must flow through those unchanged strict semantic/citation/provenance guards."
+    },
+    {
+      "file": "frankenml_candidates.py",
+      "lines": [
+        52,
+        103,
+        409,
+        686
+      ],
+      "finding": "Recipe semantics distinguish top-level cleaning from features; do not rewrite nested cleaning into an alias."
+    }
+  ],
+  "minimal_compatible_recommendation": [
+    "No production capability change from this research alone. Keep unknown/native json_schema unsupported until exact-route capability evidence exists.",
+    "For an explicitly authorized bounded experiment, add an opt-in strict_tool policy on the exact known MiMo route, separate from baseline/fast_json. Do not switch providers/models or auto-fallback.",
+    "Pass one side-effect-free submit_plan function with strict=true and a purpose-specific structural schema; tool_choice auto is the only documented valid choice. Do not claim the model is forced to select it.",
+    "Require exactly one matching function call and valid complete arguments; unexpected content, missing/wrong/multiple tools, truncation and malformed arguments are terminal contract failures. Do not execute any model-issued tool directly.",
+    "Decode only the public function arguments and feed the same exact planner envelope, recipe, evidence, novelty and provenance validators. Preserve duplicate-key/nonfinite rejection, budgets, timeout and zero SDK retries.",
+    "Schema must constrain every object level, including features versus top-level cleaning and override placement. Match optional-field and absent/null inheritance semantics; do not add blanket nulls merely to satisfy a provider schema subset.",
+    "Hash and log schema/name/purpose/tool mode and effective wire body; update actual wire auditor/probe and callback decoder together. Never record credentials or hidden reasoning.",
+    "Before promotion, use fakeSDK tests for exact flattening and negative shapes, saved failure-context replay, then a separately authorized tiny exact-route capability test including contradictory requested nesting. A happy-path answer alone cannot demonstrate enforcement.",
+    "If strict tool enforcement or full schema expressiveness cannot be established on Go/MiMo, report that limitation. Prompt changes/local rejection do not create native schema guarantees."
+  ]
+}

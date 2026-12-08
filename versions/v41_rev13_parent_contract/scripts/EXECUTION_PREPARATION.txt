@@ -1,0 +1,55 @@
+Rev13 bounded execution preparation (not executed)
+
+The fresh candidate archive must contain 58 flat Python files. Relative to the
+frozen rev12 archive26621e6958997398450400ec398f53392a7ad676d8461a2de90d66f8a218cf02,
+only frankenml_llm.py may differ among the57 common files, and the sole new file
+is frankenml_parent_contract.py. Model, worker, split and selection code remain
+byte-identical. The helper checks this before training.
+
+Required order:
+1. Root freezes the new ZIP, runs two separately authorized live cases, and the
+   independent reviewer verifies admission, delivered pending catalogue and
+   absence of pending/measured duplicate recipes. No paid calls are made by the
+   execution helper. The current saved contexts are regressioncall12 and
+   classificationcall9 from canceled experiments/v41_rev6_three_hour_20261025.
+2. Root explicitly authorizes one bounded execution. Use the approved Python:
+   /home/lockr/.cache/frankenml_v29_validation_runtime_20261023/bin/python
+   versions/v41_rev13_parent_contract/scripts/validate_execution.py run
+   --archive <final-archive> --archive-sha256 <final-sha256>
+   --live-contract <new-live-summary.json>
+   --independent-live-review <new-independent-live-review.json>
+   --output <new-output-directory>
+   This is one command with the displayed arguments. Output must not exist.
+3. After the harness process has exited, call the same helper with
+   finalize --output <new-output-directory>. It verifies exact actor/worker
+   identities are absent and writes a separate retirement receipt.
+4. Only root may authorize the two subsequent paid feedback requests, using
+   probe_numeric_feedback.py --candidate <final-archive>
+   --candidate-sha256 <final-sha256> --credentials <existing-private-path>
+   --training-output <new-output-directory> --output <new-feedback-directory>.
+   Never display the credentials. The feedback helper requires successful fresh
+   execution and its exact candidate-bound retirement receipt.
+
+Execution scope: six sequential worker fits, namely regression on the two
+existing temporal windows, regression primary, regression full TRAIN refit,
+classification primary and classification full TRAIN refit. Each full refit
+uses the capacity from that task's fresh primary fit and verifies saved model
+reload predictions. A research-tool decision is recorded as NOT_RUN_TOOL_DECISION;
+no model is substituted to satisfy the check. Resource admission rejection or
+capacity failure stays a raw failure. No automatic retry.
+
+Limits: CPU15, one thread, nice19;8GiB worker address space and8GiB sampled
+aggregate RSS;150s inner model budget,180s hard limit per worker,600s for the
+suite. Likely runtime depends on the genuinely selected recipes; the earlier
+six LightGBM cases took83.8s, which is not a promise for different choices.
+
+Data: pinned TRAIN only, original dictionary and unchanged exact primary and
+secondary arrays. Query rows also come from TRAIN. Full refit includes internal
+confirmation rows as training data; it does not score them separately. No
+original test files, external labels, external predictions or comparison.json.
+Historical same-window anchors are clearly labelled diagnostics. A worse window
+stays worse; functional PASS does not override quality admission or prove the
+requested rawRMSE0.30/macroF1.68 targets. New numeric feedback is explicitly a
+bounded-validation record, not a completed full-search trial.
+
+Prepared state: syntax parsed only, zero API calls and zero model fits.

@@ -1,0 +1,266 @@
+{
+  "schema": "v41_rev19_independent_source_review_v1",
+  "status": "PASS_INDEPENDENT_SOURCE_REVIEW",
+  "created_utc": "2026-10-26T00:05:29.565646+00:00",
+  "reviewer": "/root/rev16_helpers",
+  "candidate": {
+    "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/submissions/frankenml_solution_v41_rev19_temporal_column_admission_candidate_flat.zip",
+    "sha256": "f6464c798c79613a4cf71ba15f7cd14c156ff6742f3039e668f0eb86817e809b"
+  },
+  "candidate_sha256": "f6464c798c79613a4cf71ba15f7cd14c156ff6742f3039e668f0eb86817e809b",
+  "source_validation": {
+    "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/versions/v41_rev19_temporal_column_admission/validation/source_validation_001.json",
+    "sha256": "06358a5bdb7306478e381a0853fc977aa88f71d7ff5f7f76bb687c1788c44d95"
+  },
+  "release": {
+    "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/versions/v41_rev19_temporal_column_admission/release.json",
+    "sha256": "325dd7ced0f55e4b58f04bef7d0993c1dbcbf8cc7ee33ba3f6889088f6b8985d"
+  },
+  "issues": [],
+  "archive_checks": {
+    "flat_py_count": 58,
+    "duplicate_members": false,
+    "zip_crc_passed": true,
+    "zip_bytes_equal_source_and_author_manifest": true,
+    "changed_modules": [
+      "frankenml_candidates.py",
+      "frankenml_llm.py",
+      "frankenml_supervised_features.py"
+    ],
+    "unchanged_modules": 55,
+    "source_hashes_before_final_suite_equal_final_archive": true,
+    "source_unchanged_after_final_suite_recorded": true
+  },
+  "source_findings": [
+    {
+      "topic": "Exact target references before deferral",
+      "result": "PASS",
+      "detail": "Explicit recipe field references are extracted and compared by exact equality to profile.target before generated-code and incomplete-schema deferrals. Includes selectors, fitted numeric/group fields, interactions, text, cleaning, explicit log_skew/log_skewed lists, and temporal inputs. No word search in hypotheses or arbitrary generated code."
+    },
+    {
+      "topic": "Generated representation and cleaning",
+      "result": "PASS",
+      "detail": "Non-target generated-code/feature-request references retain requires_actual_generated_representation deferral. Without generated code, cleaning uses the complete pre-history raw columns because cleaning executes before temporal expansion; legitimate temporal outputs remain unavailable to raw cleaning."
+    },
+    {
+      "topic": "Exact temporal name allocation",
+      "result": "PASS",
+      "detail": "The shared pure allocator preserves old key/statistic/lag order and repeated-underscore collision handling. Encoder key and lag deduplication precede allocation. Explicit temporal names use actual configured key and lag counts. Only name allocation moved; target aggregation and prediction mathematics remain unchanged."
+    },
+    {
+      "topic": "Automatic lag uncertainty",
+      "result": "PASS_WITH_EXPLICIT_RUNTIME_DEPENDENCY",
+      "detail": "Admission enumerates only encoder-possible lag counts from 0 to the bounded configured maximum. References to non-guaranteed possible outputs are deferred to actual auto-lag representation; fabricated names beyond those finite schemas remain rejected. Actual numerical lag eligibility remains train-dependent and is not claimed validated here."
+    },
+    {
+      "topic": "Exact stopped response and latch",
+      "result": "PASS_OFFLINE_EVIDENCE",
+      "detail": "Author tests preserve captured call7 provider response and facts, reproduce old blanket deferral, reject its explicit site_eui group reference as unknown_feature_column/label-only before queueing, and verify the existing synchronous terminal admission latch blocks another mocked API request. This independent review inspects source and sealed test evidence; it does not issue a real request."
+    },
+    {
+      "topic": "Retained guards",
+      "result": "PASS",
+      "detail": "Actual FeatureBuilder reference validation, generated-code AST rules, worker admission, estimator code, splits, temporal quality guards, confirmation, final selection and refit modules are unchanged. The change does not guarantee arbitrary generated code or all future recipes will be error-free."
+    }
+  ],
+  "ast_comparison": {
+    "encoder_functions_changed": [
+      "fit"
+    ],
+    "llm_functions_changed": [
+      "preflight_candidate_columns",
+      "_feature_control_contract",
+      "_output_contract"
+    ],
+    "existing_rejection_and_proposal_loop_ast_unchanged": true,
+    "model_module_bytes_unchanged": true
+  },
+  "author_test_evidence": {
+    "final_suite_tests_passed": 127,
+    "final_suite_tests_failed": 0,
+    "final_suite_seconds": 11.217,
+    "runs": [
+      {
+        "log": {
+          "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/versions/v41_rev19_temporal_column_admission/validation/targeted_source_001.log",
+          "sha256": "a49b65e47e8e056303650e39102c68d6b1d48bad5933f2952990667d98d8effb"
+        },
+        "summary": "Ran 7 tests in 1.716s",
+        "status": "PASS",
+        "synthetic_encoder_fit_transform_operations": 32
+      },
+      {
+        "log": {
+          "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/versions/v41_rev19_temporal_column_admission/validation/source_suite_001.log",
+          "sha256": "b0132a4b4db814646890e1a2d11a46ad4e2f18efd79b122b287e1c6cc65620d8"
+        },
+        "summary": "Ran 127 tests in 11.590s",
+        "status": "FAILED (failures=4)",
+        "synthetic_encoder_fit_transform_operations": 32
+      },
+      {
+        "log": {
+          "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/versions/v41_rev19_temporal_column_admission/validation/source_suite_002.log",
+          "sha256": "579b7c34c56838fdc6456d107b948a9ec468df580fa21a7f4a2a542468ef7ae0"
+        },
+        "summary": "Ran 128 tests in 11.270s",
+        "status": "FAILED (failures=1)",
+        "synthetic_encoder_fit_transform_operations": 32
+      },
+      {
+        "log": {
+          "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/versions/v41_rev19_temporal_column_admission/validation/source_suite_003.log",
+          "sha256": "5f4270dd8710b10ddea14c71e92d8c456e32685a9493927afd287564b8e8ac1b"
+        },
+        "summary": "Ran 127 tests in 11.217s",
+        "status": "PASS",
+        "synthetic_encoder_fit_transform_operations": 32
+      }
+    ],
+    "final_suite_synthetic_encoder_fit_transform_operations": 32,
+    "cumulative_synthetic_encoder_fit_transform_operations": 128,
+    "synthetic_configurations_per_execution": 16,
+    "synthetic_rows_per_frame": 18,
+    "estimator_model_fits": 0,
+    "live_api_calls": 0,
+    "actual_task_constructors": 0,
+    "actual_task_TRAIN_rows_loaded": false,
+    "prior_failures_preserved": true,
+    "prior_failure_details": {
+      "suite001": "Four failures preserved: three inherited scope expectations plus real prompt overhead4018 exceeding unchanged4000 cap. New guidance was shortened; final cap remains4000.",
+      "suite002": "One obsolete inherited rev11 57-file assertion became additionally collected when its subclass override was renamed.",
+      "suite003": "Correct original override name restored, replacing the obsolete inherited assertion with explicit full58-member and three-changed/55-unchanged checks. Count returns128→127; this is not deletion of a current contract check."
+    }
+  },
+  "coverage_limits": {
+    "live_provider_chain_established": false,
+    "real_training_and_refit_of_new_archive_established": false,
+    "full_three_hour_quality_established": false,
+    "target_metric_achievement_established": false,
+    "unknown_future_generated_code_validity_established": false,
+    "qualifier_review_scope": "Separate auditor author/reviewer and root-owned independent qualifier review; not represented as this source review."
+  },
+  "review_execution": {
+    "source_and_receipt_inspection_only": true,
+    "tests_rerun": 0,
+    "synthetic_encoder_fits": 0,
+    "estimator_fits": 0,
+    "api_calls": 0,
+    "constructors": 0,
+    "source_edits": 0,
+    "external_data_read": false,
+    "outer_prediction_contents_read": false,
+    "frozen_artifacts_modified": false,
+    "new_authorization_or_clock_created": false
+  },
+  "evidence_files": [
+    {
+      "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/versions/v41_rev19_temporal_column_admission/validation/source_validation_001.json",
+      "sha256": "06358a5bdb7306478e381a0853fc977aa88f71d7ff5f7f76bb687c1788c44d95"
+    },
+    {
+      "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/versions/v41_rev19_temporal_column_admission/release.json",
+      "sha256": "325dd7ced0f55e4b58f04bef7d0993c1dbcbf8cc7ee33ba3f6889088f6b8985d"
+    },
+    {
+      "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/submissions/frankenml_solution_v41_rev19_temporal_column_admission_candidate_flat.zip",
+      "sha256": "f6464c798c79613a4cf71ba15f7cd14c156ff6742f3039e668f0eb86817e809b"
+    },
+    {
+      "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v41_rev14_three_hour_20261026/root_target_column_incident_review_001.json",
+      "sha256": "9137e57a52a106ff915a904017635d6ee196e628ea5184ef3dce28f269a930bc"
+    },
+    {
+      "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/versions/v41_rev19_temporal_column_admission/validation/source_suite_003.log",
+      "sha256": "5f4270dd8710b10ddea14c71e92d8c456e32685a9493927afd287564b8e8ac1b"
+    },
+    {
+      "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/versions/v41_rev19_temporal_column_admission/tests/test_child_metadata_wire.py",
+      "sha256": "74323b40c435e115c873c27fad971849ec8f67fc8c8a178e3b54a2ef3e92a2e0"
+    },
+    {
+      "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/versions/v41_rev19_temporal_column_admission/tests/test_citation_scope.py",
+      "sha256": "dfc6be7dd275f56d706d1774ad242ae9640e0519394fad58a16726183fac8dc7"
+    },
+    {
+      "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/versions/v41_rev19_temporal_column_admission/tests/test_empty_decision_wire.py",
+      "sha256": "40bb1efae9defe2a80f19de115c2b08802f9d632039e468ac65dfc2d22fcc034"
+    },
+    {
+      "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/versions/v41_rev19_temporal_column_admission/tests/test_feature_contract.py",
+      "sha256": "79aafd38bb70fb145d1e570ac75c15a9be014c5b49ff3b52bf425068ca601bb9"
+    },
+    {
+      "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/versions/v41_rev19_temporal_column_admission/tests/test_inactive_slot.py",
+      "sha256": "6adb3d0348527009adf370bf4002dedcf3871529f1a9236187c45f26a2120914"
+    },
+    {
+      "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/versions/v41_rev19_temporal_column_admission/tests/test_parent_contract.py",
+      "sha256": "429aa876e59e1bf870e5a749da00c830b64fb946a140d3d986ba07a71b03dd0c"
+    },
+    {
+      "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/versions/v41_rev19_temporal_column_admission/tests/test_semantic_latch.py",
+      "sha256": "88e17767f17642239577f5cb720e2f034e59fbd405a25e9b87471d5f31ef3417"
+    },
+    {
+      "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/versions/v41_rev19_temporal_column_admission/tests/test_singleton_envelope.py",
+      "sha256": "a3ad5811baab69ee33c46b1ef8cd983ca0b04a4eb3433f51adff885aab9f67e7"
+    },
+    {
+      "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/versions/v41_rev19_temporal_column_admission/tests/test_temporal_column_admission.py",
+      "sha256": "621570b0b1c1099348a8e73452f16af4113a15601c919e35431de225a1eba254"
+    },
+    {
+      "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/versions/v41_rev19_temporal_column_admission/validation/targeted_source_001.log",
+      "sha256": "a49b65e47e8e056303650e39102c68d6b1d48bad5933f2952990667d98d8effb"
+    },
+    {
+      "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/versions/v41_rev19_temporal_column_admission/validation/source_suite_001.log",
+      "sha256": "b0132a4b4db814646890e1a2d11a46ad4e2f18efd79b122b287e1c6cc65620d8"
+    },
+    {
+      "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/versions/v41_rev19_temporal_column_admission/validation/source_suite_002.log",
+      "sha256": "579b7c34c56838fdc6456d107b948a9ec468df580fa21a7f4a2a542468ef7ae0"
+    },
+    {
+      "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v41_rev14_three_hour_20261026/comparison_three_hour/runs/s20261028/v41/original_regression/task/frankenml_runs/20261025T234937_a3f76ad365944bfc9758a91806b3bf02/llm_events.jsonl",
+      "sha256": "998358d2e1199c8416d83dd8b92e0d89627527a0bb5b95051dd8f3199576ea26"
+    },
+    {
+      "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v41_rev14_three_hour_20261026/comparison_three_hour/runs/s20261028/v41/original_regression/task/frankenml_runs/20261025T234937_a3f76ad365944bfc9758a91806b3bf02/profile.json",
+      "sha256": "9ad777eea381686bb3336588d0b2bc52adad23f2accec00b15cbe6260701a20f"
+    },
+    {
+      "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v41_rev14_three_hour_20261026/comparison_three_hour/runs/s20261028/v41/original_regression/task/frankenml_runs/20261025T234937_a3f76ad365944bfc9758a91806b3bf02/trials.json",
+      "sha256": "3a0cb771e25ce8f0db618bc79ae7d0adeb1c6a5e168d5da7600f104fe0212cff"
+    },
+    {
+      "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/versions/v41_rev18_citation_scope/release.json",
+      "sha256": "6dc5fef3c0e981b105c2c93d4d4de23e07542f2456fa9af86ea7e8e27cbd4e6a"
+    },
+    {
+      "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/versions/v41_rev19_temporal_column_admission/src/frankenml_candidates.py",
+      "sha256": "4700c77a0698d9707544a35cb2ce744b20d577ba0a1a9779a295bcd601a3634c"
+    },
+    {
+      "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/versions/v41_rev19_temporal_column_admission/src/frankenml_llm.py",
+      "sha256": "8cad637e7e05e417e8bd90c1825876db1fce8097236bf8427e8f70cb7d2dc7c8"
+    },
+    {
+      "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/versions/v41_rev19_temporal_column_admission/src/frankenml_supervised_features.py",
+      "sha256": "d42ff3a44dc01cb840e59ac3330b326b54947784681a1af4d71ba199fbb4e72f"
+    },
+    {
+      "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/versions/v41_rev18_citation_scope/src/frankenml_candidates.py",
+      "sha256": "321310a82a2c7fcf6f2f405044ec630ed8b3c6372cf01a7443a91d1e2b56cf0b"
+    },
+    {
+      "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/versions/v41_rev18_citation_scope/src/frankenml_llm.py",
+      "sha256": "7b12b985bd977b14c365abc6bdd0da23b6414e72ba5e0d1c69136bd96d48ac86"
+    },
+    {
+      "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/versions/v41_rev18_citation_scope/src/frankenml_supervised_features.py",
+      "sha256": "660ace1cf0dcc54f566888e89d3f53c93c9ef0a1c9bc64fb288433775301cf53"
+    }
+  ]
+}

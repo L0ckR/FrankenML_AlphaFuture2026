@@ -1,0 +1,24 @@
+{
+  "schema": "independent_test_harness_failure_v1",
+  "recorded_at_utc": "2026-10-25T18:13:56.672669+00:00",
+  "status": "FAIL_TEST_IMPORT_FIXTURE",
+  "tests_run": 18,
+  "passes": 1,
+  "errors": 17,
+  "cause": "Broad subprocess.Popen blocking intercepted numpy.testing CPU-detection subprocess during lazy sklearn/scipy import. No candidate or live request was executed.",
+  "error": "AssertionError: no process launch",
+  "stack_path": [
+    "frankenml_llm._feature_control_contract",
+    "frankenml_fitted_transforms import",
+    "sklearn import",
+    "scipy.special import",
+    "numpy.testing._private.utils.check_support_sve",
+    "subprocess.run",
+    "patched subprocess.Popen"
+  ],
+  "original_output_location": "Tool trace of first independent auditor unittest invocation; no complete stdout file was captured.",
+  "correction": "Preload numerical-library imports before applying no-network/no-process/no-signal guards to the actual metadata-only suite. Keep this FAIL record and all source/model guards unchanged.",
+  "api_calls": 0,
+  "fits": 0,
+  "launches": 0
+}

@@ -1,0 +1,284 @@
+{
+  "case": "regression_latest_measured_context",
+  "source": {
+    "logs": {
+      "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v41_rev12_three_hour_20261025/comparison_three_hour/runs/s20261028/v41/original_regression/task/frankenml_runs/20261025T214753_cf8de2a8adc848a08d7e9a1fda8e54ce/llm_events.jsonl",
+      "sha256": "8ea3a0a68719509299894a5b8ef0a4f93432ad68803506cd7d4ea75be6088919"
+    },
+    "events": {
+      "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v41_rev12_three_hour_20261025/comparison_three_hour/runs/s20261028/v41/original_regression/task/frankenml_runs/20261025T214753_cf8de2a8adc848a08d7e9a1fda8e54ce/events.jsonl",
+      "sha256": "0c8d015b70ff7d6cae3355b5fb27398cefe10082c39774a0670c0b96ba29031f"
+    },
+    "trials": {
+      "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v41_rev12_three_hour_20261025/comparison_three_hour/runs/s20261028/v41/original_regression/task/frankenml_runs/20261025T214753_cf8de2a8adc848a08d7e9a1fda8e54ce/trials.json",
+      "sha256": "0ca40fc5db87b9d83d6070ba4245c722ab2e7c991e55b3d95724bb32124252b8"
+    },
+    "profile": {
+      "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v41_rev12_three_hour_20261025/comparison_three_hour/runs/s20261028/v41/original_regression/task/frankenml_runs/20261025T214753_cf8de2a8adc848a08d7e9a1fda8e54ce/profile.json",
+      "sha256": "9ad777eea381686bb3336588d0b2bc52adad23f2accec00b15cbe6260701a20f"
+    },
+    "call": 23,
+    "captured_time": 1792965467.7630343,
+    "all_history_completed_before_request": true,
+    "captured_payload_sha256": "5687769bd3fc5f84f6d4694e40f09bbb8d8e8263bf9d954bccb58bb7c091cb0f",
+    "restored_pending": null,
+    "captured_split": {
+      "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v41_rev12_three_hour_20261025/comparison_three_hour/runs/s20261028/v41/original_regression/task/frankenml_runs/20261025T214753_cf8de2a8adc848a08d7e9a1fda8e54ce/split.npz",
+      "sha256": "1545b6f731309cb23950031b52e8e6dfb3d8aec58369a6040d9e450e5811ce78"
+    },
+    "seed": 20261028
+  },
+  "sdk_retries": 0,
+  "absolute_timeout_seconds": 120,
+  "fits": 0,
+  "outer_data_read": false,
+  "passed": true,
+  "actual_live_calls": 1,
+  "response_events": [
+    {
+      "call": 1,
+      "status": "ok",
+      "elapsed_seconds": 8.562651628000822,
+      "stop_reason": "stop",
+      "error": null,
+      "exception_type": null,
+      "terminal_request_failure": null
+    }
+  ],
+  "stop_reason": "stop",
+  "reasoning_tokens": 0,
+  "response_model": "mimo-v2.6-flash",
+  "visible_response": "{\"candidates\":{\"parent_id\":\"t035_0ccaf327\",\"overrides\":{\"features\":{\"fitted_transforms\":{\"numeric\":[{\"column\":\"energy_star_rating\",\"kind\":\"winsorize\",\"lower\":0.01,\"upper\":0.99}],\"groups\":[]}}},\"hypothesis\":\"Add train-fitted winsorization of energy_star_rating, which is the remaining high-missingness rating feature not yet transformed; clipping extreme rating tails may reduce residual variance in the worst slices without changing the parameter set that already outperforms the anchor.\",\"evidence_claims\":[{\"fact_id\":\"t035_0ccaf327:score\",\"value\":30.68840705519303},{\"fact_id\":\"t035_0ccaf327:parent_comparison.utility_delta\",\"value\":0.045052134563288604}]}}",
+  "production_request_outcome": "ok",
+  "native_body": {
+    "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/versions/v41_rev18_citation_scope/validation/bounded_validation_001/live_feature_contract_001/decision_01/regression_latest_measured_context/native_body.json",
+    "sha256": "fda4b4f3cde0f88c91965d1c570dbd0bdc2d4ac3a4fa627197121814d45f81a6"
+  },
+  "native_body_sha256": "82e3ed67e1ef815e4afa029dc29409fee0b705570bf1d3f3aab7bb1461031912",
+  "payload": {
+    "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/versions/v41_rev18_citation_scope/validation/bounded_validation_001/live_feature_contract_001/decision_01/regression_latest_measured_context/payload.json",
+    "sha256": "d864e05276cf75e71db68a6f5b95e26968c96b7ffc3fd979dd0ce2e7d148a63a"
+  },
+  "accepted": [
+    {
+      "family": "lightgbm",
+      "params": {
+        "n_estimators": 1500,
+        "num_leaves": 63,
+        "learning_rate": 0.04,
+        "min_child_samples": 35,
+        "reg_lambda": 5.0,
+        "colsample_bytree": 0.9,
+        "residual_loss": "fair",
+        "path_smooth": 5.0
+      },
+      "features": {
+        "temporal_history": {
+          "time_column": "Year_Factor",
+          "keys": [
+            [
+              "floor_area",
+              "building_class",
+              "State_Factor",
+              "facility_type",
+              "year_built"
+            ]
+          ],
+          "smoothing": 2.0,
+          "residual_baseline": "last_mean"
+        },
+        "missing_indicators": true,
+        "log_skew": [
+          "floor_area"
+        ],
+        "fitted_transforms": {
+          "numeric": [
+            {
+              "column": "energy_star_rating",
+              "kind": "winsorize",
+              "lower": 0.01,
+              "upper": 0.99
+            }
+          ],
+          "groups": []
+        }
+      },
+      "target_transform": "none",
+      "class_weight_power": 0.0,
+      "hypothesis": "Add train-fitted winsorization of energy_star_rating, which is the remaining high-missingness rating feature not yet transformed; clipping extreme rating tails may reduce residual variance in the worst slices without changing the parameter set that already outperforms the anchor.",
+      "parent_id": "t035_0ccaf327",
+      "reference_ids": [],
+      "origin": "llm",
+      "evidence_claims": [
+        {
+          "fact_id": "t035_0ccaf327:score",
+          "value": 30.68840705519303
+        },
+        {
+          "fact_id": "t035_0ccaf327:parent_comparison.utility_delta",
+          "value": 0.045052134563288604
+        }
+      ],
+      "column_validation": {
+        "status": "deferred",
+        "reason": "requires_actual_temporal_representation"
+      },
+      "evidence_audit": {
+        "status": "passed",
+        "passed": true,
+        "checks": [
+          {
+            "claim_index": 0,
+            "passed": true,
+            "fact_id": "t035_0ccaf327:score",
+            "observed_value": 30.68840705519303,
+            "claimed_value": 30.68840705519303
+          },
+          {
+            "claim_index": 1,
+            "passed": true,
+            "fact_id": "t035_0ccaf327:parent_comparison.utility_delta",
+            "observed_value": 0.045052134563288604,
+            "claimed_value": 0.045052134563288604
+          }
+        ],
+        "errors": [],
+        "claims_checked": 2,
+        "facts_available": 200,
+        "claim_requirement_active": true,
+        "scope": "Structured observed-fact citations only; free-form reasoning and causal claims are not verified.",
+        "call": 1,
+        "request_sha256": "39c618784c04c2a655e996018de93ae482eddc1fdf7d470a53fb365ee365789d",
+        "observed_facts_sha256": "b35e6aded72394f9e34592a15efc8fefb9aa4645ee61723a1ac051a09ffa9f3a"
+      },
+      "effective_config": {
+        "family": "lightgbm",
+        "params": {
+          "n_estimators": 1500,
+          "learning_rate": 0.04,
+          "num_leaves": 63,
+          "min_child_samples": 35,
+          "colsample_bytree": 0.9,
+          "subsample": 0.85,
+          "subsample_freq": 1,
+          "reg_alpha": 0.05,
+          "reg_lambda": 5.0,
+          "max_bin": 255,
+          "max_depth": -1,
+          "min_child_weight": 0.001,
+          "min_split_gain": 0.0,
+          "path_smooth": 5.0,
+          "early_stopping_rounds": 75,
+          "residual_loss": "fair"
+        },
+        "features": {
+          "temporal_history": {
+            "time_column": "Year_Factor",
+            "keys": [
+              [
+                "floor_area",
+                "building_class",
+                "State_Factor",
+                "facility_type",
+                "year_built"
+              ]
+            ],
+            "smoothing": 2.0,
+            "residual_baseline": "last_mean"
+          },
+          "missing_indicators": true,
+          "log_skew": [
+            "floor_area"
+          ],
+          "fitted_transforms": {
+            "numeric": [
+              {
+                "column": "energy_star_rating",
+                "kind": "winsorize",
+                "lower": 0.01,
+                "upper": 0.99
+              }
+            ],
+            "groups": []
+          },
+          "domain_weighting": "none",
+          "frequency_encoding": false,
+          "row_aggregates": false,
+          "drop_constant": true,
+          "numeric_coercion": true,
+          "parse_datetimes": false,
+          "missing_count": false,
+          "numeric_coercion_threshold": 0.98,
+          "max_categories": 4096,
+          "min_category_count": 1,
+          "max_log_features": 24,
+          "category_interactions": false,
+          "pairwise": []
+        },
+        "target_transform": "none"
+      },
+      "proposal_parent_diff": {
+        "semantic_change": true,
+        "changes": [
+          {
+            "path": "features.fitted_transforms.numeric",
+            "before": [
+              {
+                "column": "floor_area",
+                "kind": "quantile_normal",
+                "n_quantiles": 128
+              }
+            ],
+            "after": [
+              {
+                "column": "energy_star_rating",
+                "kind": "winsorize",
+                "lower": 0.01,
+                "upper": 0.99
+              }
+            ]
+          }
+        ],
+        "candidate_fingerprint": "bcd444647d095355",
+        "parent_fingerprint": "54b3ba2d7a3a5c02"
+      },
+      "proposal_provenance": {
+        "schema_version": 1,
+        "stage": "planner_acceptance_before_queue",
+        "raw_proposal_sha256": "272416827c4be53c14075c64486ee9e73a5f42a5a693db1db7641880cce34fa7",
+        "resolved_recipe_sha256": "9f7d79b0172b8d2cce9b1248025fb3f6259ce9f903e4c60432e4cfb96c9ed8f2",
+        "normalized_recipe_sha256": "9f7d79b0172b8d2cce9b1248025fb3f6259ce9f903e4c60432e4cfb96c9ed8f2",
+        "raw_parent_id": "t035_0ccaf327",
+        "proposal_index": 0,
+        "call": 1,
+        "request_sha256": "39c618784c04c2a655e996018de93ae482eddc1fdf7d470a53fb365ee365789d",
+        "documented_normalizations": []
+      }
+    }
+  ],
+  "actions": [],
+  "rejections": [],
+  "raw_rejections": 0,
+  "max_batch_obeyed": true,
+  "citations_bound": true,
+  "accepted_fingerprints": [
+    "bcd444647d095355"
+  ],
+  "pending_semantic_fingerprints": [],
+  "delivered_pending_semantic_fingerprints": [],
+  "no_pending_duplicates": true,
+  "no_measured_duplicates": true,
+  "parent_capabilities_source_bound": true,
+  "terminal_admission_failure": null,
+  "valid_stop": false,
+  "production_admission_passed": true,
+  "decision_kind": "candidate",
+  "training_chain_available": true,
+  "sdk_delegate_invocations": 1,
+  "case_context": {
+    "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/versions/v41_rev18_citation_scope/validation/bounded_validation_001/live_feature_contract_001/decision_01/regression_latest_measured_context/case_context.json",
+    "sha256": "2dc6379b611107a571b3fb9babc57fab2970c298509033a370b974eb66c6ca6c"
+  },
+  "wall_seconds": 8.96017105699866,
+  "completed_utc": "2026-10-25T22:50:26.364364+00:00"
+}

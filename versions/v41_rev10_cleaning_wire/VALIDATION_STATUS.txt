@@ -1,0 +1,71 @@
+V41 rev9 / rev10: status after the canceled rev9 run, 2026-10-25 UTC
+
+OpenRouter change in rev9, retained unchanged in rev10
+
+The exact route https://openrouter.ai/api/v1 with model qwen/qwen3.8-27b
+selects provisional qwen_medium when the wire policy is unset or auto.
+Request: reasoning={effort:medium,enabled:true,exclude:true},
+response_format={type:json_object}, provider={require_parameters:true},
+max_tokens=8192 (or less if the remaining explicit output budget is lower).
+Explicit qwen_low, qwen_medium and qwen_xhigh retain reasoning. exclude hides
+reasoning content; it neither disables reasoning nor saves its compute.
+The token cap is shared by reasoning and the visible answer. JSON-object mode
+does not enforce the entire recipe schema; strict local validation remains.
+The absolute 120-second timeout and SDK retries=0 remain unchanged.
+The testing platform supplies the credentials, URL and model. Local live
+validation used OpenCode Go MiMo, not OpenRouter/Qwen. The OpenRouter request
+has offline SDK/transport checks; medium has not been measured as optimal.
+
+Rev9 run and failure
+
+The single rev9 wave began 2026-10-25T00:30:11.325347Z and was stopped by its
+watcher at approximately 00:31:48 UTC. A live regression proposal placed
+cleaning under overrides.features instead of overrides.cleaning. The correct
+location was present in the prompt. JSON syntax was valid; this was model
+schema noncompliance, not a timeout, truncated response or missing instruction.
+The watcher reacted about 1.73 seconds after the rejection; all owned processes
+retired. Regression had three physical LLM-proposed fits and two confirmed
+numeric-feedback cycles. Classification had not reached a live LLM chain.
+The four completed MiMo responses took 6.050 / 5.120 / 6.128 / 9.326 seconds.
+The canceled wave cannot be evaluated, retried or resumed. No outer labels,
+evaluation prediction contents or outer scores were opened.
+
+Rev10 targeted correction and evidence
+
+Candidate ZIP SHA256:
+334ce36c1274bd3e0db149dbb1a565085b59ea9aa97ae67c25b5289f05aa0b6d
+The 57-file flat archive changes only frankenml_llm.py from rev9. It moves
+exactly the nested cleaning control to the recipe cleaning control before
+inheritance, preserving raw proposal provenance. Explicit duplicate locations
+are rejected, including equal or null duplicates. Invalid controls continue to
+fail; source, citation, temporal and quality guards remain unchanged.
+The auditor independently verifies the relocation and the subsequent recipe
+and code provenance. 13 parser/production tests and 45 auditor tests passed.
+Independent review found an auditor-only false rejection of a valid coder
+response with an explanation. The additional cases now use the exact production
+response parser and schema while retaining source/request/event checks. The
+earlier 43-test receipt and the review finding are preserved separately.
+The historical response was replayed offline: both proposals were accepted,
+with the original raw response retained. This is not a new live API call.
+
+Exact-archive real execution completed four training operations in 11.936 s:
+temporal window 1 RMSE 51.046168, temporal window 2 RMSE 51.184663,
+primary RMSE 34.830545, plus one complete refit on 35000 training rows.
+All four saved models reproduced their predictions after reload. IQR row
+downweighting was actually applied; validation and test rows were not removed.
+All five validation processes retired. No external evaluation data were used.
+
+Functional success is separate from model quality. The first window is worse
+than the pinned historical anchor (48.652106); the second is better than its
+anchor (55.708343). The unchanged all-window nonworse predicate is FALSE.
+This cleaning hypothesis must not be promoted on these diagnostics. The
+functional check does not force this recipe into an agent's final selection.
+
+Rev10 has not run a new full three-hour wave or received full live qualification.
+The rev9 one-wave authorization and fixed deadline were not reset or reused.
+No submission promotion or achievement of raw RMSE 0.30 / macro-F1 0.68 is
+claimed. These are previously exposed development diagnostics, not evidence
+of independent holdout quality, SOTA or competition scores.
+
+Evidence: validation/release_readiness_001.json; captured_cleaning_replay_001;
+cleaning_execution_exactzip_001; cleaning_wire_auditor_validation_002.json.

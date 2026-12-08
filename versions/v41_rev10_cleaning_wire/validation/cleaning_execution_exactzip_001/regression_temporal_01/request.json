@@ -1,0 +1,209 @@
+{
+  "work_dir": "/home/lockr/projects/FrankenML_AlphaFuture2026/versions/v41_rev10_cleaning_wire/validation/cleaning_execution_exactzip_001/regression_temporal_01",
+  "package_root": "/home/lockr/projects/FrankenML_AlphaFuture2026/versions/v41_rev10_cleaning_wire/validation/cleaning_execution_exactzip_001/exact_zip",
+  "task_type": "regression",
+  "metric": "rmse",
+  "n_classes": 0,
+  "candidate": {
+    "family": "lightgbm",
+    "params": {
+      "n_estimators": 1500,
+      "num_leaves": 63,
+      "learning_rate": 0.04,
+      "min_child_samples": 35,
+      "reg_lambda": 5.0,
+      "colsample_bytree": 0.9
+    },
+    "features": {
+      "temporal_history": {
+        "time_column": "Year_Factor",
+        "keys": [
+          [
+            "floor_area",
+            "building_class",
+            "State_Factor",
+            "facility_type"
+          ]
+        ],
+        "smoothing": 2.0
+      }
+    },
+    "target_transform": "log1p",
+    "class_weight_power": 0.0,
+    "hypothesis": "Downweighting extreme training rows may reduce the remaining residual error concentrated in high-loss slices without discarding data; refuted if paired validation does not beat t006 on the same splits.",
+    "parent_id": "t006_09f394ff",
+    "reference_ids": [],
+    "origin": "llm",
+    "evidence_claims": [
+      {
+        "fact_id": "t006_09f394ff:score",
+        "value": 34.91796734428685
+      },
+      {
+        "fact_id": "t006_09f394ff:temporal_history.key.0.warm.rmse",
+        "value": 28.34017595696021
+      }
+    ],
+    "cleaning": {
+      "method": "iqr",
+      "action": "downweight",
+      "columns": "auto",
+      "max_fraction": 0.05,
+      "min_rows": 20,
+      "min_per_class": 2,
+      "downweight_factor": 0.25,
+      "threshold": 3.0
+    },
+    "column_validation": {
+      "status": "deferred",
+      "reason": "requires_actual_temporal_representation"
+    },
+    "evidence_audit": {
+      "status": "passed",
+      "passed": true,
+      "checks": [
+        {
+          "claim_index": 0,
+          "passed": true,
+          "fact_id": "t006_09f394ff:score",
+          "observed_value": 34.91796734428685,
+          "claimed_value": 34.91796734428685
+        },
+        {
+          "claim_index": 1,
+          "passed": true,
+          "fact_id": "t006_09f394ff:temporal_history.key.0.warm.rmse",
+          "observed_value": 28.34017595696021,
+          "claimed_value": 28.34017595696021
+        }
+      ],
+      "errors": [],
+      "claims_checked": 2,
+      "facts_available": 88,
+      "claim_requirement_active": true,
+      "scope": "Structured observed-fact citations only; free-form reasoning and causal claims are not verified.",
+      "call": 4,
+      "request_sha256": "c6494882dd294886665dd0f9d4a43d4433f9c8a70b08ac0aabd1f3d4bba64231",
+      "observed_facts_sha256": "78622379442c5c8b4c8aa3f091e80fa00f84d3732207f68313b4d1f329d3cd05"
+    },
+    "effective_config": {
+      "family": "lightgbm",
+      "params": {
+        "n_estimators": 1500,
+        "learning_rate": 0.04,
+        "num_leaves": 63,
+        "min_child_samples": 35,
+        "colsample_bytree": 0.9,
+        "subsample": 0.85,
+        "subsample_freq": 1,
+        "reg_alpha": 0.05,
+        "reg_lambda": 5.0,
+        "max_bin": 255,
+        "max_depth": -1,
+        "min_child_weight": 0.001,
+        "min_split_gain": 0.0,
+        "early_stopping_rounds": 75,
+        "residual_loss": "squared"
+      },
+      "features": {
+        "temporal_history": {
+          "time_column": "Year_Factor",
+          "keys": [
+            [
+              "floor_area",
+              "building_class",
+              "State_Factor",
+              "facility_type"
+            ]
+          ],
+          "smoothing": 2.0
+        },
+        "domain_weighting": "none",
+        "frequency_encoding": false,
+        "row_aggregates": false,
+        "drop_constant": true,
+        "numeric_coercion": true,
+        "parse_datetimes": false,
+        "missing_count": false,
+        "missing_indicators": false,
+        "numeric_coercion_threshold": 0.98,
+        "max_categories": 4096,
+        "min_category_count": 1,
+        "log_skew": false,
+        "category_interactions": false,
+        "pairwise": []
+      },
+      "cleaning": {
+        "method": "iqr",
+        "action": "downweight",
+        "columns": "auto",
+        "max_fraction": 0.05,
+        "min_rows": 20,
+        "min_per_class": 2,
+        "downweight_factor": 0.25,
+        "threshold": 3.0
+      },
+      "target_transform": "log1p"
+    },
+    "proposal_parent_diff": {
+      "semantic_change": true,
+      "changes": [
+        {
+          "path": "cleaning",
+          "before_present": false,
+          "after": {
+            "method": "iqr",
+            "action": "downweight",
+            "columns": "auto",
+            "max_fraction": 0.05,
+            "min_rows": 20,
+            "min_per_class": 2,
+            "downweight_factor": 0.25,
+            "threshold": 3.0
+          }
+        }
+      ],
+      "candidate_fingerprint": "a28e645e9f4840a8",
+      "parent_fingerprint": "1e78c1d2cfe69327"
+    },
+    "proposal_provenance": {
+      "schema_version": 1,
+      "stage": "planner_acceptance_before_queue",
+      "raw_proposal_sha256": "ee1403faf1b0c0e3f38fcceb5270512bebaa8200f6714927b8d77f07737b966a",
+      "resolved_recipe_sha256": "d5964054610dd2ca47d7871a756cab2593d9913d7738034d3721e37ec0a0667f",
+      "normalized_recipe_sha256": "14b4d0b42d5880d1bc743cff77ac543de4cf00f0cd49460c1d15cf5b04146c7f",
+      "raw_parent_id": "t006_09f394ff",
+      "proposal_index": 1,
+      "call": 4,
+      "request_sha256": "c6494882dd294886665dd0f9d4a43d4433f9c8a70b08ac0aabd1f3d4bba64231",
+      "documented_normalizations": [],
+      "wire_canonicalization": {
+        "schema_version": 1,
+        "rule": "nested_cleaning_to_recipe_v1",
+        "canonical_proposal_sha256": "b82ca27d4faf4ed69f79188075081741d8e6b9e93dd7fd1ef13997ca6157a791",
+        "operations": [
+          {
+            "source_path": "overrides.features.cleaning",
+            "destination_path": "overrides.cleaning",
+            "source_value": {
+              "method": "iqr",
+              "action": "downweight",
+              "max_fraction": 0.05,
+              "columns": "auto",
+              "threshold": 3,
+              "downweight_factor": 0.25
+            }
+          }
+        ]
+      }
+    }
+  },
+  "seed": 20261028,
+  "threads": 1,
+  "max_seconds": 60,
+  "save_model": true,
+  "toolkit_enabled": true,
+  "task_metadata": {
+    "text_columns": []
+  }
+}

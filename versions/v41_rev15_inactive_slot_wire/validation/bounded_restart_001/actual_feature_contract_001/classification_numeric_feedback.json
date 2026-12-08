@@ -1,0 +1,550 @@
+{
+  "schema": "v41_rev15_bounded_numeric_feedback_v1",
+  "trial_id": "bounded_classification_primary",
+  "status": "ok",
+  "origin": "llm",
+  "candidate": {
+    "family": "lightgbm",
+    "params": {
+      "n_estimators": 1500,
+      "num_leaves": 63,
+      "learning_rate": 0.04,
+      "min_child_samples": 35,
+      "reg_lambda": 5.0,
+      "colsample_bytree": 0.9
+    },
+    "features": {
+      "fitted_transforms": {
+        "numeric": [
+          {
+            "column": "sload",
+            "kind": "quantile_normal",
+            "n_quantiles": 128
+          },
+          {
+            "column": "smean",
+            "kind": "quantile_normal",
+            "n_quantiles": 128
+          }
+        ],
+        "groups": []
+      }
+    },
+    "target_transform": "none",
+    "class_weight_power": 0.8,
+    "hypothesis": "Observed weakness: Backdoor F1=0.0948 and Analysis F1=0.1508 dominate the macro-F1 loss on the anchor, while common classes remain strong. Raising class_weight_power from 0.5 to 0.8 pushes rare-class gradients harder, targeting those recalls; refute if macro F1 does not exceed the anchor's 0.6269 on the same splits.",
+    "parent_id": "t003_87b4e33d",
+    "reference_ids": [],
+    "origin": "llm",
+    "evidence_claims": [
+      {
+        "fact_id": "t003_87b4e33d:score",
+        "value": 0.6269353573540319
+      },
+      {
+        "fact_id": "t002_bb76a161:score",
+        "value": 0.625126540123703
+      }
+    ],
+    "column_validation": {
+      "status": "validated",
+      "scopes": [
+        "selectors",
+        "fitted"
+      ],
+      "reference_count": 2,
+      "available_column_count": 42,
+      "names_guessed": false,
+      "representation": "raw_features",
+      "interactions": "deferred_until_fitted_outputs_exist"
+    },
+    "evidence_audit": {
+      "status": "passed",
+      "passed": true,
+      "checks": [
+        {
+          "claim_index": 0,
+          "passed": true,
+          "fact_id": "t003_87b4e33d:score",
+          "observed_value": 0.6269353573540319,
+          "claimed_value": 0.6269353573540319
+        },
+        {
+          "claim_index": 1,
+          "passed": true,
+          "fact_id": "t002_bb76a161:score",
+          "observed_value": 0.625126540123703,
+          "claimed_value": 0.625126540123703
+        }
+      ],
+      "errors": [],
+      "claims_checked": 2,
+      "facts_available": 15,
+      "claim_requirement_active": true,
+      "scope": "Structured observed-fact citations only; free-form reasoning and causal claims are not verified.",
+      "call": 1,
+      "request_sha256": "760f0b49f37e3165c69a52aba9047f0a2ee87a1493da70d61476d5b2ab367d6f",
+      "observed_facts_sha256": "bf91154e50cd1a94c0a9db9989099ac0c0dfeb4d743d7245a3f536205b6ecec2"
+    },
+    "effective_config": {
+      "family": "lightgbm",
+      "params": {
+        "n_estimators": 1500,
+        "learning_rate": 0.04,
+        "num_leaves": 63,
+        "min_child_samples": 35,
+        "colsample_bytree": 0.9,
+        "subsample": 0.85,
+        "subsample_freq": 1,
+        "reg_alpha": 0.05,
+        "reg_lambda": 5.0,
+        "max_bin": 255,
+        "max_depth": -1,
+        "min_child_weight": 0.001,
+        "min_split_gain": 0.0,
+        "early_stopping_rounds": 75,
+        "residual_loss": "squared"
+      },
+      "features": {
+        "fitted_transforms": {
+          "numeric": [
+            {
+              "column": "sload",
+              "kind": "quantile_normal",
+              "n_quantiles": 128
+            },
+            {
+              "column": "smean",
+              "kind": "quantile_normal",
+              "n_quantiles": 128
+            }
+          ],
+          "groups": []
+        },
+        "domain_weighting": "none",
+        "frequency_encoding": false,
+        "row_aggregates": false,
+        "drop_constant": true,
+        "numeric_coercion": true,
+        "parse_datetimes": false,
+        "missing_count": false,
+        "missing_indicators": false,
+        "numeric_coercion_threshold": 0.98,
+        "max_categories": 4096,
+        "min_category_count": 1,
+        "log_skew": false,
+        "category_interactions": false,
+        "pairwise": []
+      },
+      "target_transform": "none",
+      "class_weight_power": 0.8,
+      "max_class_weight": 100.0
+    },
+    "proposal_parent_diff": {
+      "semantic_change": true,
+      "changes": [
+        {
+          "path": "class_weight_power",
+          "before": 0.5,
+          "after": 0.8
+        }
+      ],
+      "candidate_fingerprint": "dab1e62036ceaab6",
+      "parent_fingerprint": "782f13435ce8955c"
+    },
+    "proposal_provenance": {
+      "schema_version": 1,
+      "stage": "planner_acceptance_before_queue",
+      "raw_proposal_sha256": "b1e4dc2f30d78b0b29020d1434be07190b41907889f31cf0765c26ecc7161a6f",
+      "resolved_recipe_sha256": "8032cff654f7462d01fc95389c6b19065f121caf0354982d19f04c6989dc78c5",
+      "normalized_recipe_sha256": "8032cff654f7462d01fc95389c6b19065f121caf0354982d19f04c6989dc78c5",
+      "raw_parent_id": "t003_87b4e33d",
+      "proposal_index": 0,
+      "call": 1,
+      "request_sha256": "760f0b49f37e3165c69a52aba9047f0a2ee87a1493da70d61476d5b2ab367d6f",
+      "documented_normalizations": []
+    }
+  },
+  "score": 0.619131590079991,
+  "utility": 0.619131590079991,
+  "metric": "macro_f1",
+  "best_iteration": 328,
+  "elapsed_seconds": 42.337816776999716,
+  "worker_started": true,
+  "training_started": true,
+  "training_completed": true,
+  "execution": {
+    "status": "ok",
+    "returncode": 0
+  },
+  "metadata": {
+    "family": "lightgbm",
+    "training_input_rows": 47373,
+    "training_effective_rows": 47373,
+    "training_cleaning": {
+      "schema_version": 1,
+      "config": {
+        "method": "none"
+      },
+      "scope": "supplied_training_rows_only",
+      "detector_uses_target": false,
+      "target_used_only_for_class_retention_guard": false,
+      "input_rows": 47373,
+      "method": "none",
+      "seed": 20261028,
+      "actual_detector_fits": 0,
+      "detector_instances": 0,
+      "detector_fit_count_semantics": "physical_sklearn_fit_calls_in_warm_start_chunks",
+      "fit_rows": 0,
+      "scored_rows": 0,
+      "selected_columns": [],
+      "tie_policy": "descending_X_only_score_then_ascending_original_position",
+      "input_frames_mutated": false,
+      "validation_or_test_rows_filtered": false,
+      "status": "disabled",
+      "reason": "cleaning_disabled",
+      "kept_rows": 47373,
+      "affected_rows": 0,
+      "removed_rows": 0,
+      "elapsed_seconds": 0.00028374800058372784,
+      "retained_positions_sha256": "9d3a948a6b299755dcaa4bb569659ceac208f7f202fe80669ff7074d00da343f",
+      "weights_sha256": "4de05e1cd0897f005bf30940a04c38b98b8e8cf1c87e46be18a402e33d7a1eda"
+    },
+    "target_transform": "none",
+    "target_baseline": null,
+    "requested_target_baseline": null,
+    "history_support": null,
+    "residual_loss": null,
+    "training_target_scale": "original_target",
+    "residual_loss_scope": null,
+    "fair_c": null,
+    "fair_c_source": null,
+    "class_weight_power": 0.8,
+    "domain_weighting": {
+      "requested": false,
+      "applied": false
+    },
+    "ignored_parameters": [],
+    "feature_seconds": 0.5403288260004047,
+    "validation_rows_with_unseen_training_class": 0,
+    "classes_seen": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "selection_metric": "macro_f1",
+    "selection_scale": "original_target",
+    "features": {
+      "n_input_features": 42,
+      "n_output_features": 44,
+      "n_categorical_features": 3,
+      "dropped_columns": [],
+      "dropped_generated_columns": [],
+      "log_columns": [],
+      "category_interactions": [],
+      "numeric_interactions": [],
+      "category_cardinalities": {
+        "proto": 134,
+        "service": 16,
+        "state": 12
+      },
+      "fitted_transforms": {
+        "schema_version": 1,
+        "config": {
+          "numeric": [
+            {
+              "column": "sload",
+              "kind": "quantile_normal",
+              "n_quantiles": 128
+            },
+            {
+              "column": "smean",
+              "kind": "quantile_normal",
+              "n_quantiles": 128
+            }
+          ],
+          "groups": []
+        },
+        "training_rows": 47373,
+        "input_schema": [
+          [
+            "dur",
+            "numeric"
+          ],
+          [
+            "proto",
+            "categorical"
+          ],
+          [
+            "service",
+            "categorical"
+          ],
+          [
+            "state",
+            "categorical"
+          ],
+          [
+            "spkts",
+            "numeric"
+          ],
+          [
+            "dpkts",
+            "numeric"
+          ],
+          [
+            "sbytes",
+            "numeric"
+          ],
+          [
+            "dbytes",
+            "numeric"
+          ],
+          [
+            "rate",
+            "numeric"
+          ],
+          [
+            "sttl",
+            "numeric"
+          ],
+          [
+            "dttl",
+            "numeric"
+          ],
+          [
+            "sload",
+            "numeric"
+          ],
+          [
+            "dload",
+            "numeric"
+          ],
+          [
+            "sloss",
+            "numeric"
+          ],
+          [
+            "dloss",
+            "numeric"
+          ],
+          [
+            "sinpkt",
+            "numeric"
+          ],
+          [
+            "dinpkt",
+            "numeric"
+          ],
+          [
+            "sjit",
+            "numeric"
+          ],
+          [
+            "djit",
+            "numeric"
+          ],
+          [
+            "swin",
+            "numeric"
+          ],
+          [
+            "stcpb",
+            "numeric"
+          ],
+          [
+            "dtcpb",
+            "numeric"
+          ],
+          [
+            "dwin",
+            "numeric"
+          ],
+          [
+            "tcprtt",
+            "numeric"
+          ],
+          [
+            "synack",
+            "numeric"
+          ],
+          [
+            "ackdat",
+            "numeric"
+          ],
+          [
+            "smean",
+            "numeric"
+          ],
+          [
+            "dmean",
+            "numeric"
+          ],
+          [
+            "trans_depth",
+            "numeric"
+          ],
+          [
+            "response_body_len",
+            "numeric"
+          ],
+          [
+            "ct_srv_src",
+            "numeric"
+          ],
+          [
+            "ct_state_ttl",
+            "numeric"
+          ],
+          [
+            "ct_dst_ltm",
+            "numeric"
+          ],
+          [
+            "ct_src_dport_ltm",
+            "numeric"
+          ],
+          [
+            "ct_dst_sport_ltm",
+            "numeric"
+          ],
+          [
+            "ct_dst_src_ltm",
+            "numeric"
+          ],
+          [
+            "is_ftp_login",
+            "numeric"
+          ],
+          [
+            "ct_ftp_cmd",
+            "numeric"
+          ],
+          [
+            "ct_flw_http_mthd",
+            "numeric"
+          ],
+          [
+            "ct_src_ltm",
+            "numeric"
+          ],
+          [
+            "ct_srv_dst",
+            "numeric"
+          ],
+          [
+            "is_sm_ips_ports",
+            "numeric"
+          ]
+        ],
+        "output_columns": [
+          "__fitted_quantile_normal_a084fe7bf48679409e65",
+          "__fitted_quantile_normal_89d5aa63c5c8da212ffd"
+        ],
+        "numeric": [
+          {
+            "spec": {
+              "column": "sload",
+              "kind": "quantile_normal",
+              "n_quantiles": 128
+            },
+            "name": "__fitted_quantile_normal_a084fe7bf48679409e65",
+            "finite_count": 47373,
+            "fit_rows": 10000,
+            "status": "fitted",
+            "minimum": 0.0,
+            "maximum": 4908000256.0,
+            "sample_sha256": "2be78b5d11581ad6c6b5aa95b4fb74c0b03b71778b5858705743cd7ebcc9abab",
+            "effective_n_quantiles": 128
+          },
+          {
+            "spec": {
+              "column": "smean",
+              "kind": "quantile_normal",
+              "n_quantiles": 128
+            },
+            "name": "__fitted_quantile_normal_89d5aa63c5c8da212ffd",
+            "finite_count": 47373,
+            "fit_rows": 10000,
+            "status": "fitted",
+            "minimum": 28.0,
+            "maximum": 1499.0,
+            "sample_sha256": "097e10b6cab04d1ffda5792c5e1131e72c1317c1635835d0a1b2a55feee59441",
+            "effective_n_quantiles": 128
+          }
+        ],
+        "groups": [],
+        "fit_scope": "training_X_only",
+        "group_self_inclusion": true,
+        "group_std_ddof": 0,
+        "unseen_group": {
+          "count": 0,
+          "moments_and_deviation": "NaN"
+        },
+        "nonfinite_numeric": "treated_as_missing; overflowing_deviations_are_NaN",
+        "quantile_out_of_range": "saturate; constant_train_maps_all_finite_to_center",
+        "limits": {
+          "numeric_specs": 8,
+          "group_specs": 4,
+          "group_keys_per_spec": 10000,
+          "quantile_fit_rows": 10000,
+          "output_columns": 24
+        },
+        "retained_output_columns": [
+          "__fitted_quantile_normal_a084fe7bf48679409e65",
+          "__fitted_quantile_normal_89d5aa63c5c8da212ffd"
+        ],
+        "dropped_output_columns": [],
+        "pipeline_order": "source_selection_then_fitted_transforms_then_standard_builder"
+      }
+    },
+    "temporal_history": {
+      "enabled": false
+    },
+    "training_objective": "multiclass",
+    "early_stopping_metric": "unweighted_macro_f1",
+    "cooperative_deadline_reached": false,
+    "full_fit_natural_convergence": false,
+    "total_seconds": 41.4312250009998,
+    "requested_max_seconds": 149.9914850770001,
+    "threads": 1
+  },
+  "candidate_archive": {
+    "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/submissions/frankenml_solution_v41_rev15_inactive_slot_wire_candidate_flat.zip",
+    "sha256": "0a07bf5a677d707b16e3cf3d59fff8dd5c5911d48bc6468cc724c2c33ae3e4da"
+  },
+  "actual_worker_check": {
+    "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/versions/v41_rev15_inactive_slot_wire/validation/bounded_restart_001/actual_feature_contract_001/classification_primary/check.json",
+    "sha256": "157fd3f075f1d52ae1424691ed8adf249b9a261ae4d9597303c0448e743543d4"
+  },
+  "live_contract": {
+    "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/versions/v41_rev15_inactive_slot_wire/validation/bounded_restart_001/live_feature_contract_001/summary.json",
+    "sha256": "32cfb9abb0a4f682a7c3420d223beeccaf380a6f51247a05c5baaf287ae8c85b"
+  },
+  "source_split": {
+    "name": "classification_primary",
+    "task": "classification",
+    "metric": "macro_f1",
+    "n_classes": 10,
+    "refit": false,
+    "input": {
+      "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/versions/v41_rev15_inactive_slot_wire/validation/bounded_restart_001/actual_feature_contract_001/classification_primary/input.pkl",
+      "sha256": "01f7d0596b5e2a733838d22c3fa0da9a49c2534b9c687335a7908dfd30bcc355"
+    },
+    "training_rows": 47373,
+    "validation_rows": 11916,
+    "train_index_sha256": "79b605d840a5a4bb2dbcd60372233f26455e366cabf69d003d3e7029bd2404bf",
+    "valid_index_sha256": "90388e2f2a2a905305f6ed4c99e4d27f89eee0b31b154610607ef6f9e493009d"
+  },
+  "purpose": "bounded_real_fit_validation",
+  "full_run_record_claimed": false,
+  "future_feedback_request_executed": false,
+  "api_calls": 0,
+  "external_data_read": false
+}

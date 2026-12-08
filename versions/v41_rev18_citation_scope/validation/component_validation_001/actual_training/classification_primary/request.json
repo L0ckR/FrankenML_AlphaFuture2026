@@ -1,0 +1,241 @@
+{
+  "work_dir": "/home/lockr/projects/FrankenML_AlphaFuture2026/versions/v41_rev18_citation_scope/validation/component_validation_001/actual_training/classification_primary",
+  "package_root": "/home/lockr/projects/FrankenML_AlphaFuture2026/versions/v41_rev18_citation_scope/validation/component_validation_001/actual_training/exact_zip",
+  "candidate": {
+    "family": "lightgbm",
+    "params": {
+      "n_estimators": 1500,
+      "num_leaves": 63,
+      "learning_rate": 0.04,
+      "min_child_samples": 35,
+      "reg_lambda": 5.0,
+      "colsample_bytree": 0.9
+    },
+    "features": {
+      "fitted_transforms": {
+        "numeric": [
+          {
+            "column": "rate",
+            "kind": "winsorize",
+            "lower": 0.01,
+            "upper": 0.99
+          },
+          {
+            "column": "smean",
+            "kind": "winsorize",
+            "lower": 0.01,
+            "upper": 0.99
+          }
+        ],
+        "groups": [
+          {
+            "by": [
+              "service"
+            ],
+            "columns": [
+              "smean"
+            ],
+            "statistics": [
+              "mean",
+              "count"
+            ]
+          }
+        ]
+      },
+      "domain_weighting": "none",
+      "frequency_encoding": false,
+      "row_aggregates": false,
+      "drop_constant": true,
+      "numeric_coercion": true,
+      "parse_datetimes": false,
+      "missing_count": false,
+      "missing_indicators": false,
+      "numeric_coercion_threshold": 0.98,
+      "max_categories": 4096,
+      "min_category_count": 1,
+      "log_skew": false,
+      "category_interactions": false,
+      "pairwise": []
+    },
+    "target_transform": "none",
+    "class_weight_power": 0.5,
+    "hypothesis": "The proto=unas slice keeps loss_ratio ~3.24 across all trees; rate (trans/s) plausibly distinguishes bursty scanning/backdoor flows from normal service traffic, so winsorizing its extreme tail (same robust treatment that helped for smean) may reduce that slice's loss and improve macro_f1.",
+    "parent_id": "t010_16b872fc",
+    "reference_ids": [],
+    "origin": "llm",
+    "evidence_claims": [
+      {
+        "fact_id": "t010_16b872fc:score",
+        "value": 0.6333203850237983
+      },
+      {
+        "fact_id": "t007_ccb760fe:parent_comparison.utility_delta",
+        "value": 0.008027104539920393
+      }
+    ],
+    "column_validation": {
+      "status": "validated",
+      "scopes": [
+        "selectors",
+        "fitted"
+      ],
+      "reference_count": 4,
+      "available_column_count": 42,
+      "names_guessed": false,
+      "representation": "raw_features",
+      "interactions": "deferred_until_fitted_outputs_exist"
+    },
+    "evidence_audit": {
+      "status": "passed",
+      "passed": true,
+      "checks": [
+        {
+          "claim_index": 0,
+          "passed": true,
+          "fact_id": "t010_16b872fc:score",
+          "observed_value": 0.6333203850237983,
+          "claimed_value": 0.6333203850237983
+        },
+        {
+          "claim_index": 1,
+          "passed": true,
+          "fact_id": "t007_ccb760fe:parent_comparison.utility_delta",
+          "observed_value": 0.008027104539920393,
+          "claimed_value": 0.008027104539920393
+        }
+      ],
+      "errors": [],
+      "claims_checked": 2,
+      "facts_available": 50,
+      "claim_requirement_active": true,
+      "scope": "Structured observed-fact citations only; free-form reasoning and causal claims are not verified.",
+      "call": 9,
+      "request_sha256": "241d86bc65df5ba86f4f30969682c22263190991b9b9e5d794f09bd83dda6c21",
+      "observed_facts_sha256": "a6424d1b43ff14518b925c4969c5c09e08cde9a8ae8519ca23cd3296edd8d109"
+    },
+    "effective_config": {
+      "family": "lightgbm",
+      "params": {
+        "n_estimators": 1500,
+        "learning_rate": 0.04,
+        "num_leaves": 63,
+        "min_child_samples": 35,
+        "colsample_bytree": 0.9,
+        "subsample": 0.85,
+        "subsample_freq": 1,
+        "reg_alpha": 0.05,
+        "reg_lambda": 5.0,
+        "max_bin": 255,
+        "max_depth": -1,
+        "min_child_weight": 0.001,
+        "min_split_gain": 0.0,
+        "early_stopping_rounds": 75,
+        "residual_loss": "squared"
+      },
+      "features": {
+        "fitted_transforms": {
+          "numeric": [
+            {
+              "column": "rate",
+              "kind": "winsorize",
+              "lower": 0.01,
+              "upper": 0.99
+            },
+            {
+              "column": "smean",
+              "kind": "winsorize",
+              "lower": 0.01,
+              "upper": 0.99
+            }
+          ],
+          "groups": [
+            {
+              "by": [
+                "service"
+              ],
+              "columns": [
+                "smean"
+              ],
+              "statistics": [
+                "mean",
+                "count"
+              ]
+            }
+          ]
+        },
+        "domain_weighting": "none",
+        "frequency_encoding": false,
+        "row_aggregates": false,
+        "drop_constant": true,
+        "numeric_coercion": true,
+        "parse_datetimes": false,
+        "missing_count": false,
+        "missing_indicators": false,
+        "numeric_coercion_threshold": 0.98,
+        "max_categories": 4096,
+        "min_category_count": 1,
+        "log_skew": false,
+        "category_interactions": false,
+        "pairwise": []
+      },
+      "target_transform": "none",
+      "class_weight_power": 0.5,
+      "max_class_weight": 100.0
+    },
+    "proposal_parent_diff": {
+      "semantic_change": true,
+      "changes": [
+        {
+          "path": "features.fitted_transforms.numeric",
+          "before": [
+            {
+              "column": "smean",
+              "kind": "winsorize",
+              "lower": 0.01,
+              "upper": 0.99
+            }
+          ],
+          "after": [
+            {
+              "column": "rate",
+              "kind": "winsorize",
+              "lower": 0.01,
+              "upper": 0.99
+            },
+            {
+              "column": "smean",
+              "kind": "winsorize",
+              "lower": 0.01,
+              "upper": 0.99
+            }
+          ]
+        }
+      ],
+      "candidate_fingerprint": "479917c7c39b8741",
+      "parent_fingerprint": "39cfe7ee1febc454"
+    },
+    "proposal_provenance": {
+      "schema_version": 1,
+      "stage": "planner_acceptance_before_queue",
+      "raw_proposal_sha256": "f43a8973eb906d72486fb1be9bd029d80e443ae12cd49822ea3465ad6623e68c",
+      "resolved_recipe_sha256": "abab1fd9bf918ab99336b226f433687c9851cd9ad3a609041cff1c1f344890f8",
+      "normalized_recipe_sha256": "dd676002a22e72320d5913ade52eb9d76f20aab6e8c1668b8db26fe62aaa06ee",
+      "raw_parent_id": "t010_16b872fc",
+      "proposal_index": 0,
+      "call": 9,
+      "request_sha256": "241d86bc65df5ba86f4f30969682c22263190991b9b9e5d794f09bd83dda6c21",
+      "documented_normalizations": []
+    }
+  },
+  "task_type": "classification",
+  "metric": "macro_f1",
+  "n_classes": 10,
+  "seed": 20261028,
+  "threads": 1,
+  "max_seconds": 150.0,
+  "save_model": true,
+  "toolkit_enabled": true,
+  "task_metadata": {
+    "text_columns": []
+  }
+}

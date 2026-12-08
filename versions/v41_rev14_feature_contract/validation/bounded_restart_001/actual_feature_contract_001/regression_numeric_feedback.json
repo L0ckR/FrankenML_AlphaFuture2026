@@ -1,0 +1,601 @@
+{
+  "schema": "v41_rev14_bounded_numeric_feedback_v1",
+  "trial_id": "bounded_regression_primary",
+  "status": "ok",
+  "origin": "llm",
+  "candidate": {
+    "family": "lightgbm",
+    "params": {
+      "n_estimators": 1500,
+      "num_leaves": 63,
+      "learning_rate": 0.04,
+      "min_child_samples": 35,
+      "reg_lambda": 5.0,
+      "colsample_bytree": 0.9
+    },
+    "features": {
+      "fitted_transforms": {
+        "numeric": [
+          {
+            "column": "energy_star_rating",
+            "kind": "winsorize",
+            "lower": 0.005,
+            "upper": 0.995
+          }
+        ],
+        "groups": []
+      }
+    },
+    "target_transform": "none",
+    "class_weight_power": 0.0,
+    "hypothesis": "energy_star_rating missing rows show loss_ratio 1.67 with +4.38 overprediction; winsorizing its extreme tails may stabilize splits on the remaining 78% of rows without the failed missing-indicator route.",
+    "parent_id": "t002_bd7d5b2a",
+    "reference_ids": [],
+    "origin": "llm",
+    "evidence_claims": [
+      {
+        "fact_id": "t002_bd7d5b2a:score",
+        "value": 43.98716696842748
+      },
+      {
+        "fact_id": "t003_48f83ab5:parent_comparison.utility_delta",
+        "value": -1.0090936536459623
+      }
+    ],
+    "column_validation": {
+      "status": "validated",
+      "scopes": [
+        "selectors",
+        "fitted"
+      ],
+      "reference_count": 1,
+      "available_column_count": 62,
+      "names_guessed": false,
+      "representation": "raw_features",
+      "interactions": "deferred_until_fitted_outputs_exist"
+    },
+    "evidence_audit": {
+      "status": "passed",
+      "passed": true,
+      "checks": [
+        {
+          "claim_index": 0,
+          "passed": true,
+          "fact_id": "t002_bd7d5b2a:score",
+          "observed_value": 43.98716696842748,
+          "claimed_value": 43.98716696842748
+        },
+        {
+          "claim_index": 1,
+          "passed": true,
+          "fact_id": "t003_48f83ab5:parent_comparison.utility_delta",
+          "observed_value": -1.0090936536459623,
+          "claimed_value": -1.0090936536459623
+        }
+      ],
+      "errors": [],
+      "claims_checked": 2,
+      "facts_available": 15,
+      "claim_requirement_active": true,
+      "scope": "Structured observed-fact citations only; free-form reasoning and causal claims are not verified.",
+      "call": 1,
+      "request_sha256": "ae5b4f6bebdc60964b03b9842aed6eed4ee9432ab97467686388bf2d5996bd32",
+      "observed_facts_sha256": "fbff1083b2ab016615ef2ae130110407993a65c44f6b575dd7c74b7858051af6"
+    },
+    "effective_config": {
+      "family": "lightgbm",
+      "params": {
+        "n_estimators": 1500,
+        "learning_rate": 0.04,
+        "num_leaves": 63,
+        "min_child_samples": 35,
+        "colsample_bytree": 0.9,
+        "subsample": 0.85,
+        "subsample_freq": 1,
+        "reg_alpha": 0.05,
+        "reg_lambda": 5.0,
+        "max_bin": 255,
+        "max_depth": -1,
+        "min_child_weight": 0.001,
+        "min_split_gain": 0.0,
+        "early_stopping_rounds": 75,
+        "residual_loss": "squared"
+      },
+      "features": {
+        "fitted_transforms": {
+          "numeric": [
+            {
+              "column": "energy_star_rating",
+              "kind": "winsorize",
+              "lower": 0.005,
+              "upper": 0.995
+            }
+          ],
+          "groups": []
+        },
+        "domain_weighting": "none",
+        "frequency_encoding": false,
+        "row_aggregates": false,
+        "drop_constant": true,
+        "numeric_coercion": true,
+        "parse_datetimes": false,
+        "missing_count": false,
+        "missing_indicators": false,
+        "numeric_coercion_threshold": 0.98,
+        "max_categories": 4096,
+        "min_category_count": 1,
+        "log_skew": false,
+        "category_interactions": false,
+        "pairwise": []
+      },
+      "target_transform": "none"
+    },
+    "proposal_parent_diff": {
+      "semantic_change": true,
+      "changes": [
+        {
+          "path": "features.fitted_transforms",
+          "before_present": false,
+          "after": {
+            "numeric": [
+              {
+                "column": "energy_star_rating",
+                "kind": "winsorize",
+                "lower": 0.005,
+                "upper": 0.995
+              }
+            ],
+            "groups": []
+          }
+        }
+      ],
+      "candidate_fingerprint": "967c5aa8c5d6ae8c",
+      "parent_fingerprint": "acc0cbfe88cd40b8"
+    },
+    "proposal_provenance": {
+      "schema_version": 1,
+      "stage": "planner_acceptance_before_queue",
+      "raw_proposal_sha256": "fb8afa0f4089a983d48754eab2864101c8aaa168ef6b7e21cf2430203a632f07",
+      "resolved_recipe_sha256": "426cf97ac447f851b157f9ba3f2cc001ac6f44004de8d75538e064983d8bc8a9",
+      "normalized_recipe_sha256": "2c1dfb6168d07f8e4bc01fceb8159651d573c9d9a83c4ac71b1ffd15502208c3",
+      "raw_parent_id": "t002_bd7d5b2a",
+      "proposal_index": 0,
+      "call": 1,
+      "request_sha256": "ae5b4f6bebdc60964b03b9842aed6eed4ee9432ab97467686388bf2d5996bd32",
+      "documented_normalizations": []
+    }
+  },
+  "score": 43.79005917309946,
+  "utility": -43.79005917309946,
+  "metric": "rmse",
+  "best_iteration": 765,
+  "elapsed_seconds": 10.412704725999902,
+  "worker_started": true,
+  "training_started": true,
+  "training_completed": true,
+  "execution": {
+    "status": "ok",
+    "returncode": 0
+  },
+  "metadata": {
+    "family": "lightgbm",
+    "training_input_rows": 22054,
+    "training_effective_rows": 22054,
+    "training_cleaning": {
+      "schema_version": 1,
+      "config": {
+        "method": "none"
+      },
+      "scope": "supplied_training_rows_only",
+      "detector_uses_target": false,
+      "target_used_only_for_class_retention_guard": false,
+      "input_rows": 22054,
+      "method": "none",
+      "seed": 20261028,
+      "actual_detector_fits": 0,
+      "detector_instances": 0,
+      "detector_fit_count_semantics": "physical_sklearn_fit_calls_in_warm_start_chunks",
+      "fit_rows": 0,
+      "scored_rows": 0,
+      "selected_columns": [],
+      "tie_policy": "descending_X_only_score_then_ascending_original_position",
+      "input_frames_mutated": false,
+      "validation_or_test_rows_filtered": false,
+      "status": "disabled",
+      "reason": "cleaning_disabled",
+      "kept_rows": 22054,
+      "affected_rows": 0,
+      "removed_rows": 0,
+      "elapsed_seconds": 0.000190859000213095,
+      "retained_positions_sha256": "832039044c94521268b79dc31c0b7175ed888dac29381d0c05ebbadf053b28a9",
+      "weights_sha256": "8043542c78b34aaa4f92710be9779d8c504b38e31d62bba23467793ddb8e8bf6"
+    },
+    "target_transform": "none",
+    "target_baseline": null,
+    "requested_target_baseline": null,
+    "history_support": null,
+    "residual_loss": null,
+    "training_target_scale": "original_target",
+    "residual_loss_scope": null,
+    "fair_c": null,
+    "fair_c_source": null,
+    "class_weight_power": 0.0,
+    "domain_weighting": {
+      "requested": false,
+      "applied": false
+    },
+    "ignored_parameters": [],
+    "feature_seconds": 0.4763600729997961,
+    "validation_rows_with_unseen_training_class": 0,
+    "classes_seen": [],
+    "selection_metric": "rmse",
+    "selection_scale": "original_target",
+    "features": {
+      "n_input_features": 62,
+      "n_output_features": 63,
+      "n_categorical_features": 3,
+      "dropped_columns": [],
+      "dropped_generated_columns": [],
+      "log_columns": [],
+      "category_interactions": [],
+      "numeric_interactions": [],
+      "category_cardinalities": {
+        "State_Factor": 8,
+        "building_class": 5,
+        "facility_type": 56
+      },
+      "fitted_transforms": {
+        "schema_version": 1,
+        "config": {
+          "numeric": [
+            {
+              "column": "energy_star_rating",
+              "kind": "winsorize",
+              "lower": 0.005,
+              "upper": 0.995
+            }
+          ],
+          "groups": []
+        },
+        "training_rows": 22054,
+        "input_schema": [
+          [
+            "Year_Factor",
+            "numeric"
+          ],
+          [
+            "State_Factor",
+            "categorical"
+          ],
+          [
+            "building_class",
+            "categorical"
+          ],
+          [
+            "facility_type",
+            "categorical"
+          ],
+          [
+            "floor_area",
+            "numeric"
+          ],
+          [
+            "year_built",
+            "numeric"
+          ],
+          [
+            "energy_star_rating",
+            "numeric"
+          ],
+          [
+            "ELEVATION",
+            "numeric"
+          ],
+          [
+            "january_min_temp_c",
+            "numeric"
+          ],
+          [
+            "january_avg_temp_c",
+            "numeric"
+          ],
+          [
+            "january_max_temp_c",
+            "numeric"
+          ],
+          [
+            "february_min_temp_c",
+            "numeric"
+          ],
+          [
+            "february_avg_temp_c",
+            "numeric"
+          ],
+          [
+            "february_max_temp_c",
+            "numeric"
+          ],
+          [
+            "march_min_temp_c",
+            "numeric"
+          ],
+          [
+            "march_avg_temp_c",
+            "numeric"
+          ],
+          [
+            "march_max_temp_c",
+            "numeric"
+          ],
+          [
+            "april_min_temp_c",
+            "numeric"
+          ],
+          [
+            "april_avg_temp_c",
+            "numeric"
+          ],
+          [
+            "april_max_temp_c",
+            "numeric"
+          ],
+          [
+            "may_min_temp_c",
+            "numeric"
+          ],
+          [
+            "may_avg_temp_c",
+            "numeric"
+          ],
+          [
+            "may_max_temp_c",
+            "numeric"
+          ],
+          [
+            "june_min_temp_c",
+            "numeric"
+          ],
+          [
+            "june_avg_temp_c",
+            "numeric"
+          ],
+          [
+            "june_max_temp_c",
+            "numeric"
+          ],
+          [
+            "july_min_temp_c",
+            "numeric"
+          ],
+          [
+            "july_avg_temp_c",
+            "numeric"
+          ],
+          [
+            "july_max_temp_c",
+            "numeric"
+          ],
+          [
+            "august_min_temp_c",
+            "numeric"
+          ],
+          [
+            "august_avg_temp_c",
+            "numeric"
+          ],
+          [
+            "august_max_temp_c",
+            "numeric"
+          ],
+          [
+            "september_min_temp_c",
+            "numeric"
+          ],
+          [
+            "september_avg_temp_c",
+            "numeric"
+          ],
+          [
+            "september_max_temp_c",
+            "numeric"
+          ],
+          [
+            "october_min_temp_c",
+            "numeric"
+          ],
+          [
+            "october_avg_temp_c",
+            "numeric"
+          ],
+          [
+            "october_max_temp_c",
+            "numeric"
+          ],
+          [
+            "november_min_temp_c",
+            "numeric"
+          ],
+          [
+            "november_avg_temp_c",
+            "numeric"
+          ],
+          [
+            "november_max_temp_c",
+            "numeric"
+          ],
+          [
+            "december_min_temp_c",
+            "numeric"
+          ],
+          [
+            "december_avg_temp_c",
+            "numeric"
+          ],
+          [
+            "december_max_temp_c",
+            "numeric"
+          ],
+          [
+            "cooling_degree_days_c",
+            "numeric"
+          ],
+          [
+            "heating_degree_days_c",
+            "numeric"
+          ],
+          [
+            "precipitation_inches",
+            "numeric"
+          ],
+          [
+            "snowfall_inches",
+            "numeric"
+          ],
+          [
+            "snowdepth_inches",
+            "numeric"
+          ],
+          [
+            "avg_temp_c",
+            "numeric"
+          ],
+          [
+            "days_below_minus1C",
+            "numeric"
+          ],
+          [
+            "days_below_minus7C",
+            "numeric"
+          ],
+          [
+            "days_below_minus12C",
+            "numeric"
+          ],
+          [
+            "days_below_minus18C",
+            "numeric"
+          ],
+          [
+            "days_above_27C",
+            "numeric"
+          ],
+          [
+            "days_above_32C",
+            "numeric"
+          ],
+          [
+            "days_above_38C",
+            "numeric"
+          ],
+          [
+            "days_above_43C",
+            "numeric"
+          ],
+          [
+            "direction_max_wind_speed",
+            "numeric"
+          ],
+          [
+            "direction_peak_wind_speed",
+            "numeric"
+          ],
+          [
+            "max_wind_speed",
+            "numeric"
+          ],
+          [
+            "days_with_fog",
+            "numeric"
+          ]
+        ],
+        "output_columns": [
+          "__fitted_winsorize_eb5f3431caa3fc3d46aa"
+        ],
+        "numeric": [
+          {
+            "spec": {
+              "column": "energy_star_rating",
+              "kind": "winsorize",
+              "lower": 0.005,
+              "upper": 0.995
+            },
+            "name": "__fitted_winsorize_eb5f3431caa3fc3d46aa",
+            "finite_count": 6254,
+            "fit_rows": 6254,
+            "status": "fitted",
+            "minimum": 0.0,
+            "maximum": 100.0,
+            "bounds": [
+              1.0,
+              100.0
+            ]
+          }
+        ],
+        "groups": [],
+        "fit_scope": "training_X_only",
+        "group_self_inclusion": true,
+        "group_std_ddof": 0,
+        "unseen_group": {
+          "count": 0,
+          "moments_and_deviation": "NaN"
+        },
+        "nonfinite_numeric": "treated_as_missing; overflowing_deviations_are_NaN",
+        "quantile_out_of_range": "saturate; constant_train_maps_all_finite_to_center",
+        "limits": {
+          "numeric_specs": 8,
+          "group_specs": 4,
+          "group_keys_per_spec": 10000,
+          "quantile_fit_rows": 10000,
+          "output_columns": 24
+        },
+        "retained_output_columns": [
+          "__fitted_winsorize_eb5f3431caa3fc3d46aa"
+        ],
+        "dropped_output_columns": [],
+        "pipeline_order": "source_selection_then_fitted_transforms_then_standard_builder"
+      }
+    },
+    "temporal_history": {
+      "enabled": false
+    },
+    "training_objective": "regression",
+    "early_stopping_metric": "unweighted_rmse",
+    "cooperative_deadline_reached": false,
+    "full_fit_natural_convergence": false,
+    "total_seconds": 9.776757481000004,
+    "requested_max_seconds": 149.99071938999987,
+    "threads": 1
+  },
+  "candidate_archive": {
+    "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/submissions/frankenml_solution_v41_rev14_feature_contract_candidate_flat.zip",
+    "sha256": "366cd06d1e763c619bafedd35104608f8a9a9237a620aaf760e218bfd935e150"
+  },
+  "actual_worker_check": {
+    "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/versions/v41_rev14_feature_contract/validation/bounded_restart_001/actual_feature_contract_001/regression_primary/check.json",
+    "sha256": "cbc2071c180244317f1a6fcfac661aa47eda0d636912e60b55df0ac1b8dc0ae1"
+  },
+  "live_contract": {
+    "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/versions/v41_rev14_feature_contract/validation/bounded_restart_001/live_feature_contract_001/summary.json",
+    "sha256": "2e14519e5ec313d72eebb57cada354768c69a63327d779979b2e5f03c741dc24"
+  },
+  "source_split": {
+    "name": "regression_primary",
+    "task": "regression",
+    "metric": "rmse",
+    "n_classes": 0,
+    "refit": false,
+    "input": {
+      "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/versions/v41_rev14_feature_contract/validation/bounded_restart_001/actual_feature_contract_001/regression_primary/input.pkl",
+      "sha256": "01a796f287317eae2b2eb6dec07631ef850f8b70293ec8742163999b3ca2d198"
+    },
+    "training_rows": 22054,
+    "validation_rows": 12946,
+    "train_index_sha256": "0b2e5ab1677e1be80e3d9ce6844c7d3aea9ef43aefe0225359de8b13375a3551",
+    "valid_index_sha256": "2636f8c6e9da5f2d73f93a66db07bd9be1c419bc911dbf81028ddf90d8b9b735"
+  },
+  "purpose": "bounded_real_fit_validation",
+  "full_run_record_claimed": false,
+  "future_feedback_request_executed": false,
+  "api_calls": 0,
+  "external_data_read": false
+}

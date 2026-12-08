@@ -1,0 +1,64 @@
+{
+  "candidates": [
+    {
+      "parent_id": "t006_09f394ff",
+      "overrides": {
+        "features": {
+          "temporal_history": {
+            "time_column": "Year_Factor",
+            "keys": [
+              [
+                "floor_area",
+                "building_class",
+                "State_Factor",
+                "facility_type"
+              ]
+            ],
+            "smoothing": 2.0,
+            "lag_columns": "auto"
+          }
+        }
+      },
+      "hypothesis": "Adding train-fitted auto-selected numeric lag columns to the best log1p temporal-history recipe may further reduce error on rows lacking history and on the residual high-loss fog/cold-climate slices; refuted if the paired comparison does not beat t006 on the same splits.",
+      "evidence_claims": [
+        {
+          "fact_id": "t006_09f394ff:score",
+          "value": 34.91796734428685
+        },
+        {
+          "fact_id": "t006_09f394ff:temporal_history.key.0.cold.rmse",
+          "value": 53.50089710691437
+        },
+        {
+          "fact_id": "t006_09f394ff:parent_comparison.utility_delta",
+          "value": 0.5965432382120284
+        }
+      ]
+    },
+    {
+      "parent_id": "t006_09f394ff",
+      "overrides": {
+        "features": {},
+        "cleaning": {
+          "method": "iqr",
+          "action": "downweight",
+          "max_fraction": 0.05,
+          "columns": "auto",
+          "threshold": 3,
+          "downweight_factor": 0.25
+        }
+      },
+      "hypothesis": "Downweighting extreme training rows may reduce the remaining residual error concentrated in high-loss slices without discarding data; refuted if paired validation does not beat t006 on the same splits.",
+      "evidence_claims": [
+        {
+          "fact_id": "t006_09f394ff:score",
+          "value": 34.91796734428685
+        },
+        {
+          "fact_id": "t006_09f394ff:temporal_history.key.0.warm.rmse",
+          "value": 28.34017595696021
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,473 @@
+{
+  "schema": "v41_rev13_bounded_numeric_feedback_v1",
+  "trial_id": "bounded_regression_primary",
+  "status": "ok",
+  "origin": "llm",
+  "candidate": {
+    "family": "lightgbm",
+    "params": {
+      "n_estimators": 1500,
+      "num_leaves": 47,
+      "learning_rate": 0.04,
+      "min_child_samples": 15,
+      "reg_lambda": 5.0,
+      "colsample_bytree": 0.9,
+      "residual_loss": "fair"
+    },
+    "features": {
+      "temporal_history": {
+        "time_column": "Year_Factor",
+        "keys": [
+          [
+            "floor_area",
+            "building_class",
+            "State_Factor",
+            "facility_type"
+          ]
+        ],
+        "smoothing": 2.0,
+        "residual_baseline": "last_mean"
+      },
+      "missing_indicators": true
+    },
+    "target_transform": "none",
+    "class_weight_power": 0.0,
+    "hypothesis": "t019's residual baseline carries large cold-history errors forward (cold RMSE 52.6, 63.8% of squared error) and dropping year_built from the entity key should raise history coverage, reducing baseline error propagation; refuted if primary RMSE exceeds 30.74 or warm performance degrades.",
+    "parent_id": "t019_505cfd58",
+    "reference_ids": [],
+    "origin": "llm",
+    "evidence_claims": [
+      {
+        "fact_id": "t019_505cfd58:temporal_history.key.0.cold.squared_error_fraction",
+        "value": 0.6381811979993732
+      },
+      {
+        "fact_id": "t019_505cfd58:temporal_history.key.0.cold.rmse",
+        "value": 52.605244437759296
+      },
+      {
+        "fact_id": "t019_505cfd58:score",
+        "value": 30.739074126058426
+      }
+    ],
+    "column_validation": {
+      "status": "deferred",
+      "reason": "requires_actual_temporal_representation"
+    },
+    "evidence_audit": {
+      "status": "passed",
+      "passed": true,
+      "checks": [
+        {
+          "claim_index": 0,
+          "passed": true,
+          "fact_id": "t019_505cfd58:temporal_history.key.0.cold.squared_error_fraction",
+          "observed_value": 0.6381811979993732,
+          "claimed_value": 0.6381811979993732
+        },
+        {
+          "claim_index": 1,
+          "passed": true,
+          "fact_id": "t019_505cfd58:temporal_history.key.0.cold.rmse",
+          "observed_value": 52.605244437759296,
+          "claimed_value": 52.605244437759296
+        },
+        {
+          "claim_index": 2,
+          "passed": true,
+          "fact_id": "t019_505cfd58:score",
+          "observed_value": 30.739074126058426,
+          "claimed_value": 30.739074126058426
+        }
+      ],
+      "errors": [],
+      "claims_checked": 3,
+      "facts_available": 142,
+      "claim_requirement_active": true,
+      "scope": "Structured observed-fact citations only; free-form reasoning and causal claims are not verified.",
+      "call": 1,
+      "request_sha256": "6549ea9bc2015d26d74a93fc3334e1619d4ea8b10e2c1c05f5adb66b4683406f",
+      "observed_facts_sha256": "f2590323e690cf1ede0d0f27063086196bb0d91c842cd2ff09cb9dce9daa2231"
+    },
+    "effective_config": {
+      "family": "lightgbm",
+      "params": {
+        "n_estimators": 1500,
+        "learning_rate": 0.04,
+        "num_leaves": 47,
+        "min_child_samples": 15,
+        "colsample_bytree": 0.9,
+        "subsample": 0.85,
+        "subsample_freq": 1,
+        "reg_alpha": 0.05,
+        "reg_lambda": 5.0,
+        "max_bin": 255,
+        "max_depth": -1,
+        "min_child_weight": 0.001,
+        "min_split_gain": 0.0,
+        "early_stopping_rounds": 75,
+        "residual_loss": "fair"
+      },
+      "features": {
+        "temporal_history": {
+          "time_column": "Year_Factor",
+          "keys": [
+            [
+              "floor_area",
+              "building_class",
+              "State_Factor",
+              "facility_type"
+            ]
+          ],
+          "smoothing": 2.0,
+          "residual_baseline": "last_mean"
+        },
+        "missing_indicators": true,
+        "domain_weighting": "none",
+        "frequency_encoding": false,
+        "row_aggregates": false,
+        "drop_constant": true,
+        "numeric_coercion": true,
+        "parse_datetimes": false,
+        "missing_count": false,
+        "numeric_coercion_threshold": 0.98,
+        "max_categories": 4096,
+        "min_category_count": 1,
+        "log_skew": false,
+        "category_interactions": false,
+        "pairwise": []
+      },
+      "target_transform": "none"
+    },
+    "proposal_parent_diff": {
+      "semantic_change": true,
+      "changes": [
+        {
+          "path": "features.temporal_history.keys",
+          "before": [
+            [
+              "floor_area",
+              "building_class",
+              "State_Factor",
+              "facility_type",
+              "year_built"
+            ]
+          ],
+          "after": [
+            [
+              "floor_area",
+              "building_class",
+              "State_Factor",
+              "facility_type"
+            ]
+          ]
+        }
+      ],
+      "candidate_fingerprint": "81c737226e4016f5",
+      "parent_fingerprint": "5a26af4871065b37"
+    },
+    "proposal_provenance": {
+      "schema_version": 1,
+      "stage": "planner_acceptance_before_queue",
+      "raw_proposal_sha256": "14f0ecc520ab1dba7c1edef5b406541378523aa7a73f5d12719bb06c8b4dfd7a",
+      "resolved_recipe_sha256": "3bd595e2fbc84ef89caf8ba3794d5b5b89a5af604b072bce0c67eba5067190a2",
+      "normalized_recipe_sha256": "3bd595e2fbc84ef89caf8ba3794d5b5b89a5af604b072bce0c67eba5067190a2",
+      "raw_parent_id": "t019_505cfd58",
+      "proposal_index": 0,
+      "call": 1,
+      "request_sha256": "6549ea9bc2015d26d74a93fc3334e1619d4ea8b10e2c1c05f5adb66b4683406f",
+      "documented_normalizations": []
+    }
+  },
+  "score": 32.535951197248544,
+  "utility": -32.535951197248544,
+  "metric": "rmse",
+  "best_iteration": 197,
+  "elapsed_seconds": 4.992269370006397,
+  "worker_started": true,
+  "training_started": true,
+  "training_completed": true,
+  "execution": {
+    "status": "ok",
+    "returncode": 0
+  },
+  "metadata": {
+    "family": "lightgbm",
+    "training_input_rows": 22054,
+    "training_effective_rows": 22054,
+    "training_cleaning": {
+      "schema_version": 1,
+      "config": {
+        "method": "none"
+      },
+      "scope": "supplied_training_rows_only",
+      "detector_uses_target": false,
+      "target_used_only_for_class_retention_guard": false,
+      "input_rows": 22054,
+      "method": "none",
+      "seed": 20261028,
+      "actual_detector_fits": 0,
+      "detector_instances": 0,
+      "detector_fit_count_semantics": "physical_sklearn_fit_calls_in_warm_start_chunks",
+      "fit_rows": 0,
+      "scored_rows": 0,
+      "selected_columns": [],
+      "tie_policy": "descending_X_only_score_then_ascending_original_position",
+      "input_frames_mutated": false,
+      "validation_or_test_rows_filtered": false,
+      "status": "disabled",
+      "reason": "cleaning_disabled",
+      "kept_rows": 22054,
+      "affected_rows": 0,
+      "removed_rows": 0,
+      "elapsed_seconds": 0.00027308898279443383,
+      "retained_positions_sha256": "832039044c94521268b79dc31c0b7175ed888dac29381d0c05ebbadf053b28a9",
+      "weights_sha256": "8043542c78b34aaa4f92710be9779d8c504b38e31d62bba23467793ddb8e8bf6"
+    },
+    "target_transform": "none",
+    "target_baseline": "last_mean",
+    "requested_target_baseline": "last_mean",
+    "history_support": {
+      "policy": "fit_defined_history_support_v38",
+      "scope": "supplied_fit_rows_only",
+      "key_index": 0,
+      "training_rows": 22054,
+      "training_periods": 3,
+      "warm_training_rows": 9266,
+      "cold_training_rows": 12788,
+      "warm_training_fraction": 0.42015053958465587,
+      "nonzero_training_baseline_rows": 9266,
+      "requested_baseline": "last_mean",
+      "effective_baseline": "last_mean",
+      "fallback_applied": false,
+      "reason": "warm_training_support",
+      "validation_labels_used": false,
+      "query_rows_used": false,
+      "recomputed_for_each_fit": true,
+      "requested_residual_loss": "fair",
+      "effective_loss": "fair",
+      "training_target_scale": "historical_residual",
+      "fair_c_source": "training_residual_mad"
+    },
+    "residual_loss": "fair",
+    "training_target_scale": "historical_residual",
+    "residual_loss_scope": "historical_residual",
+    "fair_c": 39.31709384,
+    "fair_c_source": "training_residual_mad",
+    "class_weight_power": 0.0,
+    "domain_weighting": {
+      "requested": false,
+      "applied": false
+    },
+    "ignored_parameters": [],
+    "feature_seconds": 0.9714778930065222,
+    "validation_rows_with_unseen_training_class": 0,
+    "classes_seen": [],
+    "selection_metric": "rmse",
+    "selection_scale": "original_target",
+    "features": {
+      "n_input_features": 67,
+      "n_output_features": 73,
+      "n_categorical_features": 3,
+      "dropped_columns": [],
+      "dropped_generated_columns": [],
+      "log_columns": [],
+      "category_interactions": [],
+      "numeric_interactions": [],
+      "category_cardinalities": {
+        "State_Factor": 8,
+        "building_class": 5,
+        "facility_type": 56
+      }
+    },
+    "temporal_history": {
+      "enabled": true,
+      "time_column": "Year_Factor",
+      "time_kind": "numeric",
+      "keys": [
+        [
+          "floor_area",
+          "building_class",
+          "State_Factor",
+          "facility_type"
+        ]
+      ],
+      "smoothing": 2.0,
+      "residual_baseline": "last_mean",
+      "effective_residual_baseline": "last_mean",
+      "training_support": {
+        "policy": "fit_defined_history_support_v38",
+        "scope": "supplied_fit_rows_only",
+        "key_index": 0,
+        "training_rows": 22054,
+        "training_periods": 3,
+        "warm_training_rows": 9266,
+        "cold_training_rows": 12788,
+        "warm_training_fraction": 0.42015053958465587,
+        "nonzero_training_baseline_rows": 9266,
+        "requested_baseline": "last_mean",
+        "effective_baseline": "last_mean",
+        "fallback_applied": false,
+        "reason": "warm_training_support",
+        "validation_labels_used": false,
+        "query_rows_used": false,
+        "recomputed_for_each_fit": true,
+        "requested_residual_loss": "fair",
+        "effective_loss": "fair",
+        "training_target_scale": "historical_residual",
+        "fair_c_source": "training_residual_mad"
+      },
+      "training_rows": 22054,
+      "training_rows_with_time": 22054,
+      "n_periods": 3,
+      "n_features": 5,
+      "lag_columns": [],
+      "lag_selection": [],
+      "lag_scale": {},
+      "include_time_gap": false,
+      "include_target_trend": false,
+      "strictly_earlier_periods_only": true,
+      "validation_diagnostics": {
+        "status": "ok",
+        "scope": "validation_only_descriptive_not_selection_evidence",
+        "strictly_earlier_periods_only": true,
+        "training_tables_only": true,
+        "rows": 12946,
+        "invalid_time_rows": 0,
+        "missing_times_are_cold": true,
+        "per_key_groups_overlap": true,
+        "period_depth_definition": "distinct_strictly_earlier_training_periods_for_entity",
+        "keys": [
+          {
+            "key_index": 0,
+            "columns": [
+              "floor_area",
+              "building_class",
+              "State_Factor",
+              "facility_type"
+            ],
+            "cold_rows": 2616,
+            "warm_rows": 10330,
+            "history_available_fraction": 0.7979298625057933,
+            "prior_training_rows": {
+              "min": 0,
+              "mean": 2.4209794531129307,
+              "median": 2.0,
+              "p90": 4.0,
+              "max": 41
+            },
+            "prior_period_depth": {
+              "min": 0,
+              "mean": 1.434265410165302,
+              "median": 2.0,
+              "p90": 2.0,
+              "max": 3
+            },
+            "period_depth_rows": {
+              "0": 2616,
+              "1": 3372,
+              "2": 5678,
+              "3_plus": 1280
+            },
+            "errors": {
+              "cold": {
+                "rows": 2616,
+                "rmse": 53.91545773794486,
+                "mae": 28.952937069743236,
+                "bias": 2.993342973844857,
+                "squared_error_fraction": 0.5548833767870408,
+                "mse_contribution": 587.3929508241142
+              },
+              "warm": {
+                "rows": 10330,
+                "rmse": 24.30065923231232,
+                "mae": 12.497080159181154,
+                "bias": 1.1793273265428053,
+                "squared_error_fraction": 0.4451166232129592,
+                "mse_contribution": 471.19516948562483
+              }
+            }
+          }
+        ],
+        "training_support": {
+          "policy": "fit_defined_history_support_v38",
+          "scope": "supplied_fit_rows_only",
+          "key_index": 0,
+          "training_rows": 22054,
+          "training_periods": 3,
+          "warm_training_rows": 9266,
+          "cold_training_rows": 12788,
+          "warm_training_fraction": 0.42015053958465587,
+          "nonzero_training_baseline_rows": 9266,
+          "requested_baseline": "last_mean",
+          "effective_baseline": "last_mean",
+          "fallback_applied": false,
+          "reason": "warm_training_support",
+          "validation_labels_used": false,
+          "query_rows_used": false,
+          "recomputed_for_each_fit": true,
+          "requested_residual_loss": "fair",
+          "effective_loss": "fair",
+          "training_target_scale": "historical_residual",
+          "fair_c_source": "training_residual_mad"
+        },
+        "errors": {
+          "status": "ok",
+          "scale": "original_target",
+          "bias_definition": "mean_prediction_minus_target",
+          "squared_error_fraction_denominator": "all_validation_rows",
+          "zero_total_squared_error_fraction": 0.0,
+          "predictions_recomputed": false,
+          "diagnostic_updates_fitted_state": false,
+          "overall": {
+            "rows": 12946,
+            "rmse": 32.53595119724855,
+            "mae": 15.822317427683423,
+            "bias": 1.5458857178097734,
+            "squared_error_fraction": 1.0,
+            "mse_contribution": 1058.588120309739
+          }
+        }
+      }
+    },
+    "training_objective": "fair",
+    "early_stopping_metric": "unweighted_rmse",
+    "cooperative_deadline_reached": false,
+    "full_fit_natural_convergence": false,
+    "total_seconds": 4.20718580801622,
+    "requested_max_seconds": 149.9895593309775,
+    "threads": 1
+  },
+  "candidate_archive": {
+    "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/submissions/frankenml_solution_v41_rev13_parent_contract_candidate_flat.zip",
+    "sha256": "6513fe4e2b78b95da0e7140be57b6092a535e871a7093eb5628eb6d8d91fe179"
+  },
+  "actual_worker_check": {
+    "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/versions/v41_rev13_parent_contract/validation/actual_parent_contract_001/regression_primary/check.json",
+    "sha256": "ca028d7dbc1c0e11cfe57d0382eaa30ed2f6d8f644b826fcb832651d79a5a4d7"
+  },
+  "live_contract": {
+    "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/versions/v41_rev13_parent_contract/validation/live_parent_contract_001/summary.json",
+    "sha256": "9a41566b4a422123a02d68116ef2f1dd27ec90cafea1184f276f37b4b68b7b4f"
+  },
+  "source_split": {
+    "name": "regression_primary",
+    "task": "regression",
+    "metric": "rmse",
+    "n_classes": 0,
+    "refit": false,
+    "input": {
+      "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/versions/v41_rev13_parent_contract/validation/actual_parent_contract_001/regression_primary/input.pkl",
+      "sha256": "01a796f287317eae2b2eb6dec07631ef850f8b70293ec8742163999b3ca2d198"
+    },
+    "training_rows": 22054,
+    "validation_rows": 12946,
+    "train_index_sha256": "0b2e5ab1677e1be80e3d9ce6844c7d3aea9ef43aefe0225359de8b13375a3551",
+    "valid_index_sha256": "2636f8c6e9da5f2d73f93a66db07bd9be1c419bc911dbf81028ddf90d8b9b735"
+  },
+  "purpose": "bounded_real_fit_validation",
+  "full_run_record_claimed": false,
+  "future_feedback_request_executed": false,
+  "api_calls": 0,
+  "external_data_read": false
+}

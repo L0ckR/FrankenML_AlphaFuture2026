@@ -1,0 +1,110 @@
+{
+  "schema": 1,
+  "status": "PASS_DIAGNOSIS_HISTORICAL_FAILURE_PRESERVED",
+  "reviewed_utc": "2026-10-25T20:58:37.191076+00:00",
+  "reviewer": "independent_subagent_rev16_review",
+  "source_records": [
+    {
+      "path": "experiments/v41_rev11_three_hour_20261025/comparison_three_hour/runs/s20261028/v41/original_regression/task/frankenml_runs/20261025T204653_3baaeb39b4a8462f969728219b26b333/llm_events.jsonl",
+      "sha256": "d252093d44d88d02e7e435aeffda107561121ff0be1ffc60d6c7da8c0f0975b7"
+    },
+    {
+      "path": "versions/v41_rev16_child_metadata_wire/src/frankenml_llm.py",
+      "sha256": "3865eef5f6c94c9412f853395f2fae993a67905f0803b722e5c67f955f4fda6e"
+    },
+    {
+      "path": "versions/v41_rev16_child_metadata_wire/src/frankenml_engine.py",
+      "sha256": "0a2059b80494d46f581ff7398f8d385c13a96443e8d10e787b49881ee78ae6f0"
+    },
+    {
+      "path": "experiments/v41_rev11_three_hour_20261025/live_tracing/fail_stop_intent.json",
+      "sha256": "a94d3312a10b6dc4369caae37d83fd367955b3e848315383d28f1d90e10d9735"
+    },
+    {
+      "path": "experiments/v41_rev11_three_hour_20261025/live_tracing/fail_stop_retired.json",
+      "sha256": "95bc08e19b3343b90dce8e5600c92b950962a026bb8d396eb25f08a94623e20a"
+    },
+    {
+      "path": "experiments/v41_rev11_three_hour_20261025/independent_cancellation_identity_verified_001.json",
+      "sha256": "63423bfe3e2563d9f89b34b39d552969ee7106cd48a2bd50a45ae571079686fb"
+    }
+  ],
+  "incident": {
+    "case": "original_regression",
+    "call": 10,
+    "native_object": {
+      "candidates": null,
+      "research_actions": null
+    },
+    "native_excerpt": "{\"candidates\": null, \"research_actions\": null}",
+    "response_status": "error",
+    "recorded_elapsed_seconds": 4.533269087000008,
+    "historical_error": "An inactive null requires both root keys and exactly one active complete decision",
+    "semantic_contract": "The rev16 prompt and envelope validator explicitly forbid null/null as a stop representation. This failure remains valid under the frozen rev16 contract.",
+    "request_sha256": "b41bb9d76de33f33298ed06620ab645d85d49a8a3a2b5dde5b6e4d82fa398b08",
+    "maximum_saved_request_call": 10,
+    "request_11_absent": true,
+    "last_planning_failure_categories": [
+      "api_response_schema"
+    ],
+    "last_planning_retry_allowed": false,
+    "transport_vs_semantics": "An exact JSON response was received and parsed; this is an envelope contract rejection, not a syntax parse failure or a timeout."
+  },
+  "existing_empty_decision_semantics": {
+    "wire": {
+      "candidates": []
+    },
+    "pure_validator_result": [
+      [],
+      []
+    ],
+    "planner_status": "empty",
+    "retry_same_evidence": false,
+    "engine_global_stop": false,
+    "scope": "No model or research action is enqueued from that response. Engine can request new planning only after fresh evidence under existing admission rules; final selection, confirmation and refit remain engine-owned."
+  },
+  "recommended_repair": {
+    "preferred": "Explicit exact-shape no-action container normalization in a new revision",
+    "source_shape": {
+      "candidates": null,
+      "research_actions": null
+    },
+    "canonical_shape": {
+      "candidates": [],
+      "research_actions": []
+    },
+    "classification": "empty decision, not inferred intent, success at target quality, exhaustion or global stop",
+    "receipt_requirements": [
+      "New exact rule/schema bound to full raw and canonical envelope hashes",
+      "Separate operations bind each null-to-empty container projection",
+      "Source-bound auditor independently reproduces the rule on exact raw response",
+      "No executable payload discarded; nonempty candidate/action validation and lineage remain unchanged"
+    ],
+    "strict_negatives": [
+      "Unknown root fields",
+      "Partial/single null without exact companion null",
+      "Mixed malformed scalar/object or multiple decisions",
+      "Tampered/missing/spurious normalization receipt",
+      "No implicit tolerance for malformed model parameters, citations, parent, source, splits or ancestry"
+    ],
+    "prompt_requirement": "Explicitly document empty decision representation and its scope, removing the former blanket statement that null is never a no-action signal only for this exact new supported form.",
+    "test_requirements": [
+      "Exact historic response replay as preserved old FAIL plus new acceptance",
+      "Legacy valid envelopes retain exact receipts",
+      "Same-evidence empty decision does not self-retry",
+      "New evidence can reopen planning",
+      "No new API, training or global-finalization action caused by normalization alone",
+      "All mandatory quality/source/citation/ancestry guards unchanged"
+    ]
+  },
+  "alternate_stop_contract": {
+    "assessment": "A new root stop action with rationale is broader and changes the decision protocol; it still cannot reinterpret this old null/null object as an explicit reasoned stop. Not necessary for the narrow repair."
+  },
+  "historical_receipts_modified": false,
+  "fits": 0,
+  "api_calls": 0,
+  "constructors": 0,
+  "process_signals": 0,
+  "external_data_read": false,
+  "quality_gain_claimed": false
+}

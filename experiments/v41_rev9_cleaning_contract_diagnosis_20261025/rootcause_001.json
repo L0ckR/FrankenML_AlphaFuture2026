@@ -1,0 +1,116 @@
+{
+  "schema": "v41_rev9_cleaning_location_diagnosis_v1",
+  "status": "CONFIRMED_SCHEMA_NONCOMPLIANCE",
+  "created_utc": "2026-10-25T00:34:23.220375+00:00",
+  "candidate_sha256": "1ac820824b978dd40994eba2eae8435daf642466d9e82f30d360920c83e62f16",
+  "call": 4,
+  "task": "original_regression",
+  "wire_hash_verified_with_exact_zip_system_and_payload": true,
+  "wire_body_sha256": "fefa905b17a9ccb304d3829925fecc7999b7e3359ff87ff638aedad9b015c605",
+  "request_sha256": "c6494882dd294886665dd0f9d4a43d4433f9c8a70b08ac0aabd1f3d4bba64231",
+  "response_stop_reason": "stop",
+  "response_transport_status": "ok",
+  "response_elapsed_seconds": 9.326198487993679,
+  "reasoning_tokens": 0,
+  "prompt_characters": 111761,
+  "payload_characters": 64386,
+  "raw_candidates": 2,
+  "actually_parser_accepted": 1,
+  "actually_schema_rejected": 1,
+  "rejected_candidate_index": 1,
+  "parent_id": "t006_09f394ff",
+  "wrong_path": "candidates[1].overrides.features.cleaning",
+  "required_path": "candidates[1].overrides.cleaning",
+  "error": "Unsupported features controls: cleaning",
+  "raw_rejected_proposal_sha256": "ee1403faf1b0c0e3f38fcceb5270512bebaa8200f6714927b8d77f07737b966a",
+  "feedback_resolved_proposal_sha256": "45f1f63d9e8457229e8993ff33f4553e819dfaea8d763ab3aacc5c79685be88f",
+  "rejected_proposal": {
+    "parent_id": "t006_09f394ff",
+    "overrides": {
+      "features": {
+        "cleaning": {
+          "method": "iqr",
+          "action": "downweight",
+          "max_fraction": 0.05,
+          "columns": "auto",
+          "threshold": 3,
+          "downweight_factor": 0.25
+        }
+      }
+    },
+    "hypothesis": "Downweighting extreme training rows may reduce the remaining residual error concentrated in high-loss slices without discarding data; refuted if paired validation does not beat t006 on the same splits.",
+    "evidence_claims": [
+      {
+        "fact_id": "t006_09f394ff:score",
+        "value": 34.91796734428685
+      },
+      {
+        "fact_id": "t006_09f394ff:temporal_history.key.0.warm.rmse",
+        "value": 28.34017595696021
+      }
+    ]
+  },
+  "actual_cleaning_contract_delivered": {
+    "standalone": "candidates[i].cleaning",
+    "child": "candidates[i].overrides.cleaning"
+  },
+  "exact_system_instruction": "A cleaning change goes at candidates[i].overrides.cleaning, never candidates[i].overrides.features.cleaning.",
+  "schema_location_not_omitted_or_corrupted": true,
+  "prompt_contradiction_demonstrated": false,
+  "numeric_claims_exact_and_valid": true,
+  "old_schema_guard_correct": true,
+  "invalid_candidate_worker_dispatched": false,
+  "offline_exact_production_replay": {
+    "accepted": 1,
+    "rejections": 1,
+    "reason": "feature_request_schema",
+    "raw_response_preserved": true
+  },
+  "counterfactual_diagnostic_only": {
+    "transformation": "Move the unchanged cleaning object from overrides.features.cleaning to overrides.cleaning and remove the now-empty features override. No production normalization or source was changed.",
+    "accepted": 2,
+    "rejections": 0,
+    "cleaning_values_unchanged": true,
+    "no_fit_or_quality_claim": true
+  },
+  "causal_limitations": [
+    "The response ignored an explicitly delivered correct location. A context omission or executor bug is not demonstrated.",
+    "Large prompt size and disabled thinking are observed, but neither is identified as the cause by this single response.",
+    "The existing prelaunch live contract was one different context and did not establish universal schema reliability."
+  ],
+  "minimal_next_revision_recommendation": [
+    "Retain strict semantic/provenance/quality guards and the preserved fail-stop evidence. Any new accepted syntax must be explicitly specified and independently audited, not silently repaired or granted a retrospective FAIL waiver.",
+    "A narrow documented raw-wire normalization may move the unchanged nested features.cleaning object to the recipe-level cleaning path before inheritance. Reject all explicitly duplicated paths, including equal duplicates; keep inherited parent cleaning governed by original merge/deletion rules. Bind raw bytes/hash/index, exact projection and source to the normalization receipt, and require an independent auditor projection. Unknown fields/values still reject. This is an explicit syntax extension, not proof the old model followed its contract.",
+    "A native schema-constrained route would need verified endpoint support; current MiMo json_object guarantees JSON syntax only. Any next candidate needs a fresh bounded exact-context acceptance check before a new authorized wave, without claiming future schema reliability."
+  ],
+  "new_api_calls": 0,
+  "model_fits": 0,
+  "external_data_read": false,
+  "frozen_source_or_receipts_modified": false,
+  "evidence_files": [
+    {
+      "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/submissions/frankenml_solution_v41_rev9_openrouter_reasoning_candidate_flat.zip",
+      "sha256": "1ac820824b978dd40994eba2eae8435daf642466d9e82f30d360920c83e62f16"
+    },
+    {
+      "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v41_rev4_three_hour_20261025/comparison_three_hour/runs/s20261028/v41/original_regression/task/frankenml_runs/20261025T003034_e290966fdf8b4744b2cc6f2adf9d15b5/llm_events.jsonl",
+      "sha256": "fd3b84ae353d488ada3e6f8f7214e45ecded21f753db1623c2e82540f09c4cf6"
+    },
+    {
+      "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v41_rev4_three_hour_20261025/comparison_three_hour/runs/s20261028/v41/original_regression/task/frankenml_runs/20261025T003034_e290966fdf8b4744b2cc6f2adf9d15b5/trials.json",
+      "sha256": "04d3362386a09400f0b560e9f437541d2c181ec1a8a837225833699cdb1d3c88"
+    },
+    {
+      "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v41_rev4_three_hour_20261025/comparison_three_hour/runs/s20261028/v41/original_regression/task/frankenml_runs/20261025T003034_e290966fdf8b4744b2cc6f2adf9d15b5/profile.json",
+      "sha256": "9ad777eea381686bb3336588d0b2bc52adad23f2accec00b15cbe6260701a20f"
+    },
+    {
+      "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v41_rev4_three_hour_20261025/live_tracing/fail_stop_intent.json",
+      "sha256": "9e7c86603a78e146b5255f3e0e8fabe6ec48c5a98460cfeb8eaf94e47d28a693"
+    },
+    {
+      "path": "/home/lockr/projects/FrankenML_AlphaFuture2026/experiments/v41_rev9_cleaning_contract_diagnosis_20261025/replay_diagnosis_002.py",
+      "sha256": "19cacb70b072c1598ec759b5dc06f86ec8e9ffc265db3fab76c325e5d742f0fe"
+    }
+  ]
+}
